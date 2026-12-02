@@ -70,6 +70,8 @@ pnpm tauri build
 
 Os instaladores Windows (`.msi` / `.exe`) são gerados em `target/release/bundle/`.
 
+Em execução local no Windows, o banco SQLite (`degrau.db`) e os logs diários (`logs/degrau.log.YYYY-MM-DD`) ficam salvos em `%APPDATA%\com.degrau.desktop\`.
+
 ## Documentação
 
 - [`AGENTS.md`](AGENTS.md) — regras permanentes de engenharia

@@ -24,10 +24,9 @@ Toda a fundação técnica, arquitetural e de qualidade prevista na Fase 0 (`doc
 
 ## 2. Decisões e ADRs
 
-- Nenhum ADR novo foi necessário; todas as decisões seguiram `AGENTS.md`, `docs/00` a `docs/05` e os ADRs 0001 a 0003.
-- **Conformidade de dependências**:
-  - No frontend, foram usadas exclusivamente as bibliotecas listadas no `AGENTS.md` + ferramentas padrão de lint/typecheck/teste (`eslint`, `prettier`, `svelte-check`, `@testing-library/jest-dom`, `jsdom`). Nenhuma biblioteca externa de UI/validação extra foi adicionada; os componentes base foram escritos em Svelte 5 puro + Tailwind 4.
-  - No `src-tauri`, foram usados os plugins oficiais `tauri-plugin-single-instance`, `tauri-plugin-dialog` e `tracing-appender` / `tracing-subscriber` para atender exatamente ao requisito da Fase 0 ("logs em arquivo com rotação diária, instância única e diálogo nativo de erro no boot, como no EventRent"), mantendo `capabilities/default.json` estritamente em `["core:default"]`.
+- **ADR-0004 criado** ([`docs/decisions/0004-dependencias-suporte-tauri-e-logs.md`](../decisions/0004-dependencias-suporte-tauri-e-logs.md)): formaliza `tauri-plugin-single-instance`, `tauri-plugin-dialog`, `tracing`, `tracing-subscriber` e `tracing-appender` (além das primitivas base do workspace Rust e tooling de lint/testes do frontend), confirmando que `src-tauri/capabilities/default.json` permanece estritamente em `["core:default"]` e reforçando a regra de que futuras dependências exigem ADR antes da inclusão.
+- **Identificador desktop (`com.degrau.desktop`)**: ajustado em `src-tauri/tauri.conf.json` (substituindo `com.degrau.app`) para eliminar o aviso de conflito com extensão `.app` no macOS.
+- **Conformidade de dependências**: no frontend foram usadas exclusivamente as bibliotecas da stack do `AGENTS.md` + tooling padrão de lint/typecheck/teste; os componentes base foram escritos em Svelte 5 puro + Tailwind 4 sem bibliotecas extras.
 - **Ajuste técnico de ambiente Windows (`vite.config.ts`)**: adicionado `server.watch.ignored: ["**/src-tauri/**", "**/target/**"]` para evitar erro `EBUSY` do watcher do Vite sobre artefatos `.dll` gerados pelo Cargo no `target/` da raiz do workspace durante `pnpm tauri dev`.
 
 ---
@@ -40,7 +39,8 @@ Toda a fundação técnica, arquitetural e de qualidade prevista na Fase 0 (`doc
 - `crates/store-sqlite/migrations/0001_init.sql` — tabelas `student` (com índice único parcial em `name COLLATE NOCASE WHERE deleted_at IS NULL`), `setting` (`UNIQUE (setting_key)`) e `audit_log`.
 - `crates/store-sqlite/src/lib.rs` — `init_db` (WAL + `foreign_keys = ON`), `init_memory_db`, `SqliteStore`, `SqliteTxManager`, testes de contrato e de pragmas SQLite.
 - `src-tauri/src/{lib,main,contracts}.rs`, `src-tauri/src/commands/{mod,system}.rs` — `AppState`, logs diários, instância única, diálogo nativo de erro no boot, comandos finos (`get_app_status`, `get_setting`, `set_setting`) e verificação de fixtures de contrato.
-- `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`, `src-tauri/icons/*` — CSP estrita, permissão mínima `core:default` e ícones desktop do Degrau.
+- `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`, `src-tauri/icons/*` — identificador `com.degrau.desktop`, CSP estrita, permissão mínima `core:default` e ícones desktop do Degrau.
+- `docs/decisions/0004-dependencias-suporte-tauri-e-logs.md` — ADR formalizando dependências de suporte Tauri, observabilidade em arquivo e confirmação de `capabilities/default.json` em `["core:default"]`.
 
 ### Frontend, Design System & Dados
 - `src/app.css`, `src/app.html`, `src/lib/theme/tokens.ts` — tokens semânticos OKLCH (claro/escuro), suporte a `prefers-reduced-motion` e base `@media print`.
@@ -85,14 +85,13 @@ pnpm tauri build
 
 1. Em `pnpm tauri dev`, verificar a janela **Degrau** abrindo em `pt-BR`, o badge `100% offline`, o status `Pronto` do banco SQLite, a alternância de tema claro/escuro e os componentes interativos (`NumericInput` + Enter, `Dialog` + Escape, `Toast`).
 2. Abrir uma segunda instância enquanto o app estiver aberto e confirmar que o processo secundário foca a janela existente e encerra.
-3. Conferir os logs diários em `%APPDATA%\com.degrau.app\logs\` e o banco `degrau.db` em `%APPDATA%\com.degrau.app\`.
+3. Conferir os logs diários em `%APPDATA%\com.degrau.desktop\logs\` e o banco `degrau.db` em `%APPDATA%\com.degrau.desktop\`.
 
 ---
 
 ## 6. Pendências e Riscos
 
-- **Aviso do Tauri sobre identificador `.app`**: o `tauri build` emite um aviso informativo sobre `"identifier": "com.degrau.app"` terminar em `.app` (convenção que pode conflitar com extensão de bundle no macOS). Mantido como está por ora (foco prioritário Windows); caso o Diretor queira compatibilidade macOS sem aviso antes da distribuição, podemos ajustar para `com.degrau.desktop` ou `br.degrau.desktop` no início da próxima fase.
-- **Nenhuma pendência bloqueante** dentro do escopo da Fase 0.
+- **Nenhuma pendência bloqueante** dentro do escopo da Fase 0. O aviso anterior do Tauri sobre identificador `.app` foi resolvido com a mudança para `com.degrau.desktop` e as dependências de suporte foram formalizadas no ADR-0004.
 
 ---
 
