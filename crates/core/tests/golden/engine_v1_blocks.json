@@ -1,0 +1,6331 @@
+{
+  "engine_version": 1,
+  "seed": 20261202,
+  "block_size": 20,
+  "stages": {
+    "addition.01": [
+      {
+        "stage_id": "addition.01",
+        "prompt": "4 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "2 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "3 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "2 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "2 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "1 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "1 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "1 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "3 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "1 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "1 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "4 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "2 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "1 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "1 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "2 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "1 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "3 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "3 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.01",
+        "prompt": "2 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      }
+    ],
+    "addition.02": [
+      {
+        "stage_id": "addition.02",
+        "prompt": "1 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "2 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "1 + 8",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "2 + 5",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "1 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "1 + 9",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "4 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "2 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "4 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "1 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "7 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "3 + 5",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "5 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "7 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "3 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "5 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "9 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "6 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "1 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.02",
+        "prompt": "4 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": []
+      }
+    ],
+    "addition.03": [
+      {
+        "stage_id": "addition.03",
+        "prompt": "12 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "14 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "14 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "13 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "12 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 19
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "14 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "13 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "10 + 8",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "13 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 19
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "18 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 19
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "13 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "11 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "15 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "13 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "10 + 9",
+        "answer": {
+          "kind": "integer",
+          "value": 19
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "10 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "12 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "11 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "14 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.03",
+        "prompt": "16 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": []
+      }
+    ],
+    "addition.04": [
+      {
+        "stage_id": "addition.04",
+        "prompt": "9 + 8",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "6 + 5",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "5 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "9 + 9",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "8 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "9 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "9 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "4 + 8",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "6 + 9",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "5 + 8",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "5 + 9",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "4 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "8 + 8",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "9 + 5",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "8 + 5",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "8 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "6 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "9 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "6 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.04",
+        "prompt": "7 + 9",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "carry"
+        ]
+      }
+    ],
+    "addition.05": [
+      {
+        "stage_id": "addition.05",
+        "prompt": "24 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "70 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 71
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "31 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 37
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "50 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 51
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "73 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 79
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "20 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "12 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "20 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "58 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 59
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "71 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 78
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "32 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "75 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 76
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "45 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 46
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "75 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 79
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "62 + 5",
+        "answer": {
+          "kind": "integer",
+          "value": 67
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "47 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 49
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "12 + 1",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "50 + 5",
+        "answer": {
+          "kind": "integer",
+          "value": 55
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "52 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 58
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.05",
+        "prompt": "43 + 2",
+        "answer": {
+          "kind": "integer",
+          "value": 45
+        },
+        "error_tags": []
+      }
+    ],
+    "addition.06": [
+      {
+        "stage_id": "addition.06",
+        "prompt": "12 + 8",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "26 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "42 + 9",
+        "answer": {
+          "kind": "integer",
+          "value": 51
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "48 + 5",
+        "answer": {
+          "kind": "integer",
+          "value": 53
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "47 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 54
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "26 + 8",
+        "answer": {
+          "kind": "integer",
+          "value": 34
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "64 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 70
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "78 + 5",
+        "answer": {
+          "kind": "integer",
+          "value": 83
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "86 + 9",
+        "answer": {
+          "kind": "integer",
+          "value": 95
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "57 + 8",
+        "answer": {
+          "kind": "integer",
+          "value": 65
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "37 + 9",
+        "answer": {
+          "kind": "integer",
+          "value": 46
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "29 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 33
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "85 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 92
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "47 + 3",
+        "answer": {
+          "kind": "integer",
+          "value": 50
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "38 + 4",
+        "answer": {
+          "kind": "integer",
+          "value": 42
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "56 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 63
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "78 + 7",
+        "answer": {
+          "kind": "integer",
+          "value": 85
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "72 + 8",
+        "answer": {
+          "kind": "integer",
+          "value": 80
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "68 + 8",
+        "answer": {
+          "kind": "integer",
+          "value": 76
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.06",
+        "prompt": "29 + 6",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": [
+          "carry"
+        ]
+      }
+    ],
+    "addition.07": [
+      {
+        "stage_id": "addition.07",
+        "prompt": "28 + 10",
+        "answer": {
+          "kind": "integer",
+          "value": 38
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "51 + 48",
+        "answer": {
+          "kind": "integer",
+          "value": 99
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "44 + 40",
+        "answer": {
+          "kind": "integer",
+          "value": 84
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "37 + 40",
+        "answer": {
+          "kind": "integer",
+          "value": 77
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "34 + 24",
+        "answer": {
+          "kind": "integer",
+          "value": 58
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "32 + 22",
+        "answer": {
+          "kind": "integer",
+          "value": 54
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "18 + 31",
+        "answer": {
+          "kind": "integer",
+          "value": 49
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "13 + 71",
+        "answer": {
+          "kind": "integer",
+          "value": 84
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "11 + 85",
+        "answer": {
+          "kind": "integer",
+          "value": 96
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "15 + 24",
+        "answer": {
+          "kind": "integer",
+          "value": 39
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "21 + 52",
+        "answer": {
+          "kind": "integer",
+          "value": 73
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "20 + 29",
+        "answer": {
+          "kind": "integer",
+          "value": 49
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "12 + 76",
+        "answer": {
+          "kind": "integer",
+          "value": 88
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "12 + 43",
+        "answer": {
+          "kind": "integer",
+          "value": 55
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "26 + 61",
+        "answer": {
+          "kind": "integer",
+          "value": 87
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "30 + 24",
+        "answer": {
+          "kind": "integer",
+          "value": 54
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "18 + 20",
+        "answer": {
+          "kind": "integer",
+          "value": 38
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "24 + 43",
+        "answer": {
+          "kind": "integer",
+          "value": 67
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "39 + 50",
+        "answer": {
+          "kind": "integer",
+          "value": 89
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "addition.07",
+        "prompt": "44 + 55",
+        "answer": {
+          "kind": "integer",
+          "value": 99
+        },
+        "error_tags": []
+      }
+    ],
+    "addition.08": [
+      {
+        "stage_id": "addition.08",
+        "prompt": "41 + 29",
+        "answer": {
+          "kind": "integer",
+          "value": 70
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "54 + 38",
+        "answer": {
+          "kind": "integer",
+          "value": 92
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "18 + 23",
+        "answer": {
+          "kind": "integer",
+          "value": 41
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "18 + 58",
+        "answer": {
+          "kind": "integer",
+          "value": 76
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "59 + 33",
+        "answer": {
+          "kind": "integer",
+          "value": 92
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "56 + 39",
+        "answer": {
+          "kind": "integer",
+          "value": 95
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "28 + 52",
+        "answer": {
+          "kind": "integer",
+          "value": 80
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "67 + 16",
+        "answer": {
+          "kind": "integer",
+          "value": 83
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "69 + 14",
+        "answer": {
+          "kind": "integer",
+          "value": 83
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "34 + 27",
+        "answer": {
+          "kind": "integer",
+          "value": 61
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "38 + 47",
+        "answer": {
+          "kind": "integer",
+          "value": 85
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "39 + 26",
+        "answer": {
+          "kind": "integer",
+          "value": 65
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "15 + 48",
+        "answer": {
+          "kind": "integer",
+          "value": 63
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "64 + 27",
+        "answer": {
+          "kind": "integer",
+          "value": 91
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "27 + 46",
+        "answer": {
+          "kind": "integer",
+          "value": 73
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "46 + 29",
+        "answer": {
+          "kind": "integer",
+          "value": 75
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "44 + 26",
+        "answer": {
+          "kind": "integer",
+          "value": 70
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "17 + 56",
+        "answer": {
+          "kind": "integer",
+          "value": 73
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "35 + 45",
+        "answer": {
+          "kind": "integer",
+          "value": 80
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.08",
+        "prompt": "18 + 65",
+        "answer": {
+          "kind": "integer",
+          "value": 83
+        },
+        "error_tags": [
+          "carry"
+        ]
+      }
+    ],
+    "addition.09": [
+      {
+        "stage_id": "addition.09",
+        "prompt": "363 + 474",
+        "answer": {
+          "kind": "integer",
+          "value": 837
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "308 + 673",
+        "answer": {
+          "kind": "integer",
+          "value": 981
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "329 + 373",
+        "answer": {
+          "kind": "integer",
+          "value": 702
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "223 + 487",
+        "answer": {
+          "kind": "integer",
+          "value": 710
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "517 + 273",
+        "answer": {
+          "kind": "integer",
+          "value": 790
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "258 + 161",
+        "answer": {
+          "kind": "integer",
+          "value": 419
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "194 + 390",
+        "answer": {
+          "kind": "integer",
+          "value": 584
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "249 + 277",
+        "answer": {
+          "kind": "integer",
+          "value": 526
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "428 + 556",
+        "answer": {
+          "kind": "integer",
+          "value": 984
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "661 + 199",
+        "answer": {
+          "kind": "integer",
+          "value": 860
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "760 + 141",
+        "answer": {
+          "kind": "integer",
+          "value": 901
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "385 + 256",
+        "answer": {
+          "kind": "integer",
+          "value": 641
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "292 + 165",
+        "answer": {
+          "kind": "integer",
+          "value": 457
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "521 + 183",
+        "answer": {
+          "kind": "integer",
+          "value": 704
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "471 + 441",
+        "answer": {
+          "kind": "integer",
+          "value": 912
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "232 + 492",
+        "answer": {
+          "kind": "integer",
+          "value": 724
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "172 + 746",
+        "answer": {
+          "kind": "integer",
+          "value": 918
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "244 + 346",
+        "answer": {
+          "kind": "integer",
+          "value": 590
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "581 + 269",
+        "answer": {
+          "kind": "integer",
+          "value": 850
+        },
+        "error_tags": [
+          "carry"
+        ]
+      },
+      {
+        "stage_id": "addition.09",
+        "prompt": "334 + 176",
+        "answer": {
+          "kind": "integer",
+          "value": 510
+        },
+        "error_tags": [
+          "carry"
+        ]
+      }
+    ],
+    "division.01": [
+      {
+        "stage_id": "division.01",
+        "prompt": "5 ÷ 5",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "times_table_5"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "14 ÷ 7",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "40 ÷ 5",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "times_table_5"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "90 ÷ 9",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "80 ÷ 8",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "24 ÷ 4",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "20 ÷ 5",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "times_table_5"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "70 ÷ 7",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "56 ÷ 8",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "25 ÷ 5",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "times_table_5"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "12 ÷ 3",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "times_table_3"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "16 ÷ 8",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "49 ÷ 7",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "6 ÷ 2",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "times_table_2"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "15 ÷ 5",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "times_table_5"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "50 ÷ 5",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "times_table_5"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "81 ÷ 9",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "32 ÷ 8",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "16 ÷ 4",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "division.01",
+        "prompt": "20 ÷ 2",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "times_table_2"
+        ]
+      }
+    ],
+    "division.02": [
+      {
+        "stage_id": "division.02",
+        "prompt": "234 ÷ 3",
+        "answer": {
+          "kind": "integer",
+          "value": 78
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "135 ÷ 5",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "273 ÷ 3",
+        "answer": {
+          "kind": "integer",
+          "value": 91
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "448 ÷ 8",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "88 ÷ 8",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "828 ÷ 9",
+        "answer": {
+          "kind": "integer",
+          "value": 92
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "546 ÷ 7",
+        "answer": {
+          "kind": "integer",
+          "value": 78
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "198 ÷ 3",
+        "answer": {
+          "kind": "integer",
+          "value": 66
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "216 ÷ 6",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "224 ÷ 7",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "345 ÷ 5",
+        "answer": {
+          "kind": "integer",
+          "value": 69
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "249 ÷ 3",
+        "answer": {
+          "kind": "integer",
+          "value": 83
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "192 ÷ 8",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "465 ÷ 5",
+        "answer": {
+          "kind": "integer",
+          "value": 93
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "120 ÷ 6",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "66 ÷ 3",
+        "answer": {
+          "kind": "integer",
+          "value": 22
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "414 ÷ 9",
+        "answer": {
+          "kind": "integer",
+          "value": 46
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "156 ÷ 4",
+        "answer": {
+          "kind": "integer",
+          "value": 39
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "102 ÷ 3",
+        "answer": {
+          "kind": "integer",
+          "value": 34
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.02",
+        "prompt": "301 ÷ 7",
+        "answer": {
+          "kind": "integer",
+          "value": 43
+        },
+        "error_tags": []
+      }
+    ],
+    "division.03": [
+      {
+        "stage_id": "division.03",
+        "prompt": "93 ÷ 6",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 15,
+            "remainder": 3
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "81 ÷ 6",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 13,
+            "remainder": 3
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "57 ÷ 6",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 9,
+            "remainder": 3
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "43 ÷ 2",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 21,
+            "remainder": 1
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "59 ÷ 3",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 19,
+            "remainder": 2
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "40 ÷ 9",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 4,
+            "remainder": 4
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "12 ÷ 5",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 2,
+            "remainder": 2
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "90 ÷ 4",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 22,
+            "remainder": 2
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "73 ÷ 9",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 8,
+            "remainder": 1
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "79 ÷ 6",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 13,
+            "remainder": 1
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "47 ÷ 6",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 7,
+            "remainder": 5
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "69 ÷ 6",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 11,
+            "remainder": 3
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "73 ÷ 4",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 18,
+            "remainder": 1
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "41 ÷ 2",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 20,
+            "remainder": 1
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "20 ÷ 3",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 6,
+            "remainder": 2
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "21 ÷ 8",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 2,
+            "remainder": 5
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "95 ÷ 7",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 13,
+            "remainder": 4
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "13 ÷ 8",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 1,
+            "remainder": 5
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "28 ÷ 3",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 9,
+            "remainder": 1
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.03",
+        "prompt": "73 ÷ 3",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 24,
+            "remainder": 1
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      }
+    ],
+    "division.04": [
+      {
+        "stage_id": "division.04",
+        "prompt": "196 ÷ 98",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "455 ÷ 65",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "90 ÷ 18",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "198 ÷ 66",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "231 ÷ 77",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "90 ÷ 45",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "354 ÷ 59",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "630 ÷ 70",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "294 ÷ 98",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "153 ÷ 17",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "540 ÷ 60",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "765 ÷ 85",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "270 ÷ 30",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "44 ÷ 22",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "110 ÷ 22",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "174 ÷ 58",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "340 ÷ 85",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "344 ÷ 43",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "284 ÷ 71",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "division.04",
+        "prompt": "392 ÷ 98",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      }
+    ],
+    "division.05": [
+      {
+        "stage_id": "division.05",
+        "prompt": "702 ÷ 36",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 19,
+            "remainder": 18
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "854 ÷ 54",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 15,
+            "remainder": 44
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "146 ÷ 18",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 8,
+            "remainder": 2
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "595 ÷ 34",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 17,
+            "remainder": 17
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "105 ÷ 13",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 8,
+            "remainder": 1
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "950 ÷ 30",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 31,
+            "remainder": 20
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "999 ÷ 53",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 18,
+            "remainder": 45
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "172 ÷ 26",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 6,
+            "remainder": 16
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "306 ÷ 82",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 3,
+            "remainder": 60
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "655 ÷ 14",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 46,
+            "remainder": 11
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "748 ÷ 27",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 27,
+            "remainder": 19
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "450 ÷ 41",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 10,
+            "remainder": 40
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "443 ÷ 85",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 5,
+            "remainder": 18
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "852 ÷ 18",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 47,
+            "remainder": 6
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "852 ÷ 49",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 17,
+            "remainder": 19
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "905 ÷ 95",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 9,
+            "remainder": 50
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "953 ÷ 63",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 15,
+            "remainder": 8
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "976 ÷ 32",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 30,
+            "remainder": 16
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "354 ÷ 17",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 20,
+            "remainder": 14
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      },
+      {
+        "stage_id": "division.05",
+        "prompt": "754 ÷ 85",
+        "answer": {
+          "kind": "quotient_remainder",
+          "value": {
+            "quotient": 8,
+            "remainder": 74
+          }
+        },
+        "error_tags": [
+          "remainder"
+        ]
+      }
+    ],
+    "multiplication.01": [
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "5 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "times_table_5"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "10 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 70
+        },
+        "error_tags": [
+          "times_table_10"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "7 × 10",
+        "answer": {
+          "kind": "integer",
+          "value": 70
+        },
+        "error_tags": [
+          "times_table_10"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "10 × 6",
+        "answer": {
+          "kind": "integer",
+          "value": 60
+        },
+        "error_tags": [
+          "times_table_10"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "2 × 4",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "times_table_2"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "1 × 10",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "times_table_10"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "2 × 6",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "times_table_2"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "10 × 10",
+        "answer": {
+          "kind": "integer",
+          "value": 100
+        },
+        "error_tags": [
+          "times_table_10"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "5 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "times_table_5"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "6 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "times_table_5"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "2 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "times_table_2"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "7 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "times_table_2"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "9 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "times_table_2"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "9 × 10",
+        "answer": {
+          "kind": "integer",
+          "value": 90
+        },
+        "error_tags": [
+          "times_table_10"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "2 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "times_table_2"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "3 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "times_table_2"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "10 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "times_table_2",
+          "times_table_10"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "5 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "times_table_2",
+          "times_table_5"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "4 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "times_table_5"
+        ]
+      },
+      {
+        "stage_id": "multiplication.01",
+        "prompt": "9 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 45
+        },
+        "error_tags": [
+          "times_table_5"
+        ]
+      }
+    ],
+    "multiplication.02": [
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "10 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "times_table_3"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "4 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "6 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "times_table_3"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "4 × 1",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "4 × 6",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "3 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "times_table_3"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "3 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "times_table_3"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "7 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": [
+          "times_table_3"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "3 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "times_table_3"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "4 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "3 × 1",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "times_table_3"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "2 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "times_table_3"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "4 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "times_table_3",
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "4 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "3 × 10",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "times_table_3"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "4 × 8",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "7 × 4",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "1 × 4",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "6 × 4",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "multiplication.02",
+        "prompt": "3 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "times_table_3"
+        ]
+      }
+    ],
+    "multiplication.03": [
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "7 × 6",
+        "answer": {
+          "kind": "integer",
+          "value": 42
+        },
+        "error_tags": [
+          "times_table_6",
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "7 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 49
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "10 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 70
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "7 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "9 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 63
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "6 × 4",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "3 × 6",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "6 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 54
+        },
+        "error_tags": [
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "6 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 42
+        },
+        "error_tags": [
+          "times_table_6",
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "7 × 10",
+        "answer": {
+          "kind": "integer",
+          "value": 70
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "7 × 8",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "1 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "6 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "9 × 6",
+        "answer": {
+          "kind": "integer",
+          "value": 54
+        },
+        "error_tags": [
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "6 × 6",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "6 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "8 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "6 × 8",
+        "answer": {
+          "kind": "integer",
+          "value": 48
+        },
+        "error_tags": [
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "5 × 6",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.03",
+        "prompt": "7 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      }
+    ],
+    "multiplication.04": [
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "9 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "1 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "5 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 45
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "8 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "9 × 8",
+        "answer": {
+          "kind": "integer",
+          "value": 72
+        },
+        "error_tags": [
+          "times_table_8",
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "8 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "9 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 81
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "9 × 10",
+        "answer": {
+          "kind": "integer",
+          "value": 90
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "5 × 8",
+        "answer": {
+          "kind": "integer",
+          "value": 40
+        },
+        "error_tags": [
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "10 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 90
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "8 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 72
+        },
+        "error_tags": [
+          "times_table_8",
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "7 × 8",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "3 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "9 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 45
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "7 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 63
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "1 × 8",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "9 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 63
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "2 × 8",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "4 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.04",
+        "prompt": "8 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "times_table_8"
+        ]
+      }
+    ],
+    "multiplication.05": [
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "6 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 54
+        },
+        "error_tags": [
+          "times_table_6",
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "8 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 72
+        },
+        "error_tags": [
+          "times_table_8",
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "4 × 4",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "times_table_4"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "4 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "times_table_4",
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "9 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 45
+        },
+        "error_tags": [
+          "times_table_5",
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "6 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "times_table_2",
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "6 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "times_table_3",
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "2 × 6",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "times_table_2",
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "9 × 8",
+        "answer": {
+          "kind": "integer",
+          "value": 72
+        },
+        "error_tags": [
+          "times_table_8",
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "3 × 6",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "times_table_3",
+          "times_table_6"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "7 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 49
+        },
+        "error_tags": [
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "7 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "times_table_2",
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "7 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": [
+          "times_table_3",
+          "times_table_7"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "3 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "times_table_2",
+          "times_table_3"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "8 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "times_table_3",
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "9 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "times_table_2",
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "8 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "times_table_7",
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "7 × 8",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "times_table_7",
+          "times_table_8"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "3 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "times_table_3",
+          "times_table_9"
+        ]
+      },
+      {
+        "stage_id": "multiplication.05",
+        "prompt": "9 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 81
+        },
+        "error_tags": [
+          "times_table_9"
+        ]
+      }
+    ],
+    "multiplication.06": [
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "91 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 182
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "34 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 238
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "92 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 828
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "83 × 7",
+        "answer": {
+          "kind": "integer",
+          "value": 581
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "7 × 77",
+        "answer": {
+          "kind": "integer",
+          "value": 539
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "2 × 85",
+        "answer": {
+          "kind": "integer",
+          "value": 170
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "24 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 72
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "7 × 64",
+        "answer": {
+          "kind": "integer",
+          "value": 448
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "89 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 267
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "7 × 92",
+        "answer": {
+          "kind": "integer",
+          "value": 644
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "35 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 105
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "3 × 48",
+        "answer": {
+          "kind": "integer",
+          "value": 144
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "69 × 6",
+        "answer": {
+          "kind": "integer",
+          "value": 414
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "9 × 38",
+        "answer": {
+          "kind": "integer",
+          "value": 342
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "8 × 14",
+        "answer": {
+          "kind": "integer",
+          "value": 112
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "3 × 56",
+        "answer": {
+          "kind": "integer",
+          "value": 168
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "27 × 9",
+        "answer": {
+          "kind": "integer",
+          "value": 243
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "7 × 11",
+        "answer": {
+          "kind": "integer",
+          "value": 77
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "23 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 46
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.06",
+        "prompt": "7 × 20",
+        "answer": {
+          "kind": "integer",
+          "value": 140
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      }
+    ],
+    "multiplication.07": [
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "73 × 27",
+        "answer": {
+          "kind": "integer",
+          "value": 1971
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "94 × 41",
+        "answer": {
+          "kind": "integer",
+          "value": 3854
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "29 × 93",
+        "answer": {
+          "kind": "integer",
+          "value": 2697
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "17 × 65",
+        "answer": {
+          "kind": "integer",
+          "value": 1105
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "71 × 93",
+        "answer": {
+          "kind": "integer",
+          "value": 6603
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "84 × 80",
+        "answer": {
+          "kind": "integer",
+          "value": 6720
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "14 × 48",
+        "answer": {
+          "kind": "integer",
+          "value": 672
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "89 × 34",
+        "answer": {
+          "kind": "integer",
+          "value": 3026
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "41 × 94",
+        "answer": {
+          "kind": "integer",
+          "value": 3854
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "84 × 65",
+        "answer": {
+          "kind": "integer",
+          "value": 5460
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "97 × 27",
+        "answer": {
+          "kind": "integer",
+          "value": 2619
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "84 × 34",
+        "answer": {
+          "kind": "integer",
+          "value": 2856
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "78 × 73",
+        "answer": {
+          "kind": "integer",
+          "value": 5694
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "39 × 41",
+        "answer": {
+          "kind": "integer",
+          "value": 1599
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "39 × 44",
+        "answer": {
+          "kind": "integer",
+          "value": 1716
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "53 × 18",
+        "answer": {
+          "kind": "integer",
+          "value": 954
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "19 × 57",
+        "answer": {
+          "kind": "integer",
+          "value": 1083
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "59 × 54",
+        "answer": {
+          "kind": "integer",
+          "value": 3186
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "45 × 86",
+        "answer": {
+          "kind": "integer",
+          "value": 3870
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      },
+      {
+        "stage_id": "multiplication.07",
+        "prompt": "57 × 30",
+        "answer": {
+          "kind": "integer",
+          "value": 1710
+        },
+        "error_tags": [
+          "place_value"
+        ]
+      }
+    ],
+    "subtraction.01": [
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "5 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "4 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "4 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "4 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "5 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "3 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "5 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "5 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "3 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "2 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "4 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "5 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "2 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "5 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "3 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "5 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "3 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "4 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "5 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.01",
+        "prompt": "4 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      }
+    ],
+    "subtraction.02": [
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "7 − 5",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "8 − 6",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "5 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "10 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "7 − 6",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "6 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "5 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "9 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "7 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "5 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "9 − 5",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "10 − 7",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "6 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "3 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "9 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "10 − 8",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "9 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "6 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "10 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.02",
+        "prompt": "4 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      }
+    ],
+    "subtraction.03": [
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "16 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "15 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "19 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "17 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "14 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "19 − 6",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "18 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "12 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "15 − 5",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "18 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "14 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "18 − 8",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "18 − 7",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "16 − 6",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "18 − 5",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "16 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "19 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "18 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "19 − 8",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.03",
+        "prompt": "19 − 9",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": []
+      }
+    ],
+    "subtraction.04": [
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "13 − 9",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "12 − 8",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "14 − 8",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "13 − 5",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "12 − 9",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "17 − 9",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "11 − 5",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "14 − 5",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "11 − 7",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "14 − 7",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "11 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "11 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "11 − 8",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "16 − 7",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "12 − 5",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "18 − 9",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "16 − 9",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "13 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "12 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.04",
+        "prompt": "12 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      }
+    ],
+    "subtraction.05": [
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "88 − 6",
+        "answer": {
+          "kind": "integer",
+          "value": 82
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "35 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "78 − 6",
+        "answer": {
+          "kind": "integer",
+          "value": 72
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "32 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "12 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "89 − 9",
+        "answer": {
+          "kind": "integer",
+          "value": 80
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "78 − 7",
+        "answer": {
+          "kind": "integer",
+          "value": 71
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "44 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 40
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "37 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "57 − 7",
+        "answer": {
+          "kind": "integer",
+          "value": 50
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "29 − 7",
+        "answer": {
+          "kind": "integer",
+          "value": 22
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "29 − 9",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "18 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "43 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 40
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "56 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 55
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "26 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 23
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "82 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 81
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "75 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 74
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "95 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 92
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.05",
+        "prompt": "38 − 3",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": []
+      }
+    ],
+    "subtraction.06": [
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "32 − 6",
+        "answer": {
+          "kind": "integer",
+          "value": 26
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "70 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 68
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "62 − 5",
+        "answer": {
+          "kind": "integer",
+          "value": 57
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "70 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 66
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "43 − 8",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "52 − 8",
+        "answer": {
+          "kind": "integer",
+          "value": 44
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "14 − 6",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "26 − 7",
+        "answer": {
+          "kind": "integer",
+          "value": 19
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "12 − 5",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "40 − 5",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "60 − 6",
+        "answer": {
+          "kind": "integer",
+          "value": 54
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "22 − 6",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "91 − 2",
+        "answer": {
+          "kind": "integer",
+          "value": 89
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "82 − 9",
+        "answer": {
+          "kind": "integer",
+          "value": 73
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "10 − 1",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "25 − 8",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "10 − 9",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "12 − 7",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "63 − 8",
+        "answer": {
+          "kind": "integer",
+          "value": 55
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.06",
+        "prompt": "90 − 4",
+        "answer": {
+          "kind": "integer",
+          "value": 86
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      }
+    ],
+    "subtraction.07": [
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "46 − 21",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "67 − 56",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "33 − 11",
+        "answer": {
+          "kind": "integer",
+          "value": 22
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "18 − 13",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "18 − 14",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "25 − 12",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "63 − 22",
+        "answer": {
+          "kind": "integer",
+          "value": 41
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "37 − 34",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "62 − 41",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "72 − 70",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "91 − 61",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "75 − 62",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "43 − 40",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "98 − 93",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "90 − 10",
+        "answer": {
+          "kind": "integer",
+          "value": 80
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "52 − 22",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "77 − 73",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "84 − 34",
+        "answer": {
+          "kind": "integer",
+          "value": 50
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "62 − 20",
+        "answer": {
+          "kind": "integer",
+          "value": 42
+        },
+        "error_tags": []
+      },
+      {
+        "stage_id": "subtraction.07",
+        "prompt": "98 − 37",
+        "answer": {
+          "kind": "integer",
+          "value": 61
+        },
+        "error_tags": []
+      }
+    ],
+    "subtraction.08": [
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "66 − 57",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "91 − 45",
+        "answer": {
+          "kind": "integer",
+          "value": 46
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "50 − 42",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "62 − 18",
+        "answer": {
+          "kind": "integer",
+          "value": 44
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "93 − 57",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "93 − 27",
+        "answer": {
+          "kind": "integer",
+          "value": 66
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "91 − 55",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "60 − 43",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "52 − 19",
+        "answer": {
+          "kind": "integer",
+          "value": 33
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "70 − 46",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "76 − 57",
+        "answer": {
+          "kind": "integer",
+          "value": 19
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "80 − 18",
+        "answer": {
+          "kind": "integer",
+          "value": 62
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "90 − 33",
+        "answer": {
+          "kind": "integer",
+          "value": 57
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "94 − 69",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "80 − 53",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "80 − 12",
+        "answer": {
+          "kind": "integer",
+          "value": 68
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "95 − 57",
+        "answer": {
+          "kind": "integer",
+          "value": 38
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "90 − 69",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "75 − 19",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.08",
+        "prompt": "84 − 16",
+        "answer": {
+          "kind": "integer",
+          "value": 68
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      }
+    ],
+    "subtraction.09": [
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "647 − 266",
+        "answer": {
+          "kind": "integer",
+          "value": 381
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "362 − 214",
+        "answer": {
+          "kind": "integer",
+          "value": 148
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "583 − 194",
+        "answer": {
+          "kind": "integer",
+          "value": 389
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "713 − 176",
+        "answer": {
+          "kind": "integer",
+          "value": 537
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "855 − 284",
+        "answer": {
+          "kind": "integer",
+          "value": 571
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "881 − 638",
+        "answer": {
+          "kind": "integer",
+          "value": 243
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "830 − 126",
+        "answer": {
+          "kind": "integer",
+          "value": 704
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "869 − 282",
+        "answer": {
+          "kind": "integer",
+          "value": 587
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "606 − 315",
+        "answer": {
+          "kind": "integer",
+          "value": 291
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "923 − 240",
+        "answer": {
+          "kind": "integer",
+          "value": 683
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "322 − 266",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "522 − 158",
+        "answer": {
+          "kind": "integer",
+          "value": 364
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "550 − 399",
+        "answer": {
+          "kind": "integer",
+          "value": 151
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "750 − 457",
+        "answer": {
+          "kind": "integer",
+          "value": 293
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "815 − 142",
+        "answer": {
+          "kind": "integer",
+          "value": 673
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "435 − 239",
+        "answer": {
+          "kind": "integer",
+          "value": 196
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "941 − 932",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "538 − 156",
+        "answer": {
+          "kind": "integer",
+          "value": 382
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "628 − 358",
+        "answer": {
+          "kind": "integer",
+          "value": 270
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      },
+      {
+        "stage_id": "subtraction.09",
+        "prompt": "865 − 683",
+        "answer": {
+          "kind": "integer",
+          "value": 182
+        },
+        "error_tags": [
+          "borrow"
+        ]
+      }
+    ]
+  }
+}

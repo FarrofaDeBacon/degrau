@@ -10,3 +10,4 @@ Cargo.lock
 docs/
 AGENTS.md
 scripts/verify.js
+crates/core/tests/golden/
