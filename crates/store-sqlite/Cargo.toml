@@ -1,0 +1,20 @@
+[package]
+name = "degrau-store-sqlite"
+version = "0.1.0"
+edition = "2021"
+authors = ["Degrau Team"]
+description = "SQLite store adapter and versioned migrations for Degrau"
+
+[dependencies]
+async-trait = "0.1"
+chrono = { version = "0.4", features = ["serde"] }
+degrau-core = { path = "../core" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros", "chrono", "uuid"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tracing = "0.1"
+uuid = { version = "1.10", features = ["v7", "serde"] }
+
+[dev-dependencies]
+degrau-core = { path = "../core", features = ["test-utils"] }
