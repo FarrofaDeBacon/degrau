@@ -94,3 +94,45 @@ Ao fechar um bloco ou corrigir uma folha:
 ## 9. Etiquetas de Erro (`error_tag`)
 
 Geradas pelo core ao corrigir: `carry` (vai um), `borrow` (empresta), `times_table_<n>` (tabuada do n), `remainder`, `place_value`, `other`.
+
+## 10. Especificação dos Geradores
+
+Detalhamento determinístico das 30 etapas implementadas em `crates/core/src/engine` (`ENGINE_VERSION = 1`). Todos os operandos são inteiros positivos (nenhum operando `0`), o resultado é sempre `≥ 1` e `"dígitos"` significa número de algarismos. Enunciados seguem exatamente `"a + b"`, `"a − b"` (U+2212), `"a × b"` e `"a ÷ b"`, sem `"="` e sem espaços extras.
+
+| Etapa | Trilha | Regra dos operandos e restrições | Formato da resposta | Etiquetas (`error_tag`) |
+| --- | --- | --- | --- | --- |
+| `addition.01` | Soma | `a, b ≥ 1`, `a + b ≤ 5` | Inteiro | — |
+| `addition.02` | Soma | `a, b ≥ 1`, `a + b ≤ 10` | Inteiro | — |
+| `addition.03` | Soma | `a ∈ 10..19`, `b ∈ 1..9`, sem passar da dezena (`unidade(a) + b ≤ 9`) | Inteiro | — |
+| `addition.04` | Soma | `a, b ∈ 2..9`, `a + b ∈ 11..18` (passa de 10) | Inteiro | `carry` |
+| `addition.05` | Soma | `a ∈ 10..89`, `b ∈ 1..9`, sem "vai um" | Inteiro | — |
+| `addition.06` | Soma | `a ∈ 10..89`, `b ∈ 1..9`, com "vai um" nas unidades, `a + b ≤ 99` | Inteiro | `carry` |
+| `addition.07` | Soma | `a, b ∈ 10..89`, sem "vai um" em nenhuma casa | Inteiro | — |
+| `addition.08` | Soma | `a, b ∈ 10..89`, "vai um" nas unidades, `a + b ≤ 99` | Inteiro | `carry` |
+| `addition.09` | Soma | `a, b ∈ 100..899`, `a + b ≤ 999`, ao menos um "vai um" | Inteiro | `carry` |
+| `subtraction.01` | Subtração | `a > b`, `a ≤ 5`, `b ≥ 1` | Inteiro | — |
+| `subtraction.02` | Subtração | `a > b`, `a ≤ 10`, `b ≥ 1` | Inteiro | — |
+| `subtraction.03` | Subtração | `a ∈ 11..19`, `b ∈ 1..9`, sem "empresta" (`unidade(a) ≥ b`) | Inteiro | — |
+| `subtraction.04` | Subtração | `a ∈ 11..19`, `b ∈ 2..9`, com "empresta" (`unidade(a) < b`) | Inteiro | `borrow` |
+| `subtraction.05` | Subtração | `a ∈ 10..99`, `b ∈ 1..9`, sem "empresta" | Inteiro | — |
+| `subtraction.06` | Subtração | `a ∈ 10..99`, `b ∈ 1..9`, com "empresta" | Inteiro | `borrow` |
+| `subtraction.07` | Subtração | `a, b ∈ 10..99`, `a > b`, sem "empresta" em nenhuma casa | Inteiro | — |
+| `subtraction.08` | Subtração | `a, b ∈ 10..99`, `a > b`, "empresta" nas unidades | Inteiro | `borrow` |
+| `subtraction.09` | Subtração | `a, b ∈ 100..999`, `a > b`, ao menos um "empresta" | Inteiro | `borrow` |
+| `multiplication.01` | Multiplicação | Tabuada `∈ {2, 5, 10}`, outro fator `1..10`; ordem varia por seed | Inteiro | `times_table_<n>` |
+| `multiplication.02` | Multiplicação | Tabuada `∈ {3, 4}`, outro fator `1..10`; ordem varia por seed | Inteiro | `times_table_<n>` |
+| `multiplication.03` | Multiplicação | Tabuada `∈ {6, 7}`, outro fator `1..10`; ordem varia por seed | Inteiro | `times_table_<n>` |
+| `multiplication.04` | Multiplicação | Tabuada `∈ {8, 9}`, outro fator `1..10`; ordem varia por seed | Inteiro | `times_table_<n>` |
+| `multiplication.05` | Multiplicação | Ambos fatores `∈ 2..9`; ordem varia por seed | Inteiro | `times_table_<n>` (cada fator) |
+| `multiplication.06` | Multiplicação | `a ∈ 10..99`, `b ∈ 2..9`; ordem varia por seed | Inteiro | `place_value` |
+| `multiplication.07` | Multiplicação | `a, b ∈ 11..99` | Inteiro | `place_value` |
+| `division.01` | Divisão | Exata pela tabuada: `(a × b) ÷ a`, `a ∈ 2..9`, `b ∈ 1..10` | Inteiro | `times_table_<a>` |
+| `division.02` | Divisão | Exata, divisor `2..9`, quociente `10..99`, dividendo `≤ 999` | Inteiro | — |
+| `division.03` | Divisão | Com resto (`resto ≠ 0`), divisor `2..9`, dividendo `10..99` | `q r resto` | `remainder` |
+| `division.04` | Divisão | Exata, divisor `11..99`, quociente `2..9` | Inteiro | — |
+| `division.05` | Divisão | Com resto (`resto ≠ 0`), divisor `11..99`, dividendo `100..999`, quociente `≥ 2` | `q r resto` | `remainder` |
+
+### Política de Versionamento do Motor
+- O motor usa PRNG determinístico próprio (**SplitMix64**) sem dependências externas.
+- Quando o espaço único da etapa for menor que `n` (ex.: `addition.01` ou `subtraction.01` com `n = 20`), todas as questões únicas são enumeradas, embaralhadas por seed e repetidas em novas rodadas, garantindo ausência de questões iguais em posições consecutivas.
+- Qualquer mudança na saída de um gerador exige incrementar `ENGINE_VERSION` e registrar ADR em `docs/decisions/`.
