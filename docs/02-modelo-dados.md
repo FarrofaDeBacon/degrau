@@ -1,0 +1,41 @@
+# 02 - Modelo de Dados: Degrau
+
+Todas as tabelas seguem a Regra 3 do `AGENTS.md`: `id` (UUID v7 texto), `created_at`, `updated_at`, `deleted_at`. Sem `tenant_id` (ADR-0002). Durações em segundos inteiros. Colunas e tabelas em inglês.
+
+## Tabelas
+
+### `student`
+`name` (obrigatório), `birth_year` (opcional), `active` (bool). Único parcial por `name` onde `deleted_at IS NULL`.
+
+### `student_progress`
+Um registro por aluno e trilha.
+`student_id`, `track` (`addition|subtraction|multiplication|division`), `current_stage_id`, `consecutive_approvals` (int), `time_goal_tightened` (bool), `placed_by_placement` (bool).
+Único parcial `(student_id, track)`.
+
+### `session`
+Sessão diária. `student_id`, `started_at`, `ended_at`, `origin` (`screen|paper|mixed`).
+
+### `block_result`
+Resultado de um bloco (tela) ou folha corrigida (papel).
+`student_id`, `track`, `stage_id`, `origin` (`screen|paper`), `session_id` (nullable), `worksheet_id` (nullable), `question_count`, `correct_count`, `total_seconds`, `avg_seconds_per_question`, `outcome` (`advance|repeat|regress`), `engine_version`.
+
+### `attempt`
+Uma resposta a uma questão.
+`block_result_id`, `student_id`, `stage_id`, `origin`, `position` (1..n), `prompt`, `expected_answer`, `given_answer` (nullable em papel marcado ✓/✗), `is_correct`, `seconds` (nullable em papel), `error_tag` (nullable; ex.: `carry`, `borrow`, `times_table_7`).
+
+### `worksheet`
+Folha do Modo Papel.
+`short_code` (ex.: `F-0042`, único parcial), `student_id`, `track`, `stage_id`, `kind` (`practice|placement`), `question_count`, `seed`, `engine_version`, `items_json` (snapshot das questões e respostas), `status` (`pending|graded`), `printed_count`, `graded_at` (nullable), `total_seconds` (nullable).
+
+### `setting`
+Chave-valor local (PIN dos pais com hash Argon2id, preferências). Exceção documentada à Regra 3: sem `deleted_at`; `UNIQUE (setting_key)`; alterações sensíveis registradas em `audit_log`.
+
+### `audit_log`
+`action`, `entity`, `entity_id`, `created_at`. Nunca persiste PIN, hash ou dado de resposta da criança além do necessário.
+
+## Migrações
+- `0001_init.sql` (student, setting, audit_log)
+- `0002_progress_and_blocks.sql` (student_progress, session, block_result, attempt)
+- `0003_worksheets.sql` (worksheet)
+
+Seguem as Regras 13 a 16 do `AGENTS.md`.

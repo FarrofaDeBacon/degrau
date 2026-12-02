@@ -1,0 +1,58 @@
+# 05 - Roadmap de Evolução: Degrau
+
+Fases oficiais definidas pela Direção do Projeto. Cada fase = uma branch = um PR = um relatório (`docs/relatorios/fase-<N>.md`) = uma tag.
+
+---
+
+### Fase 0 — Fundação (Escopo Atual)
+- Scaffold: Tauri 2 + SvelteKit static + TypeScript strict + Tailwind 4 + Cargo workspace (`crates/core`, `crates/store-sqlite`, `src-tauri`).
+- Governança: `AGENTS.md`, `docs/` (00 a 05), ADRs 0001 a 0003, relatórios (README + TEMPLATE).
+- Design system base: tokens OKLCH, tema claro/escuro, componentes base.
+- App shell simples e i18n pt-BR.
+- Logs em arquivo com rotação diária, instância única, diálogo nativo de erro no boot.
+- SQLite com migração `0001_init.sql` e suíte de contrato inicial.
+- Qualidade: `pnpm verify` (`scripts/verify.js`), hook pre-push, scripts `check-no-hardcoded-colors.js`, `check-no-mocks-in-build.js`, `check-migrations.js`, CI em Ubuntu e Windows.
+- Aceite: `pnpm tauri dev` abre a janela; `pnpm verify` 100% verde; `pnpm tauri build` gera instalador Windows; CI verde.
+
+### Fase 1 — Motor de Exercícios
+- PRNG determinístico próprio; `generate_block(stage_id, seed, n)` em `crates/core/src/engine`.
+- Geradores de todas as etapas das trilhas A a D (`docs/03-regras-negocio.md`).
+- Testes por etapa: resposta correta, faixa de números, restrições ("vai um", "empresta", sem negativos), sem repetição, determinismo.
+- Aceite: todas as etapas cobertas por testes; nenhuma dependência nova.
+
+### Fase 2 — Níveis e Progressão
+- `levels/` (etapas, metas de tempo, pisos), `progress/` (aprovação, retrocesso, repetição, aperto de meta), nivelamento (adaptativo e fixo).
+- Aceite: funções puras com testes de cenário (aprovação, repetição, retrocesso, aperto de meta, nivelamento).
+
+### Fase 3 — Banco Local e Modo Tela
+- Migrações `0002`, stores SQLite, suíte de contrato; comandos `start_block` e `submit_block` (transação única).
+- Tela de bloco (1 questão por tela, teclado físico e na tela, Enter confirma) e tela de resultado.
+- Aceite: bloco completo grava `block_result` e `attempt` e atualiza o progresso; dados persistem após reabrir; e2e do fluxo.
+
+### Fase 4 — Alunos e Sessão Diária
+- Cadastro de aluno, nivelamento na tela, home "Sessão de hoje" (2 a 3 blocos, ~15 min), streak, mensagens positivas.
+- Aceite: aluno novo -> nivelamento -> sessão diária -> progresso persistido; e2e.
+
+### Fase 5 — Modo Papel (Impressão e Correção)
+- Migração `0003_worksheets.sql`; geração de 1 a 5 folhas; gabarito separado; folha de nivelamento fixa.
+- Impressão A4 P&B via `window.print` (ADR-0003); reimpressão idêntica pelo ID.
+- Tela de correção (modo rápido e modo marcação) com tempo total; mesma regra de aprovação.
+- Aceite: gerar -> imprimir -> corrigir -> progresso atualizado; folha do aluno nunca mostra respostas; legível em P&B; e2e.
+
+### Fase 6 — Instalador, Backup e Offline
+- Instalador Windows testado em máquina limpa; ícone e atalho.
+- Backup e restauração do banco por arquivo (ADR próprio definindo mecanismo e capabilities mínimas).
+- Verificação automatizada de ausência de requisições de rede.
+- Aceite: instala, roda sem internet, backup restaura em outra instalação.
+
+### Fase 7 — Painel dos Pais
+- Acesso por PIN (Argon2id + bloqueio progressivo); progresso por trilha, tempo por dia, streak, erros mais comuns, histórico por origem; relatório imprimível.
+- Aceite: dados vêm dos attempts; nada sai do computador; e2e.
+
+### Fase 8 — Teste Real e Ajustes
+- Uso diário por 2 semanas com o aluno real; ajuste de metas de tempo, dificuldade e layout da folha; correção de bugs.
+
+---
+
+### Fora do MVP
+Frações e decimais, sincronização entre aparelhos, versão celular, novos temas de matemática.

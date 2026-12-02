@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+# Degrau Git Pre-Push Hook
+# Garante que todos os checks de qualidade passem antes do push.
+set -e
+
+echo "Executando portão de qualidade antes do push..."
+node scripts/verify.js
