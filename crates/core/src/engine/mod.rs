@@ -1,0 +1,54 @@
+//! Motor determinístico de geração e correção de exercícios do Degrau.
+//!
+//! Qualquer alteração que modifique a saída de um gerador exige incrementar
+//! `ENGINE_VERSION` e registrar um ADR em `docs/decisions/`.
+
+pub mod generators;
+pub mod prng;
+pub mod question;
+pub mod stage;
+
+use crate::error::Result;
+pub use prng::SplitMix64;
+pub use question::{check_answer, Answer, Question};
+pub use stage::{StageId, Track};
+
+/// Versão atual do motor de geração de exercícios.
+/// Incrementar sempre que houver alteração na saída de qualquer gerador (exige ADR).
+pub const ENGINE_VERSION: u32 = 1;
+
+fn derive_stage_seed(stage: &StageId, seed: u64) -> u64 {
+    let track_bits = match stage.track {
+        Track::Addition => 1_u64,
+        Track::Subtraction => 2_u64,
+        Track::Multiplication => 3_u64,
+        Track::Division => 4_u64,
+    };
+    let stage_key = (track_bits << 8) | u64::from(stage.number);
+    seed ^ stage_key.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+}
+
+/// Gera um bloco determinístico de `n` questões para `(stage, seed)`.
+///
+/// - `n == 0` retorna vetor vazio (após validar a etapa).
+/// - Etapa inexistente retorna `Err(CoreError::Validation(...))`.
+/// - Mesmo `(stage, seed, n)` sempre produz saída idêntica.
+pub fn generate_block(stage: &StageId, seed: u64, n: usize) -> Result<Vec<Question>> {
+    stage.validate()?;
+    if n == 0 {
+        return Ok(Vec::new());
+    }
+
+    let mut prng = SplitMix64::new(derive_stage_seed(stage, seed));
+    let raw_questions = match stage.track {
+        Track::Addition => generators::addition::generate(stage.number, &mut prng, n)?,
+        Track::Subtraction => generators::subtraction::generate(stage.number, &mut prng, n)?,
+        Track::Multiplication => generators::multiplication::generate(stage.number, &mut prng, n)?,
+        Track::Division => generators::division::generate(stage.number, &mut prng, n)?,
+    };
+
+    Ok(raw_questions
+        .into_iter()
+        .map(|raw| raw.into_question(stage))
+        .collect())
+}
