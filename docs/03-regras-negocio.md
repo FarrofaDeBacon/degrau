@@ -136,3 +136,63 @@ Detalhamento determinístico das 30 etapas implementadas em `crates/core/src/eng
 - O motor usa PRNG determinístico próprio (**SplitMix64**) sem dependências externas.
 - Quando o espaço único da etapa for menor que `n` (ex.: `addition.01` ou `subtraction.01` com `n = 20`), todas as questões únicas são enumeradas, embaralhadas por seed e repetidas em novas rodadas, garantindo ausência de questões iguais em posições consecutivas.
 - Qualquer mudança na saída de um gerador exige incrementar `ENGINE_VERSION` e registrar ADR em `docs/decisions/`.
+
+## 11. Especificação Numérica de Metas, Progressão e Nivelamento
+
+Detalhamento numérico puro implementado em `crates/core/src/levels` e `crates/core/src/progress`. Toda aritmética utiliza exclusivamente inteiros (zero `float`). Nomes legíveis das etapas residem na camada de i18n do frontend (chave `stage.<track>.<nn>`).
+
+### 11.1 Metas de Tempo por Etapa (`levels/`)
+
+- **Meta apertada** (`time_goal_tightened = true`): `(inicial × 8 + 5) / 10` em divisão inteira (`12 → 10`, `20 → 16`, `35 → 28`), nunca abaixo do piso.
+- **Piso da etapa**: `ceil(inicial / 2)` = `(inicial + 1) / 2` em divisão inteira (`12 → 6`, `20 → 10`, `35 → 18`).
+
+| Trilha | Etapas | Meta inicial (s/questão) | Meta apertada (s/questão) | Piso (s/questão) |
+| --- | --- | --- | --- | --- |
+| `addition` | `01` a `04` | 12 | 10 | 6 |
+| `addition` | `05` a `08` | 20 | 16 | 10 |
+| `addition` | `09` | 35 | 28 | 18 |
+| `subtraction` | `01` a `04` | 12 | 10 | 6 |
+| `subtraction` | `05` a `08` | 20 | 16 | 10 |
+| `subtraction` | `09` | 35 | 28 | 18 |
+| `multiplication` | `01` a `05` | 12 | 10 | 6 |
+| `multiplication` | `06` | 20 | 16 | 10 |
+| `multiplication` | `07` | 35 | 28 | 18 |
+| `division` | `01` | 12 | 10 | 6 |
+| `division` | `02` e `03` | 20 | 16 | 10 |
+| `division` | `04` e `05` | 35 | 28 | 18 |
+
+### 11.2 Avaliação de Bloco (`progress::evaluate_block`)
+
+Usada igualmente pelo Modo Tela e pelo Modo Papel. Rejeita `question_count == 0` ou `correct_count > question_count` com `CoreError::Validation`.
+
+- **Meta aplicada**: `goal_seconds(etapa_avaliada, state.time_goal_tightened)` **antes** da transição.
+- **Indicadores inteiros**:
+  - `accuracy_percent = (correct_count × 100) / question_count` (piso inteiro)
+  - `avg_millis_per_question = (total_seconds × 1000) / question_count`
+- **Condições inteiras**:
+  - `acerto_ok_90 = correct_count × 100 ≥ 90 × question_count`
+  - `acerto_ok_80 = correct_count × 100 ≥ 80 × question_count`
+  - `tempo_ok = total_seconds ≤ goal_seconds × question_count`
+- **Resultado (`Outcome`)**:
+  - `acerto_ok_90 && tempo_ok` → `Advance`
+  - `acerto_ok_90 && !tempo_ok` → `Repeat`
+  - `acerto_ok_80 && !acerto_ok_90` → `Repeat`
+  - `!acerto_ok_80` → `Regress` (se for a primeira etapa da trilha → `Repeat`)
+- **Transição de `ProgressState`**:
+  - `Advance`: `current_stage = next_stage`; `consecutive_approvals += 1`; ao atingir `3`, `time_goal_tightened = true` (permanece `true`). Na última etapa da trilha: `current_stage` permanece e `track_completed = true`.
+  - `Repeat`: `current_stage` permanece; `consecutive_approvals = 0` (`time_goal_tightened` inalterado).
+  - `Regress`: `current_stage = previous_stage`; `consecutive_approvals = 0`; `time_goal_tightened = false`.
+
+### 11.3 Nivelamento (`progress::placement`)
+
+- **Regra comum de posicionamento**: `placed_stage = previous_stage(last_mastered)`, ou etapa `01` caso não haja etapa anterior ou `last_mastered == None`. `ProgressState::from_placement` inicializa o estado na `placed_stage` com `placed_by_placement = true`, `consecutive_approvals = 0` e `time_goal_tightened = false`.
+- **Adaptativo (tela — `AdaptivePlacement`)**:
+  - Inicia na etapa `01` da trilha.
+  - 5 acertos seguidos na etapa → etapa dominada (`last_mastered = etapa atual`), zera sequências e contadores da etapa e sobe para a próxima; ao dominar a última etapa → encerra.
+  - Erro zera a sequência de acertos e incrementa erros seguidos; acerto zera erros seguidos.
+  - 2 erros seguidos → encerra.
+  - Máximo de 15 perguntas na mesma etapa sem dominar → encerra.
+- **Fixo (papel — `evaluate_fixed_placement`)**:
+  - Recebe amostras `StageSample { stage, correct }` (4 questões por etapa, `correct ∈ 0..=4`), em ordem contígua a partir da etapa `01` (lista vazia, fora de ordem, trilha divergente ou `correct > 4` retornam `CoreError::Validation`).
+  - A primeira etapa com `correct ≤ 2` (2 ou mais erros em 4) interrompe; `last_mastered` é a etapa imediatamente anterior (ou `None` se falhar na `01`).
+  - Se todas as amostras tiverem `correct ≥ 3`, `last_mastered` é a última amostra avaliada.
