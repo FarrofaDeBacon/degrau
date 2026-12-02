@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissões mínimas estritas para a janela principal do Degrau",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

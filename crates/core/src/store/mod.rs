@@ -1,0 +1,134 @@
+use crate::domain::{AuditLogEntry, CreateAuditLogInput, Setting, Student};
+use crate::error::{CoreError, Result};
+use async_trait::async_trait;
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::Arc;
+use std::time::Duration;
+
+#[async_trait]
+pub trait StudentStore: Send + Sync {
+    async fn list(&self, include_inactive: bool) -> Result<Vec<Student>>;
+    async fn count_active(&self) -> Result<u64>;
+    async fn find_by_id(&self, id: &str) -> Result<Option<Student>>;
+    async fn find_by_name(&self, name: &str) -> Result<Option<Student>>;
+    async fn create(&self, student: &Student) -> Result<Student>;
+    async fn update(&self, student: &Student) -> Result<Student>;
+    async fn soft_delete(&self, id: &str, deleted_at: &str) -> Result<()>;
+}
+
+#[async_trait]
+pub trait SettingStore: Send + Sync {
+    async fn get(&self, key: &str) -> Result<Option<Setting>>;
+    async fn set(&self, setting: &Setting) -> Result<Setting>;
+    async fn delete(&self, key: &str) -> Result<()>;
+    async fn list(&self) -> Result<Vec<Setting>>;
+}
+
+#[async_trait]
+pub trait AuditStore: Send + Sync {
+    async fn record(&self, entry: &CreateAuditLogInput) -> Result<AuditLogEntry>;
+    async fn list_recent(&self, limit: u32) -> Result<Vec<AuditLogEntry>>;
+}
+
+#[async_trait]
+pub trait TxStoreBundle: Send + Sync {
+    fn students(&self) -> &dyn StudentStore;
+    fn settings(&self) -> &dyn SettingStore;
+    fn audit(&self) -> &dyn AuditStore;
+
+    async fn commit(self: Box<Self>) -> Result<()>;
+    async fn rollback(self: Box<Self>) -> Result<()>;
+}
+
+#[async_trait]
+pub trait TransactionManager: Send + Sync {
+    async fn begin_transaction(&self) -> Result<Box<dyn TxStoreBundle>>;
+}
+
+#[derive(Clone)]
+pub struct StoreBundle {
+    pub students: Arc<dyn StudentStore>,
+    pub settings: Arc<dyn SettingStore>,
+    pub audit: Arc<dyn AuditStore>,
+    pub tx_manager: Option<Arc<dyn TransactionManager>>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct TransactionPolicy {
+    pub max_retries: u32,
+    pub base_backoff_ms: u64,
+}
+
+impl Default for TransactionPolicy {
+    fn default() -> Self {
+        Self {
+            max_retries: 3,
+            base_backoff_ms: 25,
+        }
+    }
+}
+
+pub async fn run_in_tx<T, F>(
+    tx_manager: &dyn TransactionManager,
+    policy: &TransactionPolicy,
+    mut op: F,
+) -> Result<T>
+where
+    F: for<'a> FnMut(&'a dyn TxStoreBundle) -> Pin<Box<dyn Future<Output = Result<T>> + Send + 'a>>,
+{
+    let mut attempt: u32 = 0;
+    loop {
+        let tx = match tx_manager.begin_transaction().await {
+            Ok(tx) => tx,
+            Err(CoreError::TransientConflict(msg)) if attempt < policy.max_retries => {
+                attempt += 1;
+                let backoff = policy.base_backoff_ms.saturating_mul(u64::from(attempt));
+                tracing::warn!(
+                    attempt,
+                    backoff_ms = backoff,
+                    reason = %msg,
+                    "Conflito transiente ao iniciar transação; tentando novamente"
+                );
+                tokio::time::sleep(Duration::from_millis(backoff)).await;
+                continue;
+            }
+            Err(err) => return Err(err),
+        };
+
+        let outcome = op(tx.as_ref()).await;
+        match outcome {
+            Ok(value) => match tx.commit().await {
+                Ok(()) => return Ok(value),
+                Err(CoreError::TransientConflict(msg)) if attempt < policy.max_retries => {
+                    attempt += 1;
+                    let backoff = policy.base_backoff_ms.saturating_mul(u64::from(attempt));
+                    tracing::warn!(
+                        attempt,
+                        backoff_ms = backoff,
+                        reason = %msg,
+                        "Conflito transiente ao confirmar transação; tentando novamente"
+                    );
+                    tokio::time::sleep(Duration::from_millis(backoff)).await;
+                }
+                Err(err) => return Err(err),
+            },
+            Err(CoreError::TransientConflict(msg)) if attempt < policy.max_retries => {
+                let _ = tx.rollback().await;
+                attempt += 1;
+                let backoff = policy.base_backoff_ms.saturating_mul(u64::from(attempt));
+                tracing::warn!(
+                    attempt,
+                    backoff_ms = backoff,
+                    reason = %msg,
+                    "Conflito transiente durante transação; executando rollback e nova tentativa"
+                );
+                tokio::time::sleep(Duration::from_millis(backoff)).await;
+            }
+            Err(err) => {
+                let _ = tx.rollback().await;
+                return Err(err);
+            }
+        }
+    }
+}

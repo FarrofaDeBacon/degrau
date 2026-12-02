@@ -1,0 +1,55 @@
+{
+  "app": {
+    "name": "Degrau",
+    "tagline": "Treino de matemática passo a passo, 100% offline",
+    "offlineBadge": "100% offline",
+    "versionLabel": "Versão {version}",
+    "initializing": "Preparando o Degrau...",
+    "desktopOnlyTitle": "Abra o Degrau pelo aplicativo instalado",
+    "desktopOnlyDescription": "O Degrau funciona exclusivamente como programa local neste computador, sem internet e com todos os dados salvos apenas aqui.",
+    "devBanner": "Ambiente de desenvolvimento com dados em memória (não aparece na versão instalada)."
+  },
+  "theme": {
+    "toggleLabel": "Alternar tema claro ou escuro",
+    "light": "Tema claro",
+    "dark": "Tema escuro"
+  },
+  "foundation": {
+    "badge": "Fase 0 — Fundação",
+    "title": "Base pronta para construir os degraus",
+    "subtitle": "Interface calma, banco local pronto e arquitetura preparada para o Modo Tela e o Modo Papel nas próximas fases.",
+    "statusTitle": "Estado do aplicativo",
+    "databaseLabel": "Banco local (SQLite)",
+    "databaseReady": "Pronto",
+    "databasePending": "Verificando...",
+    "studentsLabel": "Perfis ativos",
+    "studentsCount": "{count} cadastrado(s)",
+    "dateLabel": "Data de hoje",
+    "componentsTitle": "Componentes base do sistema visual",
+    "componentsSubtitle": "Verificação interativa dos controles que serão usados durante os treinos.",
+    "numericInputLabel": "Resposta numérica de exemplo",
+    "numericInputPlaceholder": "Digite um número",
+    "numericInputHint": "Use o teclado numérico e pressione Enter para confirmar.",
+    "confirmButton": "Confirmar",
+    "openDialogButton": "Abrir aviso",
+    "showToastButton": "Mostrar mensagem calma",
+    "progressLabel": "Progresso de exemplo",
+    "progressSteps": "{current} de {total}",
+    "dialogTitle": "Tudo certo com a fundação",
+    "dialogDescription": "As janelas de confirmação respeitam navegação por teclado, tecla Escape e contraste acessível.",
+    "dialogClose": "Entendi",
+    "toastConfirmed": "Número {value} recebido com sucesso.",
+    "toastEmpty": "Digite um número antes de confirmar.",
+    "toastSample": "Cada passo conta. Continue no seu ritmo.",
+    "statesTitle": "Estados padrão de interface",
+    "emptyStateTitle": "Nenhum treino iniciado ainda",
+    "emptyStateDescription": "As trilhas de exercícios entram a partir das próximas fases do roadmap.",
+    "errorStateTitle": "Não foi possível carregar agora",
+    "errorStateDescription": "Quando algo precisa de atenção, o aviso é calmo e orienta o próximo passo.",
+    "retryAction": "Tentar novamente"
+  },
+  "ui": {
+    "close": "Fechar",
+    "loading": "Carregando..."
+  }
+}
