@@ -205,3 +205,30 @@ Usada igualmente pelo Modo Tela e pelo Modo Papel. Rejeita `question_count == 0`
 - Questão pulada ou resposta vazia conta como errada. Não há feedback por questão durante o bloco; o feedback é exibido somente na tela de resultado.
 - A resposta enviada para a UI ao iniciar o bloco **nunca** inclui o gabarito nem as etiquetas de erro antes da submissão.
 - Ao fechar o bloco, o core corrige cada questão via `check_answer`, avalia com `evaluate_block` e grava `block_result` + 20 `attempt`s + upsert de `student_progress` em **uma única transação**.
+
+## 13. Alunos, Nivelamento na Tela e Sessão Diária
+
+### 13.1 Alunos
+- Nome tratado com `trim()`, comprimento de `1..=40` caracteres, sem caracteres de controle e único entre alunos ativos sem diferenciar maiúsculas/minúsculas (validado no core).
+- `birth_year` opcional no intervalo `2000..=2100`.
+- `archive_student(id)` executa soft-delete (`deleted_at` preenchido, progresso e histórico preservados; sem restauração pela UI).
+- `current_student_id` é persistido em `setting`. Ao consultar `get_current_student()`, se o aluno referenciado estiver arquivado ou inexistente, a chave é limpa e retorna `None`.
+
+### 13.2 Nivelamento Adaptativo na Tela (`PlacementService`)
+- Reutiliza `AdaptivePlacement` e `engine::generate_block`: ao entrar em cada etapa, gera `generate_block(etapa, seed, 15)` (com seed via `SeedSource`) e consome em sequência.
+- O DTO de pergunta em andamento (`PlacementStep::InProgress`) expõe apenas `placement_id`, `question { prompt, answer_kind }` e `question_number`, nunca revelando etapa, gabarito nem `error_tags`.
+- A correção usa sempre `engine::check_answer` no core; resposta vazia ou pulada conta como errada. Não há feedback de certo/errado por pergunta e o tempo não é medido nem avaliado no nivelamento.
+- Ao finalizar (`PlacementStep::Finished`), em **uma única transação**, faz upsert de `student_progress` via `ProgressState::from_placement` (`placed_by_placement = true`, `consecutive_approvals = 0`, `time_goal_tightened = false`), sobrescrevendo eventual registro anterior daquela trilha (a UI confirma antes quando já houver progresso). Nenhum `block_result` ou `attempt` é criado pelo nivelamento.
+- `abort_placement(placement_id)` descarta o nivelamento em memória sem gravar nada. O core mantém no máximo 8 nivelamentos pendentes em memória (descartando o mais antigo). `placement_id` desconhecido, já finalizado ou aluno inválido retornam `CoreError::Validation` sem gravar nada.
+
+### 13.3 Sessão Diária, Dia Local e Sequência (`DailyService`)
+- Tempo injetado via trait `Clock` no `CoreServices` (relógio fixo em testes).
+- Dia local calculado em aritmética inteira `i64`: `(unix_segundos + tz_offset_minutes × 60).div_euclid(86400)`. `tz_offset_minutes` representa minutos a leste de UTC (ex.: UTC−3 ⇒ `-180`; frontend envia `-new Date().getTimezoneOffset()`) e é validado em `-840..=840` (`CoreError::Validation` fora da faixa).
+- `start_block` recebe `tz_offset_minutes` (armazenado no bloco pendente). Ao fechar o bloco em `submit_block`, dentro da **mesma transação**: obtém ou cria a `session` de `(student_id, dia_local)` (`origin = screen`), vincula `block_result.session_id` e atualiza `session.ended_at`.
+- `daily_block_count` em `setting` aceita `"2"` ou `"3"` (padrão `3`), validado por `set_daily_block_count(count)`.
+- `get_daily_plan(student_id, tz_offset_minutes)` calcula:
+  - `completed_blocks`: quantidade de `block_result` do aluno no dia local (qualquer trilha e origem: tela ou papel).
+  - Trilhas elegíveis: trilhas com registro em `student_progress` e `track_completed = false`.
+  - `next_track`: menor índice de etapa atual; empate ⇒ prática mais antiga (nunca praticada primeiro); empate ⇒ ordem fixa `addition`, `subtraction`, `multiplication`, `division`. Havendo 2 ou mais elegíveis, exclui a trilha do último bloco concluído hoje (nunca a mesma trilha em blocos consecutivos). Sem elegíveis ⇒ `None`.
+  - `session_completed`: `completed_blocks >= planned_blocks`; mesmo concluída, `next_track` continua calculado para permitir "Mais um bloco".
+  - `streak_days`: dias locais consecutivos com ao menos 1 `block_result` terminando hoje; se hoje ainda não houver bloco, conta a sequência terminando ontem; caso contrário, `0`. Sem punição visual em caso de sequência quebrada.

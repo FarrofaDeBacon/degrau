@@ -13,7 +13,7 @@ Um registro por aluno e trilha.
 Único parcial `(student_id, track)`.
 
 ### `session`
-Sessão diária. `student_id`, `started_at`, `ended_at`, `origin` (`screen|paper|mixed`).
+Sessão diária. `student_id`, `started_at`, `ended_at`, `origin` (`screen|paper|mixed`). Um registro por aluno e dia local (calculado com `tz_offset_minutes`); `started_at` registra o momento do primeiro bloco do dia e `ended_at` é atualizado para o momento do último bloco do dia.
 
 ### `block_result`
 Resultado de um bloco (tela) ou folha corrigida (papel).
@@ -28,7 +28,7 @@ Folha do Modo Papel.
 `short_code` (ex.: `F-0042`, único parcial), `student_id`, `track`, `stage_id`, `kind` (`practice|placement`), `question_count`, `seed`, `engine_version`, `items_json` (snapshot das questões e respostas), `status` (`pending|graded`), `printed_count`, `graded_at` (nullable), `total_seconds` (nullable).
 
 ### `setting`
-Chave-valor local (PIN dos pais com hash Argon2id, preferências). Exceção documentada à Regra 3: sem `deleted_at`; `UNIQUE (setting_key)`; alterações sensíveis registradas em `audit_log`.
+Chave-valor local (PIN dos pais com hash Argon2id, preferências). Exceção documentada à Regra 3: sem `deleted_at`; `UNIQUE (setting_key)`; alterações sensíveis registradas em `audit_log`. Chaves de operação local incluem `current_student_id` (UUID do aluno ativo selecionado; limpa se arquivado ou inexistente) e `daily_block_count` (`"2"` ou `"3"`, padrão `"3"`).
 
 ### `audit_log`
 `action`, `entity`, `entity_id`, `created_at`. Nunca persiste PIN, hash ou dado de resposta da criança além do necessário.
