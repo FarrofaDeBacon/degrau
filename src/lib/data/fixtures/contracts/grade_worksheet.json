@@ -1,0 +1,35 @@
+{
+  "command": "grade_worksheet",
+  "has_return_value": true,
+  "sample_output": {
+    "short_code": "F-0001",
+    "progress_applied": true,
+    "evaluation": {
+      "accuracy_percent": 95,
+      "avg_millis_per_question": 5000,
+      "goal_seconds": 12,
+      "outcome": "advance",
+      "next_stage": "addition.02",
+      "track_completed": false,
+      "new_state": {
+        "track": "addition",
+        "current_stage": "addition.02",
+        "consecutive_approvals": 1,
+        "time_goal_tightened": false,
+        "placed_by_placement": false
+      }
+    },
+    "review": [
+      {
+        "position": 4,
+        "prompt": "2 + 3",
+        "expected_display": "5",
+        "given_answer": "4"
+      }
+    ]
+  },
+  "sample_errors": {
+    "Conflict": "Conflito: Esta folha já foi corrigida anteriormente.",
+    "Validation": "Erro de validação: Tempo total da folha deve estar entre 1 e 7200 segundos."
+  }
+}

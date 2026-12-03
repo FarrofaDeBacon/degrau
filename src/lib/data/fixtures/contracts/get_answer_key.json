@@ -1,0 +1,17 @@
+{
+  "command": "get_answer_key",
+  "has_return_value": true,
+  "sample_output": {
+    "worksheet_id": "01950000-0000-7000-8000-000000000501",
+    "short_code": "F-0001",
+    "kind": "practice",
+    "stage_id": "addition.01",
+    "items": [
+      { "position": 1, "stage_id": "addition.01", "expected_display": "3" },
+      { "position": 2, "stage_id": "addition.01", "expected_display": "5" }
+    ]
+  },
+  "sample_errors": {
+    "NotFound": "Registro não encontrado: Folha não encontrada."
+  }
+}

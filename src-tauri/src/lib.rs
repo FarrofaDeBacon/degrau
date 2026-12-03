@@ -190,6 +190,14 @@ pub fn run() {
             commands::placement::abort_placement,
             commands::daily::get_daily_plan,
             commands::daily::set_daily_block_count,
+            commands::worksheets::create_worksheets,
+            commands::worksheets::create_placement_worksheet,
+            commands::worksheets::list_worksheets,
+            commands::worksheets::get_worksheet_for_print,
+            commands::worksheets::get_answer_key,
+            commands::worksheets::mark_worksheet_printed,
+            commands::worksheets::grade_worksheet,
+            commands::worksheets::grade_placement_worksheet,
         ])
         .build(tauri::generate_context!());
 
