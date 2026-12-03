@@ -5,3 +5,4 @@ Um relatório por fase, no padrão de `TEMPLATE.md`. Atualizar esta lista a cada
 - [Fase 0 — Fundação](fase-0.md) (`v0.1.0-fase0`)
 - [Fase 1 — Motor de Exercícios](fase-1.md) (`v0.2.0-fase1`)
 - [Fase 2 — Níveis e Progressão](fase-2.md) (`v0.3.0-fase2`)
+- [Fase 3 — Banco Local e Modo Tela](fase-3.md) (`v0.4.0-fase3`)
