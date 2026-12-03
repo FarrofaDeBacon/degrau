@@ -20,6 +20,26 @@ pub const COMMAND_REGISTRY: &[CommandDef] = &[
         name: "set_setting",
         has_return_value: true,
     },
+    CommandDef {
+        name: "list_students",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "create_student",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_progress",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "start_block",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "submit_block",
+        has_return_value: true,
+    },
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -33,7 +53,9 @@ pub struct ContractFixture {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use degrau_core::{AppStatus, Setting};
+    use degrau_core::{
+        AppStatus, Setting, StartedBlock, Student, StudentProgressOverview, SubmittedBlock,
+    };
     use std::collections::HashSet;
     use std::path::PathBuf;
 
@@ -93,6 +115,43 @@ mod tests {
                     let parsed: Setting = serde_json::from_value(fixture.sample_output)
                         .expect("sample_output de set_setting deve desserializar em Setting");
                     assert!(!parsed.setting_key.is_empty());
+                }
+                "list_students" => {
+                    let parsed: Vec<Student> = serde_json::from_value(fixture.sample_output)
+                        .expect(
+                            "sample_output de list_students deve desserializar em Vec<Student>",
+                        );
+                    assert!(!parsed.is_empty());
+                }
+                "create_student" => {
+                    let parsed: Student = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de create_student deve desserializar em Student");
+                    assert!(!parsed.name.is_empty());
+                }
+                "get_progress" => {
+                    let parsed: StudentProgressOverview =
+                        serde_json::from_value(fixture.sample_output).expect(
+                            "sample_output de get_progress deve desserializar em StudentProgressOverview",
+                        );
+                    assert_eq!(parsed.tracks.len(), 4);
+                }
+                "start_block" => {
+                    let raw_output =
+                        serde_json::to_string(&fixture.sample_output).expect("serialize");
+                    assert!(
+                        !raw_output.contains("\"answer\"") && !raw_output.contains("error_tags"),
+                        "Fixture de start_block não pode expor gabarito nem tags"
+                    );
+                    let parsed: StartedBlock = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de start_block deve desserializar em StartedBlock");
+                    assert_eq!(parsed.question_count, 20);
+                }
+                "submit_block" => {
+                    let parsed: SubmittedBlock = serde_json::from_value(fixture.sample_output)
+                        .expect(
+                            "sample_output de submit_block deve desserializar em SubmittedBlock",
+                        );
+                    assert_eq!(parsed.evaluation.goal_seconds, 12);
                 }
                 other => panic!("Validação de schema ausente para comando {other}"),
             }

@@ -1,0 +1,66 @@
+{
+  "command": "get_progress",
+  "has_return_value": true,
+  "sample_output": {
+    "student_id": "01950000-0000-7000-8000-000000000101",
+    "tracks": [
+      {
+        "track": "addition",
+        "current_stage": "addition.02",
+        "consecutive_approvals": 1,
+        "time_goal_tightened": false,
+        "placed_by_placement": false,
+        "track_completed": false,
+        "last_block": {
+          "id": "01950000-0000-7000-8000-000000000201",
+          "student_id": "01950000-0000-7000-8000-000000000101",
+          "track": "addition",
+          "stage_id": "addition.01",
+          "origin": "screen",
+          "session_id": null,
+          "worksheet_id": null,
+          "seed": "42",
+          "question_count": 20,
+          "correct_count": 19,
+          "total_seconds": 85,
+          "avg_seconds_per_question": 4,
+          "outcome": "advance",
+          "engine_version": 1,
+          "created_at": "2026-12-03T10:10:00Z",
+          "updated_at": "2026-12-03T10:10:00Z",
+          "deleted_at": null
+        }
+      },
+      {
+        "track": "subtraction",
+        "current_stage": "subtraction.01",
+        "consecutive_approvals": 0,
+        "time_goal_tightened": false,
+        "placed_by_placement": false,
+        "track_completed": false,
+        "last_block": null
+      },
+      {
+        "track": "multiplication",
+        "current_stage": "multiplication.01",
+        "consecutive_approvals": 0,
+        "time_goal_tightened": false,
+        "placed_by_placement": false,
+        "track_completed": false,
+        "last_block": null
+      },
+      {
+        "track": "division",
+        "current_stage": "division.01",
+        "consecutive_approvals": 0,
+        "time_goal_tightened": false,
+        "placed_by_placement": false,
+        "track_completed": false,
+        "last_block": null
+      }
+    ]
+  },
+  "sample_errors": {
+    "NotFound": "Registro não encontrado: Aluno não encontrado."
+  }
+}

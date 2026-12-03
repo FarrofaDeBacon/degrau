@@ -1,10 +1,12 @@
 pub mod commands;
 pub mod contracts;
+pub mod seed;
 
 use degrau_core::{CoreError, CoreServices};
 use degrau_store_sqlite::{init_db, DbPool, SqliteStore};
+use seed::SystemSeedSource;
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tracing_appender::non_blocking::WorkerGuard;
@@ -112,7 +114,7 @@ async fn initialize_app(app_handle: &AppHandle) -> Result<AppState, (String, Str
     })?;
 
     let store_bundle = SqliteStore::new(pool.clone()).into_bundle();
-    let services = CoreServices::new(store_bundle);
+    let services = CoreServices::with_seed_source(store_bundle, Arc::new(SystemSeedSource::new()));
     let app_version = env!("CARGO_PKG_VERSION").to_string();
 
     tracing::info!(version = %app_version, "Degrau inicializado com sucesso");
@@ -174,6 +176,11 @@ pub fn run() {
             commands::system::get_app_status,
             commands::system::get_setting,
             commands::system::set_setting,
+            commands::students::list_students,
+            commands::students::create_student,
+            commands::blocks::get_progress,
+            commands::blocks::start_block,
+            commands::blocks::submit_block,
         ])
         .build(tauri::generate_context!());
 
