@@ -9,6 +9,8 @@
     hint?: string;
     disabled?: boolean;
     maxLength?: number;
+    allowRemainder?: boolean;
+    inputRef?: HTMLInputElement | null;
     onConfirm?: (value: string) => void;
     class?: string;
   }
@@ -20,16 +22,28 @@
     placeholder = "",
     hint = "",
     disabled = false,
-    maxLength = 12,
+    maxLength = 16,
+    allowRemainder = false,
+    inputRef = $bindable(null),
     onConfirm,
     class: className = "",
   }: Props = $props();
 
   let hintId = $derived(`${id}-hint`);
 
+  function sanitize(raw: string): string {
+    if (allowRemainder) {
+      return raw
+        .replace(/[^0-9rR ]/g, "")
+        .replace(/\s{2,}/g, " ")
+        .slice(0, maxLength);
+    }
+    return raw.replace(/[^0-9]/g, "").slice(0, maxLength);
+  }
+
   function handleInput(event: Event) {
     const target = event.currentTarget as HTMLInputElement;
-    const cleaned = target.value.replace(/[^0-9]/g, "").slice(0, maxLength);
+    const cleaned = sanitize(target.value);
     value = cleaned;
     if (target.value !== cleaned) {
       target.value = cleaned;
@@ -49,11 +63,13 @@
     {label}
   </label>
   <input
+    bind:this={inputRef}
     {id}
     type="text"
-    inputmode="numeric"
-    pattern="[0-9]*"
+    inputmode={allowRemainder ? "text" : "numeric"}
+    pattern={allowRemainder ? undefined : "[0-9]*"}
     autocomplete="off"
+    spellcheck="false"
     {disabled}
     {placeholder}
     {value}
@@ -61,7 +77,7 @@
     aria-describedby={hint ? hintId : undefined}
     oninput={handleInput}
     onkeydown={handleKeydown}
-    class="tabular-nums h-12 w-full rounded-md border border-input bg-surface px-4 text-xl font-semibold tracking-wide text-text placeholder:text-text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+    class="tabular-nums h-14 w-full rounded-lg border border-input bg-surface px-4 text-center text-2xl font-bold tracking-wide text-text placeholder:text-text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
   />
   {#if hint}
     <p id={hintId} class="text-xs text-text-muted">

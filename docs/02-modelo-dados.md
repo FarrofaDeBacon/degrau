@@ -17,11 +17,11 @@ Sessão diária. `student_id`, `started_at`, `ended_at`, `origin` (`screen|paper
 
 ### `block_result`
 Resultado de um bloco (tela) ou folha corrigida (papel).
-`student_id`, `track`, `stage_id`, `origin` (`screen|paper`), `session_id` (nullable), `worksheet_id` (nullable), `question_count`, `correct_count`, `total_seconds`, `avg_seconds_per_question`, `outcome` (`advance|repeat|regress`), `engine_version`.
+`student_id`, `track`, `stage_id`, `origin` (`screen|paper`), `session_id` (nullable), `worksheet_id` (nullable), `seed` (`TEXT`, representação decimal do `u64`), `question_count`, `correct_count`, `total_seconds`, `avg_seconds_per_question`, `outcome` (`advance|repeat|regress`), `engine_version`.
 
 ### `attempt`
 Uma resposta a uma questão.
-`block_result_id`, `student_id`, `stage_id`, `origin`, `position` (1..n), `prompt`, `expected_answer`, `given_answer` (nullable em papel marcado ✓/✗), `is_correct`, `seconds` (nullable em papel), `error_tag` (nullable; ex.: `carry`, `borrow`, `times_table_7`).
+`block_result_id`, `student_id`, `stage_id`, `origin`, `position` (1..n), `prompt`, `expected_answer`, `given_answer` (nullable em papel marcado ✓/✗), `is_correct`, `elapsed_ms` (`INTEGER`, nullable em papel), `error_tag` (nullable; guarda as tags da questão separadas por vírgula quando errada, nulo quando certa; ex.: `carry`, `borrow`, `times_table_7`).
 
 ### `worksheet`
 Folha do Modo Papel.

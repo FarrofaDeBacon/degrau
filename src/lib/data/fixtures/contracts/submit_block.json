@@ -1,0 +1,33 @@
+{
+  "command": "submit_block",
+  "has_return_value": true,
+  "sample_output": {
+    "evaluation": {
+      "accuracy_percent": 95,
+      "avg_millis_per_question": 4250,
+      "goal_seconds": 12,
+      "outcome": "advance",
+      "next_stage": "addition.02",
+      "track_completed": false,
+      "new_state": {
+        "track": "addition",
+        "current_stage": "addition.02",
+        "consecutive_approvals": 1,
+        "time_goal_tightened": false,
+        "placed_by_placement": false
+      }
+    },
+    "review": [
+      {
+        "position": 7,
+        "prompt": "2 + 3",
+        "expected_display": "5",
+        "given_answer": "4"
+      }
+    ]
+  },
+  "sample_errors": {
+    "Validation": "Erro de validação: O bloco exige exatamente 20 respostas, mas recebeu 19.",
+    "NotFound": "Registro não encontrado: Bloco desconhecido ou já submetido."
+  }
+}
