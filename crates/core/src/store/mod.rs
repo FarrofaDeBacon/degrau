@@ -1,4 +1,8 @@
-use crate::domain::{AuditLogEntry, CreateAuditLogInput, Setting, Student};
+use crate::domain::{
+    AttemptRecord, AuditLogEntry, BlockResultRecord, CreateAuditLogInput, Setting, Student,
+    StudentProgressRecord,
+};
+use crate::engine::Track;
 use crate::error::{CoreError, Result};
 use async_trait::async_trait;
 use std::future::Future;
@@ -32,10 +36,36 @@ pub trait AuditStore: Send + Sync {
 }
 
 #[async_trait]
+pub trait ProgressStore: Send + Sync {
+    async fn get_by_student_and_track(
+        &self,
+        student_id: &str,
+        track: Track,
+    ) -> Result<Option<StudentProgressRecord>>;
+    async fn list_by_student(&self, student_id: &str) -> Result<Vec<StudentProgressRecord>>;
+    async fn upsert(&self, record: &StudentProgressRecord) -> Result<StudentProgressRecord>;
+}
+
+#[async_trait]
+pub trait BlockStore: Send + Sync {
+    async fn insert_block_result(&self, result: &BlockResultRecord) -> Result<BlockResultRecord>;
+    async fn insert_attempts(&self, attempts: &[AttemptRecord]) -> Result<()>;
+    async fn list_recent_blocks(
+        &self,
+        student_id: &str,
+        track: Option<Track>,
+        limit: u32,
+    ) -> Result<Vec<BlockResultRecord>>;
+    async fn list_attempts(&self, block_result_id: &str) -> Result<Vec<AttemptRecord>>;
+}
+
+#[async_trait]
 pub trait TxStoreBundle: Send + Sync {
     fn students(&self) -> &dyn StudentStore;
     fn settings(&self) -> &dyn SettingStore;
     fn audit(&self) -> &dyn AuditStore;
+    fn progress(&self) -> &dyn ProgressStore;
+    fn blocks(&self) -> &dyn BlockStore;
 
     async fn commit(self: Box<Self>) -> Result<()>;
     async fn rollback(self: Box<Self>) -> Result<()>;
@@ -51,6 +81,8 @@ pub struct StoreBundle {
     pub students: Arc<dyn StudentStore>,
     pub settings: Arc<dyn SettingStore>,
     pub audit: Arc<dyn AuditStore>,
+    pub progress: Arc<dyn ProgressStore>,
+    pub blocks: Arc<dyn BlockStore>,
     pub tx_manager: Option<Arc<dyn TransactionManager>>,
 }
 

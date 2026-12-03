@@ -1,5 +1,10 @@
-use crate::domain::{CreateAuditLogInput, Setting, Student};
+use crate::domain::{
+    AttemptRecord, BlockOrigin, BlockResultRecord, CreateAuditLogInput, Setting, Student,
+    StudentProgressRecord,
+};
+use crate::engine::{StageId, Track, ENGINE_VERSION};
 use crate::error::CoreError;
+use crate::progress::Outcome;
 use crate::services::{CoreServices, SETTING_THEME_PREFERENCE};
 use crate::store::{run_in_tx, StoreBundle, TransactionPolicy};
 use chrono::Utc;
@@ -348,6 +353,341 @@ pub async fn contract_transactions_and_services(stores: &StoreBundle) {
     ));
 }
 
+/// 5. Contrato de ProgressStore e BlockStore: upsert idempotente, FK, ordenação e rollback no 10º attempt.
+pub async fn contract_progress_and_blocks(stores: &StoreBundle) {
+    let now = Utc::now().to_rfc3339();
+    let student_id = Uuid::now_v7().to_string();
+    stores
+        .students
+        .create(&Student {
+            id: student_id.clone(),
+            name: "Helena".to_string(),
+            birth_year: Some(2015),
+            active: true,
+            created_at: now.clone(),
+            updated_at: now.clone(),
+            deleted_at: None,
+        })
+        .await
+        .expect("create student");
+
+    // 5a. FK rejeita progresso para aluno inexistente
+    let fk_err = stores
+        .progress
+        .upsert(&StudentProgressRecord {
+            id: Uuid::now_v7().to_string(),
+            student_id: Uuid::now_v7().to_string(),
+            track: Track::Addition,
+            current_stage_id: StageId::new(Track::Addition, 1).expect("add.01"),
+            consecutive_approvals: 0,
+            time_goal_tightened: false,
+            placed_by_placement: false,
+            created_at: now.clone(),
+            updated_at: now.clone(),
+            deleted_at: None,
+        })
+        .await;
+    assert!(
+        matches!(fk_err, Err(CoreError::Validation(_))),
+        "FK de student_progress deveria retornar Validation, recebido: {fk_err:?}"
+    );
+
+    // 5b. Upsert idempotente preserva ID original e atualiza campos
+    let first_prog = stores
+        .progress
+        .upsert(&StudentProgressRecord {
+            id: Uuid::now_v7().to_string(),
+            student_id: student_id.clone(),
+            track: Track::Addition,
+            current_stage_id: StageId::new(Track::Addition, 2).expect("add.02"),
+            consecutive_approvals: 1,
+            time_goal_tightened: false,
+            placed_by_placement: false,
+            created_at: now.clone(),
+            updated_at: now.clone(),
+            deleted_at: None,
+        })
+        .await
+        .expect("upsert 1");
+    assert_uuid_v7(&first_prog.id);
+
+    let later = Utc::now().to_rfc3339();
+    let second_prog = stores
+        .progress
+        .upsert(&StudentProgressRecord {
+            id: Uuid::now_v7().to_string(),
+            student_id: student_id.clone(),
+            track: Track::Addition,
+            current_stage_id: StageId::new(Track::Addition, 3).expect("add.03"),
+            consecutive_approvals: 2,
+            time_goal_tightened: false,
+            placed_by_placement: false,
+            created_at: later.clone(),
+            updated_at: later.clone(),
+            deleted_at: None,
+        })
+        .await
+        .expect("upsert 2");
+    assert_eq!(second_prog.id, first_prog.id);
+    assert_eq!(
+        second_prog.current_stage_id,
+        StageId::new(Track::Addition, 3).expect("add.03")
+    );
+    assert_eq!(second_prog.consecutive_approvals, 2);
+
+    let listed_prog = stores
+        .progress
+        .list_by_student(&student_id)
+        .await
+        .expect("list_by_student");
+    assert_eq!(listed_prog.len(), 1);
+
+    // 5c. BlockStore: inserção em lote, ordenação por recência e por posição
+    let b1_id = Uuid::now_v7().to_string();
+    let b1 = stores
+        .blocks
+        .insert_block_result(&BlockResultRecord {
+            id: b1_id.clone(),
+            student_id: student_id.clone(),
+            track: Track::Addition,
+            stage_id: StageId::new(Track::Addition, 1).expect("add.01"),
+            origin: BlockOrigin::Screen,
+            session_id: None,
+            worksheet_id: None,
+            seed: "101".to_string(),
+            question_count: 2,
+            correct_count: 2,
+            total_seconds: 10,
+            avg_seconds_per_question: 5,
+            outcome: Outcome::Advance,
+            engine_version: ENGINE_VERSION,
+            created_at: "2026-12-03T10:00:00Z".to_string(),
+            updated_at: "2026-12-03T10:00:00Z".to_string(),
+            deleted_at: None,
+        })
+        .await
+        .expect("insert b1");
+
+    let b2_id = Uuid::now_v7().to_string();
+    let b2 = stores
+        .blocks
+        .insert_block_result(&BlockResultRecord {
+            id: b2_id.clone(),
+            student_id: student_id.clone(),
+            track: Track::Addition,
+            stage_id: StageId::new(Track::Addition, 2).expect("add.02"),
+            origin: BlockOrigin::Screen,
+            session_id: None,
+            worksheet_id: None,
+            seed: "102".to_string(),
+            question_count: 2,
+            correct_count: 1,
+            total_seconds: 15,
+            avg_seconds_per_question: 7,
+            outcome: Outcome::Repeat,
+            engine_version: ENGINE_VERSION,
+            created_at: "2026-12-03T10:05:00Z".to_string(),
+            updated_at: "2026-12-03T10:05:00Z".to_string(),
+            deleted_at: None,
+        })
+        .await
+        .expect("insert b2");
+
+    let recent = stores
+        .blocks
+        .list_recent_blocks(&student_id, Some(Track::Addition), 10)
+        .await
+        .expect("list_recent_blocks");
+    assert_eq!(recent.len(), 2);
+    assert_eq!(recent[0].id, b2.id);
+    assert_eq!(recent[1].id, b1.id);
+
+    stores
+        .blocks
+        .insert_attempts(&[
+            AttemptRecord {
+                id: Uuid::now_v7().to_string(),
+                block_result_id: b1_id.clone(),
+                student_id: student_id.clone(),
+                stage_id: StageId::new(Track::Addition, 1).expect("add.01"),
+                origin: BlockOrigin::Screen,
+                position: 2,
+                prompt: "2 + 2".to_string(),
+                expected_answer: "4".to_string(),
+                given_answer: Some("4".to_string()),
+                is_correct: true,
+                elapsed_ms: Some(1500),
+                error_tag: None,
+                created_at: now.clone(),
+                updated_at: now.clone(),
+                deleted_at: None,
+            },
+            AttemptRecord {
+                id: Uuid::now_v7().to_string(),
+                block_result_id: b1_id.clone(),
+                student_id: student_id.clone(),
+                stage_id: StageId::new(Track::Addition, 1).expect("add.01"),
+                origin: BlockOrigin::Screen,
+                position: 1,
+                prompt: "1 + 1".to_string(),
+                expected_answer: "2".to_string(),
+                given_answer: Some("2".to_string()),
+                is_correct: true,
+                elapsed_ms: Some(1200),
+                error_tag: None,
+                created_at: now.clone(),
+                updated_at: now.clone(),
+                deleted_at: None,
+            },
+        ])
+        .await
+        .expect("insert_attempts");
+
+    let attempts = stores
+        .blocks
+        .list_attempts(&b1_id)
+        .await
+        .expect("list_attempts");
+    assert_eq!(attempts.len(), 2);
+    assert_eq!(attempts[0].position, 1);
+    assert_eq!(attempts[1].position, 2);
+
+    // 5d. Rollback transacional: falha ao inserir o 10º attempt mantém block_result, attempts e progress intactos
+    let tx_manager = stores
+        .tx_manager
+        .as_ref()
+        .expect("Store deve expor TransactionManager");
+    let failing_block_id = Uuid::now_v7().to_string();
+    let sid_clone = student_id.clone();
+    let fbid_clone = failing_block_id.clone();
+    let now_clone = now.clone();
+
+    let tx_res: crate::Result<()> = run_in_tx(
+        tx_manager.as_ref(),
+        &TransactionPolicy::default(),
+        move |tx| {
+            let sid = sid_clone.clone();
+            let fbid = fbid_clone.clone();
+            let ts = now_clone.clone();
+            Box::pin(async move {
+                tx.blocks()
+                    .insert_block_result(&BlockResultRecord {
+                        id: fbid.clone(),
+                        student_id: sid.clone(),
+                        track: Track::Addition,
+                        stage_id: StageId::new(Track::Addition, 3).expect("add.03"),
+                        origin: BlockOrigin::Screen,
+                        session_id: None,
+                        worksheet_id: None,
+                        seed: "999".to_string(),
+                        question_count: 10,
+                        correct_count: 10,
+                        total_seconds: 50,
+                        avg_seconds_per_question: 5,
+                        outcome: Outcome::Advance,
+                        engine_version: ENGINE_VERSION,
+                        created_at: ts.clone(),
+                        updated_at: ts.clone(),
+                        deleted_at: None,
+                    })
+                    .await?;
+
+                tx.progress()
+                    .upsert(&StudentProgressRecord {
+                        id: Uuid::now_v7().to_string(),
+                        student_id: sid.clone(),
+                        track: Track::Addition,
+                        current_stage_id: StageId::new(Track::Addition, 4).expect("add.04"),
+                        consecutive_approvals: 3,
+                        time_goal_tightened: true,
+                        placed_by_placement: false,
+                        created_at: ts.clone(),
+                        updated_at: ts.clone(),
+                        deleted_at: None,
+                    })
+                    .await?;
+
+                // 9 attempts válidos + 10º attempt com position duplicada (viola índice único parcial)
+                let mut batch = Vec::with_capacity(10);
+                for pos in 1..=9_u32 {
+                    batch.push(AttemptRecord {
+                        id: Uuid::now_v7().to_string(),
+                        block_result_id: fbid.clone(),
+                        student_id: sid.clone(),
+                        stage_id: StageId::new(Track::Addition, 3).expect("add.03"),
+                        origin: BlockOrigin::Screen,
+                        position: pos,
+                        prompt: format!("10 + {pos}"),
+                        expected_answer: format!("{}", 10 + pos),
+                        given_answer: Some(format!("{}", 10 + pos)),
+                        is_correct: true,
+                        elapsed_ms: Some(1000),
+                        error_tag: None,
+                        created_at: ts.clone(),
+                        updated_at: ts.clone(),
+                        deleted_at: None,
+                    });
+                }
+                batch.push(AttemptRecord {
+                    id: Uuid::now_v7().to_string(),
+                    block_result_id: fbid.clone(),
+                    student_id: sid.clone(),
+                    stage_id: StageId::new(Track::Addition, 3).expect("add.03"),
+                    origin: BlockOrigin::Screen,
+                    position: 9, // Duplicada propositalmente no 10º item!
+                    prompt: "10 + 9".to_string(),
+                    expected_answer: "19".to_string(),
+                    given_answer: Some("19".to_string()),
+                    is_correct: true,
+                    elapsed_ms: Some(1000),
+                    error_tag: None,
+                    created_at: ts.clone(),
+                    updated_at: ts,
+                    deleted_at: None,
+                });
+
+                tx.blocks().insert_attempts(&batch).await?;
+                Ok(())
+            })
+        },
+    )
+    .await;
+
+    assert!(
+        tx_res.is_err(),
+        "Transação com 10º attempt inválido deve falhar"
+    );
+
+    // Confirma rollback integral: block_result, attempts e progress intactos
+    let recent_after = stores
+        .blocks
+        .list_recent_blocks(&student_id, Some(Track::Addition), 10)
+        .await
+        .expect("recent_after");
+    assert_eq!(recent_after.len(), 2);
+    assert!(!recent_after.iter().any(|b| b.id == failing_block_id));
+
+    let attempts_after = stores
+        .blocks
+        .list_attempts(&failing_block_id)
+        .await
+        .expect("attempts_after");
+    assert!(attempts_after.is_empty());
+
+    let prog_after = stores
+        .progress
+        .get_by_student_and_track(&student_id, Track::Addition)
+        .await
+        .expect("prog_after")
+        .expect("progress should still exist");
+    assert_eq!(
+        prog_after.current_stage_id,
+        StageId::new(Track::Addition, 3).expect("add.03")
+    );
+    assert_eq!(prog_after.consecutive_approvals, 2);
+    assert!(!prog_after.time_goal_tightened);
+}
+
 /// Suíte genérica de testes de contrato para qualquer implementação de StoreBundle.
 pub async fn run_store_contract_suite<F, Fut>(make_store: F)
 where
@@ -365,4 +705,7 @@ where
 
     let s4 = make_store().await;
     contract_transactions_and_services(&s4).await;
+
+    let s5 = make_store().await;
+    contract_progress_and_blocks(&s5).await;
 }

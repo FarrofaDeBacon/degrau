@@ -1,8 +1,10 @@
 use async_trait::async_trait;
 use chrono::Utc;
 use degrau_core::{
-    AuditLogEntry, AuditStore, CoreError, CreateAuditLogInput, Result, Setting, SettingStore,
-    StoreBundle, Student, StudentStore, TransactionManager, TxStoreBundle,
+    AttemptRecord, AuditLogEntry, AuditStore, BlockOrigin, BlockResultRecord, BlockStore,
+    CoreError, CreateAuditLogInput, Outcome, ProgressStore, Result, Setting, SettingStore, StageId,
+    StoreBundle, Student, StudentProgressRecord, StudentStore, Track, TransactionManager,
+    TxStoreBundle,
 };
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous};
 use sqlx::{Pool, Row, Sqlite};
@@ -13,7 +15,7 @@ use uuid::Uuid;
 
 pub use sqlx;
 pub type DbPool = Pool<Sqlite>;
-pub const CURRENT_MAX_MIGRATION: i64 = 1;
+pub const CURRENT_MAX_MIGRATION: i64 = 2;
 
 pub(crate) fn map_sqlx_err(err: sqlx::Error) -> CoreError {
     match &err {
@@ -204,7 +206,9 @@ impl TransactionManager for SqliteTxManager {
             tx: tx_mutex,
             students: arc.clone(),
             settings: arc.clone(),
-            audit: arc,
+            audit: arc.clone(),
+            progress: arc.clone(),
+            blocks: arc,
         }))
     }
 }
@@ -214,6 +218,8 @@ pub struct SqliteTxStoreBundle {
     pub students: Arc<dyn StudentStore>,
     pub settings: Arc<dyn SettingStore>,
     pub audit: Arc<dyn AuditStore>,
+    pub progress: Arc<dyn ProgressStore>,
+    pub blocks: Arc<dyn BlockStore>,
 }
 
 #[async_trait]
@@ -228,6 +234,14 @@ impl TxStoreBundle for SqliteTxStoreBundle {
 
     fn audit(&self) -> &dyn AuditStore {
         self.audit.as_ref()
+    }
+
+    fn progress(&self) -> &dyn ProgressStore {
+        self.progress.as_ref()
+    }
+
+    fn blocks(&self) -> &dyn BlockStore {
+        self.blocks.as_ref()
     }
 
     async fn commit(self: Box<Self>) -> Result<()> {
@@ -259,6 +273,10 @@ impl SqliteStore {
         }
     }
 
+    pub fn from_executor(executor: SqliteExecutor) -> Self {
+        Self { executor }
+    }
+
     pub fn into_bundle(self) -> StoreBundle {
         let tx_manager: Option<Arc<dyn TransactionManager>> = match &self.executor {
             SqliteExecutor::Pool(pool) => Some(Arc::new(SqliteTxManager { pool: pool.clone() })),
@@ -268,7 +286,9 @@ impl SqliteStore {
         StoreBundle {
             students: arc.clone(),
             settings: arc.clone(),
-            audit: arc,
+            audit: arc.clone(),
+            progress: arc.clone(),
+            blocks: arc,
             tx_manager,
         }
     }
@@ -286,6 +306,104 @@ fn map_student_row(r: sqlx::sqlite::SqliteRow) -> Student {
         updated_at: r.get("updated_at"),
         deleted_at: r.get("deleted_at"),
     }
+}
+
+fn outcome_to_str(outcome: Outcome) -> &'static str {
+    match outcome {
+        Outcome::Advance => "advance",
+        Outcome::Repeat => "repeat",
+        Outcome::Regress => "regress",
+    }
+}
+
+fn outcome_from_str(raw: &str) -> Result<Outcome> {
+    match raw {
+        "advance" => Ok(Outcome::Advance),
+        "repeat" => Ok(Outcome::Repeat),
+        "regress" => Ok(Outcome::Regress),
+        other => Err(CoreError::Database(format!(
+            "Outcome inválido persistido no banco: '{other}'"
+        ))),
+    }
+}
+
+fn map_progress_row(r: sqlx::sqlite::SqliteRow) -> Result<StudentProgressRecord> {
+    let track_raw: String = r.get("track");
+    let stage_raw: String = r.get("current_stage_id");
+    let consecutive_raw: i64 = r.get("consecutive_approvals");
+    let tightened_int: i64 = r.get("time_goal_tightened");
+    let placed_int: i64 = r.get("placed_by_placement");
+
+    Ok(StudentProgressRecord {
+        id: r.get("id"),
+        student_id: r.get("student_id"),
+        track: Track::from_str(&track_raw)?,
+        current_stage_id: StageId::from_str(&stage_raw)?,
+        consecutive_approvals: u32::try_from(consecutive_raw).unwrap_or(0),
+        time_goal_tightened: tightened_int != 0,
+        placed_by_placement: placed_int != 0,
+        created_at: r.get("created_at"),
+        updated_at: r.get("updated_at"),
+        deleted_at: r.get("deleted_at"),
+    })
+}
+
+fn map_block_result_row(r: sqlx::sqlite::SqliteRow) -> Result<BlockResultRecord> {
+    let track_raw: String = r.get("track");
+    let stage_raw: String = r.get("stage_id");
+    let origin_raw: String = r.get("origin");
+    let outcome_raw: String = r.get("outcome");
+    let question_count: i64 = r.get("question_count");
+    let correct_count: i64 = r.get("correct_count");
+    let total_seconds: i64 = r.get("total_seconds");
+    let avg_seconds: i64 = r.get("avg_seconds_per_question");
+    let engine_version: i64 = r.get("engine_version");
+
+    Ok(BlockResultRecord {
+        id: r.get("id"),
+        student_id: r.get("student_id"),
+        track: Track::from_str(&track_raw)?,
+        stage_id: StageId::from_str(&stage_raw)?,
+        origin: BlockOrigin::from_str(&origin_raw)?,
+        session_id: r.get("session_id"),
+        worksheet_id: r.get("worksheet_id"),
+        seed: r.get("seed"),
+        question_count: u32::try_from(question_count).unwrap_or(0),
+        correct_count: u32::try_from(correct_count).unwrap_or(0),
+        total_seconds: u32::try_from(total_seconds).unwrap_or(0),
+        avg_seconds_per_question: u32::try_from(avg_seconds).unwrap_or(0),
+        outcome: outcome_from_str(&outcome_raw)?,
+        engine_version: u32::try_from(engine_version).unwrap_or(1),
+        created_at: r.get("created_at"),
+        updated_at: r.get("updated_at"),
+        deleted_at: r.get("deleted_at"),
+    })
+}
+
+fn map_attempt_row(r: sqlx::sqlite::SqliteRow) -> Result<AttemptRecord> {
+    let stage_raw: String = r.get("stage_id");
+    let origin_raw: String = r.get("origin");
+    let position: i64 = r.get("position");
+    let is_correct_int: i64 = r.get("is_correct");
+    let elapsed_ms_raw: Option<i64> = r.get("elapsed_ms");
+
+    Ok(AttemptRecord {
+        id: r.get("id"),
+        block_result_id: r.get("block_result_id"),
+        student_id: r.get("student_id"),
+        stage_id: StageId::from_str(&stage_raw)?,
+        origin: BlockOrigin::from_str(&origin_raw)?,
+        position: u32::try_from(position).unwrap_or(0),
+        prompt: r.get("prompt"),
+        expected_answer: r.get("expected_answer"),
+        given_answer: r.get("given_answer"),
+        is_correct: is_correct_int != 0,
+        elapsed_ms: elapsed_ms_raw.and_then(|v| u32::try_from(v).ok()),
+        error_tag: r.get("error_tag"),
+        created_at: r.get("created_at"),
+        updated_at: r.get("updated_at"),
+        deleted_at: r.get("deleted_at"),
+    })
 }
 
 #[async_trait]
@@ -583,6 +701,249 @@ impl AuditStore for SqliteStore {
                 deleted_at: r.get("deleted_at"),
             })
             .collect())
+    }
+}
+
+#[async_trait]
+impl ProgressStore for SqliteStore {
+    async fn get_by_student_and_track(
+        &self,
+        student_id: &str,
+        track: Track,
+    ) -> Result<Option<StudentProgressRecord>> {
+        let row = self
+            .executor
+            .fetch_optional(
+                sqlx::query(
+                    r#"
+                    SELECT id, student_id, track, current_stage_id, consecutive_approvals,
+                           time_goal_tightened, placed_by_placement, created_at, updated_at, deleted_at
+                    FROM student_progress
+                    WHERE student_id = ? AND track = ? AND deleted_at IS NULL
+                    LIMIT 1
+                    "#,
+                )
+                .bind(student_id)
+                .bind(track.as_str()),
+            )
+            .await?;
+
+        match row {
+            Some(r) => Ok(Some(map_progress_row(r)?)),
+            None => Ok(None),
+        }
+    }
+
+    async fn list_by_student(&self, student_id: &str) -> Result<Vec<StudentProgressRecord>> {
+        let rows = self
+            .executor
+            .fetch_all(
+                sqlx::query(
+                    r#"
+                    SELECT id, student_id, track, current_stage_id, consecutive_approvals,
+                           time_goal_tightened, placed_by_placement, created_at, updated_at, deleted_at
+                    FROM student_progress
+                    WHERE student_id = ? AND deleted_at IS NULL
+                    ORDER BY track ASC
+                    "#,
+                )
+                .bind(student_id),
+            )
+            .await?;
+
+        rows.into_iter().map(map_progress_row).collect()
+    }
+
+    async fn upsert(&self, record: &StudentProgressRecord) -> Result<StudentProgressRecord> {
+        let stage_str = record.current_stage_id.to_string();
+        self.executor
+            .execute(
+                sqlx::query(
+                    r#"
+                    INSERT INTO student_progress (
+                        id, student_id, track, current_stage_id, consecutive_approvals,
+                        time_goal_tightened, placed_by_placement, created_at, updated_at, deleted_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+                    ON CONFLICT(student_id, track) WHERE deleted_at IS NULL DO UPDATE SET
+                        current_stage_id = excluded.current_stage_id,
+                        consecutive_approvals = excluded.consecutive_approvals,
+                        time_goal_tightened = excluded.time_goal_tightened,
+                        placed_by_placement = excluded.placed_by_placement,
+                        updated_at = excluded.updated_at
+                    "#,
+                )
+                .bind(&record.id)
+                .bind(&record.student_id)
+                .bind(record.track.as_str())
+                .bind(&stage_str)
+                .bind(i64::from(record.consecutive_approvals))
+                .bind(if record.time_goal_tightened {
+                    1_i64
+                } else {
+                    0_i64
+                })
+                .bind(if record.placed_by_placement {
+                    1_i64
+                } else {
+                    0_i64
+                })
+                .bind(&record.created_at)
+                .bind(&record.updated_at),
+            )
+            .await?;
+
+        self.get_by_student_and_track(&record.student_id, record.track)
+            .await?
+            .ok_or_else(|| CoreError::Database("Falha ao reler progresso salvo.".to_string()))
+    }
+}
+
+#[async_trait]
+impl BlockStore for SqliteStore {
+    async fn insert_block_result(&self, result: &BlockResultRecord) -> Result<BlockResultRecord> {
+        let stage_str = result.stage_id.to_string();
+        self.executor
+            .execute(
+                sqlx::query(
+                    r#"
+                    INSERT INTO block_result (
+                        id, student_id, track, stage_id, origin, session_id, worksheet_id,
+                        seed, question_count, correct_count, total_seconds, avg_seconds_per_question,
+                        outcome, engine_version, created_at, updated_at, deleted_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    "#,
+                )
+                .bind(&result.id)
+                .bind(&result.student_id)
+                .bind(result.track.as_str())
+                .bind(&stage_str)
+                .bind(result.origin.as_str())
+                .bind(&result.session_id)
+                .bind(&result.worksheet_id)
+                .bind(&result.seed)
+                .bind(i64::from(result.question_count))
+                .bind(i64::from(result.correct_count))
+                .bind(i64::from(result.total_seconds))
+                .bind(i64::from(result.avg_seconds_per_question))
+                .bind(outcome_to_str(result.outcome))
+                .bind(i64::from(result.engine_version))
+                .bind(&result.created_at)
+                .bind(&result.updated_at)
+                .bind(&result.deleted_at),
+            )
+            .await?;
+
+        Ok(result.clone())
+    }
+
+    async fn insert_attempts(&self, attempts: &[AttemptRecord]) -> Result<()> {
+        for attempt in attempts {
+            let stage_str = attempt.stage_id.to_string();
+            self.executor
+                .execute(
+                    sqlx::query(
+                        r#"
+                        INSERT INTO attempt (
+                            id, block_result_id, student_id, stage_id, origin, position,
+                            prompt, expected_answer, given_answer, is_correct, elapsed_ms,
+                            error_tag, created_at, updated_at, deleted_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        "#,
+                    )
+                    .bind(&attempt.id)
+                    .bind(&attempt.block_result_id)
+                    .bind(&attempt.student_id)
+                    .bind(&stage_str)
+                    .bind(attempt.origin.as_str())
+                    .bind(i64::from(attempt.position))
+                    .bind(&attempt.prompt)
+                    .bind(&attempt.expected_answer)
+                    .bind(&attempt.given_answer)
+                    .bind(if attempt.is_correct { 1_i64 } else { 0_i64 })
+                    .bind(attempt.elapsed_ms.map(i64::from))
+                    .bind(&attempt.error_tag)
+                    .bind(&attempt.created_at)
+                    .bind(&attempt.updated_at)
+                    .bind(&attempt.deleted_at),
+                )
+                .await?;
+        }
+        Ok(())
+    }
+
+    async fn list_recent_blocks(
+        &self,
+        student_id: &str,
+        track: Option<Track>,
+        limit: u32,
+    ) -> Result<Vec<BlockResultRecord>> {
+        let clamped_limit = i64::from(limit.clamp(1, 200));
+        let rows = match track {
+            Some(tr) => {
+                self.executor
+                    .fetch_all(
+                        sqlx::query(
+                            r#"
+                            SELECT id, student_id, track, stage_id, origin, session_id, worksheet_id,
+                                   seed, question_count, correct_count, total_seconds,
+                                   avg_seconds_per_question, outcome, engine_version,
+                                   created_at, updated_at, deleted_at
+                            FROM block_result
+                            WHERE student_id = ? AND track = ? AND deleted_at IS NULL
+                            ORDER BY created_at DESC, id DESC
+                            LIMIT ?
+                            "#,
+                        )
+                        .bind(student_id)
+                        .bind(tr.as_str())
+                        .bind(clamped_limit),
+                    )
+                    .await?
+            }
+            None => {
+                self.executor
+                    .fetch_all(
+                        sqlx::query(
+                            r#"
+                            SELECT id, student_id, track, stage_id, origin, session_id, worksheet_id,
+                                   seed, question_count, correct_count, total_seconds,
+                                   avg_seconds_per_question, outcome, engine_version,
+                                   created_at, updated_at, deleted_at
+                            FROM block_result
+                            WHERE student_id = ? AND deleted_at IS NULL
+                            ORDER BY created_at DESC, id DESC
+                            LIMIT ?
+                            "#,
+                        )
+                        .bind(student_id)
+                        .bind(clamped_limit),
+                    )
+                    .await?
+            }
+        };
+
+        rows.into_iter().map(map_block_result_row).collect()
+    }
+
+    async fn list_attempts(&self, block_result_id: &str) -> Result<Vec<AttemptRecord>> {
+        let rows = self
+            .executor
+            .fetch_all(
+                sqlx::query(
+                    r#"
+                    SELECT id, block_result_id, student_id, stage_id, origin, position,
+                           prompt, expected_answer, given_answer, is_correct, elapsed_ms,
+                           error_tag, created_at, updated_at, deleted_at
+                    FROM attempt
+                    WHERE block_result_id = ? AND deleted_at IS NULL
+                    ORDER BY position ASC
+                    "#,
+                )
+                .bind(block_result_id),
+            )
+            .await?;
+
+        rows.into_iter().map(map_attempt_row).collect()
     }
 }
 
