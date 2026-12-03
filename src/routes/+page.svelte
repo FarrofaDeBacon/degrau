@@ -1,49 +1,87 @@
 <script lang="ts">
-  // Tela inicial PROVISÓRIA da Fase 3 (Modo Tela).
-  // Cadastro completo de alunos, nivelamento na UI e Sessão Diária entram na Fase 4.
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import {
     CheckCircle2,
+    Compass,
     Divide,
     Minus,
     Play,
     Plus,
+    RefreshCw,
     Sparkles,
     UserPlus,
     X,
   } from "lucide-svelte";
   import { _ } from "$lib/i18n";
   import {
+    getDailyRepository,
+    getLocalTzOffsetMinutes,
     getProgressRepository,
     getStudentRepository,
+    type DailyPlan,
     type Student,
     type StudentProgressOverview,
     type Track,
   } from "$lib/data";
-  import { Badge, Button, Card, StateView, toastStore } from "$lib/ui";
-
-  const SELECTED_STUDENT_KEY = "degrau:selectedStudentId";
+  import {
+    Badge,
+    Button,
+    Card,
+    Dialog,
+    SessionCard,
+    StateView,
+    StudentSelectorBar,
+    toastStore,
+  } from "$lib/ui";
 
   let students = $state<Student[]>([]);
-  let selectedStudentId = $state("");
+  let currentStudent = $state<Student | null>(null);
   let overview = $state<StudentProgressOverview | null>(null);
-  let newStudentName = $state("");
-  let creating = $state(false);
+  let dailyPlan = $state<DailyPlan | null>(null);
+
   let loading = $state(true);
   let loadError = $state(false);
+  let savingStudent = $state(false);
+  let updatingDailyCount = $state(false);
 
-  async function loadProgressFor(studentId: string) {
-    if (!studentId) {
-      overview = null;
-      return;
-    }
-    try {
-      const progressRepo = getProgressRepository();
-      overview = await progressRepo.getProgress(studentId);
-    } catch {
-      loadError = true;
-    }
+  // Diálogo criar / editar aluno
+  let createDialogOpen = $state(false);
+  let editDialogOpen = $state(false);
+  let archiveDialogOpen = $state(false);
+  let formName = $state("");
+  let formBirthYear = $state("");
+
+  // Diálogo confirmar refazer nivelamento
+  let redoPlacementTrack = $state<Track | null>(null);
+  let redoDialogOpen = $state(false);
+
+  let hasAnyTrackProgress = $derived(
+    dailyPlan ? dailyPlan.tracks.some((t) => t.has_progress) : false,
+  );
+
+  function parseOptionalBirthYear(raw: string): {
+    ok: boolean;
+    value: number | null;
+  } {
+    const trimmed = raw.trim();
+    if (!trimmed) return { ok: true, value: null };
+    if (!/^\d{4}$/.test(trimmed)) return { ok: false, value: null };
+    const year = Number.parseInt(trimmed, 10);
+    if (year < 2000 || year > 2100) return { ok: false, value: null };
+    return { ok: true, value: year };
+  }
+
+  async function loadStudentData(studentId: string) {
+    const progressRepo = getProgressRepository();
+    const dailyRepo = getDailyRepository();
+    const tzOffset = getLocalTzOffsetMinutes();
+    const [prog, plan] = await Promise.all([
+      progressRepo.getProgress(studentId),
+      dailyRepo.getDailyPlan(studentId, tzOffset),
+    ]);
+    overview = prog;
+    dailyPlan = plan;
   }
 
   async function loadInitialData() {
@@ -51,27 +89,27 @@
     loadError = false;
     try {
       const studentRepo = getStudentRepository();
-      const list = await studentRepo.listStudents();
+      const [list, savedCurrent] = await Promise.all([
+        studentRepo.listStudents(),
+        studentRepo.getCurrentStudent(),
+      ]);
       students = list;
 
-      const remembered =
-        typeof window !== "undefined"
-          ? window.sessionStorage.getItem(SELECTED_STUDENT_KEY)
-          : null;
-
-      if (remembered && list.some((s) => s.id === remembered)) {
-        selectedStudentId = remembered;
-      } else if (list.length > 0) {
-        selectedStudentId = list[0].id;
-      } else {
-        selectedStudentId = "";
-      }
-
-      if (selectedStudentId) {
-        await loadProgressFor(selectedStudentId);
-      } else {
+      if (list.length === 0) {
+        currentStudent = null;
         overview = null;
+        dailyPlan = null;
+        return;
       }
+
+      let active = savedCurrent
+        ? (list.find((s) => s.id === savedCurrent.id) ?? null)
+        : null;
+      if (!active) {
+        active = await studentRepo.setCurrentStudent(list[0].id);
+      }
+      currentStudent = active;
+      await loadStudentData(active.id);
     } catch {
       loadError = true;
     } finally {
@@ -79,51 +117,210 @@
     }
   }
 
-  async function handleSelectStudent(id: string) {
-    selectedStudentId = id;
-    if (typeof window !== "undefined") {
-      window.sessionStorage.setItem(SELECTED_STUDENT_KEY, id);
+  async function handleSelectStudent(studentId: string) {
+    try {
+      const studentRepo = getStudentRepository();
+      const selected = await studentRepo.setCurrentStudent(studentId);
+      currentStudent = selected;
+      await loadStudentData(selected.id);
+    } catch (err) {
+      toastStore.push(
+        err instanceof Error ? err.message : String(err),
+        "gentle",
+      );
     }
-    await loadProgressFor(id);
   }
 
-  async function handleCreateStudent(event: SubmitEvent) {
+  function openCreateDialog() {
+    formName = "";
+    formBirthYear = "";
+    createDialogOpen = true;
+  }
+
+  function openEditDialog() {
+    if (!currentStudent) return;
+    formName = currentStudent.name;
+    formBirthYear =
+      currentStudent.birth_year !== null
+        ? String(currentStudent.birth_year)
+        : "";
+    editDialogOpen = true;
+  }
+
+  async function handleCreateSubmit(event: SubmitEvent) {
     event.preventDefault();
-    const trimmed = newStudentName.trim();
+    const trimmed = formName.trim();
     if (!trimmed) {
       toastStore.push($_("home.studentNameRequired"), "gentle");
       return;
     }
+    const parsedYear = parseOptionalBirthYear(formBirthYear);
+    if (!parsedYear.ok) {
+      toastStore.push($_("home.studentBirthYearInvalid"), "gentle");
+      return;
+    }
 
-    creating = true;
+    savingStudent = true;
     try {
       const studentRepo = getStudentRepository();
-      const created = await studentRepo.createStudent({ name: trimmed });
-      newStudentName = "";
+      const created = await studentRepo.createStudent({
+        name: trimmed,
+        birth_year: parsedYear.value,
+      });
+      await studentRepo.setCurrentStudent(created.id);
       students = await studentRepo.listStudents();
-      await handleSelectStudent(created.id);
+      currentStudent = created;
+      await loadStudentData(created.id);
+      createDialogOpen = false;
       toastStore.push(
         $_("home.studentCreatedToast", { values: { name: created.name } }),
         "success",
       );
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      toastStore.push(message, "gentle");
+      toastStore.push(
+        err instanceof Error ? err.message : String(err),
+        "gentle",
+      );
     } finally {
-      creating = false;
+      savingStudent = false;
     }
   }
 
-  async function handleStartTrack(track: Track) {
-    if (!selectedStudentId) return;
-    if (typeof window !== "undefined") {
-      window.sessionStorage.setItem(SELECTED_STUDENT_KEY, selectedStudentId);
+  async function handleEditSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    if (!currentStudent) return;
+    const trimmed = formName.trim();
+    if (!trimmed) {
+      toastStore.push($_("home.studentNameRequired"), "gentle");
+      return;
     }
+    const parsedYear = parseOptionalBirthYear(formBirthYear);
+    if (!parsedYear.ok) {
+      toastStore.push($_("home.studentBirthYearInvalid"), "gentle");
+      return;
+    }
+
+    savingStudent = true;
+    try {
+      const studentRepo = getStudentRepository();
+      const updated = await studentRepo.updateStudent({
+        id: currentStudent.id,
+        name: trimmed,
+        birth_year: parsedYear.value,
+      });
+      students = await studentRepo.listStudents();
+      currentStudent = updated;
+      editDialogOpen = false;
+      toastStore.push(
+        $_("home.studentUpdatedToast", { values: { name: updated.name } }),
+        "success",
+      );
+    } catch (err) {
+      toastStore.push(
+        err instanceof Error ? err.message : String(err),
+        "gentle",
+      );
+    } finally {
+      savingStudent = false;
+    }
+  }
+
+  async function handleConfirmArchive() {
+    if (!currentStudent) return;
+    const archivedName = currentStudent.name;
+    savingStudent = true;
+    try {
+      const studentRepo = getStudentRepository();
+      await studentRepo.archiveStudent(currentStudent.id);
+      archiveDialogOpen = false;
+      toastStore.push(
+        $_("home.studentArchivedToast", { values: { name: archivedName } }),
+        "info",
+      );
+      await loadInitialData();
+    } catch (err) {
+      toastStore.push(
+        err instanceof Error ? err.message : String(err),
+        "gentle",
+      );
+    } finally {
+      savingStudent = false;
+    }
+  }
+
+  async function handleChangeDailyCount(count: 2 | 3) {
+    if (!currentStudent) return;
+    updatingDailyCount = true;
+    try {
+      const dailyRepo = getDailyRepository();
+      await dailyRepo.setDailyBlockCount(count);
+      dailyPlan = await dailyRepo.getDailyPlan(
+        currentStudent.id,
+        getLocalTzOffsetMinutes(),
+      );
+    } catch (err) {
+      toastStore.push(
+        err instanceof Error ? err.message : String(err),
+        "gentle",
+      );
+    } finally {
+      updatingDailyCount = false;
+    }
+  }
+
+  async function handleStartSessionTrack(track: Track) {
+    if (!currentStudent) return;
     const params = new URLSearchParams({
-      studentId: selectedStudentId,
+      studentId: currentStudent.id,
+      track,
+      mode: "session",
+    });
+    await goto(`/block?${params.toString()}`);
+  }
+
+  async function handleStartFreeTrack(track: Track) {
+    if (!currentStudent) return;
+    const params = new URLSearchParams({
+      studentId: currentStudent.id,
       track,
     });
     await goto(`/block?${params.toString()}`);
+  }
+
+  async function handleStartSequencePlacement() {
+    if (!currentStudent) return;
+    const params = new URLSearchParams({
+      studentId: currentStudent.id,
+      track: "addition",
+      mode: "sequence",
+    });
+    await goto(`/placement?${params.toString()}`);
+  }
+
+  async function handlePlacementClick(track: Track, hasProgress: boolean) {
+    if (!currentStudent) return;
+    if (hasProgress) {
+      redoPlacementTrack = track;
+      redoDialogOpen = true;
+      return;
+    }
+    const params = new URLSearchParams({
+      studentId: currentStudent.id,
+      track,
+    });
+    await goto(`/placement?${params.toString()}`);
+  }
+
+  async function handleConfirmRedoPlacement() {
+    if (!currentStudent || !redoPlacementTrack) return;
+    const targetTrack = redoPlacementTrack;
+    redoDialogOpen = false;
+    redoPlacementTrack = null;
+    const params = new URLSearchParams({
+      studentId: currentStudent.id,
+      track: targetTrack,
+    });
+    await goto(`/placement?${params.toString()}`);
   }
 
   onMount(() => {
@@ -132,19 +329,6 @@
 </script>
 
 <div class="space-y-6">
-  <section class="space-y-2">
-    <Badge variant="primary">
-      <Sparkles class="h-3.5 w-3.5" aria-hidden="true" />
-      <span>{$_("home.provisionalBadge")}</span>
-    </Badge>
-    <h1 class="text-3xl font-bold tracking-tight text-text">
-      {$_("home.title")}
-    </h1>
-    <p class="max-w-2xl text-base text-text-muted">
-      {$_("home.subtitle")}
-    </p>
-  </section>
-
   {#if loading}
     <StateView kind="loading" title={$_("app.initializing")} />
   {:else if loadError}
@@ -155,77 +339,103 @@
       actionLabel={$_("home.retryAction")}
       onAction={loadInitialData}
     />
-  {:else}
-    <Card
-      title={$_("home.studentSectionTitle")}
-      subtitle={$_("home.studentSectionSubtitle")}
+  {:else if students.length === 0 || !currentStudent}
+    <section
+      class="mx-auto max-w-xl py-8 text-center"
+      data-testid="welcome-empty-view"
     >
-      <div class="space-y-4">
-        {#if students.length > 0}
-          <div
-            class="flex flex-wrap gap-2"
-            role="radiogroup"
-            aria-label={$_("home.selectStudentLabel")}
+      <Card class="space-y-6 p-8">
+        <div class="flex justify-center">
+          <Badge variant="primary">
+            <Sparkles class="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{$_("home.welcomeBadge")}</span>
+          </Badge>
+        </div>
+
+        <div class="space-y-2">
+          <h1 class="text-3xl font-bold tracking-tight text-text">
+            {$_("home.welcomeTitle")}
+          </h1>
+          <p class="mx-auto max-w-md text-base text-text-muted">
+            {$_("home.welcomeSubtitle")}
+          </p>
+        </div>
+
+        <div class="pt-2">
+          <Button
+            variant="primary"
+            size="lg"
+            data-testid="welcome-create-student-btn"
+            onclick={openCreateDialog}
           >
-            {#each students as student (student.id)}
-              <Button
-                variant={selectedStudentId === student.id
-                  ? "primary"
-                  : "secondary"}
-                size="sm"
-                role="radio"
-                aria-checked={selectedStudentId === student.id}
-                data-testid={`student-chip-${student.id}`}
-                onclick={() => handleSelectStudent(student.id)}
-              >
-                {student.name}
-              </Button>
-            {/each}
-          </div>
-        {/if}
-
-        <form
-          onsubmit={handleCreateStudent}
-          class="flex flex-col gap-3 sm:flex-row sm:items-end"
-        >
-          <div class="flex flex-1 flex-col gap-1.5">
-            <label
-              for="provisional-student-name"
-              class="text-sm font-semibold text-text"
-            >
-              {$_("home.newStudentLabel")}
-            </label>
-            <input
-              id="provisional-student-name"
-              type="text"
-              maxlength={80}
-              autocomplete="off"
-              bind:value={newStudentName}
-              placeholder={$_("home.newStudentPlaceholder")}
-              class="h-11 w-full rounded-md border border-input bg-surface px-3.5 text-base text-text placeholder:text-text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            />
-          </div>
-          <Button type="submit" variant="secondary" loading={creating}>
-            <UserPlus class="h-4 w-4" aria-hidden="true" />
-            <span>{$_("home.createStudentButton")}</span>
+            <UserPlus class="h-5 w-5" aria-hidden="true" />
+            <span>{$_("home.welcomeCreateButton")}</span>
           </Button>
-        </form>
-      </div>
-    </Card>
+        </div>
+      </Card>
+    </section>
+  {:else}
+    <StudentSelectorBar
+      {students}
+      {currentStudent}
+      onSelectStudent={handleSelectStudent}
+      onCreateClick={openCreateDialog}
+      onEditClick={openEditDialog}
+      onArchiveClick={() => {
+        archiveDialogOpen = true;
+      }}
+    />
 
-    {#if students.length === 0 || !overview}
-      <StateView
-        kind="empty"
-        title={$_("home.emptyStudentsTitle")}
-        description={$_("home.emptyStudentsDescription")}
+    {#if dailyPlan && !hasAnyTrackProgress}
+      <Card class="border-primary/30 bg-primary-subtle/40">
+        <div
+          class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+          data-testid="placement-invite-card"
+        >
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 text-primary">
+              <Compass class="h-5 w-5" aria-hidden="true" />
+              <h2 class="text-xl font-bold tracking-tight text-text">
+                {$_("home.placementInviteTitle")}
+              </h2>
+            </div>
+            <p class="max-w-2xl text-sm text-text-muted">
+              {$_("home.placementInviteDescription")}
+            </p>
+          </div>
+
+          <Button
+            variant="primary"
+            size="lg"
+            data-testid="placement-invite-btn"
+            onclick={handleStartSequencePlacement}
+          >
+            <Compass class="h-4 w-4" aria-hidden="true" />
+            <span>{$_("home.placementInviteButton")}</span>
+          </Button>
+        </div>
+      </Card>
+    {/if}
+
+    {#if dailyPlan}
+      <SessionCard
+        plan={dailyPlan}
+        updatingCount={updatingDailyCount}
+        onStartTrack={handleStartSessionTrack}
+        onChangeDailyCount={handleChangeDailyCount}
       />
-    {:else}
+    {/if}
+
+    {#if overview && dailyPlan}
       <Card
-        title={$_("home.tracksSectionTitle")}
-        subtitle={$_("home.tracksSectionSubtitle")}
+        title={$_("home.freePracticeTitle")}
+        subtitle={$_("home.freePracticeSubtitle")}
       >
         <div class="grid gap-4 sm:grid-cols-2">
           {#each overview.tracks as item (item.track)}
+            {@const planTrack = dailyPlan.tracks.find(
+              (t) => t.track === item.track,
+            )}
             <article
               data-testid={`track-card-${item.track}`}
               class="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface-subtle/50 p-5"
@@ -284,8 +494,10 @@
                           ),
                         },
                       })}
-                    {:else}
+                    {:else if planTrack?.has_progress}
                       {$_("home.noBlocksYet")}
+                    {:else}
+                      {$_("home.noProgressYet")}
                     {/if}
                   </p>
                 </div>
@@ -295,7 +507,7 @@
                 variant="primary"
                 class="w-full"
                 data-testid={`start-track-${item.track}`}
-                onclick={() => handleStartTrack(item.track)}
+                onclick={() => handleStartFreeTrack(item.track)}
               >
                 <Play class="h-4 w-4" aria-hidden="true" />
                 <span>{$_("home.startBlockButton")}</span>
@@ -304,6 +516,241 @@
           {/each}
         </div>
       </Card>
+
+      <Card
+        title={$_("home.startingPointTitle")}
+        subtitle={$_("home.startingPointSubtitle")}
+      >
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {#each dailyPlan.tracks as pt (pt.track)}
+            <div
+              class="flex flex-col justify-between gap-3 rounded-lg border border-border bg-surface-subtle/40 p-4"
+              data-testid={`placement-track-card-${pt.track}`}
+            >
+              <div class="space-y-1">
+                <p class="text-sm font-bold text-text">
+                  {$_(`track.${pt.track}`)}
+                </p>
+                <p class="text-xs text-text-muted">
+                  {#if pt.has_progress}
+                    {$_(`stage.${pt.current_stage}`)}
+                  {:else}
+                    {$_("home.noProgressYet")}
+                  {/if}
+                </p>
+              </div>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                class="w-full"
+                data-testid={`placement-action-${pt.track}`}
+                onclick={() => handlePlacementClick(pt.track, pt.has_progress)}
+              >
+                {#if pt.has_progress}
+                  <RefreshCw class="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{$_("home.redoButton")}</span>
+                {:else}
+                  <Compass class="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{$_("home.discoverButton")}</span>
+                {/if}
+              </Button>
+            </div>
+          {/each}
+        </div>
+      </Card>
     {/if}
   {/if}
 </div>
+
+<Dialog
+  bind:open={createDialogOpen}
+  title={$_("home.createDialogTitle")}
+  description={$_("home.createDialogDescription")}
+>
+  <form
+    id="create-student-form"
+    onsubmit={handleCreateSubmit}
+    class="space-y-4"
+  >
+    <div class="space-y-1.5">
+      <label
+        for="create-student-name"
+        class="block text-sm font-semibold text-text"
+      >
+        {$_("home.studentNameLabel")}
+      </label>
+      <input
+        id="create-student-name"
+        type="text"
+        maxlength={40}
+        autocomplete="off"
+        bind:value={formName}
+        placeholder={$_("home.studentNamePlaceholder")}
+        class="h-11 w-full rounded-md border border-input bg-surface px-3.5 text-base text-text placeholder:text-text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      />
+    </div>
+
+    <div class="space-y-1.5">
+      <label
+        for="create-student-birth-year"
+        class="block text-sm font-semibold text-text"
+      >
+        {$_("home.studentBirthYearLabel")}
+      </label>
+      <input
+        id="create-student-birth-year"
+        type="text"
+        inputmode="numeric"
+        maxlength={4}
+        autocomplete="off"
+        bind:value={formBirthYear}
+        placeholder={$_("home.studentBirthYearPlaceholder")}
+        class="h-11 w-full rounded-md border border-input bg-surface px-3.5 text-base text-text placeholder:text-text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      />
+    </div>
+  </form>
+
+  {#snippet footer()}
+    <Button
+      variant="secondary"
+      onclick={() => {
+        createDialogOpen = false;
+      }}
+    >
+      {$_("home.cancelButton")}
+    </Button>
+    <Button
+      type="submit"
+      form="create-student-form"
+      variant="primary"
+      loading={savingStudent}
+      data-testid="confirm-create-student-btn"
+    >
+      {$_("home.saveButton")}
+    </Button>
+  {/snippet}
+</Dialog>
+
+<Dialog
+  bind:open={editDialogOpen}
+  title={$_("home.editDialogTitle")}
+  description={$_("home.editDialogDescription")}
+>
+  <form id="edit-student-form" onsubmit={handleEditSubmit} class="space-y-4">
+    <div class="space-y-1.5">
+      <label
+        for="edit-student-name"
+        class="block text-sm font-semibold text-text"
+      >
+        {$_("home.studentNameLabel")}
+      </label>
+      <input
+        id="edit-student-name"
+        type="text"
+        maxlength={40}
+        autocomplete="off"
+        bind:value={formName}
+        placeholder={$_("home.studentNamePlaceholder")}
+        class="h-11 w-full rounded-md border border-input bg-surface px-3.5 text-base text-text placeholder:text-text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      />
+    </div>
+
+    <div class="space-y-1.5">
+      <label
+        for="edit-student-birth-year"
+        class="block text-sm font-semibold text-text"
+      >
+        {$_("home.studentBirthYearLabel")}
+      </label>
+      <input
+        id="edit-student-birth-year"
+        type="text"
+        inputmode="numeric"
+        maxlength={4}
+        autocomplete="off"
+        bind:value={formBirthYear}
+        placeholder={$_("home.studentBirthYearPlaceholder")}
+        class="h-11 w-full rounded-md border border-input bg-surface px-3.5 text-base text-text placeholder:text-text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      />
+    </div>
+  </form>
+
+  {#snippet footer()}
+    <Button
+      variant="secondary"
+      onclick={() => {
+        editDialogOpen = false;
+      }}
+    >
+      {$_("home.cancelButton")}
+    </Button>
+    <Button
+      type="submit"
+      form="edit-student-form"
+      variant="primary"
+      loading={savingStudent}
+      data-testid="confirm-edit-student-btn"
+    >
+      {$_("home.saveButton")}
+    </Button>
+  {/snippet}
+</Dialog>
+
+<Dialog
+  bind:open={archiveDialogOpen}
+  title={$_("home.archiveDialogTitle")}
+  description={currentStudent
+    ? $_("home.archiveDialogDescription", {
+        values: { name: currentStudent.name },
+      })
+    : ""}
+>
+  {#snippet footer()}
+    <Button
+      variant="secondary"
+      onclick={() => {
+        archiveDialogOpen = false;
+      }}
+    >
+      {$_("home.cancelButton")}
+    </Button>
+    <Button
+      variant="primary"
+      loading={savingStudent}
+      data-testid="confirm-archive-student-btn"
+      onclick={handleConfirmArchive}
+    >
+      {$_("home.archiveDialogConfirm")}
+    </Button>
+  {/snippet}
+</Dialog>
+
+<Dialog
+  bind:open={redoDialogOpen}
+  title={$_("home.redoPlacementDialogTitle")}
+  description={redoPlacementTrack
+    ? $_("home.redoPlacementDialogDescription", {
+        values: { track: $_(`track.${redoPlacementTrack}`) },
+      })
+    : ""}
+>
+  {#snippet footer()}
+    <Button
+      variant="secondary"
+      onclick={() => {
+        redoDialogOpen = false;
+        redoPlacementTrack = null;
+      }}
+    >
+      {$_("home.cancelButton")}
+    </Button>
+    <Button
+      variant="primary"
+      data-testid="confirm-redo-placement-btn"
+      onclick={handleConfirmRedoPlacement}
+    >
+      {$_("home.redoPlacementDialogConfirm")}
+    </Button>
+  {/snippet}
+</Dialog>

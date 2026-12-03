@@ -1,5 +1,12 @@
 export type Track = "addition" | "subtraction" | "multiplication" | "division";
 
+export const ALL_TRACKS: Track[] = [
+  "addition",
+  "subtraction",
+  "multiplication",
+  "division",
+];
+
 export type Outcome = "advance" | "repeat" | "regress";
 
 export type BlockOrigin = "screen" | "paper";
@@ -37,6 +44,12 @@ export interface Student {
 }
 
 export interface CreateStudentInput {
+  name: string;
+  birth_year?: number | null;
+}
+
+export interface UpdateStudentInput {
+  id: string;
   name: string;
   birth_year?: number | null;
 }
@@ -124,4 +137,55 @@ export interface ReviewItem {
 export interface SubmittedBlock {
   evaluation: BlockEvaluation;
   review: ReviewItem[];
+}
+
+export interface PlacementQuestion {
+  prompt: string;
+  answer_kind: AnswerKind;
+}
+
+export interface PlacementResult {
+  track: Track;
+  placed_stage: string;
+  last_mastered: string | null;
+  questions_asked: number;
+}
+
+export type PlacementStep =
+  | {
+      status: "in_progress";
+      placement_id: string;
+      question: PlacementQuestion;
+      question_number: number;
+    }
+  | {
+      status: "finished";
+      result: PlacementResult;
+    };
+
+export interface DailyPlanTrack {
+  track: Track;
+  current_stage: string;
+  has_progress: boolean;
+  track_completed: boolean;
+}
+
+export interface DailyPlan {
+  local_day: number;
+  planned_blocks: number;
+  completed_blocks: number;
+  session_completed: boolean;
+  next_track: Track | null;
+  streak_days: number;
+  practiced_today: boolean;
+  tracks: DailyPlanTrack[];
+}
+
+/**
+ * Minutos a leste de UTC (ex.: UTC-3 => -180).
+ * O frontend envia `-new Date().getTimezoneOffset()`.
+ */
+export function getLocalTzOffsetMinutes(): number {
+  const offset = -new Date().getTimezoneOffset();
+  return offset === 0 ? 0 : offset;
 }

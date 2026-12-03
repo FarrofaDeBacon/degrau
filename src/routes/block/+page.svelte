@@ -7,19 +7,30 @@
     Award,
     ChevronDown,
     ChevronUp,
+    Flame,
     LogOut,
     Play,
+    PlusCircle,
     SkipForward,
     Sparkles,
   } from "lucide-svelte";
   import { _ } from "$lib/i18n";
   import {
+    ALL_TRACKS,
     getBlockRepository,
+    getDailyRepository,
+    getLocalTzOffsetMinutes,
+    type DailyPlan,
     type StartedBlock,
     type SubmittedAnswerInput,
     type SubmittedBlock,
     type Track,
   } from "$lib/data";
+  import {
+    blockOutcomeMessageKeys,
+    sessionCompletedMessageKeys,
+    streakMilestoneMessageKey,
+  } from "$lib/messages";
   import {
     Badge,
     Button,
@@ -31,23 +42,18 @@
     StateView,
   } from "$lib/ui";
 
-  const VALID_TRACKS: Track[] = [
-    "addition",
-    "subtraction",
-    "multiplication",
-    "division",
-  ];
-
   function parseTrack(raw: string | null): Track | null {
-    if (raw && VALID_TRACKS.includes(raw as Track)) {
+    if (raw && ALL_TRACKS.includes(raw as Track)) {
       return raw as Track;
     }
     return null;
   }
 
   let studentId = $derived(page.url.searchParams.get("studentId") ?? "");
-  let track = $derived(parseTrack(page.url.searchParams.get("track")));
+  let initialTrack = $derived(parseTrack(page.url.searchParams.get("track")));
+  let isSessionMode = $derived(page.url.searchParams.get("mode") === "session");
 
+  let activeTrack = $state<Track | null>(null);
   let block = $state<StartedBlock | null>(null);
   let currentIndex = $state(0);
   let answerValue = $state("");
@@ -59,6 +65,8 @@
   let submitting = $state(false);
   let submitError = $state(false);
   let submitted = $state<SubmittedBlock | null>(null);
+  let postBlockPlan = $state<DailyPlan | null>(null);
+  let sessionJustCompleted = $state(false);
 
   let exitDialogOpen = $state(false);
   let reviewOpen = $state(false);
@@ -78,16 +86,20 @@
     answerInputRef?.focus();
   }
 
-  async function startFreshBlock() {
-    if (!studentId || !track) {
+  async function startFreshBlock(targetTrack?: Track) {
+    const resolvedTrack = targetTrack ?? activeTrack ?? initialTrack;
+    if (!studentId || !resolvedTrack) {
       loading = false;
       return;
     }
 
+    activeTrack = resolvedTrack;
     loading = true;
     loadError = false;
     submitError = false;
     submitted = null;
+    postBlockPlan = null;
+    sessionJustCompleted = false;
     reviewOpen = false;
     block = null;
     currentIndex = 0;
@@ -96,7 +108,11 @@
 
     try {
       const repo = getBlockRepository();
-      block = await repo.startBlock(studentId, track);
+      block = await repo.startBlock(
+        studentId,
+        resolvedTrack,
+        getLocalTzOffsetMinutes(),
+      );
       questionStartedAt = performance.now();
     } catch {
       loadError = true;
@@ -112,8 +128,27 @@
     submitting = true;
     submitError = false;
     try {
-      const repo = getBlockRepository();
-      submitted = await repo.submitBlock(block.block_id, answers);
+      const blockRepo = getBlockRepository();
+      const result = await blockRepo.submitBlock(block.block_id, answers);
+      submitted = result;
+
+      if (studentId) {
+        try {
+          const dailyRepo = getDailyRepository();
+          const plan = await dailyRepo.getDailyPlan(
+            studentId,
+            getLocalTzOffsetMinutes(),
+          );
+          postBlockPlan = plan;
+          sessionJustCompleted =
+            isSessionMode &&
+            plan.session_completed &&
+            plan.completed_blocks === plan.planned_blocks;
+        } catch {
+          postBlockPlan = null;
+          sessionJustCompleted = false;
+        }
+      }
     } catch {
       submitError = true;
     } finally {
@@ -199,44 +234,52 @@
     await goto("/");
   }
 
-  let outcomeTitle = $derived.by(() => {
-    if (!submitted) return "";
-    if (submitted.evaluation.track_completed) {
-      return $_("result.trackCompletedTitle");
+  async function handleNextBlockAction() {
+    const nextTrack =
+      isSessionMode && postBlockPlan?.next_track
+        ? postBlockPlan.next_track
+        : activeTrack;
+    if (!nextTrack || !studentId) return;
+
+    const params = new URLSearchParams(
+      isSessionMode
+        ? { studentId, track: nextTrack, mode: "session" }
+        : { studentId, track: nextTrack },
+    );
+    await goto(`/block?${params.toString()}`, { replaceState: true });
+    await startFreshBlock(nextTrack);
+  }
+
+  let outcomeKeys = $derived.by(() => {
+    if (!submitted) return null;
+    if (sessionJustCompleted) {
+      return sessionCompletedMessageKeys();
     }
-    switch (submitted.evaluation.outcome) {
-      case "advance":
-        return $_("result.advanceTitle");
-      case "repeat":
-        return $_("result.repeatTitle");
-      case "regress":
-        return $_("result.regressTitle");
-    }
+    return blockOutcomeMessageKeys(
+      submitted.evaluation.outcome,
+      submitted.evaluation.track_completed,
+    );
   });
 
-  let outcomeSubtitle = $derived.by(() => {
-    if (!submitted) return "";
-    if (submitted.evaluation.track_completed) {
-      return $_("result.trackCompletedSubtitle");
-    }
-    switch (submitted.evaluation.outcome) {
-      case "advance":
-        return $_("result.advanceSubtitle");
-      case "repeat":
-        return $_("result.repeatSubtitle");
-      case "regress":
-        return $_("result.regressSubtitle");
-    }
+  let streakMilestoneKey = $derived(
+    postBlockPlan ? streakMilestoneMessageKey(postBlockPlan.streak_days) : null,
+  );
+
+  let streakLabel = $derived.by(() => {
+    const days = postBlockPlan?.streak_days ?? 0;
+    if (days <= 0) return $_("streak.zeroLabel");
+    if (days === 1) return $_("streak.singleDay");
+    return $_("streak.multipleDays", { values: { days } });
   });
 
   onMount(() => {
-    void startFreshBlock();
+    void startFreshBlock(initialTrack ?? undefined);
   });
 </script>
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-{#if !studentId || !track}
+{#if !studentId || !activeTrack}
   <StateView
     kind="empty"
     title={$_("block.missingParamsTitle")}
@@ -264,23 +307,35 @@
     actionLabel={$_("block.retrySubmitButton")}
     onAction={() => submitCollected(collectedAnswers)}
   />
-{:else if submitted}
+{:else if submitted && outcomeKeys}
   <div class="mx-auto max-w-2xl space-y-6" data-testid="block-result-view">
     <Card>
       <div class="space-y-6 text-center">
-        <div class="flex justify-center">
+        <div class="flex flex-wrap justify-center gap-2">
           <Badge
-            variant={submitted.evaluation.outcome === "advance"
+            variant={sessionJustCompleted ||
+            submitted.evaluation.outcome === "advance"
               ? "success"
               : "info"}
           >
-            {#if submitted.evaluation.outcome === "advance"}
+            {#if sessionJustCompleted || submitted.evaluation.outcome === "advance"}
               <Award class="h-3.5 w-3.5" aria-hidden="true" />
             {:else}
               <Sparkles class="h-3.5 w-3.5" aria-hidden="true" />
             {/if}
-            <span>{$_("result.badge")}</span>
+            <span>
+              {sessionJustCompleted
+                ? $_("session.completedBadge")
+                : $_("result.badge")}
+            </span>
           </Badge>
+
+          {#if sessionJustCompleted && postBlockPlan}
+            <Badge variant="success">
+              <Flame class="h-3.5 w-3.5" aria-hidden="true" />
+              <span data-testid="result-session-streak">{streakLabel}</span>
+            </Badge>
+          {/if}
         </div>
 
         <div class="space-y-2">
@@ -288,12 +343,22 @@
             class="text-2xl font-bold tracking-tight text-text sm:text-3xl"
             data-testid="result-outcome-title"
           >
-            {outcomeTitle}
+            {$_(outcomeKeys.titleKey)}
           </h1>
           <p class="mx-auto max-w-lg text-base text-text-muted">
-            {outcomeSubtitle}
+            {$_(outcomeKeys.subtitleKey)}
           </p>
         </div>
+
+        {#if sessionJustCompleted && streakMilestoneKey}
+          <div
+            class="mx-auto flex max-w-lg items-center justify-center gap-2 rounded-lg border border-success/25 bg-success-subtle px-4 py-2.5 text-sm font-medium text-success"
+            data-testid="result-streak-milestone"
+          >
+            <Sparkles class="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{$_(streakMilestoneKey)}</span>
+          </div>
+        {/if}
 
         <div class="grid gap-4 sm:grid-cols-2">
           <div
@@ -328,25 +393,49 @@
         </div>
 
         <div class="flex flex-wrap justify-center gap-3 pt-2">
-          <Button
-            variant="primary"
-            size="lg"
-            data-testid="result-next-block-btn"
-            onclick={startFreshBlock}
-          >
-            <Play class="h-4 w-4" aria-hidden="true" />
-            <span>{$_("result.nextBlockButton")}</span>
-          </Button>
+          {#if sessionJustCompleted}
+            <Button
+              variant="primary"
+              size="lg"
+              data-testid="result-back-btn"
+              onclick={() => goto("/")}
+            >
+              <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+              <span>{$_("block.backHomeButton")}</span>
+            </Button>
 
-          <Button
-            variant="secondary"
-            size="lg"
-            data-testid="result-back-btn"
-            onclick={() => goto("/")}
-          >
-            <ArrowLeft class="h-4 w-4" aria-hidden="true" />
-            <span>{$_("result.backButton")}</span>
-          </Button>
+            {#if postBlockPlan?.next_track}
+              <Button
+                variant="secondary"
+                size="lg"
+                data-testid="result-one-more-btn"
+                onclick={handleNextBlockAction}
+              >
+                <PlusCircle class="h-4 w-4" aria-hidden="true" />
+                <span>{$_("session.oneMoreBlockButton")}</span>
+              </Button>
+            {/if}
+          {:else}
+            <Button
+              variant="primary"
+              size="lg"
+              data-testid="result-next-block-btn"
+              onclick={handleNextBlockAction}
+            >
+              <Play class="h-4 w-4" aria-hidden="true" />
+              <span>{$_("result.nextBlockButton")}</span>
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="lg"
+              data-testid="result-back-btn"
+              onclick={() => goto("/")}
+            >
+              <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+              <span>{$_("result.backButton")}</span>
+            </Button>
+          {/if}
         </div>
 
         {#if submitted.review.length > 0}
@@ -418,7 +507,7 @@
   <div class="mx-auto max-w-xl space-y-6" data-testid="block-exercise-view">
     <div class="flex items-center justify-between gap-4">
       <div class="flex flex-wrap items-center gap-2">
-        <Badge variant="primary">{$_(`track.${track}`)}</Badge>
+        <Badge variant="primary">{$_(`track.${activeTrack}`)}</Badge>
         <Badge variant="default">{$_(`stage.${block.stage_id}`)}</Badge>
       </div>
       <Button

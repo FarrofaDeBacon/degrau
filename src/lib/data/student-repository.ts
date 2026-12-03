@@ -1,6 +1,10 @@
-import type { CreateStudentInput, Student } from "./types";
+import type { CreateStudentInput, Student, UpdateStudentInput } from "./types";
 
 export interface StudentRepository {
   listStudents(): Promise<Student[]>;
   createStudent(input: CreateStudentInput): Promise<Student>;
+  updateStudent(input: UpdateStudentInput): Promise<Student>;
+  archiveStudent(id: string): Promise<void>;
+  getCurrentStudent(): Promise<Student | null>;
+  setCurrentStudent(studentId: string): Promise<Student>;
 }

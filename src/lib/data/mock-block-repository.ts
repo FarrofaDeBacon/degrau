@@ -1,5 +1,5 @@
-import { mockStartBlock, mockSubmitBlock } from "./mock-backend";
 import type { BlockRepository } from "./block-repository";
+import { mockStartBlock, mockSubmitBlock } from "./mock-backend";
 import type {
   StartedBlock,
   SubmittedAnswerInput,
@@ -8,8 +8,12 @@ import type {
 } from "./types";
 
 export class MockBlockRepository implements BlockRepository {
-  async startBlock(studentId: string, track: Track): Promise<StartedBlock> {
-    return mockStartBlock(studentId, track);
+  async startBlock(
+    studentId: string,
+    track: Track,
+    tzOffsetMinutes: number,
+  ): Promise<StartedBlock> {
+    return mockStartBlock(studentId, track, tzOffsetMinutes);
   }
 
   async submitBlock(
