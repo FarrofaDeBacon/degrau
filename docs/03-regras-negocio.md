@@ -196,3 +196,12 @@ Usada igualmente pelo Modo Tela e pelo Modo Papel. Rejeita `question_count == 0`
   - Recebe amostras `StageSample { stage, correct }` (4 questões por etapa, `correct ∈ 0..=4`), em ordem contígua a partir da etapa `01` (lista vazia, fora de ordem, trilha divergente ou `correct > 4` retornam `CoreError::Validation`).
   - A primeira etapa com `correct ≤ 2` (2 ou mais erros em 4) interrompe; `last_mastered` é a etapa imediatamente anterior (ou `None` se falhar na `01`).
   - Se todas as amostras tiverem `correct ≥ 3`, `last_mastered` é a última amostra avaliada.
+
+## 12. Fechamento de Bloco na Tela
+
+- Um bloco no Modo Tela contém **20 questões** da etapa atual do aluno naquela trilha (utilizando `ProgressState::initial(track)` se ainda não houver registro em `student_progress`).
+- O tempo por questão é medido pelo frontend em milissegundos desde que a questão aparece até a confirmação; o core limita cada questão a **120000 ms** (proteção contra ociosidade).
+- O `total_seconds` do bloco é calculado em aritmética inteira por `(soma_ms + 500) / 1000` (arredondado ao segundo inteiro mais próximo) e alimenta `evaluate_block`.
+- Questão pulada ou resposta vazia conta como errada. Não há feedback por questão durante o bloco; o feedback é exibido somente na tela de resultado.
+- A resposta enviada para a UI ao iniciar o bloco **nunca** inclui o gabarito nem as etiquetas de erro antes da submissão.
+- Ao fechar o bloco, o core corrige cada questão via `check_answer`, avalia com `evaluate_block` e grava `block_result` + 20 `attempt`s + upsert de `student_progress` em **uma única transação**.
