@@ -2,9 +2,9 @@ use async_trait::async_trait;
 use chrono::Utc;
 use degrau_core::{
     AttemptRecord, AuditLogEntry, AuditStore, BlockOrigin, BlockResultRecord, BlockStore,
-    CoreError, CreateAuditLogInput, Outcome, ProgressStore, Result, Setting, SettingStore, StageId,
-    StoreBundle, Student, StudentProgressRecord, StudentStore, Track, TransactionManager,
-    TxStoreBundle,
+    CoreError, CreateAuditLogInput, Outcome, ProgressStore, Result, SessionOrigin, SessionRecord,
+    SessionStore, Setting, SettingStore, StageId, StoreBundle, Student, StudentProgressRecord,
+    StudentStore, Track, TransactionManager, TxStoreBundle,
 };
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous};
 use sqlx::{Pool, Row, Sqlite};
@@ -208,7 +208,8 @@ impl TransactionManager for SqliteTxManager {
             settings: arc.clone(),
             audit: arc.clone(),
             progress: arc.clone(),
-            blocks: arc,
+            blocks: arc.clone(),
+            sessions: arc,
         }))
     }
 }
@@ -220,6 +221,7 @@ pub struct SqliteTxStoreBundle {
     pub audit: Arc<dyn AuditStore>,
     pub progress: Arc<dyn ProgressStore>,
     pub blocks: Arc<dyn BlockStore>,
+    pub sessions: Arc<dyn SessionStore>,
 }
 
 #[async_trait]
@@ -242,6 +244,10 @@ impl TxStoreBundle for SqliteTxStoreBundle {
 
     fn blocks(&self) -> &dyn BlockStore {
         self.blocks.as_ref()
+    }
+
+    fn sessions(&self) -> &dyn SessionStore {
+        self.sessions.as_ref()
     }
 
     async fn commit(self: Box<Self>) -> Result<()> {
@@ -288,7 +294,8 @@ impl SqliteStore {
             settings: arc.clone(),
             audit: arc.clone(),
             progress: arc.clone(),
-            blocks: arc,
+            blocks: arc.clone(),
+            sessions: arc,
             tx_manager,
         }
     }
@@ -374,6 +381,20 @@ fn map_block_result_row(r: sqlx::sqlite::SqliteRow) -> Result<BlockResultRecord>
         avg_seconds_per_question: u32::try_from(avg_seconds).unwrap_or(0),
         outcome: outcome_from_str(&outcome_raw)?,
         engine_version: u32::try_from(engine_version).unwrap_or(1),
+        created_at: r.get("created_at"),
+        updated_at: r.get("updated_at"),
+        deleted_at: r.get("deleted_at"),
+    })
+}
+
+fn map_session_row(r: sqlx::sqlite::SqliteRow) -> Result<SessionRecord> {
+    let origin_raw: String = r.get("origin");
+    Ok(SessionRecord {
+        id: r.get("id"),
+        student_id: r.get("student_id"),
+        started_at: r.get("started_at"),
+        ended_at: r.get("ended_at"),
+        origin: SessionOrigin::from_str(&origin_raw)?,
         created_at: r.get("created_at"),
         updated_at: r.get("updated_at"),
         deleted_at: r.get("deleted_at"),
@@ -524,7 +545,7 @@ impl StudentStore for SqliteStore {
             return Err(CoreError::NotFound(format!("Aluno {}", student.id)));
         }
 
-        self.find_by_id(&student.id)
+        StudentStore::find_by_id(self, &student.id)
             .await?
             .ok_or_else(|| CoreError::NotFound(format!("Aluno {}", student.id)))
     }
@@ -536,7 +557,7 @@ impl StudentStore for SqliteStore {
                 sqlx::query(
                     r#"
                     UPDATE student
-                    SET deleted_at = ?, updated_at = ?
+                    SET deleted_at = ?, active = 0, updated_at = ?
                     WHERE id = ? AND deleted_at IS NULL
                     "#,
                 )
@@ -925,6 +946,28 @@ impl BlockStore for SqliteStore {
         rows.into_iter().map(map_block_result_row).collect()
     }
 
+    async fn list_all_by_student(&self, student_id: &str) -> Result<Vec<BlockResultRecord>> {
+        let rows = self
+            .executor
+            .fetch_all(
+                sqlx::query(
+                    r#"
+                    SELECT id, student_id, track, stage_id, origin, session_id, worksheet_id,
+                           seed, question_count, correct_count, total_seconds,
+                           avg_seconds_per_question, outcome, engine_version,
+                           created_at, updated_at, deleted_at
+                    FROM block_result
+                    WHERE student_id = ? AND deleted_at IS NULL
+                    ORDER BY created_at DESC, id DESC
+                    "#,
+                )
+                .bind(student_id),
+            )
+            .await?;
+
+        rows.into_iter().map(map_block_result_row).collect()
+    }
+
     async fn list_attempts(&self, block_result_id: &str) -> Result<Vec<AttemptRecord>> {
         let rows = self
             .executor
@@ -944,6 +987,108 @@ impl BlockStore for SqliteStore {
             .await?;
 
         rows.into_iter().map(map_attempt_row).collect()
+    }
+}
+
+#[async_trait]
+impl SessionStore for SqliteStore {
+    async fn create(&self, session: &SessionRecord) -> Result<SessionRecord> {
+        self.executor
+            .execute(
+                sqlx::query(
+                    r#"
+                    INSERT INTO session (
+                        id, student_id, started_at, ended_at, origin,
+                        created_at, updated_at, deleted_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    "#,
+                )
+                .bind(&session.id)
+                .bind(&session.student_id)
+                .bind(&session.started_at)
+                .bind(&session.ended_at)
+                .bind(session.origin.as_str())
+                .bind(&session.created_at)
+                .bind(&session.updated_at)
+                .bind(&session.deleted_at),
+            )
+            .await?;
+
+        Ok(session.clone())
+    }
+
+    async fn find_by_id(&self, id: &str) -> Result<Option<SessionRecord>> {
+        let row = self
+            .executor
+            .fetch_optional(
+                sqlx::query(
+                    r#"
+                    SELECT id, student_id, started_at, ended_at, origin,
+                           created_at, updated_at, deleted_at
+                    FROM session
+                    WHERE id = ? AND deleted_at IS NULL
+                    LIMIT 1
+                    "#,
+                )
+                .bind(id),
+            )
+            .await?;
+
+        match row {
+            Some(r) => Ok(Some(map_session_row(r)?)),
+            None => Ok(None),
+        }
+    }
+
+    async fn list_by_student(&self, student_id: &str) -> Result<Vec<SessionRecord>> {
+        let rows = self
+            .executor
+            .fetch_all(
+                sqlx::query(
+                    r#"
+                    SELECT id, student_id, started_at, ended_at, origin,
+                           created_at, updated_at, deleted_at
+                    FROM session
+                    WHERE student_id = ? AND deleted_at IS NULL
+                    ORDER BY started_at DESC, id DESC
+                    "#,
+                )
+                .bind(student_id),
+            )
+            .await?;
+
+        rows.into_iter().map(map_session_row).collect()
+    }
+
+    async fn update_ended_at(
+        &self,
+        id: &str,
+        ended_at: &str,
+        updated_at: &str,
+    ) -> Result<SessionRecord> {
+        let res = self
+            .executor
+            .execute(
+                sqlx::query(
+                    r#"
+                    UPDATE session
+                    SET ended_at = ?, updated_at = ?
+                    WHERE id = ? AND deleted_at IS NULL
+                    "#,
+                )
+                .bind(ended_at)
+                .bind(updated_at)
+                .bind(id),
+            )
+            .await?;
+
+        if res.rows_affected() == 0 {
+            return Err(CoreError::NotFound(format!("Sessão {id}")));
+        }
+
+        SessionStore::find_by_id(self, id)
+            .await?
+            .ok_or_else(|| CoreError::NotFound(format!("Sessão {id}")))
     }
 }
 

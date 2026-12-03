@@ -7,9 +7,10 @@ use crate::engine::{check_answer, generate_block, Answer, Question, Track, ENGIN
 use crate::error::{CoreError, Result};
 use crate::levels;
 use crate::progress::{evaluate_block, BlockInput, Outcome, ProgressState};
+use crate::services::clock::{format_utc_rfc3339, validate_tz_offset};
+use crate::services::daily::get_or_create_daily_session;
 use crate::services::CoreServices;
 use crate::store::{run_in_tx, TransactionPolicy};
-use chrono::Utc;
 use std::collections::{HashMap, VecDeque};
 use std::sync::PoisonError;
 use uuid::Uuid;
@@ -23,6 +24,7 @@ pub(crate) struct PendingBlock {
     pub block_id: String,
     pub student_id: String,
     pub seed: u64,
+    pub tz_offset_minutes: i32,
     pub initial_state: ProgressState,
     pub questions: Vec<Question>,
 }
@@ -75,7 +77,7 @@ pub fn rounded_total_seconds_from_ms(total_ms: u64) -> u32 {
 }
 
 impl CoreServices {
-    async fn require_active_student(&self, student_id: &str) -> Result<()> {
+    pub(crate) async fn require_active_student(&self, student_id: &str) -> Result<()> {
         let trimmed = student_id.trim();
         if trimmed.is_empty() {
             return Err(CoreError::Validation(
@@ -98,7 +100,13 @@ impl CoreServices {
     }
 
     /// Inicia um bloco de 20 questões no Modo Tela, mantendo o gabarito somente em memória no core.
-    pub async fn start_block(&self, student_id: &str, track: Track) -> Result<StartedBlock> {
+    pub async fn start_block(
+        &self,
+        student_id: &str,
+        track: Track,
+        tz_offset_minutes: i32,
+    ) -> Result<StartedBlock> {
+        validate_tz_offset(tz_offset_minutes)?;
         self.require_active_student(student_id).await?;
 
         let initial_state = match self
@@ -135,6 +143,7 @@ impl CoreServices {
             block_id: block_id.clone(),
             student_id: student_id.to_string(),
             seed,
+            tz_offset_minutes,
             initial_state,
             questions,
         };
@@ -218,7 +227,8 @@ impl CoreServices {
             return Err(err);
         }
 
-        let now = Utc::now().to_rfc3339();
+        let now_unix = self.clock.now_unix_seconds();
+        let now = format_utc_rfc3339(now_unix);
         let block_result_id = Uuid::now_v7().to_string();
 
         let mut correct_count: u32 = 0;
@@ -319,22 +329,36 @@ impl CoreServices {
             time_goal_tightened: evaluation.new_state.time_goal_tightened,
             placed_by_placement: evaluation.new_state.placed_by_placement,
             created_at: now.clone(),
-            updated_at: now,
+            updated_at: now.clone(),
             deleted_at: None,
         };
 
+        let tz_offset_minutes = pending.tz_offset_minutes;
         let persist_result = if let Some(tx_manager) = &self.stores.tx_manager {
             let br = block_result.clone();
             let atts = attempts.clone();
             let pr = progress_record.clone();
+            let student_id_for_tx = pending.student_id.clone();
+            let now_for_tx = now.clone();
             run_in_tx(
                 tx_manager.as_ref(),
                 &TransactionPolicy::default(),
                 move |tx| {
-                    let br = br.clone();
+                    let mut br = br.clone();
                     let atts = atts.clone();
                     let pr = pr.clone();
+                    let sid = student_id_for_tx.clone();
+                    let ts = now_for_tx.clone();
                     Box::pin(async move {
+                        let session = get_or_create_daily_session(
+                            tx.sessions(),
+                            &sid,
+                            now_unix,
+                            &ts,
+                            tz_offset_minutes,
+                        )
+                        .await?;
+                        br.session_id = Some(session.id);
                         tx.blocks().insert_block_result(&br).await?;
                         tx.blocks().insert_attempts(&atts).await?;
                         tx.progress().upsert(&pr).await?;
@@ -344,10 +368,17 @@ impl CoreServices {
             )
             .await
         } else {
-            self.stores
-                .blocks
-                .insert_block_result(&block_result)
-                .await?;
+            let session = get_or_create_daily_session(
+                self.stores.sessions.as_ref(),
+                &pending.student_id,
+                now_unix,
+                &now,
+                tz_offset_minutes,
+            )
+            .await?;
+            let mut br = block_result;
+            br.session_id = Some(session.id);
+            self.stores.blocks.insert_block_result(&br).await?;
             self.stores.blocks.insert_attempts(&attempts).await?;
             self.stores.progress.upsert(&progress_record).await?;
             Ok(())

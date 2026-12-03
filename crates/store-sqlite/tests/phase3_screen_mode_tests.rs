@@ -2,9 +2,11 @@ use async_trait::async_trait;
 use degrau_core::{
     generate_block, rounded_total_seconds_from_ms, AttemptRecord, AuditStore, BlockResultRecord,
     BlockStore, CoreError, CoreServices, CreateStudentInput, FixedSeedSource, Outcome,
-    ProgressStore, Result, SettingStore, StageId, StoreBundle, StudentStore, SubmittedAnswerInput,
-    Track, TransactionManager, TxStoreBundle, MAX_QUESTION_ELAPSED_MS,
+    ProgressStore, Result, SessionStore, SettingStore, StageId, StoreBundle, StudentStore,
+    SubmittedAnswerInput, Track, TransactionManager, TxStoreBundle, MAX_QUESTION_ELAPSED_MS,
 };
+
+const TEST_TZ_OFFSET: i32 = -180;
 use degrau_store_sqlite::{init_db, init_memory_db, DbPool, SqliteExecutor, SqliteStore};
 use std::sync::Arc;
 use uuid::Uuid;
@@ -48,7 +50,7 @@ async fn perfect_block_advances_and_persists_without_leaking_answers_in_start_dt
         .expect("create_student");
 
     let started = services
-        .start_block(&student.id, Track::Addition)
+        .start_block(&student.id, Track::Addition, TEST_TZ_OFFSET)
         .await
         .expect("start_block");
     assert_eq!(started.question_count, 20);
@@ -118,7 +120,7 @@ async fn regress_15_of_20_and_three_advances_tighten_and_slow_block_repeats() {
     // 3 avanços seguidos (01 -> 02 -> 03 -> 04) ligam time_goal_tightened = true
     for expected_next in 2..=4_u8 {
         let started = services
-            .start_block(&student.id, Track::Addition)
+            .start_block(&student.id, Track::Addition, TEST_TZ_OFFSET)
             .await
             .expect("start");
         let answers: Vec<SubmittedAnswerInput> = started
@@ -156,7 +158,7 @@ async fn regress_15_of_20_and_three_advances_tighten_and_slow_block_repeats() {
     // Em addition.04 com tightened = true, meta é 10s/q (200s no bloco).
     // 20/20 mas 11_000 ms/q (220s) => Repeat!
     let slow_started = services
-        .start_block(&student.id, Track::Addition)
+        .start_block(&student.id, Track::Addition, TEST_TZ_OFFSET)
         .await
         .expect("start slow");
     let slow_answers: Vec<SubmittedAnswerInput> = slow_started
@@ -187,7 +189,7 @@ async fn regress_15_of_20_and_three_advances_tighten_and_slow_block_repeats() {
 
     // Agora 15/20 (4 vazias + 1 só espaços) => Regress de 04 para 03, desliga tightened e grava error_tag nas erradas
     let reg_started = services
-        .start_block(&student.id, Track::Addition)
+        .start_block(&student.id, Track::Addition, TEST_TZ_OFFSET)
         .await
         .expect("start reg");
     let reg_answers: Vec<SubmittedAnswerInput> = reg_started
@@ -280,7 +282,7 @@ async fn elapsed_ms_cap_120s_and_half_up_rounding() {
     // 1 questão ociosa por 900_000 ms (limitada a 120_000 ms) + 19 questões de 5_000 ms (95_000 ms)
     // Soma capped = 215_000 ms => 215s <= 240s (meta 12s * 20) => Advance!
     let started = services
-        .start_block(&student.id, Track::Addition)
+        .start_block(&student.id, Track::Addition, TEST_TZ_OFFSET)
         .await
         .expect("start");
     let answers: Vec<SubmittedAnswerInput> = started
@@ -319,7 +321,7 @@ async fn elapsed_ms_cap_120s_and_half_up_rounding() {
     // Validação ponta a ponta do arredondamento (soma_ms + 500) / 1000 no submit_block:
     // 19 * 5_000 ms + 5_500 ms = 100_500 ms => (100_500 + 500) / 1000 = 101s
     let started_round = services
-        .start_block(&student.id, Track::Subtraction)
+        .start_block(&student.id, Track::Subtraction, TEST_TZ_OFFSET)
         .await
         .expect("start round");
     let round_answers: Vec<SubmittedAnswerInput> = started_round
@@ -357,7 +359,7 @@ async fn invalid_submissions_double_submit_and_deleted_student_write_nothing() {
         .expect("create_student");
 
     let started = services
-        .start_block(&student.id, Track::Subtraction)
+        .start_block(&student.id, Track::Subtraction, TEST_TZ_OFFSET)
         .await
         .expect("start");
 
@@ -421,7 +423,7 @@ async fn invalid_submissions_double_submit_and_deleted_student_write_nothing() {
     // 5) Aluno inexistente ou excluído (soft-delete) => erro
     assert!(matches!(
         services
-            .start_block(&Uuid::now_v7().to_string(), Track::Addition)
+            .start_block(&Uuid::now_v7().to_string(), Track::Addition, TEST_TZ_OFFSET)
             .await,
         Err(CoreError::NotFound(_))
     ));
@@ -432,7 +434,9 @@ async fn invalid_submissions_double_submit_and_deleted_student_write_nothing() {
         .await
         .expect("soft_delete");
     assert!(matches!(
-        services.start_block(&student.id, Track::Addition).await,
+        services
+            .start_block(&student.id, Track::Addition, TEST_TZ_OFFSET)
+            .await,
         Err(CoreError::NotFound(_))
     ));
 }
@@ -469,6 +473,10 @@ impl BlockStore for FailingAttemptsBlockStore {
             .await
     }
 
+    async fn list_all_by_student(&self, student_id: &str) -> Result<Vec<BlockResultRecord>> {
+        self.tx_store.list_all_by_student(student_id).await
+    }
+
     async fn list_attempts(&self, block_result_id: &str) -> Result<Vec<AttemptRecord>> {
         self.tx_store.list_attempts(block_result_id).await
     }
@@ -502,6 +510,9 @@ impl TxStoreBundle for FailingTxBundle {
     }
     fn blocks(&self) -> &dyn BlockStore {
         &self.failing_blocks
+    }
+    fn sessions(&self) -> &dyn SessionStore {
+        self.tx_store.as_ref()
     }
     async fn commit(self: Box<Self>) -> Result<()> {
         let mut guard = self.tx.lock().await;
@@ -557,6 +568,7 @@ async fn injected_failure_mid_submit_rolls_back_everything() {
         audit: real_bundle.audit.clone(),
         progress: real_bundle.progress.clone(),
         blocks: real_bundle.blocks.clone(),
+        sessions: real_bundle.sessions.clone(),
         tx_manager: Some(Arc::new(FailingTxManager { pool })),
     };
 
@@ -571,7 +583,7 @@ async fn injected_failure_mid_submit_rolls_back_everything() {
         .expect("create_student");
 
     let started = services
-        .start_block(&student.id, Track::Multiplication)
+        .start_block(&student.id, Track::Multiplication, TEST_TZ_OFFSET)
         .await
         .expect("start");
     let answers: Vec<SubmittedAnswerInput> = started
@@ -630,7 +642,7 @@ async fn persistence_survives_closing_and_reopening_sqlite_file() {
         student_id = student.id.clone();
 
         let started = services
-            .start_block(&student_id, Track::Division)
+            .start_block(&student_id, Track::Division, TEST_TZ_OFFSET)
             .await
             .expect("start");
         let answers: Vec<SubmittedAnswerInput> = started

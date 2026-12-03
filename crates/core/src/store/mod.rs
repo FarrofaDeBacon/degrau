@@ -1,6 +1,6 @@
 use crate::domain::{
-    AttemptRecord, AuditLogEntry, BlockResultRecord, CreateAuditLogInput, Setting, Student,
-    StudentProgressRecord,
+    AttemptRecord, AuditLogEntry, BlockResultRecord, CreateAuditLogInput, SessionRecord, Setting,
+    Student, StudentProgressRecord,
 };
 use crate::engine::Track;
 use crate::error::{CoreError, Result};
@@ -56,7 +56,21 @@ pub trait BlockStore: Send + Sync {
         track: Option<Track>,
         limit: u32,
     ) -> Result<Vec<BlockResultRecord>>;
+    async fn list_all_by_student(&self, student_id: &str) -> Result<Vec<BlockResultRecord>>;
     async fn list_attempts(&self, block_result_id: &str) -> Result<Vec<AttemptRecord>>;
+}
+
+#[async_trait]
+pub trait SessionStore: Send + Sync {
+    async fn create(&self, session: &SessionRecord) -> Result<SessionRecord>;
+    async fn find_by_id(&self, id: &str) -> Result<Option<SessionRecord>>;
+    async fn list_by_student(&self, student_id: &str) -> Result<Vec<SessionRecord>>;
+    async fn update_ended_at(
+        &self,
+        id: &str,
+        ended_at: &str,
+        updated_at: &str,
+    ) -> Result<SessionRecord>;
 }
 
 #[async_trait]
@@ -66,6 +80,7 @@ pub trait TxStoreBundle: Send + Sync {
     fn audit(&self) -> &dyn AuditStore;
     fn progress(&self) -> &dyn ProgressStore;
     fn blocks(&self) -> &dyn BlockStore;
+    fn sessions(&self) -> &dyn SessionStore;
 
     async fn commit(self: Box<Self>) -> Result<()>;
     async fn rollback(self: Box<Self>) -> Result<()>;
@@ -83,6 +98,7 @@ pub struct StoreBundle {
     pub audit: Arc<dyn AuditStore>,
     pub progress: Arc<dyn ProgressStore>,
     pub blocks: Arc<dyn BlockStore>,
+    pub sessions: Arc<dyn SessionStore>,
     pub tx_manager: Option<Arc<dyn TransactionManager>>,
 }
 

@@ -1,6 +1,6 @@
 use crate::engine::{StageId, Track};
 use crate::error::{CoreError, Result};
-use crate::progress::{BlockEvaluation, Outcome, ProgressState};
+use crate::progress::{BlockEvaluation, Outcome, PlacementResult, ProgressState};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::str::FromStr;
@@ -227,4 +227,96 @@ pub struct TrackProgressSummary {
 pub struct StudentProgressOverview {
     pub student_id: String,
     pub tracks: Vec<TrackProgressSummary>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum SessionOrigin {
+    Screen,
+    Paper,
+    Mixed,
+}
+
+impl SessionOrigin {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            SessionOrigin::Screen => "screen",
+            SessionOrigin::Paper => "paper",
+            SessionOrigin::Mixed => "mixed",
+        }
+    }
+}
+
+impl fmt::Display for SessionOrigin {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl FromStr for SessionOrigin {
+    type Err = CoreError;
+
+    fn from_str(s: &str) -> Result<Self> {
+        match s {
+            "screen" => Ok(SessionOrigin::Screen),
+            "paper" => Ok(SessionOrigin::Paper),
+            "mixed" => Ok(SessionOrigin::Mixed),
+            _ => Err(CoreError::Validation(format!(
+                "Origem de sessão desconhecida: '{s}'"
+            ))),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SessionRecord {
+    pub id: String,
+    pub student_id: String,
+    pub started_at: String,
+    pub ended_at: Option<String>,
+    pub origin: SessionOrigin,
+    pub created_at: String,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+}
+
+/// Pergunta enviada à UI durante o nivelamento adaptativo.
+/// Nunca expõe etapa (`stage_id`), gabarito (`answer`) nem etiquetas (`error_tags`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PlacementQuestion {
+    pub prompt: String,
+    pub answer_kind: AnswerKind,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub enum PlacementStep {
+    InProgress {
+        placement_id: String,
+        question: PlacementQuestion,
+        question_number: u32,
+    },
+    Finished {
+        result: PlacementResult,
+    },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DailyPlanTrack {
+    pub track: Track,
+    pub current_stage: StageId,
+    pub has_progress: bool,
+    pub track_completed: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DailyPlan {
+    pub local_day: i64,
+    pub planned_blocks: u32,
+    pub completed_blocks: u32,
+    pub session_completed: bool,
+    pub next_track: Option<Track>,
+    pub streak_days: u32,
+    pub practiced_today: bool,
+    pub tracks: Vec<DailyPlanTrack>,
 }
