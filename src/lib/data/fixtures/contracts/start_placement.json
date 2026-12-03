@@ -1,0 +1,16 @@
+{
+  "command": "start_placement",
+  "has_return_value": true,
+  "sample_output": {
+    "status": "in_progress",
+    "placement_id": "01950000-0000-7000-8000-000000000401",
+    "question": {
+      "prompt": "2 + 1",
+      "answer_kind": "integer"
+    },
+    "question_number": 1
+  },
+  "sample_errors": {
+    "Validation": "Erro de validação: Aluno inválido ou não encontrado."
+  }
+}

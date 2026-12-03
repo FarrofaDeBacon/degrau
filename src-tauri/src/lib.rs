@@ -178,9 +178,18 @@ pub fn run() {
             commands::system::set_setting,
             commands::students::list_students,
             commands::students::create_student,
+            commands::students::update_student,
+            commands::students::archive_student,
+            commands::students::get_current_student,
+            commands::students::set_current_student,
             commands::blocks::get_progress,
             commands::blocks::start_block,
             commands::blocks::submit_block,
+            commands::placement::start_placement,
+            commands::placement::placement_answer,
+            commands::placement::abort_placement,
+            commands::daily::get_daily_plan,
+            commands::daily::set_daily_block_count,
         ])
         .build(tauri::generate_context!());
 
