@@ -14,6 +14,7 @@ pub struct GetProgressPayload {
 pub struct StartBlockPayload {
     pub student_id: String,
     pub track: Track,
+    pub tz_offset_minutes: i32,
 }
 
 #[derive(Debug, Deserialize)]
@@ -41,7 +42,11 @@ pub async fn start_block(
 ) -> Result<StartedBlock, String> {
     state
         .services
-        .start_block(&payload.student_id, payload.track)
+        .start_block(
+            &payload.student_id,
+            payload.track,
+            payload.tz_offset_minutes,
+        )
         .await
         .map_err(map_core_err)
 }

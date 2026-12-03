@@ -1,0 +1,9 @@
+{
+  "command": "archive_student",
+  "has_return_value": false,
+  "sample_output": null,
+  "sample_errors": {
+    "NotFound": "Registro não encontrado: Aluno não encontrado.",
+    "Validation": "Erro de validação: Identificador do aluno é obrigatório."
+  }
+}

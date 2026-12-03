@@ -8,9 +8,17 @@ import type {
 } from "./types";
 
 export class TauriBlockRepository implements BlockRepository {
-  async startBlock(studentId: string, track: Track): Promise<StartedBlock> {
+  async startBlock(
+    studentId: string,
+    track: Track,
+    tzOffsetMinutes: number,
+  ): Promise<StartedBlock> {
     return invoke<StartedBlock>("start_block", {
-      payload: { student_id: studentId, track },
+      payload: {
+        student_id: studentId,
+        track,
+        tz_offset_minutes: tzOffsetMinutes,
+      },
     });
   }
 

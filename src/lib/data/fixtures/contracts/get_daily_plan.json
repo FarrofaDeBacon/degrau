@@ -1,0 +1,43 @@
+{
+  "command": "get_daily_plan",
+  "has_return_value": true,
+  "sample_output": {
+    "local_day": 20790,
+    "planned_blocks": 3,
+    "completed_blocks": 1,
+    "session_completed": false,
+    "next_track": "subtraction",
+    "streak_days": 3,
+    "practiced_today": true,
+    "tracks": [
+      {
+        "track": "addition",
+        "current_stage": "addition.02",
+        "has_progress": true,
+        "track_completed": false
+      },
+      {
+        "track": "subtraction",
+        "current_stage": "subtraction.01",
+        "has_progress": true,
+        "track_completed": false
+      },
+      {
+        "track": "multiplication",
+        "current_stage": "multiplication.01",
+        "has_progress": false,
+        "track_completed": false
+      },
+      {
+        "track": "division",
+        "current_stage": "division.01",
+        "has_progress": false,
+        "track_completed": false
+      }
+    ]
+  },
+  "sample_errors": {
+    "NotFound": "Registro não encontrado: Aluno não encontrado.",
+    "Validation": "Erro de validação: Deslocamento de fuso horário inválido: 900 (esperado entre -840 e 840 minutos)."
+  }
+}

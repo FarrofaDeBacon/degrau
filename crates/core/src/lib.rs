@@ -11,9 +11,10 @@ pub mod testing;
 
 pub use domain::{
     AnswerKind, AppStatus, AttemptRecord, AuditLogEntry, BlockOrigin, BlockResultRecord,
-    CreateAuditLogInput, CreateStudentInput, ReviewItem, Setting, StartedBlock, StartedQuestion,
-    Student, StudentProgressOverview, StudentProgressRecord, SubmittedAnswerInput, SubmittedBlock,
-    TrackProgressSummary, UpdateStudentInput,
+    CreateAuditLogInput, CreateStudentInput, DailyPlan, DailyPlanTrack, PlacementQuestion,
+    PlacementStep, ReviewItem, SessionOrigin, SessionRecord, Setting, StartedBlock,
+    StartedQuestion, Student, StudentProgressOverview, StudentProgressRecord, SubmittedAnswerInput,
+    SubmittedBlock, TrackProgressSummary, UpdateStudentInput,
 };
 pub use engine::{check_answer, generate_block, Answer, Question, StageId, Track, ENGINE_VERSION};
 pub use error::{CoreError, Result};
@@ -27,9 +28,19 @@ pub use progress::{
 pub use services::block::{
     rounded_total_seconds_from_ms, MAX_PENDING_BLOCKS, MAX_QUESTION_ELAPSED_MS, SCREEN_BLOCK_SIZE,
 };
+pub use services::clock::{
+    format_utc_rfc3339, local_day_from_rfc3339, local_day_from_unix, validate_tz_offset, Clock,
+    FixedClock, SystemClock, MAX_TZ_OFFSET_MINUTES, MIN_TZ_OFFSET_MINUTES,
+};
+pub use services::daily::{DEFAULT_DAILY_BLOCK_COUNT, SETTING_DAILY_BLOCK_COUNT};
+pub use services::placement::MAX_PENDING_PLACEMENTS;
 pub use services::seed::{FixedSeedSource, SeedSource};
+pub use services::students::{
+    validate_birth_year, validate_student_name, SETTING_CURRENT_STUDENT_ID, STUDENT_BIRTH_YEAR_MAX,
+    STUDENT_BIRTH_YEAR_MIN, STUDENT_NAME_MAX_CHARS, STUDENT_NAME_MIN_CHARS,
+};
 pub use services::{CoreServices, SETTING_THEME_PREFERENCE};
 pub use store::{
-    run_in_tx, AuditStore, BlockStore, ProgressStore, SettingStore, StoreBundle, StudentStore,
-    TransactionManager, TransactionPolicy, TxStoreBundle,
+    run_in_tx, AuditStore, BlockStore, ProgressStore, SessionStore, SettingStore, StoreBundle,
+    StudentStore, TransactionManager, TransactionPolicy, TxStoreBundle,
 };

@@ -9,7 +9,23 @@ pub struct CreateStudentPayload {
     pub birth_year: Option<i32>,
 }
 
-/// Comandos mínimos provisórios da Fase 3 (cadastro completo e nivelamento entram na Fase 4).
+#[derive(Debug, Deserialize)]
+pub struct UpdateStudentPayload {
+    pub id: String,
+    pub name: String,
+    pub birth_year: Option<i32>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ArchiveStudentPayload {
+    pub id: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SetCurrentStudentPayload {
+    pub student_id: String,
+}
+
 #[tauri::command]
 pub async fn list_students(state: State<'_, AppState>) -> Result<Vec<Student>, String> {
     state.services.list_students().await.map_err(map_core_err)
@@ -26,6 +42,51 @@ pub async fn create_student(
             name: payload.name,
             birth_year: payload.birth_year,
         })
+        .await
+        .map_err(map_core_err)
+}
+
+#[tauri::command]
+pub async fn update_student(
+    state: State<'_, AppState>,
+    payload: UpdateStudentPayload,
+) -> Result<Student, String> {
+    state
+        .services
+        .update_student(&payload.id, &payload.name, payload.birth_year)
+        .await
+        .map_err(map_core_err)
+}
+
+#[tauri::command]
+pub async fn archive_student(
+    state: State<'_, AppState>,
+    payload: ArchiveStudentPayload,
+) -> Result<(), String> {
+    state
+        .services
+        .archive_student(&payload.id)
+        .await
+        .map_err(map_core_err)
+}
+
+#[tauri::command]
+pub async fn get_current_student(state: State<'_, AppState>) -> Result<Option<Student>, String> {
+    state
+        .services
+        .get_current_student()
+        .await
+        .map_err(map_core_err)
+}
+
+#[tauri::command]
+pub async fn set_current_student(
+    state: State<'_, AppState>,
+    payload: SetCurrentStudentPayload,
+) -> Result<Student, String> {
+    state
+        .services
+        .set_current_student(&payload.student_id)
         .await
         .map_err(map_core_err)
 }

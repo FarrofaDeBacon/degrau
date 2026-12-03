@@ -1,6 +1,6 @@
 use crate::domain::{
-    AttemptRecord, BlockOrigin, BlockResultRecord, CreateAuditLogInput, Setting, Student,
-    StudentProgressRecord,
+    AttemptRecord, BlockOrigin, BlockResultRecord, CreateAuditLogInput, SessionOrigin,
+    SessionRecord, Setting, Student, StudentProgressRecord,
 };
 use crate::engine::{StageId, Track, ENGINE_VERSION};
 use crate::error::CoreError;
@@ -688,6 +688,150 @@ pub async fn contract_progress_and_blocks(stores: &StoreBundle) {
     assert!(!prog_after.time_goal_tightened);
 }
 
+/// 6. Contrato de SessionStore: criação com UUID v7, FK, ordenação por aluno, update_ended_at e rollback.
+pub async fn contract_session_store(stores: &StoreBundle) {
+    let now = Utc::now().to_rfc3339();
+    let student_id = Uuid::now_v7().to_string();
+    stores
+        .students
+        .create(&Student {
+            id: student_id.clone(),
+            name: "Sofia".to_string(),
+            birth_year: Some(2016),
+            active: true,
+            created_at: now.clone(),
+            updated_at: now.clone(),
+            deleted_at: None,
+        })
+        .await
+        .expect("create student for session contract");
+
+    // 6a. FK rejeita sessão para aluno inexistente
+    let fk_err = stores
+        .sessions
+        .create(&SessionRecord {
+            id: Uuid::now_v7().to_string(),
+            student_id: Uuid::now_v7().to_string(),
+            started_at: "2026-12-03T12:00:00Z".to_string(),
+            ended_at: Some("2026-12-03T12:00:00Z".to_string()),
+            origin: SessionOrigin::Screen,
+            created_at: "2026-12-03T12:00:00Z".to_string(),
+            updated_at: "2026-12-03T12:00:00Z".to_string(),
+            deleted_at: None,
+        })
+        .await;
+    assert!(
+        matches!(fk_err, Err(CoreError::Validation(_))),
+        "FK de session deveria retornar Validation, recebido: {fk_err:?}"
+    );
+
+    // 6b. Criação, busca por ID e listagem ordenada do mais recente para o mais antigo
+    let s1_id = Uuid::now_v7().to_string();
+    let s1 = stores
+        .sessions
+        .create(&SessionRecord {
+            id: s1_id.clone(),
+            student_id: student_id.clone(),
+            started_at: "2026-12-02T14:00:00Z".to_string(),
+            ended_at: Some("2026-12-02T14:10:00Z".to_string()),
+            origin: SessionOrigin::Screen,
+            created_at: "2026-12-02T14:00:00Z".to_string(),
+            updated_at: "2026-12-02T14:10:00Z".to_string(),
+            deleted_at: None,
+        })
+        .await
+        .expect("create session 1");
+    assert_uuid_v7(&s1.id);
+
+    let s2_id = Uuid::now_v7().to_string();
+    let s2 = stores
+        .sessions
+        .create(&SessionRecord {
+            id: s2_id.clone(),
+            student_id: student_id.clone(),
+            started_at: "2026-12-03T14:00:00Z".to_string(),
+            ended_at: Some("2026-12-03T14:05:00Z".to_string()),
+            origin: SessionOrigin::Screen,
+            created_at: "2026-12-03T14:00:00Z".to_string(),
+            updated_at: "2026-12-03T14:05:00Z".to_string(),
+            deleted_at: None,
+        })
+        .await
+        .expect("create session 2");
+
+    let fetched = stores
+        .sessions
+        .find_by_id(&s2_id)
+        .await
+        .expect("find_by_id")
+        .expect("session 2 exists");
+    assert_eq!(fetched.id, s2.id);
+
+    let updated = stores
+        .sessions
+        .update_ended_at(&s2_id, "2026-12-03T14:25:00Z", "2026-12-03T14:25:00Z")
+        .await
+        .expect("update_ended_at");
+    assert_eq!(updated.ended_at.as_deref(), Some("2026-12-03T14:25:00Z"));
+
+    let listed = stores
+        .sessions
+        .list_by_student(&student_id)
+        .await
+        .expect("list_by_student");
+    assert_eq!(listed.len(), 2);
+    assert_eq!(listed[0].id, s2_id);
+    assert_eq!(listed[1].id, s1_id);
+
+    // 6c. update_ended_at em ID inexistente retorna NotFound
+    let missing_err = stores
+        .sessions
+        .update_ended_at(
+            &Uuid::now_v7().to_string(),
+            "2026-12-03T15:00:00Z",
+            "2026-12-03T15:00:00Z",
+        )
+        .await;
+    assert!(matches!(missing_err, Err(CoreError::NotFound(_))));
+
+    // 6d. Rollback de sessão criada dentro de transação abortada
+    let tx_manager = stores
+        .tx_manager
+        .as_ref()
+        .expect("Store deve expor TransactionManager");
+    let sid_clone = student_id.clone();
+    let tx_res: crate::Result<()> = run_in_tx(
+        tx_manager.as_ref(),
+        &TransactionPolicy::default(),
+        move |tx| {
+            let sid = sid_clone.clone();
+            Box::pin(async move {
+                tx.sessions()
+                    .create(&SessionRecord {
+                        id: Uuid::now_v7().to_string(),
+                        student_id: sid,
+                        started_at: "2026-12-04T10:00:00Z".to_string(),
+                        ended_at: Some("2026-12-04T10:00:00Z".to_string()),
+                        origin: SessionOrigin::Screen,
+                        created_at: "2026-12-04T10:00:00Z".to_string(),
+                        updated_at: "2026-12-04T10:00:00Z".to_string(),
+                        deleted_at: None,
+                    })
+                    .await?;
+                Err(CoreError::Validation("Rollback de sessão".to_string()))
+            })
+        },
+    )
+    .await;
+    assert!(matches!(tx_res, Err(CoreError::Validation(_))));
+    let after_rollback = stores
+        .sessions
+        .list_by_student(&student_id)
+        .await
+        .expect("list_by_student after rollback");
+    assert_eq!(after_rollback.len(), 2);
+}
+
 /// Suíte genérica de testes de contrato para qualquer implementação de StoreBundle.
 pub async fn run_store_contract_suite<F, Fut>(make_store: F)
 where
@@ -708,4 +852,7 @@ where
 
     let s5 = make_store().await;
     contract_progress_and_blocks(&s5).await;
+
+    let s6 = make_store().await;
+    contract_session_store(&s6).await;
 }

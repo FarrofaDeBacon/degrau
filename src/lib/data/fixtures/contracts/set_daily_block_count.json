@@ -1,0 +1,8 @@
+{
+  "command": "set_daily_block_count",
+  "has_return_value": true,
+  "sample_output": 3,
+  "sample_errors": {
+    "Validation": "Erro de validação: A quantidade diária de blocos deve ser 2 ou 3."
+  }
+}

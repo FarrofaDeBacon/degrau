@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 function solvePrompt(prompt: string): string {
   const parts = prompt.trim().split(" ");
@@ -13,8 +13,20 @@ function solvePrompt(prompt: string): string {
   return r === 0 ? String(q) : `${q} r ${r}`;
 }
 
-test.describe("Fluxo E2E — Degrau Modo Tela (Fase 3)", () => {
-  test("cria aluno, escolhe trilha, resolve bloco de 20 questões pelo teclado, confere resultado e volta com progresso atualizado sem requisições externas", async ({
+async function solveBlockByKeyboard(page: Page) {
+  await expect(page.getByTestId("block-exercise-view")).toBeVisible();
+  const input = page.getByLabel("Sua resposta");
+  for (let i = 1; i <= 20; i++) {
+    await expect(page.getByText(`${i}/20`)).toBeVisible();
+    const promptText = await page.getByTestId("question-prompt").innerText();
+    await input.fill(solvePrompt(promptText));
+    await input.press("Enter");
+  }
+  await expect(page.getByTestId("block-result-view")).toBeVisible();
+}
+
+test.describe("Fluxo E2E — Alunos, Nivelamento e Sessão Diária (Fase 4)", () => {
+  test("cria aluno, faz nivelamento de uma trilha, conclui sessão de 3 blocos pelo teclado, faz Mais um bloco e troca de aluno sem requisições externas", async ({
     page,
   }) => {
     const externalRequests: string[] = [];
@@ -35,78 +47,114 @@ test.describe("Fluxo E2E — Degrau Modo Tela (Fase 3)", () => {
 
     await page.goto("/");
 
+    // 1. Boas-vindas -> Criar aluno "Lucas"
+    await expect(page.getByTestId("welcome-empty-view")).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(
-      page.getByRole("heading", {
-        name: "Escolha o aluno e comece um bloco",
-      }),
-    ).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText("100% offline", { exact: true })).toBeVisible();
+      page.getByRole("banner").getByText("100% offline", { exact: true }),
+    ).toBeVisible();
 
-    // Alterna tema claro <-> escuro
-    const themeButton = page.getByTestId("theme-toggle-btn");
-    await themeButton.click();
-    await expect(page.locator("html")).toHaveClass(/dark/);
-    await themeButton.click();
-    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await page.getByTestId("welcome-create-student-btn").click();
+    await page.getByLabel("Nome do aluno").fill("Lucas");
+    await page.getByLabel("Ano de nascimento (opcional)").fill("2015");
+    await page.getByTestId("confirm-create-student-btn").click();
 
-    // 1. Criar aluno
-    await page.getByLabel("Nome do novo aluno").fill("Lucas");
-    await page.getByRole("button", { name: "Criar aluno" }).click();
-    await expect(page.getByTestId("track-stage-addition")).toHaveText(
-      "Somas até 5",
-    );
+    await expect(page.getByTestId("student-selector-bar")).toBeVisible();
+    await expect(page.getByTestId("placement-invite-card")).toBeVisible();
 
-    // 2. Escolher trilha Soma e iniciar bloco
-    await page.getByTestId("start-track-addition").click();
-    await expect(page).toHaveURL(/\/block\?/);
-    await expect(page.getByTestId("block-exercise-view")).toBeVisible();
-    await expect(page.getByText("1/20")).toBeVisible();
+    // 2. Nivelamento de uma trilha (Soma): 5 certas na etapa 01 + 2 pulos na etapa 02 => placed addition.01
+    await page.getByTestId("placement-action-addition").click();
+    await expect(page).toHaveURL(/\/placement\?/);
+    await expect(page.getByTestId("placement-question-view")).toBeVisible();
 
-    // 3. Testar Escape -> Dialog de saída -> Continuar bloco
+    // Testa Escape -> Dialog -> Continuar no nivelamento
     await page.keyboard.press("Escape");
     await expect(
-      page.getByRole("dialog", { name: "Sair do bloco?" }),
+      page.getByRole("dialog", { name: "Sair do nivelamento?" }),
     ).toBeVisible();
-    await expect(
-      page.getByText("O progresso deste bloco não será salvo."),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Continuar bloco" }).click();
-    await expect(
-      page.getByRole("dialog", { name: "Sair do bloco?" }),
-    ).toBeHidden();
+    await page.getByRole("button", { name: "Continuar" }).click();
 
-    // 4. Responder 19 questões corretamente pelo teclado físico (Enter confirma) e pular 1 (95% => Advance)
-    const input = page.getByLabel("Sua resposta");
-    for (let i = 1; i <= 20; i++) {
-      await expect(page.getByText(`${i}/20`)).toBeVisible();
-      if (i === 20) {
-        await page.getByTestId("block-skip-btn").click();
-      } else {
-        const promptText = await page
-          .getByTestId("question-prompt")
-          .innerText();
-        const answer = solvePrompt(promptText);
-        await input.fill(answer);
-        await input.press("Enter");
-      }
+    const placementInput = page.getByLabel("Sua resposta");
+    for (let i = 0; i < 5; i++) {
+      const promptText = await page
+        .getByTestId("placement-question-prompt")
+        .innerText();
+      await placementInput.fill(solvePrompt(promptText));
+      await placementInput.press("Enter");
     }
+    // 2 pulos encerram o nivelamento
+    await page.getByTestId("placement-skip-btn").click();
+    await page.getByTestId("placement-skip-btn").click();
 
-    // 5. Conferir tela de resultado + "Ver respostas" (somente a questão pulada)
-    await expect(page.getByTestId("block-result-view")).toBeVisible();
-    await expect(page.getByTestId("result-accuracy")).toHaveText("95%");
-    await expect(page.getByTestId("result-next-stage")).toHaveText(
-      "Somas até 10",
+    await expect(page.getByTestId("placement-result-view")).toBeVisible();
+    await expect(page.getByTestId("placement-result-heading")).toContainText(
+      "Vamos começar por aqui: Somas até 5",
     );
+    await page.getByTestId("placement-continue-btn").click();
+    await expect(page).toHaveURL(/\/$/);
 
-    await page.getByTestId("toggle-review-btn").click();
-    await expect(page.getByTestId("result-review-list")).toBeVisible();
-    await expect(page.getByText("Questão pulada")).toBeVisible();
+    // 3. Sessão de hoje com 3 blocos pelo teclado
+    await expect(page.getByTestId("session-progress-text")).toHaveText(
+      "0 de 3 blocos hoje",
+    );
+    await page.getByTestId("session-start-btn").click();
+    await expect(page).toHaveURL(/\/block\?.*mode=session/);
 
-    // 6. Voltar ao início e confirmar progresso atualizado para "Somas até 10"
+    // Bloco 1/3
+    await solveBlockByKeyboard(page);
+    await page.getByTestId("result-next-block-btn").click();
+
+    // Bloco 2/3
+    await solveBlockByKeyboard(page);
+    await page.getByTestId("result-next-block-btn").click();
+
+    // Bloco 3/3 -> tela de parabéns da sessão com streak 1
+    await solveBlockByKeyboard(page);
+    await expect(page.getByTestId("result-outcome-title")).toHaveText(
+      "Sessão de hoje concluída!",
+    );
+    await expect(page.getByTestId("result-session-streak")).toHaveText(
+      "1 dia seguido",
+    );
     await page.getByTestId("result-back-btn").click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByTestId("track-stage-addition")).toHaveText(
-      "Somas até 10",
+
+    // 4. Conferir streak 1, sessão concluída e acionar "Mais um bloco"
+    await expect(page.getByTestId("session-progress-text")).toHaveText(
+      "3 de 3 blocos hoje",
+    );
+    await expect(page.getByTestId("session-streak-text")).toHaveText(
+      "1 dia seguido",
+    );
+    await expect(page.getByTestId("session-completed-panel")).toBeVisible();
+
+    await page.getByTestId("session-one-more-btn").click();
+    await solveBlockByKeyboard(page);
+    await page.getByTestId("result-back-btn").click();
+    await expect(page.getByTestId("session-progress-text")).toHaveText(
+      "4 de 3 blocos hoje",
+    );
+
+    // 5. Criar segundo aluno e trocar de aluno
+    await page.getByTestId("new-student-btn").click();
+    await page.getByLabel("Nome do aluno").fill("Bia");
+    await page.getByTestId("confirm-create-student-btn").click();
+
+    await expect(page.getByTestId("placement-invite-card")).toBeVisible();
+    await expect(page.getByTestId("session-progress-text")).toHaveText(
+      "0 de 3 blocos hoje",
+    );
+
+    // Volta para Lucas e confirma que a sessão concluída de Lucas continua lá
+    const select = page.getByTestId("student-select");
+    const lucasOptionValue = await select
+      .locator("option", { hasText: "Lucas" })
+      .getAttribute("value");
+    expect(lucasOptionValue).toBeTruthy();
+    await select.selectOption(lucasOptionValue!);
+    await expect(page.getByTestId("session-progress-text")).toHaveText(
+      "4 de 3 blocos hoje",
     );
 
     expect(pageErrors).toEqual([]);

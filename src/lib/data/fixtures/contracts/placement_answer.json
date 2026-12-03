@@ -1,0 +1,16 @@
+{
+  "command": "placement_answer",
+  "has_return_value": true,
+  "sample_output": {
+    "status": "finished",
+    "result": {
+      "track": "addition",
+      "placed_stage": "addition.02",
+      "last_mastered": "addition.03",
+      "questions_asked": 17
+    }
+  },
+  "sample_errors": {
+    "Validation": "Erro de validação: Nivelamento desconhecido, já finalizado ou descartado."
+  }
+}

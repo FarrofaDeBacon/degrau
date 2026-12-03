@@ -1,0 +1,8 @@
+{
+  "command": "abort_placement",
+  "has_return_value": false,
+  "sample_output": null,
+  "sample_errors": {
+    "Validation": "Erro de validação: Nivelamento desconhecido ou já finalizado."
+  }
+}

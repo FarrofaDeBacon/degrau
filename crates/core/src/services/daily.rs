@@ -1,0 +1,236 @@
+use crate::domain::{
+    BlockResultRecord, DailyPlan, DailyPlanTrack, SessionOrigin, SessionRecord,
+    StudentProgressRecord,
+};
+use crate::engine::Track;
+use crate::error::{CoreError, Result};
+use crate::levels;
+use crate::progress::Outcome;
+use crate::services::clock::{local_day_from_rfc3339, local_day_from_unix, parse_rfc3339_unix};
+use crate::services::CoreServices;
+use crate::store::SessionStore;
+use std::collections::{HashMap, HashSet};
+use uuid::Uuid;
+
+pub const SETTING_DAILY_BLOCK_COUNT: &str = "daily_block_count";
+pub const DEFAULT_DAILY_BLOCK_COUNT: u32 = 3;
+
+fn track_fixed_order(track: Track) -> u8 {
+    match track {
+        Track::Addition => 0,
+        Track::Subtraction => 1,
+        Track::Multiplication => 2,
+        Track::Division => 3,
+    }
+}
+
+/// Obtém ou cria a sessão diária de `(student_id, dia_local)` dentro da transação de fechamento de bloco.
+pub(crate) async fn get_or_create_daily_session(
+    sessions: &dyn SessionStore,
+    student_id: &str,
+    now_unix: i64,
+    now_rfc3339: &str,
+    tz_offset_minutes: i32,
+) -> Result<SessionRecord> {
+    let today = local_day_from_unix(now_unix, tz_offset_minutes)?;
+    let existing_sessions = sessions.list_by_student(student_id).await?;
+
+    for session in existing_sessions {
+        let session_day = local_day_from_rfc3339(&session.started_at, tz_offset_minutes)?;
+        if session_day == today {
+            return sessions
+                .update_ended_at(&session.id, now_rfc3339, now_rfc3339)
+                .await;
+        }
+    }
+
+    let new_session = SessionRecord {
+        id: Uuid::now_v7().to_string(),
+        student_id: student_id.to_string(),
+        started_at: now_rfc3339.to_string(),
+        ended_at: Some(now_rfc3339.to_string()),
+        origin: SessionOrigin::Screen,
+        created_at: now_rfc3339.to_string(),
+        updated_at: now_rfc3339.to_string(),
+        deleted_at: None,
+    };
+
+    sessions.create(&new_session).await
+}
+
+fn calculate_streak_days(days_with_blocks: &HashSet<i64>, local_day: i64) -> u32 {
+    let mut cursor = if days_with_blocks.contains(&local_day) {
+        local_day
+    } else if days_with_blocks.contains(&(local_day - 1)) {
+        local_day - 1
+    } else {
+        return 0;
+    };
+
+    let mut streak: u32 = 0;
+    while days_with_blocks.contains(&cursor) {
+        streak = streak.saturating_add(1);
+        cursor -= 1;
+    }
+    streak
+}
+
+impl CoreServices {
+    pub async fn get_daily_block_count(&self) -> Result<u32> {
+        let Some(setting) = self.stores.settings.get(SETTING_DAILY_BLOCK_COUNT).await? else {
+            return Ok(DEFAULT_DAILY_BLOCK_COUNT);
+        };
+        match setting.setting_value.trim() {
+            "2" => Ok(2),
+            "3" => Ok(3),
+            _ => Ok(DEFAULT_DAILY_BLOCK_COUNT),
+        }
+    }
+
+    pub async fn set_daily_block_count(&self, count: u32) -> Result<u32> {
+        if count != 2 && count != 3 {
+            return Err(CoreError::Validation(
+                "A quantidade diária de blocos deve ser 2 ou 3.".to_string(),
+            ));
+        }
+        self.set_setting(SETTING_DAILY_BLOCK_COUNT, &count.to_string())
+            .await?;
+        Ok(count)
+    }
+
+    pub async fn get_daily_plan(
+        &self,
+        student_id: &str,
+        tz_offset_minutes: i32,
+    ) -> Result<DailyPlan> {
+        self.require_active_student(student_id).await?;
+        let now_unix = self.clock.now_unix_seconds();
+        let local_day = local_day_from_unix(now_unix, tz_offset_minutes)?;
+        let planned_blocks = self.get_daily_block_count().await?;
+
+        let stored_progress = self.stores.progress.list_by_student(student_id).await?;
+        let mut progress_by_track: HashMap<Track, StudentProgressRecord> =
+            HashMap::with_capacity(4);
+        for rec in stored_progress {
+            progress_by_track.insert(rec.track, rec);
+        }
+
+        // Ordenados do mais recente para o mais antigo (created_at DESC, id DESC).
+        let all_blocks = self.stores.blocks.list_all_by_student(student_id).await?;
+
+        let mut completed_blocks: u32 = 0;
+        let mut days_with_blocks: HashSet<i64> = HashSet::new();
+        let mut last_track_today: Option<Track> = None;
+        let mut latest_block_by_track: HashMap<Track, &BlockResultRecord> =
+            HashMap::with_capacity(4);
+
+        for block in &all_blocks {
+            let block_day = local_day_from_rfc3339(&block.created_at, tz_offset_minutes)?;
+            days_with_blocks.insert(block_day);
+            if block_day == local_day {
+                completed_blocks = completed_blocks.saturating_add(1);
+                if last_track_today.is_none() {
+                    last_track_today = Some(block.track);
+                }
+            }
+            latest_block_by_track.entry(block.track).or_insert(block);
+        }
+
+        let practiced_today = completed_blocks > 0;
+        let session_completed = completed_blocks >= planned_blocks;
+        let streak_days = calculate_streak_days(&days_with_blocks, local_day);
+
+        let mut tracks: Vec<DailyPlanTrack> = Vec::with_capacity(4);
+        for track in Track::ALL {
+            let progress = progress_by_track.get(&track);
+            let has_progress = progress.is_some();
+            let current_stage = progress
+                .map(|p| p.current_stage_id.clone())
+                .unwrap_or_else(|| levels::first_stage(track));
+            let last_block = latest_block_by_track.get(&track).copied();
+            let track_completed = has_progress
+                && current_stage == levels::last_stage(track)
+                && last_block
+                    .is_some_and(|b| b.stage_id == current_stage && b.outcome == Outcome::Advance);
+
+            tracks.push(DailyPlanTrack {
+                track,
+                current_stage,
+                has_progress,
+                track_completed,
+            });
+        }
+
+        // Trilhas elegíveis: com progresso registrado e não concluídas.
+        let eligible: Vec<&DailyPlanTrack> = tracks
+            .iter()
+            .filter(|t| t.has_progress && !t.track_completed)
+            .collect();
+
+        let next_track = if eligible.is_empty() {
+            None
+        } else {
+            let mut candidates: Vec<&DailyPlanTrack> = if eligible.len() >= 2 {
+                if let Some(last_today) = last_track_today {
+                    eligible
+                        .iter()
+                        .copied()
+                        .filter(|t| t.track != last_today)
+                        .collect()
+                } else {
+                    eligible.clone()
+                }
+            } else {
+                eligible.clone()
+            };
+
+            if candidates.is_empty() {
+                candidates = eligible;
+            }
+
+            struct TrackRank<'a> {
+                stage_index: u8,
+                last_practice: Option<(i64, &'a str)>,
+                fixed_order: u8,
+                track: Track,
+            }
+
+            let mut ranked: Vec<TrackRank<'_>> = Vec::with_capacity(candidates.len());
+            for item in candidates {
+                let info = levels::stage_info(&item.current_stage)?;
+                let last_practice = match latest_block_by_track.get(&item.track).copied() {
+                    Some(b) => Some((parse_rfc3339_unix(&b.created_at)?, b.id.as_str())),
+                    None => None,
+                };
+                ranked.push(TrackRank {
+                    stage_index: info.index,
+                    last_practice,
+                    fixed_order: track_fixed_order(item.track),
+                    track: item.track,
+                });
+            }
+
+            // 1) menor índice de etapa
+            // 2) prática mais antiga (None = nunca praticada vem primeiro)
+            // 3) ordem fixa addition, subtraction, multiplication, division
+            ranked.sort_by(|a, b| {
+                a.stage_index
+                    .cmp(&b.stage_index)
+                    .then_with(|| a.last_practice.cmp(&b.last_practice))
+                    .then_with(|| a.fixed_order.cmp(&b.fixed_order))
+            });
+            ranked.first().map(|entry| entry.track)
+        };
+
+        Ok(DailyPlan {
+            local_day,
+            planned_blocks,
+            completed_blocks,
+            session_completed,
+            next_track,
+            streak_days,
+            practiced_today,
+            tracks,
+        })
+    }
+}

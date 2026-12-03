@@ -13,6 +13,6 @@
   },
   "sample_errors": {
     "NotFound": "Registro não encontrado: Aluno não encontrado.",
-    "Validation": "Erro de validação: O aluno informado está inativo ou foi excluído."
+    "Validation": "Erro de validação: Deslocamento de fuso horário inválido: 900 (esperado entre -840 e 840 minutos)."
   }
 }

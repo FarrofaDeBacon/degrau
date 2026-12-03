@@ -1,21 +1,31 @@
 import type { BlockRepository } from "./block-repository";
+import type { DailyRepository } from "./daily-repository";
 import { MockBlockRepository } from "./mock-block-repository";
+import { MockDailyRepository } from "./mock-daily-repository";
+import { MockPlacementRepository } from "./mock-placement-repository";
 import { MockProgressRepository } from "./mock-progress-repository";
 import { MockStudentRepository } from "./mock-student-repository";
 import { MockSystemRepository } from "./mock-system-repository";
+import type { PlacementRepository } from "./placement-repository";
 import type { ProgressRepository } from "./progress-repository";
 import type { StudentRepository } from "./student-repository";
 import type { SystemRepository } from "./system-repository";
 import { TauriBlockRepository } from "./tauri-block-repository";
+import { TauriDailyRepository } from "./tauri-daily-repository";
+import { TauriPlacementRepository } from "./tauri-placement-repository";
 import { TauriProgressRepository } from "./tauri-progress-repository";
 import { TauriStudentRepository } from "./tauri-student-repository";
 import { TauriSystemRepository } from "./tauri-system-repository";
 
 export * from "./block-repository";
+export * from "./daily-repository";
+export * from "./placement-repository";
 export * from "./progress-repository";
 export * from "./student-repository";
 export * from "./system-repository";
 export * from "./tauri-block-repository";
+export * from "./tauri-daily-repository";
+export * from "./tauri-placement-repository";
 export * from "./tauri-progress-repository";
 export * from "./tauri-student-repository";
 export * from "./tauri-system-repository";
@@ -25,6 +35,8 @@ let cachedSystemRepository: SystemRepository | null = null;
 let cachedStudentRepository: StudentRepository | null = null;
 let cachedProgressRepository: ProgressRepository | null = null;
 let cachedBlockRepository: BlockRepository | null = null;
+let cachedPlacementRepository: PlacementRepository | null = null;
+let cachedDailyRepository: DailyRepository | null = null;
 
 export function isTauriRuntime(): boolean {
   return (
@@ -115,4 +127,42 @@ export function getBlockRepository(): BlockRepository {
 
 export function setBlockRepository(repo: BlockRepository | null): void {
   cachedBlockRepository = repo;
+}
+
+export function getPlacementRepository(): PlacementRepository {
+  if (cachedPlacementRepository) {
+    return cachedPlacementRepository;
+  }
+  if (isTauriRuntime()) {
+    cachedPlacementRepository = new TauriPlacementRepository();
+    return cachedPlacementRepository;
+  }
+  if (import.meta.env.DEV) {
+    cachedPlacementRepository = new MockPlacementRepository();
+    return cachedPlacementRepository;
+  }
+  throw desktopOnlyError();
+}
+
+export function setPlacementRepository(repo: PlacementRepository | null): void {
+  cachedPlacementRepository = repo;
+}
+
+export function getDailyRepository(): DailyRepository {
+  if (cachedDailyRepository) {
+    return cachedDailyRepository;
+  }
+  if (isTauriRuntime()) {
+    cachedDailyRepository = new TauriDailyRepository();
+    return cachedDailyRepository;
+  }
+  if (import.meta.env.DEV) {
+    cachedDailyRepository = new MockDailyRepository();
+    return cachedDailyRepository;
+  }
+  throw desktopOnlyError();
+}
+
+export function setDailyRepository(repo: DailyRepository | null): void {
+  cachedDailyRepository = repo;
 }

@@ -1,32 +1,37 @@
-import type {
-  AnswerKind,
-  BlockResultRecord,
-  CreateStudentInput,
-  Outcome,
-  ProgressState,
-  ReviewItem,
-  StartedBlock,
-  StartedQuestion,
-  Student,
-  StudentProgressOverview,
-  SubmittedAnswerInput,
-  SubmittedBlock,
-  Track,
-  TrackProgressSummary,
+import {
+  ALL_TRACKS,
+  type AnswerKind,
+  type BlockResultRecord,
+  type CreateStudentInput,
+  type DailyPlan,
+  type DailyPlanTrack,
+  type Outcome,
+  type PlacementStep,
+  type ProgressState,
+  type ReviewItem,
+  type StartedBlock,
+  type StartedQuestion,
+  type Student,
+  type StudentProgressOverview,
+  type SubmittedAnswerInput,
+  type SubmittedBlock,
+  type Track,
+  type TrackProgressSummary,
+  type UpdateStudentInput,
 } from "./types";
-
-const TRACKS: Track[] = [
-  "addition",
-  "subtraction",
-  "multiplication",
-  "division",
-];
 
 const TRACK_MAX_STAGE: Record<Track, number> = {
   addition: 9,
   subtraction: 9,
   multiplication: 7,
   division: 5,
+};
+
+const TRACK_FIXED_ORDER: Record<Track, number> = {
+  addition: 0,
+  subtraction: 1,
+  multiplication: 2,
+  division: 3,
 };
 
 interface MockQuestionInternal {
@@ -40,15 +45,34 @@ interface MockQuestionInternal {
 interface MockPendingBlock {
   blockId: string;
   studentId: string;
+  tzOffsetMinutes: number;
   initialState: ProgressState;
   questions: MockQuestionInternal[];
   seed: number;
 }
 
+interface MockPendingPlacement {
+  placementId: string;
+  studentId: string;
+  track: Track;
+  currentStageNum: number;
+  lastMasteredNum: number | null;
+  correctStreak: number;
+  errorStreak: number;
+  stageQuestionsCount: number;
+  questionsAsked: number;
+  stageQuestions: MockQuestionInternal[];
+  stageIndex: number;
+  questionNumber: number;
+}
+
 const students: Student[] = [];
 const progressMap = new Map<string, ProgressState>();
-const lastBlockMap = new Map<string, BlockResultRecord>();
+const blocksHistory: BlockResultRecord[] = [];
 const pendingBlocks = new Map<string, MockPendingBlock>();
+const pendingPlacements = new Map<string, MockPendingPlacement>();
+let currentStudentId: string | null = null;
+let dailyBlockCount: 2 | 3 = 3;
 let nextIdCounter = 1;
 
 function nextMockUuid(): string {
@@ -59,8 +83,11 @@ function nextMockUuid(): string {
 export function resetMockBackendState(): void {
   students.length = 0;
   progressMap.clear();
-  lastBlockMap.clear();
+  blocksHistory.length = 0;
   pendingBlocks.clear();
+  pendingPlacements.clear();
+  currentStudentId = null;
+  dailyBlockCount = 3;
   nextIdCounter = 1;
 }
 
@@ -75,6 +102,66 @@ function parseStageNumber(stageId: string): number {
 
 function formatStageId(track: Track, num: number): string {
   return `${track}.${String(num).padStart(2, "0")}`;
+}
+
+function validateTzOffset(tzOffsetMinutes: number): void {
+  if (
+    !Number.isInteger(tzOffsetMinutes) ||
+    tzOffsetMinutes < -840 ||
+    tzOffsetMinutes > 840
+  ) {
+    throw new Error(
+      `Deslocamento de fuso horário inválido: ${tzOffsetMinutes}.`,
+    );
+  }
+}
+
+function localDayFromUnix(
+  unixSeconds: number,
+  tzOffsetMinutes: number,
+): number {
+  validateTzOffset(tzOffsetMinutes);
+  return Math.floor((unixSeconds + tzOffsetMinutes * 60) / 86_400);
+}
+
+function localDayFromIso(iso: string, tzOffsetMinutes: number): number {
+  const unixSeconds = Math.floor(Date.parse(iso) / 1000);
+  return localDayFromUnix(unixSeconds, tzOffsetMinutes);
+}
+
+function validateStudentName(raw: string): string {
+  const trimmed = raw.trim();
+  const chars = Array.from(trimmed);
+  if (chars.length < 1 || chars.length > 40) {
+    throw new Error("O nome do aluno deve ter entre 1 e 40 caracteres.");
+  }
+  for (const ch of chars) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code < 0x20 || (code >= 0x7f && code <= 0x9f)) {
+      throw new Error(
+        "O nome do aluno não pode conter caracteres de controle.",
+      );
+    }
+  }
+  return trimmed;
+}
+
+function validateBirthYear(birthYear?: number | null): number | null {
+  if (birthYear === undefined || birthYear === null) return null;
+  if (!Number.isInteger(birthYear) || birthYear < 2000 || birthYear > 2100) {
+    throw new Error("Ano de nascimento deve estar entre 2000 e 2100.");
+  }
+  return birthYear;
+}
+
+function requireActiveStudent(studentId: string): Student {
+  const found = students.find(
+    (s) => s.id === studentId && s.active && s.deleted_at === null,
+  );
+  if (!found) {
+    throw new Error("Aluno não encontrado.");
+  }
+  return found;
 }
 
 function goalSecondsFor(track: Track, num: number, tightened: boolean): number {
@@ -121,9 +208,10 @@ function checkRemainderAnswer(
 function generateMockQuestions(
   track: Track,
   stageNum: number,
+  count: number,
 ): MockQuestionInternal[] {
   const out: MockQuestionInternal[] = [];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < count; i++) {
     const pos = i + 1;
     if (track === "addition") {
       const a = stageNum === 1 ? (i % 4) + 1 : 2 + (i % 7);
@@ -193,23 +281,23 @@ export function mockListStudents(): Student[] {
 }
 
 export function mockCreateStudent(input: CreateStudentInput): Student {
-  const trimmed = input.name.trim();
-  if (!trimmed || trimmed.length > 80) {
-    throw new Error("O nome do aluno deve ter entre 1 e 80 caracteres.");
-  }
+  const trimmed = validateStudentName(input.name);
+  const birthYear = validateBirthYear(input.birth_year);
   if (
     students.some(
       (s) =>
-        s.deleted_at === null && s.name.toLowerCase() === trimmed.toLowerCase(),
+        s.active &&
+        s.deleted_at === null &&
+        s.name.toLowerCase() === trimmed.toLowerCase(),
     )
   ) {
-    throw new Error("Já existe um aluno cadastrado com esse nome.");
+    throw new Error("Já existe um aluno ativo cadastrado com esse nome.");
   }
   const now = new Date().toISOString();
   const created: Student = {
     id: nextMockUuid(),
     name: trimmed,
-    birth_year: input.birth_year ?? null,
+    birth_year: birthYear,
     active: true,
     created_at: now,
     updated_at: now,
@@ -217,6 +305,56 @@ export function mockCreateStudent(input: CreateStudentInput): Student {
   };
   students.push(created);
   return created;
+}
+
+export function mockUpdateStudent(input: UpdateStudentInput): Student {
+  const existing = requireActiveStudent(input.id);
+  const trimmed = validateStudentName(input.name);
+  const birthYear = validateBirthYear(input.birth_year);
+  if (
+    students.some(
+      (s) =>
+        s.id !== existing.id &&
+        s.active &&
+        s.deleted_at === null &&
+        s.name.toLowerCase() === trimmed.toLowerCase(),
+    )
+  ) {
+    throw new Error("Já existe um aluno ativo cadastrado com esse nome.");
+  }
+  existing.name = trimmed;
+  existing.birth_year = birthYear;
+  existing.updated_at = new Date().toISOString();
+  return { ...existing };
+}
+
+export function mockArchiveStudent(id: string): void {
+  const existing = requireActiveStudent(id);
+  const now = new Date().toISOString();
+  existing.active = false;
+  existing.deleted_at = now;
+  existing.updated_at = now;
+  if (currentStudentId === id) {
+    currentStudentId = null;
+  }
+}
+
+export function mockGetCurrentStudent(): Student | null {
+  if (!currentStudentId) return null;
+  const found = students.find(
+    (s) => s.id === currentStudentId && s.active && s.deleted_at === null,
+  );
+  if (!found) {
+    currentStudentId = null;
+    return null;
+  }
+  return { ...found };
+}
+
+export function mockSetCurrentStudent(studentId: string): Student {
+  const found = requireActiveStudent(studentId);
+  currentStudentId = found.id;
+  return { ...found };
 }
 
 function getOrInitialState(studentId: string, track: Track): ProgressState {
@@ -231,17 +369,25 @@ function getOrInitialState(studentId: string, track: Track): ProgressState {
   };
 }
 
-export function mockGetProgress(studentId: string): StudentProgressOverview {
-  const found = students.find(
-    (s) => s.id === studentId && s.active && s.deleted_at === null,
-  );
-  if (!found) {
-    throw new Error("Aluno não encontrado.");
+function latestBlockFor(
+  studentId: string,
+  track: Track,
+): BlockResultRecord | null {
+  for (let i = blocksHistory.length - 1; i >= 0; i--) {
+    const b = blocksHistory[i];
+    if (b.student_id === studentId && b.track === track && !b.deleted_at) {
+      return b;
+    }
   }
+  return null;
+}
 
-  const tracks: TrackProgressSummary[] = TRACKS.map((track) => {
+export function mockGetProgress(studentId: string): StudentProgressOverview {
+  requireActiveStudent(studentId);
+
+  const tracks: TrackProgressSummary[] = ALL_TRACKS.map((track) => {
     const state = getOrInitialState(studentId, track);
-    const lastBlock = lastBlockMap.get(progressKey(studentId, track)) ?? null;
+    const lastBlock = latestBlockFor(studentId, track);
     const isLast =
       parseStageNumber(state.current_stage) === TRACK_MAX_STAGE[track];
     const trackCompleted =
@@ -264,17 +410,17 @@ export function mockGetProgress(studentId: string): StudentProgressOverview {
   return { student_id: studentId, tracks };
 }
 
-export function mockStartBlock(studentId: string, track: Track): StartedBlock {
-  const found = students.find(
-    (s) => s.id === studentId && s.active && s.deleted_at === null,
-  );
-  if (!found) {
-    throw new Error("Aluno não encontrado.");
-  }
+export function mockStartBlock(
+  studentId: string,
+  track: Track,
+  tzOffsetMinutes: number,
+): StartedBlock {
+  validateTzOffset(tzOffsetMinutes);
+  requireActiveStudent(studentId);
 
   const initialState = getOrInitialState(studentId, track);
   const stageNum = parseStageNumber(initialState.current_stage);
-  const internalQuestions = generateMockQuestions(track, stageNum);
+  const internalQuestions = generateMockQuestions(track, stageNum, 20);
   const blockId = nextMockUuid();
 
   const answerFormats: AnswerKind[] = [];
@@ -292,6 +438,7 @@ export function mockStartBlock(studentId: string, track: Track): StartedBlock {
   pendingBlocks.set(blockId, {
     blockId,
     studentId,
+    tzOffsetMinutes,
     initialState,
     questions: internalQuestions,
     seed: nextIdCounter,
@@ -416,13 +563,13 @@ export function mockSubmitBlock(
     progressKey(pending.studentId, pending.initialState.track),
     newState,
   );
-  lastBlockMap.set(progressKey(pending.studentId, pending.initialState.track), {
+  blocksHistory.push({
     id: nextMockUuid(),
     student_id: pending.studentId,
     track: pending.initialState.track,
     stage_id: pending.initialState.current_stage,
     origin: "screen",
-    session_id: null,
+    session_id: nextMockUuid(),
     worksheet_id: null,
     seed: String(pending.seed),
     question_count: 20,
@@ -447,5 +594,257 @@ export function mockSubmitBlock(
       new_state: newState,
     },
     review,
+  };
+}
+
+export function mockStartPlacement(
+  studentId: string,
+  track: Track,
+): PlacementStep {
+  requireActiveStudent(studentId);
+  const placementId = nextMockUuid();
+  const stageQuestions = generateMockQuestions(track, 1, 15);
+  const pending: MockPendingPlacement = {
+    placementId,
+    studentId,
+    track,
+    currentStageNum: 1,
+    lastMasteredNum: null,
+    correctStreak: 0,
+    errorStreak: 0,
+    stageQuestionsCount: 0,
+    questionsAsked: 0,
+    stageQuestions,
+    stageIndex: 0,
+    questionNumber: 1,
+  };
+  pendingPlacements.set(placementId, pending);
+
+  return {
+    status: "in_progress",
+    placement_id: placementId,
+    question: {
+      prompt: stageQuestions[0].prompt,
+      answer_kind: stageQuestions[0].answerKind,
+    },
+    question_number: 1,
+  };
+}
+
+export function mockPlacementAnswer(
+  placementId: string,
+  givenAnswer: string,
+): PlacementStep {
+  const pending = pendingPlacements.get(placementId);
+  if (!pending) {
+    throw new Error("Nivelamento desconhecido, já finalizado ou descartado.");
+  }
+
+  const currentQuestion = pending.stageQuestions[pending.stageIndex];
+  const isCorrect = currentQuestion.check(givenAnswer);
+  pending.questionsAsked += 1;
+  pending.stageQuestionsCount += 1;
+
+  let finished = false;
+  const prevStage = pending.currentStageNum;
+
+  if (isCorrect) {
+    pending.errorStreak = 0;
+    pending.correctStreak += 1;
+    if (pending.correctStreak >= 5) {
+      pending.lastMasteredNum = pending.currentStageNum;
+      pending.correctStreak = 0;
+      pending.errorStreak = 0;
+      pending.stageQuestionsCount = 0;
+      if (pending.currentStageNum >= TRACK_MAX_STAGE[pending.track]) {
+        finished = true;
+      } else {
+        pending.currentStageNum += 1;
+      }
+    }
+  } else {
+    pending.correctStreak = 0;
+    pending.errorStreak += 1;
+    if (pending.errorStreak >= 2) {
+      finished = true;
+    }
+  }
+
+  if (!finished && pending.stageQuestionsCount >= 15) {
+    finished = true;
+  }
+
+  if (finished) {
+    pendingPlacements.delete(placementId);
+    const placedNum =
+      pending.lastMasteredNum !== null
+        ? Math.max(1, pending.lastMasteredNum - 1)
+        : 1;
+    const placedStage = formatStageId(pending.track, placedNum);
+    const lastMastered =
+      pending.lastMasteredNum !== null
+        ? formatStageId(pending.track, pending.lastMasteredNum)
+        : null;
+
+    progressMap.set(progressKey(pending.studentId, pending.track), {
+      track: pending.track,
+      current_stage: placedStage,
+      consecutive_approvals: 0,
+      time_goal_tightened: false,
+      placed_by_placement: true,
+    });
+
+    return {
+      status: "finished",
+      result: {
+        track: pending.track,
+        placed_stage: placedStage,
+        last_mastered: lastMastered,
+        questions_asked: pending.questionsAsked,
+      },
+    };
+  }
+
+  if (pending.currentStageNum !== prevStage) {
+    pending.stageQuestions = generateMockQuestions(
+      pending.track,
+      pending.currentStageNum,
+      15,
+    );
+    pending.stageIndex = 0;
+  } else {
+    pending.stageIndex += 1;
+  }
+  pending.questionNumber += 1;
+
+  const nextQ = pending.stageQuestions[pending.stageIndex];
+  return {
+    status: "in_progress",
+    placement_id: pending.placementId,
+    question: {
+      prompt: nextQ.prompt,
+      answer_kind: nextQ.answerKind,
+    },
+    question_number: pending.questionNumber,
+  };
+}
+
+export function mockAbortPlacement(placementId: string): void {
+  if (!pendingPlacements.delete(placementId)) {
+    throw new Error("Nivelamento desconhecido ou já finalizado.");
+  }
+}
+
+export function mockSetDailyBlockCount(count: 2 | 3): number {
+  if (count !== 2 && count !== 3) {
+    throw new Error("A quantidade diária de blocos deve ser 2 ou 3.");
+  }
+  dailyBlockCount = count;
+  return dailyBlockCount;
+}
+
+export function mockGetDailyPlan(
+  studentId: string,
+  tzOffsetMinutes: number,
+): DailyPlan {
+  requireActiveStudent(studentId);
+  validateTzOffset(tzOffsetMinutes);
+
+  const nowUnix = Math.floor(Date.now() / 1000);
+  const localDay = localDayFromUnix(nowUnix, tzOffsetMinutes);
+
+  const studentBlocks = blocksHistory
+    .filter((b) => b.student_id === studentId && !b.deleted_at)
+    .slice()
+    .reverse();
+
+  let completedBlocks = 0;
+  const daysSet = new Set<number>();
+  let lastTrackToday: Track | null = null;
+  const latestByTrack = new Map<Track, BlockResultRecord>();
+
+  for (const b of studentBlocks) {
+    const bDay = localDayFromIso(b.created_at, tzOffsetMinutes);
+    daysSet.add(bDay);
+    if (bDay === localDay) {
+      completedBlocks += 1;
+      if (lastTrackToday === null) {
+        lastTrackToday = b.track;
+      }
+    }
+    if (!latestByTrack.has(b.track)) {
+      latestByTrack.set(b.track, b);
+    }
+  }
+
+  let streakDays = 0;
+  let cursor = daysSet.has(localDay)
+    ? localDay
+    : daysSet.has(localDay - 1)
+      ? localDay - 1
+      : null;
+  while (cursor !== null && daysSet.has(cursor)) {
+    streakDays += 1;
+    cursor -= 1;
+  }
+
+  const tracks: DailyPlanTrack[] = ALL_TRACKS.map((track) => {
+    const prog = progressMap.get(progressKey(studentId, track));
+    const hasProgress = Boolean(prog);
+    const currentStage = prog ? prog.current_stage : formatStageId(track, 1);
+    const lastBlock = latestByTrack.get(track) ?? null;
+    const isLast = parseStageNumber(currentStage) === TRACK_MAX_STAGE[track];
+    const trackCompleted =
+      hasProgress &&
+      isLast &&
+      lastBlock !== null &&
+      lastBlock.stage_id === currentStage &&
+      lastBlock.outcome === "advance";
+    return {
+      track,
+      current_stage: currentStage,
+      has_progress: hasProgress,
+      track_completed: trackCompleted,
+    };
+  });
+
+  const eligible = tracks.filter((t) => t.has_progress && !t.track_completed);
+  let nextTrack: Track | null = null;
+  if (eligible.length > 0) {
+    let candidates =
+      eligible.length >= 2 && lastTrackToday !== null
+        ? eligible.filter((t) => t.track !== lastTrackToday)
+        : eligible;
+    if (candidates.length === 0) candidates = eligible;
+
+    candidates.sort((a, b) => {
+      const idxDiff =
+        parseStageNumber(a.current_stage) - parseStageNumber(b.current_stage);
+      if (idxDiff !== 0) return idxDiff;
+      const aLast = latestByTrack.get(a.track);
+      const bLast = latestByTrack.get(b.track);
+      if (!aLast && bLast) return -1;
+      if (aLast && !bLast) return 1;
+      if (aLast && bLast) {
+        const tsDiff =
+          Date.parse(aLast.created_at) - Date.parse(bLast.created_at);
+        if (tsDiff !== 0) return tsDiff;
+        const idCmp = aLast.id.localeCompare(bLast.id);
+        if (idCmp !== 0) return idCmp;
+      }
+      return TRACK_FIXED_ORDER[a.track] - TRACK_FIXED_ORDER[b.track];
+    });
+    nextTrack = candidates[0].track;
+  }
+
+  return {
+    local_day: localDay,
+    planned_blocks: dailyBlockCount,
+    completed_blocks: completedBlocks,
+    session_completed: completedBlocks >= dailyBlockCount,
+    next_track: nextTrack,
+    streak_days: streakDays,
+    practiced_today: completedBlocks > 0,
+    tracks,
   };
 }
