@@ -57,7 +57,7 @@
       </aside>
     {/if}
 
-    <header class="border-b border-border bg-surface">
+    <header class="no-print border-b border-border bg-surface">
       <div
         class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6"
       >

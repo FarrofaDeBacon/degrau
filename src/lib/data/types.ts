@@ -7,6 +7,99 @@ export const ALL_TRACKS: Track[] = [
   "division",
 ];
 
+export const TRACK_STAGE_COUNTS: Record<Track, number> = {
+  addition: 9,
+  subtraction: 9,
+  multiplication: 7,
+  division: 5,
+};
+
+export function stagesForTrack(track: Track): string[] {
+  const count = TRACK_STAGE_COUNTS[track];
+  return Array.from(
+    { length: count },
+    (_, i) => `${track}.${String(i + 1).padStart(2, "0")}`,
+  );
+}
+
+export type WorksheetKind = "practice" | "placement";
+
+export type WorksheetStatus = "pending" | "graded";
+
+export interface WorksheetSummary {
+  worksheet_id: string;
+  short_code: string;
+  kind: WorksheetKind;
+  student_id: string;
+  track: Track;
+  stage_id: string | null;
+  question_count: number;
+  status: WorksheetStatus;
+  printed_count: number;
+  created_at: string;
+  graded_at: string | null;
+}
+
+export interface PrintableQuestion {
+  position: number;
+  prompt: string;
+  answer_kind: AnswerKind;
+}
+
+export interface PrintableWorksheet {
+  worksheet_id: string;
+  short_code: string;
+  kind: WorksheetKind;
+  student_name: string;
+  track: Track;
+  stage_id: string | null;
+  created_at: string;
+  question_count: number;
+  questions: PrintableQuestion[];
+}
+
+export interface AnswerKeyItem {
+  position: number;
+  stage_id: string;
+  expected_display: string;
+}
+
+export interface AnswerKey {
+  worksheet_id: string;
+  short_code: string;
+  kind: WorksheetKind;
+  stage_id: string | null;
+  items: AnswerKeyItem[];
+}
+
+export interface GradeAnswerItem {
+  position: number;
+  given_answer: string;
+}
+
+export interface GradeMarkItem {
+  position: number;
+  correct: boolean;
+}
+
+export type GradeSubmission =
+  | { mode: "answers"; answers: GradeAnswerItem[] }
+  | { mode: "marks"; marks: GradeMarkItem[] };
+
+export interface WorksheetReviewItem {
+  position: number;
+  prompt: string;
+  expected_display: string;
+  given_answer: string | null;
+}
+
+export interface GradedWorksheetResult {
+  short_code: string;
+  progress_applied: boolean;
+  evaluation: BlockEvaluation;
+  review: WorksheetReviewItem[];
+}
+
 export type Outcome = "advance" | "repeat" | "regress";
 
 export type BlockOrigin = "screen" | "paper";

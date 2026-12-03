@@ -5,6 +5,7 @@ import {
   setDailyRepository,
   setProgressRepository,
   setStudentRepository,
+  setWorksheetRepository,
 } from "$lib/data";
 import { resetMockBackendState } from "$lib/data/mock-backend";
 import HomePage from "./+page.svelte";
@@ -16,6 +17,7 @@ describe("Home da Fase 4 (Boas-vindas, Alunos, Sessão Diária, Treino Livre e P
     setStudentRepository(null);
     setProgressRepository(null);
     setDailyRepository(null);
+    setWorksheetRepository(null);
     resetMockBackendState();
   });
 
@@ -35,9 +37,13 @@ describe("Home da Fase 4 (Boas-vindas, Alunos, Sessão Diária, Treino Livre e P
       expect(screen.getByTestId("student-selector-bar")).toBeInTheDocument();
       expect(screen.getByTestId("placement-invite-card")).toBeInTheDocument();
       expect(screen.getByTestId("daily-session-card")).toBeInTheDocument();
+      expect(screen.getByTestId("home-worksheets-card")).toBeInTheDocument();
       expect(screen.getByTestId("track-card-addition")).toBeInTheDocument();
       expect(screen.getByTestId("placement-action-addition")).toHaveTextContent(
         "Descobrir",
+      );
+      expect(screen.getByTestId("placement-paper-addition")).toHaveTextContent(
+        "No papel",
       );
     });
   });

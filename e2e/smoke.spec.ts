@@ -161,3 +161,169 @@ test.describe("Fluxo E2E — Alunos, Nivelamento e Sessão Diária (Fase 4)", ()
     expect(externalRequests).toEqual([]);
   });
 });
+
+function countPdfPages(buffer: Buffer): number {
+  const raw = buffer.toString("latin1");
+  const matches = raw.match(/\/Type\s*\/Page\b(?!s)/g);
+  return matches ? matches.length : 0;
+}
+
+test.describe("Fluxo E2E — Modo Papel (Fase 5)", () => {
+  test("gera 2 folhas A4 (PDF com 2 páginas sem respostas no DOM), reimprime idêntico, gera gabarito separado, corrige nos 2 modos e conclui nivelamento no papel sem requisições externas", async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://localhost:4173") &&
+        !url.startsWith("http://127.0.0.1:4173") &&
+        !url.startsWith("data:")
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    await page.goto("/");
+
+    // 1. Criar aluno
+    await expect(page.getByTestId("welcome-empty-view")).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.getByTestId("welcome-create-student-btn").click();
+    await page.getByLabel("Nome do aluno").fill("Lucas");
+    await page.getByTestId("confirm-create-student-btn").click();
+    await expect(page.getByTestId("home-worksheets-card")).toBeVisible();
+
+    // 2. Ir para Gerar folhas e gerar 2 folhas de Soma
+    await page.getByTestId("home-generate-worksheets-btn").click();
+    await expect(page.getByTestId("generate-worksheets-form")).toBeVisible();
+    await page.getByTestId("generate-count-select").selectOption("2");
+    await page.getByTestId("generate-and-print-btn").click();
+
+    await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
+    await expect(page.getByTestId("preview-codes")).toContainText("F-0001");
+    await expect(page.getByTestId("preview-codes")).toContainText("F-0002");
+
+    // Captura HTML original da primeira folha (F-0001) para provar reimpressão idêntica
+    const originalFirstPageHtml = await page
+      .locator('[data-testid="print-page"][data-worksheet-code="F-0001"]')
+      .innerHTML();
+
+    // Verifica que nenhum nó da folha do aluno carrega a resposta
+    const firstSheetPrompts = await page
+      .locator(
+        '[data-testid="print-page"][data-worksheet-code="F-0001"] .print-question',
+      )
+      .allInnerTexts();
+    expect(firstSheetPrompts.length).toBe(20);
+    for (const qText of firstSheetPrompts) {
+      expect(qText).not.toContain("expected_display");
+      expect(qText).not.toContain("Gabarito");
+    }
+
+    // Gera PDF em modo print (A4) e verifica EXATAMENTE 2 páginas
+    await page.emulateMedia({ media: "print" });
+    const sheetsPdf = await page.pdf({ format: "A4" });
+    expect(countPdfPages(sheetsPdf)).toBe(2);
+    await page.emulateMedia({ media: "screen" });
+
+    // Volta à lista
+    await page.getByTestId("close-preview-btn").click();
+    await expect(page.getByTestId("worksheets-table")).toBeVisible();
+
+    // 3. Reimpressão idêntica de F-0001
+    await page.getByTestId("reprint-btn-F-0001").click();
+    await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
+    const reprintedFirstPageHtml = await page
+      .locator('[data-testid="print-page"][data-worksheet-code="F-0001"]')
+      .innerHTML();
+    expect(reprintedFirstPageHtml).toBe(originalFirstPageHtml);
+    await page.getByTestId("close-preview-btn").click();
+
+    // 4. Gabarito separado (PDF próprio)
+    await page.getByTestId("answer-key-btn-F-0001").click();
+    await expect(page.getByTestId("answer-key-doc")).toBeVisible();
+    await expect(page.getByTestId("answer-key-code")).toHaveText("F-0001");
+    await page.emulateMedia({ media: "print" });
+    const answerKeyPdf = await page.pdf({ format: "A4" });
+    expect(countPdfPages(answerKeyPdf)).toBe(1);
+    await page.emulateMedia({ media: "screen" });
+    await page.getByTestId("close-preview-btn").click();
+
+    // 5. Corrigir F-0001 no modo rápido (Digitar respostas)
+    await page.getByTestId("grade-btn-F-0001").click();
+    await expect(page.getByTestId("worksheet-grade-form")).toBeVisible();
+    for (let i = 1; i <= 20; i++) {
+      const labelText = await page
+        .locator(`label[for="grade-ans-${i}"]`)
+        .innerText();
+      // Remove prefixo "1. " e sufixo " ="
+      const prompt = labelText
+        .replace(/^\d+\.\s*/, "")
+        .replace(/\s*=\s*$/, "")
+        .trim();
+      await page.getByTestId(`grade-ans-input-${i}`).fill(solvePrompt(prompt));
+    }
+    await page.getByTestId("grade-time-minutes").fill("2");
+    await page.getByTestId("grade-submit-btn").click();
+    await page.getByTestId("confirm-grade-submit-btn").click();
+
+    await expect(page.getByTestId("grade-practice-result-view")).toBeVisible();
+    await expect(page.getByTestId("grade-result-accuracy")).toHaveText("100%");
+    await page.getByTestId("grade-another-btn").click();
+
+    // 6. Corrigir F-0002 no modo marcação (✓/✗)
+    await page.getByTestId("open-grade-sheet-F-0002").click();
+    await expect(page.getByTestId("worksheet-grade-form")).toBeVisible();
+    await page.getByTestId("grade-mode-marks").click();
+    await expect(page.getByTestId("grade-marks-grid")).toBeVisible();
+    for (let i = 1; i <= 20; i++) {
+      await page.getByTestId(`grade-mark-ok-${i}`).click();
+    }
+    await page.getByTestId("grade-time-minutes").fill("2");
+    await page.getByTestId("grade-submit-btn").click();
+    await page.getByTestId("confirm-grade-submit-btn").click();
+
+    await expect(page.getByTestId("grade-practice-result-view")).toBeVisible();
+    // F-0002 era addition.01, mas aluno já subiu para addition.02 na F-0001 => progress_applied = false!
+    await expect(page.getByTestId("progress-not-applied-notice")).toBeVisible();
+    await page.getByTestId("grade-result-home-btn").click();
+    await expect(page).toHaveURL(/\/$/);
+
+    // 7. Folha de nivelamento no papel de ponta a ponta (Divisão = 20 questões)
+    await page.getByTestId("placement-paper-division").click();
+    await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
+    await expect(page.getByTestId("preview-codes")).toContainText("F-0003");
+    await page.getByTestId("close-preview-btn").click();
+
+    await page.getByTestId("grade-btn-F-0003").click();
+    await expect(page.getByTestId("worksheet-grade-form")).toBeVisible();
+    await page.getByTestId("grade-mode-marks").click();
+    await expect(page.getByTestId("grade-marks-grid")).toBeVisible();
+    for (let i = 1; i <= 20; i++) {
+      // Etapas 1 e 2 certas (8 itens), etapa 3 erra (2 erradas) => last_mastered = div.02, placed = div.01
+      if (i <= 8) {
+        await page.getByTestId(`grade-mark-ok-${i}`).click();
+      } else {
+        await page.getByTestId(`grade-mark-err-${i}`).click();
+      }
+    }
+    await page.getByTestId("grade-submit-btn").click();
+    await page.getByTestId("confirm-grade-submit-btn").click();
+
+    await expect(page.getByTestId("grade-placement-result-view")).toBeVisible();
+    await expect(page.getByTestId("grade-placement-heading")).toContainText(
+      "Vamos começar por aqui: Tabuada inversa (divisão exata)",
+    );
+    await page.getByTestId("grade-result-home-btn").click();
+    await expect(page).toHaveURL(/\/$/);
+
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  });
+});

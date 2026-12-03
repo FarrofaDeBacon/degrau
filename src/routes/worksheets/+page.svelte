@@ -1,0 +1,568 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
+  import {
+    ArrowLeft,
+    ClipboardCheck,
+    FileKey2,
+    FilePlus2,
+    FileText,
+    Printer,
+  } from "lucide-svelte";
+  import { _ } from "$lib/i18n";
+  import {
+    ALL_TRACKS,
+    getProgressRepository,
+    getStudentRepository,
+    getWorksheetRepository,
+    stagesForTrack,
+    type AnswerKey,
+    type PrintableWorksheet,
+    type Student,
+    type StudentProgressOverview,
+    type Track,
+    type WorksheetSummary,
+  } from "$lib/data";
+  import {
+    AnswerKeyDoc,
+    Badge,
+    Button,
+    Card,
+    PrintableWorksheetDoc,
+    StateView,
+    toastStore,
+  } from "$lib/ui";
+
+  type ActiveTab = "list" | "generate";
+
+  let currentStudent = $state<Student | null>(null);
+  let overview = $state<StudentProgressOverview | null>(null);
+  let worksheets = $state<WorksheetSummary[]>([]);
+
+  let loading = $state(true);
+  let loadError = $state(false);
+  let generating = $state(false);
+
+  let activeTab = $state<ActiveTab>("list");
+  let selectedTrack = $state<Track>("addition");
+  let selectedStage = $state<string>("addition.01");
+  let selectedCount = $state<number>(1);
+
+  // Prévia de impressão: folhas do aluno OU gabarito separado
+  let printSheets = $state<PrintableWorksheet[]>([]);
+  let printAnswerKey = $state<AnswerKey | null>(null);
+
+  let availableStages = $derived(stagesForTrack(selectedTrack));
+  let isPreviewing = $derived(
+    printSheets.length > 0 || printAnswerKey !== null,
+  );
+
+  function formatLocalDateBr(iso: string): string {
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) return iso.slice(0, 10);
+    const dd = String(parsed.getDate()).padStart(2, "0");
+    const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+    const yyyy = parsed.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function defaultStageForTrack(track: Track): string {
+    const found = overview?.tracks.find((t) => t.track === track);
+    return found ? found.current_stage : `${track}.01`;
+  }
+
+  function handleTrackChange(track: Track) {
+    selectedTrack = track;
+    selectedStage = defaultStageForTrack(track);
+  }
+
+  async function refreshList(studentId: string) {
+    const wsRepo = getWorksheetRepository();
+    worksheets = await wsRepo.listWorksheets(studentId, null);
+  }
+
+  async function openSheetsPreview(ids: string[]) {
+    const wsRepo = getWorksheetRepository();
+    const docs = await Promise.all(
+      ids.map((id) => wsRepo.getWorksheetForPrint(id)),
+    );
+    printAnswerKey = null;
+    printSheets = docs;
+  }
+
+  async function openAnswerKeyPreview(worksheetId: string) {
+    try {
+      const wsRepo = getWorksheetRepository();
+      const key = await wsRepo.getAnswerKey(worksheetId);
+      printSheets = [];
+      printAnswerKey = key;
+    } catch (err) {
+      toastStore.push(
+        err instanceof Error ? err.message : String(err),
+        "gentle",
+      );
+    }
+  }
+
+  async function handleReprint(worksheetId: string) {
+    try {
+      await openSheetsPreview([worksheetId]);
+    } catch (err) {
+      toastStore.push(
+        err instanceof Error ? err.message : String(err),
+        "gentle",
+      );
+    }
+  }
+
+  async function handleGenerateAndPrint(event: SubmitEvent) {
+    event.preventDefault();
+    if (!currentStudent) return;
+    generating = true;
+    try {
+      const wsRepo = getWorksheetRepository();
+      const created = await wsRepo.createWorksheets(
+        currentStudent.id,
+        selectedTrack,
+        selectedStage,
+        selectedCount,
+      );
+      await refreshList(currentStudent.id);
+      await openSheetsPreview(created.map((w) => w.worksheet_id));
+    } catch (err) {
+      toastStore.push(
+        err instanceof Error ? err.message : String(err),
+        "gentle",
+      );
+    } finally {
+      generating = false;
+    }
+  }
+
+  function handlePrintNow() {
+    if (typeof window !== "undefined") {
+      window.print();
+    }
+  }
+
+  async function handleAfterPrint() {
+    if (!currentStudent || printSheets.length === 0) return;
+    try {
+      const wsRepo = getWorksheetRepository();
+      await Promise.all(
+        printSheets.map((s) => wsRepo.markWorksheetPrinted(s.worksheet_id)),
+      );
+      await refreshList(currentStudent.id);
+    } catch {
+      // printed_count é informativo
+    }
+  }
+
+  function closePreview() {
+    printSheets = [];
+    printAnswerKey = null;
+    activeTab = "list";
+  }
+
+  async function loadPage() {
+    loading = true;
+    loadError = false;
+    try {
+      const studentRepo = getStudentRepository();
+      const [list, saved] = await Promise.all([
+        studentRepo.listStudents(),
+        studentRepo.getCurrentStudent(),
+      ]);
+
+      const active =
+        (saved && list.find((s) => s.id === saved.id)) ?? list[0] ?? null;
+      currentStudent = active;
+      if (!active) {
+        return;
+      }
+
+      const progressRepo = getProgressRepository();
+      const [prog] = await Promise.all([
+        progressRepo.getProgress(active.id),
+        refreshList(active.id),
+      ]);
+      overview = prog;
+      selectedStage = defaultStageForTrack(selectedTrack);
+
+      const tabParam = page.url.searchParams.get("tab");
+      if (tabParam === "generate") {
+        activeTab = "generate";
+      }
+
+      const printIdsParam = page.url.searchParams.get("printIds");
+      if (printIdsParam) {
+        const ids = printIdsParam
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (ids.length > 0) {
+          await openSheetsPreview(ids);
+        }
+      }
+    } catch {
+      loadError = true;
+    } finally {
+      loading = false;
+    }
+  }
+
+  onMount(() => {
+    void loadPage();
+  });
+</script>
+
+<svelte:window onafterprint={() => void handleAfterPrint()} />
+
+<div class="space-y-6">
+  <div class="no-print flex flex-wrap items-center justify-between gap-4">
+    <div class="space-y-1">
+      <h1 class="text-2xl font-bold tracking-tight text-text sm:text-3xl">
+        {$_("worksheets.pageTitle")}
+      </h1>
+      <p class="text-sm text-text-muted">
+        {$_("worksheets.pageSubtitle")}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <Button
+        variant="secondary"
+        size="sm"
+        data-testid="worksheets-go-grade-btn"
+        onclick={() => goto("/worksheets/grade")}
+      >
+        <ClipboardCheck class="h-4 w-4" aria-hidden="true" />
+        <span>{$_("home.worksheetsGradeButton")}</span>
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="sm"
+        data-testid="worksheets-back-home-btn"
+        onclick={() => goto("/")}
+      >
+        <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+        <span>{$_("worksheets.backHomeButton")}</span>
+      </Button>
+    </div>
+  </div>
+
+  {#if loading}
+    <StateView kind="loading" title={$_("app.initializing")} />
+  {:else if loadError}
+    <StateView
+      kind="error"
+      title={$_("home.loadErrorTitle")}
+      description={$_("home.loadErrorDescription")}
+      actionLabel={$_("home.retryAction")}
+      onAction={loadPage}
+    />
+  {:else if !currentStudent}
+    <StateView
+      kind="empty"
+      title={$_("worksheets.noStudentTitle")}
+      description={$_("worksheets.noStudentDescription")}
+      actionLabel={$_("worksheets.backHomeButton")}
+      onAction={() => goto("/")}
+    />
+  {:else if isPreviewing}
+    <div class="space-y-4">
+      <div
+        class="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4"
+        data-testid="print-preview-toolbar"
+      >
+        <div class="space-y-0.5">
+          <p class="text-base font-bold text-text">
+            {#if printAnswerKey}
+              {$_("worksheets.answerKeyPreviewTitle", {
+                values: { code: printAnswerKey.short_code },
+              })}
+            {:else}
+              {$_("worksheets.previewTitle", {
+                values: { count: printSheets.length },
+              })}
+            {/if}
+          </p>
+          {#if printSheets.length > 0}
+            <p class="text-xs text-text-muted" data-testid="preview-codes">
+              {printSheets.map((s) => s.short_code).join(" • ")}
+            </p>
+          {/if}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <Button
+            variant="primary"
+            size="md"
+            data-testid="print-now-btn"
+            onclick={handlePrintNow}
+          >
+            <Printer class="h-4 w-4" aria-hidden="true" />
+            <span>{$_("worksheets.printButton")}</span>
+          </Button>
+          <Button
+            variant="secondary"
+            size="md"
+            data-testid="close-preview-btn"
+            onclick={closePreview}
+          >
+            <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+            <span>{$_("worksheets.closePreviewButton")}</span>
+          </Button>
+        </div>
+      </div>
+
+      {#if printAnswerKey}
+        <AnswerKeyDoc answerKey={printAnswerKey} />
+      {:else}
+        <PrintableWorksheetDoc worksheets={printSheets} />
+      {/if}
+    </div>
+  {:else}
+    <div class="no-print space-y-6">
+      <div class="flex flex-wrap items-center gap-2" role="tablist">
+        <Button
+          variant={activeTab === "list" ? "primary" : "secondary"}
+          size="sm"
+          role="tab"
+          aria-selected={activeTab === "list"}
+          data-testid="tab-worksheets-list"
+          onclick={() => {
+            activeTab = "list";
+          }}
+        >
+          <FileText class="h-4 w-4" aria-hidden="true" />
+          <span>{$_("worksheets.tabList")}</span>
+        </Button>
+
+        <Button
+          variant={activeTab === "generate" ? "primary" : "secondary"}
+          size="sm"
+          role="tab"
+          aria-selected={activeTab === "generate"}
+          data-testid="tab-worksheets-generate"
+          onclick={() => {
+            activeTab = "generate";
+          }}
+        >
+          <FilePlus2 class="h-4 w-4" aria-hidden="true" />
+          <span>{$_("worksheets.tabGenerate")}</span>
+        </Button>
+      </div>
+
+      {#if activeTab === "generate"}
+        <Card
+          title={$_("worksheets.generateCardTitle")}
+          subtitle={$_("worksheets.generateCardSubtitle")}
+        >
+          <form
+            onsubmit={handleGenerateAndPrint}
+            class="space-y-5"
+            data-testid="generate-worksheets-form"
+          >
+            <div class="grid gap-4 sm:grid-cols-3">
+              <div class="space-y-1.5">
+                <label
+                  for="ws-track"
+                  class="block text-sm font-semibold text-text"
+                >
+                  {$_("worksheets.trackLabel")}
+                </label>
+                <select
+                  id="ws-track"
+                  data-testid="generate-track-select"
+                  value={selectedTrack}
+                  onchange={(e) =>
+                    handleTrackChange(e.currentTarget.value as Track)}
+                  class="h-11 w-full rounded-md border border-input bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {#each ALL_TRACKS as track (track)}
+                    <option value={track}>{$_(`track.${track}`)}</option>
+                  {/each}
+                </select>
+              </div>
+
+              <div class="space-y-1.5">
+                <label
+                  for="ws-stage"
+                  class="block text-sm font-semibold text-text"
+                >
+                  {$_("worksheets.stageLabel")}
+                </label>
+                <select
+                  id="ws-stage"
+                  data-testid="generate-stage-select"
+                  bind:value={selectedStage}
+                  class="h-11 w-full rounded-md border border-input bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {#each availableStages as stage (stage)}
+                    <option value={stage}>{$_(`stage.${stage}`)}</option>
+                  {/each}
+                </select>
+              </div>
+
+              <div class="space-y-1.5">
+                <label
+                  for="ws-count"
+                  class="block text-sm font-semibold text-text"
+                >
+                  {$_("worksheets.countLabel")}
+                </label>
+                <select
+                  id="ws-count"
+                  data-testid="generate-count-select"
+                  value={String(selectedCount)}
+                  onchange={(e) => {
+                    selectedCount = Number.parseInt(e.currentTarget.value, 10);
+                  }}
+                  class="h-11 w-full rounded-md border border-input bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {#each [1, 2, 3, 4, 5] as n (n)}
+                    <option value={String(n)}>
+                      {$_("worksheets.countOption", { values: { count: n } })}
+                    </option>
+                  {/each}
+                </select>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                loading={generating}
+                data-testid="generate-and-print-btn"
+              >
+                <Printer class="h-4 w-4" aria-hidden="true" />
+                <span>{$_("worksheets.generateAndPrintButton")}</span>
+              </Button>
+            </div>
+          </form>
+        </Card>
+      {:else if worksheets.length === 0}
+        <StateView
+          kind="empty"
+          title={$_("worksheets.emptyListTitle")}
+          description={$_("worksheets.emptyListDescription")}
+          actionLabel={$_("worksheets.tabGenerate")}
+          onAction={() => {
+            activeTab = "generate";
+          }}
+        />
+      {:else}
+        <Card>
+          <div class="overflow-x-auto">
+            <table
+              class="w-full border-collapse text-left text-sm"
+              data-testid="worksheets-table"
+            >
+              <thead>
+                <tr class="border-b border-border text-xs text-text-muted">
+                  <th class="py-2.5 pr-4 font-semibold">
+                    {$_("worksheets.colCode")}
+                  </th>
+                  <th class="py-2.5 pr-4 font-semibold">
+                    {$_("worksheets.colKind")}
+                  </th>
+                  <th class="py-2.5 pr-4 font-semibold">
+                    {$_("worksheets.colDate")}
+                  </th>
+                  <th class="py-2.5 pr-4 font-semibold">
+                    {$_("worksheets.colStatus")}
+                  </th>
+                  <th class="py-2.5 pr-4 font-semibold">
+                    {$_("worksheets.colPrinted")}
+                  </th>
+                  <th class="py-2.5 font-semibold">
+                    {$_("worksheets.colActions")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                {#each worksheets as ws (ws.worksheet_id)}
+                  <tr data-testid={`worksheet-row-${ws.short_code}`}>
+                    <td class="tabular-nums py-3 pr-4 font-bold text-text">
+                      {ws.short_code}
+                    </td>
+                    <td class="py-3 pr-4 text-text">
+                      {#if ws.kind === "practice" && ws.stage_id}
+                        {$_(`track.${ws.track}`)} — {$_(`stage.${ws.stage_id}`)}
+                      {:else}
+                        {$_("worksheets.kindPlacement", {
+                          values: { track: $_(`track.${ws.track}`) },
+                        })}
+                      {/if}
+                    </td>
+                    <td class="tabular-nums py-3 pr-4 text-text-muted">
+                      {formatLocalDateBr(ws.created_at)}
+                    </td>
+                    <td class="py-3 pr-4">
+                      <Badge
+                        variant={ws.status === "graded" ? "success" : "info"}
+                      >
+                        {ws.status === "graded"
+                          ? $_("worksheets.statusGraded")
+                          : $_("worksheets.statusPending")}
+                      </Badge>
+                    </td>
+                    <td class="tabular-nums py-3 pr-4 text-text-muted">
+                      {$_("worksheets.printedTimes", {
+                        values: { count: ws.printed_count },
+                      })}
+                    </td>
+                    <td class="py-3">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          data-testid={`reprint-btn-${ws.short_code}`}
+                          onclick={() => handleReprint(ws.worksheet_id)}
+                        >
+                          <Printer class="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{$_("worksheets.reprintButton")}</span>
+                        </Button>
+
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          data-testid={`answer-key-btn-${ws.short_code}`}
+                          onclick={() => openAnswerKeyPreview(ws.worksheet_id)}
+                        >
+                          <FileKey2 class="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{$_("worksheets.printAnswerKeyButton")}</span>
+                        </Button>
+
+                        {#if ws.status === "pending"}
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            data-testid={`grade-btn-${ws.short_code}`}
+                            onclick={() =>
+                              goto(`/worksheets/grade?id=${ws.worksheet_id}`)}
+                          >
+                            <ClipboardCheck
+                              class="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                            <span>{$_("worksheets.gradeButton")}</span>
+                          </Button>
+                        {/if}
+                      </div>
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      {/if}
+    </div>
+  {/if}
+</div>

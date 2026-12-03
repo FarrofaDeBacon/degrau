@@ -1,12 +1,17 @@
 import {
   ALL_TRACKS,
+  type AnswerKey,
   type AnswerKind,
   type BlockResultRecord,
   type CreateStudentInput,
   type DailyPlan,
   type DailyPlanTrack,
+  type GradeSubmission,
+  type GradedWorksheetResult,
   type Outcome,
+  type PlacementResult,
   type PlacementStep,
+  type PrintableWorksheet,
   type ProgressState,
   type ReviewItem,
   type StartedBlock,
@@ -18,6 +23,10 @@ import {
   type Track,
   type TrackProgressSummary,
   type UpdateStudentInput,
+  type WorksheetKind,
+  type WorksheetReviewItem,
+  type WorksheetStatus,
+  type WorksheetSummary,
 } from "./types";
 
 const TRACK_MAX_STAGE: Record<Track, number> = {
@@ -66,11 +75,30 @@ interface MockPendingPlacement {
   questionNumber: number;
 }
 
+interface MockWorksheetRecord {
+  id: string;
+  shortCode: string;
+  studentId: string;
+  track: Track;
+  stageId: string | null;
+  kind: WorksheetKind;
+  questionCount: number;
+  seed: string;
+  items: Array<MockQuestionInternal & { stageId: string }>;
+  status: WorksheetStatus;
+  printedCount: number;
+  createdAt: string;
+  gradedAt: string | null;
+  totalSeconds: number | null;
+}
+
 const students: Student[] = [];
 const progressMap = new Map<string, ProgressState>();
 const blocksHistory: BlockResultRecord[] = [];
 const pendingBlocks = new Map<string, MockPendingBlock>();
 const pendingPlacements = new Map<string, MockPendingPlacement>();
+const worksheets: MockWorksheetRecord[] = [];
+let nextWorksheetShortNumber = 1;
 let currentStudentId: string | null = null;
 let dailyBlockCount: 2 | 3 = 3;
 let nextIdCounter = 1;
@@ -86,6 +114,8 @@ export function resetMockBackendState(): void {
   blocksHistory.length = 0;
   pendingBlocks.clear();
   pendingPlacements.clear();
+  worksheets.length = 0;
+  nextWorksheetShortNumber = 1;
   currentStudentId = null;
   dailyBlockCount = 3;
   nextIdCounter = 1;
@@ -846,5 +876,408 @@ export function mockGetDailyPlan(
     streak_days: streakDays,
     practiced_today: completedBlocks > 0,
     tracks,
+  };
+}
+
+function toWorksheetSummary(w: MockWorksheetRecord): WorksheetSummary {
+  return {
+    worksheet_id: w.id,
+    short_code: w.shortCode,
+    kind: w.kind,
+    student_id: w.studentId,
+    track: w.track,
+    stage_id: w.stageId,
+    question_count: w.questionCount,
+    status: w.status,
+    printed_count: w.printedCount,
+    created_at: w.createdAt,
+    graded_at: w.gradedAt,
+  };
+}
+
+function formatShortCode(num: number): string {
+  return `F-${String(num).padStart(4, "0")}`;
+}
+
+export function mockCreateWorksheets(
+  studentId: string,
+  track: Track,
+  stageId: string | null,
+  count: number,
+): WorksheetSummary[] {
+  if (!Number.isInteger(count) || count < 1 || count > 5) {
+    throw new Error("A quantidade de folhas deve estar entre 1 e 5.");
+  }
+  requireActiveStudent(studentId);
+  const resolvedStage =
+    stageId ?? getOrInitialState(studentId, track).current_stage;
+  const stageNum = parseStageNumber(resolvedStage);
+  if (stageNum < 1 || stageNum > TRACK_MAX_STAGE[track]) {
+    throw new Error(`Etapa inválida: ${resolvedStage}`);
+  }
+
+  const now = new Date().toISOString();
+  const created: WorksheetSummary[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const seedNum = nextIdCounter + i + 1;
+    const raw = generateMockQuestions(track, stageNum, 20).map((q) => ({
+      ...q,
+      stageId: resolvedStage,
+    }));
+    const rec: MockWorksheetRecord = {
+      id: nextMockUuid(),
+      shortCode: formatShortCode(nextWorksheetShortNumber++),
+      studentId,
+      track,
+      stageId: resolvedStage,
+      kind: "practice",
+      questionCount: 20,
+      seed: String(seedNum),
+      items: raw,
+      status: "pending",
+      printedCount: 0,
+      createdAt: now,
+      gradedAt: null,
+      totalSeconds: null,
+    };
+    worksheets.push(rec);
+    created.push(toWorksheetSummary(rec));
+  }
+  return created;
+}
+
+export function mockCreatePlacementWorksheet(
+  studentId: string,
+  track: Track,
+): WorksheetSummary {
+  requireActiveStudent(studentId);
+  const maxStage = TRACK_MAX_STAGE[track];
+  const items: Array<MockQuestionInternal & { stageId: string }> = [];
+  let pos = 1;
+  for (let s = 1; s <= maxStage; s++) {
+    const stg = formatStageId(track, s);
+    const qs = generateMockQuestions(track, s, 4);
+    for (const q of qs) {
+      items.push({ ...q, position: pos++, stageId: stg });
+    }
+  }
+  const now = new Date().toISOString();
+  const rec: MockWorksheetRecord = {
+    id: nextMockUuid(),
+    shortCode: formatShortCode(nextWorksheetShortNumber++),
+    studentId,
+    track,
+    stageId: null,
+    kind: "placement",
+    questionCount: maxStage * 4,
+    seed: String(nextIdCounter),
+    items,
+    status: "pending",
+    printedCount: 0,
+    createdAt: now,
+    gradedAt: null,
+    totalSeconds: null,
+  };
+  worksheets.push(rec);
+  return toWorksheetSummary(rec);
+}
+
+export function mockListWorksheets(
+  studentId: string,
+  status: WorksheetStatus | null = null,
+): WorksheetSummary[] {
+  requireActiveStudent(studentId);
+  return worksheets
+    .filter(
+      (w) =>
+        w.studentId === studentId && (status === null || w.status === status),
+    )
+    .slice()
+    .reverse()
+    .map(toWorksheetSummary);
+}
+
+export function mockGetWorksheetForPrint(
+  worksheetId: string,
+): PrintableWorksheet {
+  const ws = worksheets.find((w) => w.id === worksheetId);
+  if (!ws) throw new Error("Folha não encontrada.");
+  const student = requireActiveStudent(ws.studentId);
+  return {
+    worksheet_id: ws.id,
+    short_code: ws.shortCode,
+    kind: ws.kind,
+    student_name: student.name,
+    track: ws.track,
+    stage_id: ws.stageId,
+    created_at: ws.createdAt,
+    question_count: ws.questionCount,
+    questions: ws.items.map((item) => ({
+      position: item.position,
+      prompt: item.prompt,
+      answer_kind: item.answerKind,
+    })),
+  };
+}
+
+export function mockGetAnswerKey(worksheetId: string): AnswerKey {
+  const ws = worksheets.find((w) => w.id === worksheetId);
+  if (!ws) throw new Error("Folha não encontrada.");
+  return {
+    worksheet_id: ws.id,
+    short_code: ws.shortCode,
+    kind: ws.kind,
+    stage_id: ws.stageId,
+    items: ws.items.map((item) => ({
+      position: item.position,
+      stage_id: item.stageId,
+      expected_display: item.expectedDisplay,
+    })),
+  };
+}
+
+export function mockMarkWorksheetPrinted(
+  worksheetId: string,
+): WorksheetSummary {
+  const ws = worksheets.find((w) => w.id === worksheetId);
+  if (!ws) throw new Error("Folha não encontrada.");
+  ws.printedCount += 1;
+  return toWorksheetSummary(ws);
+}
+
+export function mockGradeWorksheet(
+  studentId: string,
+  worksheetId: string,
+  submission: GradeSubmission,
+  totalSeconds: number,
+  tzOffsetMinutes: number,
+): GradedWorksheetResult {
+  validateTzOffset(tzOffsetMinutes);
+  if (totalSeconds < 1 || totalSeconds > 7200) {
+    throw new Error("Tempo total da folha deve estar entre 1 e 7200 segundos.");
+  }
+  requireActiveStudent(studentId);
+  const ws = worksheets.find((w) => w.id === worksheetId);
+  if (!ws) throw new Error("Folha não encontrada.");
+  if (ws.studentId !== studentId) {
+    throw new Error("Esta folha pertence a outro aluno.");
+  }
+  if (ws.kind !== "practice" || !ws.stageId) {
+    throw new Error("Folha inválida para correção de treino.");
+  }
+  if (ws.status !== "pending") {
+    throw new Error("Esta folha já foi corrigida anteriormente.");
+  }
+
+  let correctCount = 0;
+  const review: WorksheetReviewItem[] = [];
+
+  if (submission.mode === "answers") {
+    if (submission.answers.length !== 20) {
+      throw new Error("A correção exige exatamente 20 respostas.");
+    }
+    const byPos = new Map(submission.answers.map((a) => [a.position, a]));
+    for (const item of ws.items) {
+      const raw = byPos.get(item.position)?.given_answer ?? "";
+      if (item.check(raw)) {
+        correctCount += 1;
+      } else {
+        review.push({
+          position: item.position,
+          prompt: item.prompt,
+          expected_display: item.expectedDisplay,
+          given_answer: raw.trim(),
+        });
+      }
+    }
+  } else {
+    if (submission.marks.length !== 20) {
+      throw new Error("A correção exige exatamente 20 marcações.");
+    }
+    const byPos = new Map(submission.marks.map((m) => [m.position, m]));
+    for (const item of ws.items) {
+      const ok = Boolean(byPos.get(item.position)?.correct);
+      if (ok) {
+        correctCount += 1;
+      } else {
+        review.push({
+          position: item.position,
+          prompt: item.prompt,
+          expected_display: item.expectedDisplay,
+          given_answer: null,
+        });
+      }
+    }
+  }
+
+  const currentState = getOrInitialState(studentId, ws.track);
+  const progressApplied = currentState.current_stage === ws.stageId;
+  const stageNum = parseStageNumber(ws.stageId);
+  const goalSeconds = goalSecondsFor(
+    ws.track,
+    stageNum,
+    currentState.time_goal_tightened,
+  );
+  const accuracyPercent = Math.floor((correctCount * 100) / 20);
+  const avgMillis = Math.floor((totalSeconds * 1000) / 20);
+  const ok90 = correctCount * 100 >= 90 * 20;
+  const ok80 = correctCount * 100 >= 80 * 20;
+  const timeOk = totalSeconds <= goalSeconds * 20;
+
+  let outcome: Outcome;
+  if (ok90 && timeOk) {
+    outcome = "advance";
+  } else if (ok90 || ok80 || stageNum === 1) {
+    outcome = "repeat";
+  } else {
+    outcome = "regress";
+  }
+
+  const maxStage = TRACK_MAX_STAGE[ws.track];
+  let nextStage = ws.stageId;
+  let trackCompleted = false;
+  let consecutiveApprovals = currentState.consecutive_approvals;
+  let tightened = currentState.time_goal_tightened;
+
+  if (outcome === "advance") {
+    consecutiveApprovals += 1;
+    tightened = tightened || consecutiveApprovals >= 3;
+    if (stageNum >= maxStage) {
+      trackCompleted = true;
+    } else {
+      nextStage = formatStageId(ws.track, stageNum + 1);
+    }
+  } else if (outcome === "repeat") {
+    consecutiveApprovals = 0;
+  } else {
+    nextStage = formatStageId(ws.track, Math.max(1, stageNum - 1));
+    consecutiveApprovals = 0;
+    tightened = false;
+  }
+
+  const newState: ProgressState = {
+    track: ws.track,
+    current_stage: nextStage,
+    consecutive_approvals: consecutiveApprovals,
+    time_goal_tightened: tightened,
+    placed_by_placement: currentState.placed_by_placement,
+  };
+
+  const now = new Date().toISOString();
+  if (progressApplied) {
+    progressMap.set(progressKey(studentId, ws.track), newState);
+  }
+  blocksHistory.push({
+    id: nextMockUuid(),
+    student_id: studentId,
+    track: ws.track,
+    stage_id: ws.stageId,
+    origin: "paper",
+    session_id: nextMockUuid(),
+    worksheet_id: ws.id,
+    seed: ws.seed,
+    question_count: 20,
+    correct_count: correctCount,
+    total_seconds: totalSeconds,
+    avg_seconds_per_question: Math.floor(totalSeconds / 20),
+    outcome,
+    engine_version: 1,
+    created_at: now,
+    updated_at: now,
+    deleted_at: null,
+  });
+
+  ws.status = "graded";
+  ws.gradedAt = now;
+  ws.totalSeconds = totalSeconds;
+
+  return {
+    short_code: ws.shortCode,
+    progress_applied: progressApplied,
+    evaluation: {
+      accuracy_percent: accuracyPercent,
+      avg_millis_per_question: avgMillis,
+      goal_seconds: goalSeconds,
+      outcome,
+      next_stage: nextStage,
+      track_completed: trackCompleted,
+      new_state: newState,
+    },
+    review,
+  };
+}
+
+export function mockGradePlacementWorksheet(
+  studentId: string,
+  worksheetId: string,
+  submission: GradeSubmission,
+): PlacementResult {
+  requireActiveStudent(studentId);
+  const ws = worksheets.find((w) => w.id === worksheetId);
+  if (!ws) throw new Error("Folha não encontrada.");
+  if (ws.studentId !== studentId) {
+    throw new Error("Esta folha pertence a outro aluno.");
+  }
+  if (ws.kind !== "placement") {
+    throw new Error("Folha inválida para nivelamento.");
+  }
+  if (ws.status !== "pending") {
+    throw new Error("Esta folha já foi corrigida anteriormente.");
+  }
+
+  const maxStage = TRACK_MAX_STAGE[ws.track];
+  const expectedCount = maxStage * 4;
+  const correctness: boolean[] = [];
+
+  if (submission.mode === "answers") {
+    if (submission.answers.length !== expectedCount) {
+      throw new Error(`Exige ${expectedCount} respostas.`);
+    }
+    const byPos = new Map(submission.answers.map((a) => [a.position, a]));
+    for (const item of ws.items) {
+      const raw = byPos.get(item.position)?.given_answer ?? "";
+      correctness.push(item.check(raw));
+    }
+  } else {
+    if (submission.marks.length !== expectedCount) {
+      throw new Error(`Exige ${expectedCount} marcações.`);
+    }
+    const byPos = new Map(submission.marks.map((m) => [m.position, m]));
+    for (const item of ws.items) {
+      correctness.push(Boolean(byPos.get(item.position)?.correct));
+    }
+  }
+
+  let lastMasteredNum: number | null = null;
+  for (let s = 0; s < maxStage; s++) {
+    const chunk = correctness.slice(s * 4, s * 4 + 4);
+    const hits = chunk.filter(Boolean).length;
+    if (hits <= 2) break;
+    lastMasteredNum = s + 1;
+  }
+
+  const placedNum =
+    lastMasteredNum !== null ? Math.max(1, lastMasteredNum - 1) : 1;
+  const placedStage = formatStageId(ws.track, placedNum);
+  const lastMastered =
+    lastMasteredNum !== null ? formatStageId(ws.track, lastMasteredNum) : null;
+
+  progressMap.set(progressKey(studentId, ws.track), {
+    track: ws.track,
+    current_stage: placedStage,
+    consecutive_approvals: 0,
+    time_goal_tightened: false,
+    placed_by_placement: true,
+  });
+
+  ws.status = "graded";
+  ws.gradedAt = new Date().toISOString();
+
+  return {
+    track: ws.track,
+    placed_stage: placedStage,
+    last_mastered: lastMastered,
+    questions_asked: expectedCount,
   };
 }
