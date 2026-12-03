@@ -25,7 +25,27 @@ Uma resposta a uma questão.
 
 ### `worksheet`
 Folha do Modo Papel.
-`short_code` (ex.: `F-0042`, único parcial), `student_id`, `track`, `stage_id`, `kind` (`practice|placement`), `question_count`, `seed`, `engine_version`, `items_json` (snapshot das questões e respostas), `status` (`pending|graded`), `printed_count`, `graded_at` (nullable), `total_seconds` (nullable).
+`short_code` (ex.: `F-0001`, `F-0042`, `F-10000`, único parcial `WHERE deleted_at IS NULL`), `student_id` (FK para `student`), `track` (`addition|subtraction|multiplication|division`), `stage_id` (nullable em `kind = placement`), `kind` (`practice|placement`), `question_count`, `seed` (`TEXT`, representação decimal do `u64`), `engine_version`, `items_json` (snapshot imutável das questões e respostas), `status` (`pending|graded`), `printed_count` (inteiro `>= 0`, informativo), `graded_at` (nullable, UTC RFC3339), `total_seconds` (nullable, segundos inteiros em `practice`, nulo em `placement`).
+
+Formato canônico de `items_json`:
+```json
+{
+  "engine_version": 1,
+  "stage_id": "addition.04",
+  "items": [
+    {
+      "position": 1,
+      "stage_id": "addition.04",
+      "prompt": "8 + 7",
+      "answer": { "kind": "integer", "value": 15 },
+      "error_tags": ["carry"]
+    }
+  ]
+}
+```
+Em `kind = placement`, o campo raiz `stage_id` é `null` e cada item mantém seu próprio `stage_id`; para divisão com resto, `answer` usa `{ "kind": "quotient_remainder", "quotient": q, "remainder": r }`.
+
+> Nota de integridade (`block_result.worksheet_id`): a coluna `worksheet_id` foi criada em `0002_progress_and_blocks.sql` antes da criação da tabela `worksheet` em `0003_worksheets.sql`. Sem reconstruir `block_result` (Regra 16), a integridade referencial e de pertencimento ao aluno é garantida no core durante a transação de correção.
 
 ### `setting`
 Chave-valor local (PIN dos pais com hash Argon2id, preferências). Exceção documentada à Regra 3: sem `deleted_at`; `UNIQUE (setting_key)`; alterações sensíveis registradas em `audit_log`. Chaves de operação local incluem `current_student_id` (UUID do aluno ativo selecionado; limpa se arquivado ou inexistente) e `daily_block_count` (`"2"` ou `"3"`, padrão `"3"`).
