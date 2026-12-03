@@ -61,10 +61,36 @@ Toda a persistência local de blocos/progresso e a primeira experiência real de
   - `degrau-app`: 3/3 (incluindo validação das 8 fixtures JSON)
 - **Vitest (`pnpm test:run`)**: **11/11 testes verdes** (`contracts.spec.ts`, `components.spec.ts` com `NumericKeypad`, entrada com `"r"`, Enter, Escape/Dialog, `ProgressBar`, `StateView` e `page.spec.ts`).
 - **Playwright E2E (`pnpm test:e2e`)**: **1/1 verde** — fluxo completo (criar aluno → escolher Soma → testar Escape/Dialog → resolver 20 questões via teclado/pulo → conferir resultado e "Ver respostas" → voltar e confirmar etapa atualizada para "Somas até 10"; zero erros de página e zero requisições externas).
-- **Validação em desktop (`pnpm tauri dev` + SQLite real)**:
-  - `pnpm tauri dev` verificado inicializando o app desktop, aplicando a migração `0002_progress_and_blocks.sql` sobre `%APPDATA%\com.degrau.desktop\degrau.db` sem erros nos logs diários.
-  - Persistência real após fechar e reabrir o arquivo SQLite provada no teste `persistence_survives_closing_and_reopening_sqlite_file` (reabertura do `.db` confirma `student_progress`, `block_result` e todos os 20 `attempt`s íntegros).
-  - *Nota transparente*: a interação manual clicando as 20 questões diretamente na janela nativa do Windows fica disponível para validação visual imediata do Diretor via `pnpm tauri dev` (ou executável compilado).
+- **Validação em desktop (`pnpm tauri dev` / executável + SQLite real)**:
+  - O agente validou o boot do executável desktop e a aplicação limpa da migração `0002_progress_and_blocks.sql` sobre `%APPDATA%\com.degrau.desktop\degrau.db`, bem como a persistência em disco via teste `persistence_survives_closing_and_reopening_sqlite_file`.
+  - A **validação interativa completa no aplicativo desktop** (criar aluno, resolver um bloco completo de 20 questões, fechar o aplicativo e reabrir confirmando o progresso salvo) foi realizada pelo **Diretor** (não pelo agente).
+
+### Matriz de Cobertura — Testes Exigidos (Seção 7 da Fase 3)
+
+| Teste exigido (Seção 7) | Teste que o cobre | Arquivo |
+|---|---|---|
+| Rust: bloco perfeito (`SeedSource` fixa) ⇒ `Advance` e persistido | `perfect_block_advances_and_persists_without_leaking_answers_in_start_dto` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: `start_block` não vaza resposta nem tags no DTO | `perfect_block_advances_and_persists_without_leaking_answers_in_start_dto` e `all_registered_commands_have_valid_json_fixtures` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs`, `src-tauri/src/contracts.rs` |
+| Rust: 3 avanços seguidos ligam `time_goal_tightened` | `regress_15_of_20_and_three_advances_tighten_and_slow_block_repeats` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: bloco com tempo acima da meta ⇒ `Repeat` | `regress_15_of_20_and_three_advances_tighten_and_slow_block_repeats` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: 15/20 ⇒ `Regress` persistido (e `error_tag` só nas erradas) | `regress_15_of_20_and_three_advances_tighten_and_slow_block_repeats` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: resposta vazia/pulada (e só espaços) = errada | `regress_15_of_20_and_three_advances_tighten_and_slow_block_repeats` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: cap de `120000 ms` por questão | `elapsed_ms_cap_120s_and_half_up_rounding` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: arredondamento do total `(soma_ms + 500) / 1000` | `elapsed_ms_cap_120s_and_half_up_rounding` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: submit com 19 respostas ⇒ erro e nada gravado | `invalid_submissions_double_submit_and_deleted_student_write_nothing` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: submit com posição duplicada ⇒ erro e nada gravado | `invalid_submissions_double_submit_and_deleted_student_write_nothing` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: submit com `block_id` desconhecido ⇒ erro e nada gravado | `invalid_submissions_double_submit_and_deleted_student_write_nothing` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: submit duplo ⇒ erro e nada gravado | `invalid_submissions_double_submit_and_deleted_student_write_nothing` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: aluno excluído/inexistente ⇒ erro | `invalid_submissions_double_submit_and_deleted_student_write_nothing` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Rust: falha injetada no meio ⇒ rollback total | `injected_failure_mid_submit_rolls_back_everything` e `contract_progress_and_blocks` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs`, `crates/core/src/testing.rs` |
+| Rust: persistência após fechar e reabrir arquivo SQLite (`progress`, `block_result`, 20 `attempts` íntegros) | `persistence_survives_closing_and_reopening_sqlite_file` | `crates/store-sqlite/tests/phase3_screen_mode_tests.rs` |
+| Vitest: `NumericKeypad` | `NumericKeypad aciona dígitos, tecla 'r', apagar e confirmar` | `src/lib/ui/components.spec.ts` |
+| Vitest: entrada com `"r"` | `NumericInput aceita formato com 'r' quando allowRemainder está ativo` | `src/lib/ui/components.spec.ts` |
+| Vitest: `Enter` confirma | `NumericInput filtra dígitos e confirma ao pressionar Enter` | `src/lib/ui/components.spec.ts` |
+| Vitest: `Escape`/`Dialog` | `Dialog fecha ao pressionar Escape` | `src/lib/ui/components.spec.ts` |
+| Vitest: `StateView` | `StateView renderiza estado de erro calmo com botão de ação` | `src/lib/ui/components.spec.ts` |
+| Playwright E2E: criar aluno → trilha → 20 questões pelo teclado → resultado → voltar; zero reqs externas; zero erros | `cria aluno, escolhe trilha, resolve bloco de 20 questões pelo teclado, confere resultado e volta com progresso atualizado sem requisições externas` | `e2e/smoke.spec.ts` |
+| Validação interativa completa no app desktop | Executada pelo **Diretor** (não pelo agente) | Manual (`degrau-app.exe` / `pnpm tauri dev`) |
 
 ---
 

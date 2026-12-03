@@ -177,7 +177,15 @@ async fn regress_15_of_20_and_three_advances_tighten_and_slow_block_repeats() {
     assert_eq!(slow_sub.evaluation.new_state.consecutive_approvals, 0);
     assert!(slow_sub.evaluation.new_state.time_goal_tightened);
 
-    // Agora 15/20 (5 vazias/puladas) => Regress de 04 para 03, desliga tightened e grava error_tag nas erradas
+    let slow_blocks = services
+        .stores
+        .blocks
+        .list_recent_blocks(&student.id, Some(Track::Addition), 1)
+        .await
+        .expect("slow block persisted");
+    assert_eq!(slow_blocks[0].outcome, Outcome::Repeat);
+
+    // Agora 15/20 (4 vazias + 1 só espaços) => Regress de 04 para 03, desliga tightened e grava error_tag nas erradas
     let reg_started = services
         .start_block(&student.id, Track::Addition)
         .await
@@ -190,6 +198,8 @@ async fn regress_15_of_20_and_three_advances_tighten_and_slow_block_repeats() {
             position: q.position,
             given_answer: if i < 15 {
                 solve_prompt_for_test(&q.prompt)
+            } else if i == 19 {
+                "   ".to_string() // Somente espaços também conta como errada
             } else {
                 String::new() // Pulada/vazia conta como errada
             },
@@ -208,6 +218,23 @@ async fn regress_15_of_20_and_three_advances_tighten_and_slow_block_repeats() {
     assert!(!reg_sub.evaluation.new_state.time_goal_tightened);
     assert_eq!(reg_sub.review.len(), 5);
 
+    // Confirma que Regress foi persistido tanto em block_result quanto em student_progress
+    let after_reg_progress = services
+        .get_progress(&student.id)
+        .await
+        .expect("progress after regress");
+    let add_after_reg = after_reg_progress
+        .tracks
+        .iter()
+        .find(|t| t.track == Track::Addition)
+        .expect("add after regress");
+    assert_eq!(
+        add_after_reg.current_stage,
+        StageId::new(Track::Addition, 3).expect("add.03")
+    );
+    assert_eq!(add_after_reg.consecutive_approvals, 0);
+    assert!(!add_after_reg.time_goal_tightened);
+
     // Verifica error_tag gravada nas erradas de addition.04 ("carry") e nula nas certas
     let recent_blocks = services
         .stores
@@ -215,6 +242,8 @@ async fn regress_15_of_20_and_three_advances_tighten_and_slow_block_repeats() {
         .list_recent_blocks(&student.id, Some(Track::Addition), 1)
         .await
         .expect("recent");
+    assert_eq!(recent_blocks[0].outcome, Outcome::Regress);
+    assert_eq!(recent_blocks[0].correct_count, 15);
     let attempts = services
         .stores
         .blocks
@@ -286,6 +315,34 @@ async fn elapsed_ms_cap_120s_and_half_up_rounding() {
         .expect("attempts");
     assert_eq!(attempts[0].elapsed_ms, Some(MAX_QUESTION_ELAPSED_MS));
     assert_eq!(attempts[1].elapsed_ms, Some(5_000));
+
+    // Validação ponta a ponta do arredondamento (soma_ms + 500) / 1000 no submit_block:
+    // 19 * 5_000 ms + 5_500 ms = 100_500 ms => (100_500 + 500) / 1000 = 101s
+    let started_round = services
+        .start_block(&student.id, Track::Subtraction)
+        .await
+        .expect("start round");
+    let round_answers: Vec<SubmittedAnswerInput> = started_round
+        .questions
+        .iter()
+        .enumerate()
+        .map(|(i, q)| SubmittedAnswerInput {
+            position: q.position,
+            given_answer: solve_prompt_for_test(&q.prompt),
+            elapsed_ms: if i == 0 { 5_500 } else { 5_000 },
+        })
+        .collect();
+    services
+        .submit_block(&started_round.block_id, &round_answers)
+        .await
+        .expect("submit round");
+    let sub_blocks = services
+        .stores
+        .blocks
+        .list_recent_blocks(&student.id, Some(Track::Subtraction), 1)
+        .await
+        .expect("sub_blocks");
+    assert_eq!(sub_blocks[0].total_seconds, 101);
 }
 
 #[tokio::test]
