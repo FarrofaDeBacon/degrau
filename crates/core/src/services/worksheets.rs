@@ -881,7 +881,9 @@ impl CoreServices {
 
         let mut samples: Vec<StageSample> = Vec::with_capacity(usize::from(ws.track.stage_count()));
         for (stage_idx, chunk) in evaluated
-            .chunks_exact(FIXED_QUESTIONS_PER_STAGE as usize)
+            .as_chunks::<{ FIXED_QUESTIONS_PER_STAGE as usize }>()
+            .0
+            .iter()
             .enumerate()
         {
             let stage_num = u8::try_from(stage_idx + 1).map_err(|_| {
