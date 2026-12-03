@@ -8,7 +8,7 @@
     title: string;
     description?: string;
     onClose?: () => void;
-    children: Snippet;
+    children?: Snippet;
     footer?: Snippet;
   }
 
@@ -79,9 +79,11 @@
         </button>
       </div>
 
-      <div class="mt-4">
-        {@render children()}
-      </div>
+      {#if children}
+        <div class="mt-4">
+          {@render children()}
+        </div>
+      {/if}
 
       {#if footer}
         <div class="mt-6 flex items-center justify-end gap-3">

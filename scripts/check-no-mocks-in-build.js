@@ -5,8 +5,16 @@ import process from "node:process";
 
 const FORBIDDEN_STRINGS = [
   "MockSystemRepository",
+  "MockStudentRepository",
+  "MockProgressRepository",
+  "MockBlockRepository",
   "mock-system-repository",
+  "mock-student-repository",
+  "mock-progress-repository",
+  "mock-block-repository",
+  "mock-backend",
   "resetMockSystemState",
+  "resetMockBackendState",
   "0.1.0-dev",
   "dev-mock-banner",
 ];

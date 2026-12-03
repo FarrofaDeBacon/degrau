@@ -4,6 +4,7 @@ export { default as Card } from "./Card.svelte";
 export { cn } from "./cn";
 export { default as Dialog } from "./Dialog.svelte";
 export { default as NumericInput } from "./NumericInput.svelte";
+export { default as NumericKeypad } from "./NumericKeypad.svelte";
 export { default as ProgressBar } from "./ProgressBar.svelte";
 export { default as StateView } from "./StateView.svelte";
 export { toastStore, type ToastItem, type ToastTone } from "./toast.svelte";
