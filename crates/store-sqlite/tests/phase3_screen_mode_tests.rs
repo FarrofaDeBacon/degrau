@@ -3,7 +3,8 @@ use degrau_core::{
     generate_block, rounded_total_seconds_from_ms, AttemptRecord, AuditStore, BlockResultRecord,
     BlockStore, CoreError, CoreServices, CreateStudentInput, FixedSeedSource, Outcome,
     ProgressStore, Result, SessionStore, SettingStore, StageId, StoreBundle, StudentStore,
-    SubmittedAnswerInput, Track, TransactionManager, TxStoreBundle, MAX_QUESTION_ELAPSED_MS,
+    SubmittedAnswerInput, Track, TransactionManager, TxStoreBundle, WorksheetStore,
+    MAX_QUESTION_ELAPSED_MS,
 };
 
 const TEST_TZ_OFFSET: i32 = -180;
@@ -514,6 +515,9 @@ impl TxStoreBundle for FailingTxBundle {
     fn sessions(&self) -> &dyn SessionStore {
         self.tx_store.as_ref()
     }
+    fn worksheets(&self) -> &dyn WorksheetStore {
+        self.tx_store.as_ref()
+    }
     async fn commit(self: Box<Self>) -> Result<()> {
         let mut guard = self.tx.lock().await;
         if let Some(tx) = guard.take() {
@@ -569,6 +573,7 @@ async fn injected_failure_mid_submit_rolls_back_everything() {
         progress: real_bundle.progress.clone(),
         blocks: real_bundle.blocks.clone(),
         sessions: real_bundle.sessions.clone(),
+        worksheets: real_bundle.worksheets.clone(),
         tx_manager: Some(Arc::new(FailingTxManager { pool })),
     };
 

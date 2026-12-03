@@ -1,6 +1,6 @@
 use crate::domain::{
-    AttemptRecord, AuditLogEntry, BlockResultRecord, CreateAuditLogInput, SessionRecord, Setting,
-    Student, StudentProgressRecord,
+    AttemptRecord, AuditLogEntry, BlockResultRecord, CreateAuditLogInput, SessionOrigin,
+    SessionRecord, Setting, Student, StudentProgressRecord, WorksheetRecord, WorksheetStatus,
 };
 use crate::engine::Track;
 use crate::error::{CoreError, Result};
@@ -71,6 +71,34 @@ pub trait SessionStore: Send + Sync {
         ended_at: &str,
         updated_at: &str,
     ) -> Result<SessionRecord>;
+    async fn update_ended_at_and_origin(
+        &self,
+        id: &str,
+        ended_at: &str,
+        origin: SessionOrigin,
+        updated_at: &str,
+    ) -> Result<SessionRecord>;
+}
+
+#[async_trait]
+pub trait WorksheetStore: Send + Sync {
+    async fn insert(&self, worksheet: &WorksheetRecord) -> Result<WorksheetRecord>;
+    async fn find_by_id(&self, id: &str) -> Result<Option<WorksheetRecord>>;
+    async fn list_by_student(
+        &self,
+        student_id: &str,
+        status: Option<WorksheetStatus>,
+    ) -> Result<Vec<WorksheetRecord>>;
+    async fn mark_graded(
+        &self,
+        id: &str,
+        graded_at: &str,
+        total_seconds: Option<u32>,
+        updated_at: &str,
+    ) -> Result<WorksheetRecord>;
+    async fn increment_printed_count(&self, id: &str, updated_at: &str) -> Result<WorksheetRecord>;
+    async fn next_short_number(&self) -> Result<u64>;
+    async fn soft_delete(&self, id: &str, deleted_at: &str) -> Result<()>;
 }
 
 #[async_trait]
@@ -81,6 +109,7 @@ pub trait TxStoreBundle: Send + Sync {
     fn progress(&self) -> &dyn ProgressStore;
     fn blocks(&self) -> &dyn BlockStore;
     fn sessions(&self) -> &dyn SessionStore;
+    fn worksheets(&self) -> &dyn WorksheetStore;
 
     async fn commit(self: Box<Self>) -> Result<()>;
     async fn rollback(self: Box<Self>) -> Result<()>;
@@ -99,6 +128,7 @@ pub struct StoreBundle {
     pub progress: Arc<dyn ProgressStore>,
     pub blocks: Arc<dyn BlockStore>,
     pub sessions: Arc<dyn SessionStore>,
+    pub worksheets: Arc<dyn WorksheetStore>,
     pub tx_manager: Option<Arc<dyn TransactionManager>>,
 }
 
