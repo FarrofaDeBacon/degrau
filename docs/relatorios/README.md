@@ -6,3 +6,4 @@ Um relatório por fase, no padrão de `TEMPLATE.md`. Atualizar esta lista a cada
 - [Fase 1 — Motor de Exercícios](fase-1.md) (`v0.2.0-fase1`)
 - [Fase 2 — Níveis e Progressão](fase-2.md) (`v0.3.0-fase2`)
 - [Fase 3 — Banco Local e Modo Tela](fase-3.md) (`v0.4.0-fase3`)
+- [Fase 4 — Alunos, Nivelamento na Tela e Sessão Diária](fase-4.md) (`v0.5.0-fase4`)
