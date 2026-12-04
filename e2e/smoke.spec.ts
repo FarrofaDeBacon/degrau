@@ -327,3 +327,84 @@ test.describe("Fluxo E2E — Modo Papel (Fase 5)", () => {
     expect(externalRequests).toEqual([]);
   });
 });
+
+test.describe("Fluxo E2E — Configurações, Backup, Restauração e Zero Rede (Fase 6)", () => {
+  test("acessa /settings, exporta backup, rejeita arquivo inválido com mensagem calma, restaura com confirmação e navega por /, /worksheets e /settings com zero requisições externas", async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://localhost:4173") &&
+        !url.startsWith("http://127.0.0.1:4173") &&
+        !url.startsWith("data:")
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    await page.goto("/");
+    await expect(page.getByTestId("welcome-empty-view")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // Cria aluno para também visitar /worksheets dentro do mesmo monitoramento de zero rede
+    await page.getByTestId("welcome-create-student-btn").click();
+    await page.getByLabel("Nome do aluno").fill("Sofia");
+    await page.getByTestId("confirm-create-student-btn").click();
+    await expect(page.getByTestId("home-worksheets-card")).toBeVisible();
+
+    // Visita /worksheets e volta
+    await page.getByTestId("home-generate-worksheets-btn").click();
+    await expect(page).toHaveURL(/\/worksheets/);
+
+    // Abre Configurações pelo botão de engrenagem no cabeçalho
+    await page.getByTestId("nav-settings-btn").click();
+    await expect(page).toHaveURL(/\/settings/);
+    await expect(page.getByTestId("backup-export-btn")).toBeVisible();
+    await expect(page.getByTestId("storage-info-card")).toBeVisible();
+    await expect(page.getByTestId("about-card")).toBeVisible();
+    await expect(page.getByTestId("about-version")).toContainText("0.7.0");
+
+    // 1. Exportar backup
+    await page.getByTestId("backup-export-btn").click();
+    await expect(page.getByTestId("backup-export-success")).toContainText(
+      "degrau-backup-",
+    );
+
+    // 2. Arquivo inválido mostra mensagem calma específica
+    await page.evaluate(() => {
+      window.__DEGRAU_MOCK_BACKUP__?.configure({
+        pickOutcome: "newer_than_app",
+      });
+    });
+    await page.getByTestId("backup-pick-btn").click();
+    await expect(page.getByTestId("backup-invalid-alert")).toContainText(
+      "versão mais nova do Degrau",
+    );
+
+    // 3. Arquivo válido -> resumo -> Dialog de confirmação -> mensagem de fechamento
+    await page.evaluate(() => {
+      window.__DEGRAU_MOCK_BACKUP__?.configure({ pickOutcome: "ok" });
+    });
+    await page.getByTestId("backup-pick-btn").click();
+    await expect(page.getByTestId("backup-candidate-card")).toBeVisible();
+    await page.getByTestId("backup-open-confirm-btn").click();
+
+    await expect(page.getByRole("dialog")).toContainText("ATUAIS");
+    await expect(page.getByRole("dialog")).toContainText("cópia de segurança");
+    await page.getByTestId("restore-confirm-btn").click();
+
+    await expect(page.getByTestId("restore-closing-notice")).toContainText(
+      "Pronto. O Degrau vai fechar; abra-o novamente para concluir",
+    );
+
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  });
+});

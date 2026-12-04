@@ -1,0 +1,15 @@
+{
+  "command": "get_backup_status",
+  "has_return_value": true,
+  "sample_output": {
+    "last_backup_at": "2026-12-01T12:00:00Z",
+    "days_since_backup": 3,
+    "reminder_due": false,
+    "restore_outcome_pending_notice": {
+      "outcome": "applied"
+    }
+  },
+  "sample_errors": {
+    "Validation": "Erro de validação: Fuso horário inválido."
+  }
+}

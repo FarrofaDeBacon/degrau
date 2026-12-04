@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  getBackupRepository,
   getBlockRepository,
   getDailyRepository,
   getPlacementRepository,
@@ -7,6 +8,7 @@ import {
   getStudentRepository,
   getSystemRepository,
   getWorksheetRepository,
+  setBackupRepository,
   setBlockRepository,
   setDailyRepository,
   setPlacementRepository,
@@ -16,6 +18,7 @@ import {
   setWorksheetRepository,
 } from "./index";
 import { resetMockBackendState } from "./mock-backend";
+import { resetMockBackupState } from "./mock-backup-repository";
 import { resetMockSystemState } from "./mock-system-repository";
 
 interface ContractFixture {
@@ -30,7 +33,7 @@ const fixtureModules = import.meta.glob<ContractFixture>(
   { eager: true, import: "default" },
 );
 
-describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4 e 5)", () => {
+describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5 e 6)", () => {
   beforeEach(() => {
     setSystemRepository(null);
     setStudentRepository(null);
@@ -39,13 +42,15 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4 e 5)", () => {
     setPlacementRepository(null);
     setDailyRepository(null);
     setWorksheetRepository(null);
+    setBackupRepository(null);
     resetMockSystemState();
     resetMockBackendState();
+    resetMockBackupState();
   });
 
-  it("contém todas as 25 fixtures dos comandos registrados", () => {
+  it("contém todas as 31 fixtures dos comandos registrados", () => {
     const keys = Object.keys(fixtureModules);
-    expect(keys.length).toBe(25);
+    expect(keys.length).toBe(31);
   });
 
   it("cada fixture segue a estrutura canônica e start_block/start_placement/get_worksheet_for_print não vazam gabarito", () => {
@@ -80,6 +85,18 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4 e 5)", () => {
     expect(rawWorksheet).not.toContain('"answer"');
     expect(rawWorksheet).not.toContain("expected_display");
     expect(rawWorksheet).not.toContain("error_tags");
+
+    const exportBackupFixture =
+      fixtureModules["./fixtures/contracts/export_backup.json"];
+    expect(JSON.stringify(exportBackupFixture.sample_output)).not.toContain(
+      ":\\",
+    );
+
+    const pickBackupFixture =
+      fixtureModules["./fixtures/contracts/pick_backup_to_restore.json"];
+    expect(JSON.stringify(pickBackupFixture.sample_output)).not.toContain(
+      "path",
+    );
   });
 
   it("SystemRepository devolve tipos concretos compatíveis com as fixtures", async () => {
@@ -209,5 +226,25 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4 e 5)", () => {
     );
     expect(graded.progress_applied).toBe(true);
     expect(graded.evaluation.outcome).toBe("advance");
+  });
+
+  it("BackupRepository cumpre exportação, inspeção, restauração em duas etapas e armazenamento", async () => {
+    const backupRepo = getBackupRepository();
+
+    const exported = await backupRepo.exportBackup();
+    expect(exported).not.toBeNull();
+    expect(exported?.file_name).toContain("degrau-backup-");
+
+    const candidate = await backupRepo.pickBackupToRestore();
+    expect(candidate).not.toBeNull();
+    expect(candidate?.info.schema_version).toBe(3);
+
+    const staged = await backupRepo.restoreBackup(candidate!.token);
+    expect(staged.staged).toBe(true);
+    expect(staged.requires_reopen).toBe(true);
+
+    const storage = await backupRepo.getStorageInfo();
+    expect(storage.schema_version).toBe(3);
+    expect(storage.app_version).toContain("0.7.0");
   });
 });

@@ -1,5 +1,7 @@
+import type { BackupRepository } from "./backup-repository";
 import type { BlockRepository } from "./block-repository";
 import type { DailyRepository } from "./daily-repository";
+import { MockBackupRepository } from "./mock-backup-repository";
 import { MockBlockRepository } from "./mock-block-repository";
 import { MockDailyRepository } from "./mock-daily-repository";
 import { MockPlacementRepository } from "./mock-placement-repository";
@@ -12,6 +14,7 @@ import type { ProgressRepository } from "./progress-repository";
 import type { StudentRepository } from "./student-repository";
 import type { SystemRepository } from "./system-repository";
 import type { WorksheetRepository } from "./worksheet-repository";
+import { TauriBackupRepository } from "./tauri-backup-repository";
 import { TauriBlockRepository } from "./tauri-block-repository";
 import { TauriDailyRepository } from "./tauri-daily-repository";
 import { TauriPlacementRepository } from "./tauri-placement-repository";
@@ -20,12 +23,14 @@ import { TauriStudentRepository } from "./tauri-student-repository";
 import { TauriSystemRepository } from "./tauri-system-repository";
 import { TauriWorksheetRepository } from "./tauri-worksheet-repository";
 
+export * from "./backup-repository";
 export * from "./block-repository";
 export * from "./daily-repository";
 export * from "./placement-repository";
 export * from "./progress-repository";
 export * from "./student-repository";
 export * from "./system-repository";
+export * from "./tauri-backup-repository";
 export * from "./tauri-block-repository";
 export * from "./tauri-daily-repository";
 export * from "./tauri-placement-repository";
@@ -43,6 +48,7 @@ let cachedBlockRepository: BlockRepository | null = null;
 let cachedPlacementRepository: PlacementRepository | null = null;
 let cachedDailyRepository: DailyRepository | null = null;
 let cachedWorksheetRepository: WorksheetRepository | null = null;
+let cachedBackupRepository: BackupRepository | null = null;
 
 export function isTauriRuntime(): boolean {
   return (
@@ -190,4 +196,23 @@ export function getWorksheetRepository(): WorksheetRepository {
 
 export function setWorksheetRepository(repo: WorksheetRepository | null): void {
   cachedWorksheetRepository = repo;
+}
+
+export function getBackupRepository(): BackupRepository {
+  if (cachedBackupRepository) {
+    return cachedBackupRepository;
+  }
+  if (isTauriRuntime()) {
+    cachedBackupRepository = new TauriBackupRepository();
+    return cachedBackupRepository;
+  }
+  if (import.meta.env.DEV) {
+    cachedBackupRepository = new MockBackupRepository();
+    return cachedBackupRepository;
+  }
+  throw desktopOnlyError();
+}
+
+export function setBackupRepository(repo: BackupRepository | null): void {
+  cachedBackupRepository = repo;
 }

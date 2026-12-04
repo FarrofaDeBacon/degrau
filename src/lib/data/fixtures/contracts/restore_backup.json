@@ -1,0 +1,11 @@
+{
+  "command": "restore_backup",
+  "has_return_value": true,
+  "sample_output": {
+    "staged": true,
+    "requires_reopen": true
+  },
+  "sample_errors": {
+    "Validation": "Erro de validação: Seleção de backup inválida ou expirada. Escolha o arquivo novamente."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "command": "pick_backup_to_restore",
+  "has_return_value": true,
+  "sample_output": {
+    "token": "01939393-0000-7000-8000-000000000001",
+    "info": {
+      "schema_version": 3,
+      "students_count": 2,
+      "blocks_count": 14,
+      "worksheets_count": 3,
+      "last_activity_at": "2026-12-04T11:45:00Z",
+      "file_size_bytes": 53248
+    }
+  },
+  "sample_errors": {
+    "Validation": "Erro de validação: [backup:not_sqlite] O arquivo selecionado não é um banco de dados SQLite válido do Degrau."
+  }
+}
