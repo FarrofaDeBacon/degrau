@@ -255,3 +255,43 @@ Usada igualmente pelo Modo Tela e pelo Modo Papel. Rejeita `question_count == 0`
 - `create_placement_worksheet(student_id, track)`: gera 4 questões por etapa, da etapa `01` à última da trilha em ordem (Soma/Subtração = 36, Multiplicação = 28, Divisão = 20), com seed base do `SeedSource` e seed por etapa derivada via `SplitMix64`. `question_count = 4 × nº de etapas`, `stage_id = NULL` na folha (a folha do aluno não exibe nomes de etapa). Uma trilha por folha.
 - Correção (`grade_placement_worksheet`): aceita `GradeSubmission` (`"answers"` ou `"marks"`), **sem** `total_seconds`. Os acertos por grupo de 4 alimentam `evaluate_fixed_placement`.
 - Em **uma única transação**: upsert de `student_progress` via `ProgressState::from_placement` (`placed_by_placement = true`, `consecutive_approvals = 0`, `time_goal_tightened = false`), sobrescrevendo eventual registro anterior da trilha, e marca a folha como `graded` (`graded_at`, `total_seconds = NULL`). Não cria `block_result` nem `attempt`. Retorna `PlacementResult`.
+
+## 15. Backup, Restauração e Offline
+
+### 15.1 Exportação de Backup
+- O backup é uma cópia consistente do banco SQLite local gerada via `VACUUM INTO` em arquivo temporário ao lado do destino e promovida por renomeação atômica (`rename`) sobre o destino final.
+- Em caso de falha durante a exportação, o arquivo temporário é removido e nenhum arquivo parcial permanece no destino.
+- Nome sugerido padrão: `degrau-backup-AAAAMMDD-HHMMSS.db` (data e hora locais).
+- O arquivo não possui criptografia no MVP; a interface avisa que ele contém os dados do aluno e deve ser guardado em local seguro.
+- O caminho do arquivo **nunca** passa pelo frontend: o diálogo nativo de salvar é aberto pelo backend Rust (`tauri-plugin-dialog`), mantendo `capabilities` em `["core:default"]`.
+- A configuração `last_backup_at` (ISO-8601 UTC) só é gravada em `setting` após a exportação ser concluída com sucesso.
+
+### 15.2 Validação e Inspeção de Candidato
+- Antes de restaurar, o usuário seleciona o arquivo via diálogo nativo no backend (`pick_backup_to_restore`), que guarda o caminho apenas em memória sob um token de uso único (expira ao encerrar o aplicativo) e retorna somente `{ token, info }`.
+- A validação abre o arquivo em modo **somente leitura** e verifica em ordem:
+  1. Arquivo existente e SQLite válido (`not_sqlite`);
+  2. `PRAGMA integrity_check = "ok"` (`corrupt`);
+  3. `PRAGMA foreign_key_check` vazio (`corrupt`);
+  4. Tabela `_sqlx_migrations` presente com ao menos uma migração aplicada (`foreign_schema`);
+  5. Versão máxima do arquivo ≤ versão máxima embutida no app (`newer_than_app`); backups mais antigos são aceitos e migrados automaticamente no boot;
+  6. Checksums das migrações ≤ versão do arquivo idênticos aos embutidos no app (`foreign_schema`);
+  7. Tabelas obrigatórias presentes conforme a versão do arquivo (`missing_tables`).
+- O resumo (`BackupInfo`) informa: `schema_version`, `students_count` (ativos), `blocks_count`, `worksheets_count`, `last_activity_at` (maior `created_at` de `block_result`, ou nulo) e `file_size_bytes`.
+
+### 15.3 Restauração em Duas Etapas e Aplicação no Boot
+- Ao confirmar na interface, o frontend chama `restore_backup(token)`. O backend consome o token (uso único), revalida o arquivo e copia-o atomicamente para `<db>.restore-pending` ao lado do banco local.
+- Para evitar conflito com o controle de instância única, o Degrau não usa reinício automático: a UI exibe *"Pronto. O Degrau vai fechar; abra-o novamente para concluir"* e o aplicativo encerra com `exit(0)`.
+- No próximo boot, **antes** de abrir o pool SQLite (`apply_pending_restore`):
+  - Se `<db>.restore-pending` não existir: operação no-op (`NothingPending`).
+  - Se existir e for válido: o banco atual é movido para `<db>.pre-restore` (substituindo eventual cópia anterior), os arquivos `-wal` e `-shm` são removidos, o pending ocupa o lugar do banco, o pool abre aplicando eventuais migrações pendentes, `last_restore_at` é gravado e `restore_outcome_pending_notice` sinaliza o sucesso à interface.
+  - Se existir e for inválido: o pending é descartado, o banco atual permanece intacto, o ocorrido é registrado no log e `restore_outcome_pending_notice` sinaliza o descarte com motivo tipado à interface.
+- Após exibir o aviso pós-restauração uma única vez na Home, o frontend chama `ack_restore_notice()` para limpá-lo.
+- Se `current_student_id` após restaurar apontar para aluno inexistente ou excluído, `get_current_student` limpa a chave e devolve `None`.
+
+### 15.4 Lembrete de Backup
+- `get_backup_status(tz_offset_minutes)` devolve `{ last_backup_at, days_since_backup, reminder_due, restore_outcome_pending_notice }`.
+- `reminder_due` é verdadeiro se, e somente se, existir ao menos 1 `block_result` ativo **e** (`last_backup_at` ausente **ou** `days_since_backup >= 14`), calculado via `Clock` injetado no core.
+- Na Home, quando `reminder_due` for verdadeiro, exibe-se um cartão discreto e não bloqueante com atalho para Configurações/Backup.
+
+### 15.5 Garantia Offline
+- O Degrau não realiza chamadas de rede em execução: CSP sem origens `http(s)` externas (apenas `'self'`, `data:`, `blob:`, `ipc:` e `http://ipc.localhost`), nenhum plugin de rede/updater/shell/http, `capabilities/default.json` estritamente em `["core:default"]`, zero URLs externas no pacote estático (fora allowlist explícita de namespaces XML/SVG) e zero uso de `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` ou `sendBeacon` em `src/`.
