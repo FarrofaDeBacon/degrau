@@ -1,3 +1,4 @@
+pub mod backup;
 pub mod block;
 pub mod clock;
 pub mod daily;
@@ -8,6 +9,7 @@ pub mod worksheets;
 
 use crate::domain::{AppStatus, AuditLogEntry, CreateAuditLogInput, Setting};
 use crate::error::{CoreError, Result};
+use crate::services::backup::PendingRestoreStore;
 use crate::services::block::PendingBlockStore;
 use crate::services::clock::{format_utc_rfc3339, Clock, SystemClock};
 use crate::services::placement::PendingPlacementStore;
@@ -25,6 +27,7 @@ pub struct CoreServices {
     pub(crate) clock: Arc<dyn Clock>,
     pub(crate) pending_blocks: Arc<Mutex<PendingBlockStore>>,
     pub(crate) pending_placements: Arc<Mutex<PendingPlacementStore>>,
+    pub(crate) pending_restores: Arc<Mutex<PendingRestoreStore>>,
 }
 
 impl CoreServices {
@@ -51,6 +54,7 @@ impl CoreServices {
             clock,
             pending_blocks: Arc::new(Mutex::new(PendingBlockStore::default())),
             pending_placements: Arc::new(Mutex::new(PendingPlacementStore::default())),
+            pending_restores: Arc::new(Mutex::new(PendingRestoreStore::default())),
         }
     }
 

@@ -867,6 +867,10 @@ impl BlockStore for FailingGradeBlockStore {
     async fn list_attempts(&self, block_result_id: &str) -> Result<Vec<AttemptRecord>> {
         self.tx_store.list_attempts(block_result_id).await
     }
+
+    async fn count_all(&self) -> Result<u64> {
+        self.tx_store.count_all().await
+    }
 }
 
 struct FailingGradeTxBundle {
@@ -960,6 +964,7 @@ async fn rollback_on_injected_failure_keeps_worksheet_pending_and_writes_nothing
         blocks: real_bundle.blocks.clone(),
         sessions: real_bundle.sessions.clone(),
         worksheets: real_bundle.worksheets.clone(),
+        backup: real_bundle.backup.clone(),
         tx_manager: Some(Arc::new(FailingGradeTxManager { pool })),
     };
 
