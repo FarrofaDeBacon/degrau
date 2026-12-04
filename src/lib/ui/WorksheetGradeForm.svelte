@@ -1,0 +1,454 @@
+<script lang="ts">
+  import { Check, CheckSquare, Keyboard, X } from "lucide-svelte";
+  import { _ } from "$lib/i18n";
+  import type {
+    AnswerKey,
+    GradeSubmission,
+    PrintableWorksheet,
+  } from "$lib/data";
+  import Badge from "./Badge.svelte";
+  import Button from "./Button.svelte";
+  import Card from "./Card.svelte";
+  import Dialog from "./Dialog.svelte";
+
+  interface Props {
+    worksheet: PrintableWorksheet;
+    answerKey: AnswerKey | null;
+    loadingAnswerKey?: boolean;
+    hasExistingTrackProgress?: boolean;
+    submitting?: boolean;
+    onRequestAnswerKey: () => void;
+    onSubmit: (
+      submission: GradeSubmission,
+      totalSeconds: number | null,
+    ) => void;
+  }
+
+  let {
+    worksheet,
+    answerKey,
+    loadingAnswerKey = false,
+    hasExistingTrackProgress = false,
+    submitting = false,
+    onRequestAnswerKey,
+    onSubmit,
+  }: Props = $props();
+
+  let mode = $state<"answers" | "marks">("answers");
+  let answerValues = $state<string[]>([]);
+  let markValues = $state<Array<boolean | null>>([]);
+  let minutesText = $state("");
+  let secondsText = $state("");
+  let confirmDialogOpen = $state(false);
+  let activeMarkIndex = $state(0);
+
+  let answerInputRefs = $state<Array<HTMLInputElement | null>>([]);
+  let markRowRefs = $state<Array<HTMLDivElement | null>>([]);
+  let minutesInputRef = $state<HTMLInputElement | null>(null);
+
+  let lastWorksheetId = $state("");
+
+  $effect(() => {
+    if (worksheet.worksheet_id !== lastWorksheetId) {
+      lastWorksheetId = worksheet.worksheet_id;
+      const n = worksheet.questions.length;
+      answerValues = Array.from({ length: n }, () => "");
+      markValues = Array.from({ length: n }, () => null);
+      minutesText = "";
+      secondsText = "";
+      mode = "answers";
+      activeMarkIndex = 0;
+    }
+  });
+
+  let answerKeyByPos = $derived.by<Record<number, string>>(() => {
+    const map: Record<number, string> = {};
+    if (answerKey) {
+      for (const item of answerKey.items) {
+        map[item.position] = item.expected_display;
+      }
+    }
+    return map;
+  });
+
+  let parsedTotalSeconds = $derived.by<number | null>(() => {
+    if (worksheet.kind === "placement") return null;
+    const mRaw = minutesText.trim();
+    const sRaw = secondsText.trim();
+    if (!mRaw && !sRaw) return null;
+    const mins = mRaw ? Number.parseInt(mRaw, 10) : 0;
+    const secs = sRaw ? Number.parseInt(sRaw, 10) : 0;
+    if (Number.isNaN(mins) || Number.isNaN(secs) || mins < 0 || secs < 0) {
+      return null;
+    }
+    if (secs >= 60) return null;
+    const total = mins * 60 + secs;
+    if (total < 1 || total > 7200) return null;
+    return total;
+  });
+
+  let allMarksComplete = $derived(
+    markValues.length === worksheet.questions.length &&
+      markValues.every((v) => v !== null),
+  );
+
+  let canSubmit = $derived.by(() => {
+    if (worksheet.kind === "practice" && parsedTotalSeconds === null) {
+      return false;
+    }
+    if (mode === "marks") {
+      return allMarksComplete;
+    }
+    return answerValues.length === worksheet.questions.length;
+  });
+
+  function switchMode(nextMode: "answers" | "marks") {
+    mode = nextMode;
+    if (nextMode === "marks" && !answerKey) {
+      onRequestAnswerKey();
+    }
+  }
+
+  function sanitizeAnswerInput(raw: string, allowRemainder: boolean): string {
+    if (allowRemainder) {
+      return raw.replace(/[^0-9rR\s]/g, "").slice(0, 16);
+    }
+    return raw.replace(/[^0-9]/g, "").slice(0, 12);
+  }
+
+  function handleAnswerInput(
+    idx: number,
+    allowRemainder: boolean,
+    event: Event,
+  ) {
+    const target = event.currentTarget as HTMLInputElement;
+    const cleaned = sanitizeAnswerInput(target.value, allowRemainder);
+    if (target.value !== cleaned) {
+      target.value = cleaned;
+    }
+    answerValues[idx] = cleaned;
+  }
+
+  function handleAnswerKeydown(idx: number, event: KeyboardEvent) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (idx + 1 < answerInputRefs.length) {
+        answerInputRefs[idx + 1]?.focus();
+      } else if (worksheet.kind === "practice") {
+        minutesInputRef?.focus();
+      }
+    }
+  }
+
+  function setMark(idx: number, value: boolean, advanceFocus = false) {
+    markValues[idx] = value;
+    activeMarkIndex = idx;
+    if (advanceFocus && idx + 1 < markRowRefs.length) {
+      activeMarkIndex = idx + 1;
+      markRowRefs[idx + 1]?.focus();
+    }
+  }
+
+  function handleMarkRowKeydown(idx: number, event: KeyboardEvent) {
+    const key = event.key.toLowerCase();
+    if (key === "c") {
+      event.preventDefault();
+      setMark(idx, true, true);
+    } else if (key === "e") {
+      event.preventDefault();
+      setMark(idx, false, true);
+    }
+  }
+
+  function handleConfirmSubmit() {
+    if (!canSubmit) return;
+    confirmDialogOpen = false;
+
+    const submission: GradeSubmission =
+      mode === "answers"
+        ? {
+            mode: "answers",
+            answers: worksheet.questions.map((q, idx) => ({
+              position: q.position,
+              given_answer: answerValues[idx] ?? "",
+            })),
+          }
+        : {
+            mode: "marks",
+            marks: worksheet.questions.map((q, idx) => ({
+              position: q.position,
+              correct: Boolean(markValues[idx]),
+            })),
+          };
+
+    onSubmit(submission, parsedTotalSeconds);
+  }
+</script>
+
+<div class="space-y-6" data-testid="worksheet-grade-form">
+  <Card>
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <Badge variant="primary">{worksheet.short_code}</Badge>
+            <Badge variant="default">
+              {#if worksheet.kind === "practice" && worksheet.stage_id}
+                {$_(`track.${worksheet.track}`)} — {$_(
+                  `stage.${worksheet.stage_id}`,
+                )}
+              {:else}
+                {$_("worksheets.kindPlacement", {
+                  values: { track: $_(`track.${worksheet.track}`) },
+                })}
+              {/if}
+            </Badge>
+          </div>
+          <p class="text-sm text-text-muted">
+            {mode === "answers"
+              ? $_("grade.modeAnswersHint")
+              : $_("grade.modeMarksHint")}
+          </p>
+        </div>
+
+        <div
+          class="flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label={$_("grade.pageTitle")}
+        >
+          <Button
+            variant={mode === "answers" ? "primary" : "secondary"}
+            size="sm"
+            role="tab"
+            aria-selected={mode === "answers"}
+            data-testid="grade-mode-answers"
+            onclick={() => switchMode("answers")}
+          >
+            <Keyboard class="h-4 w-4" aria-hidden="true" />
+            <span>{$_("grade.modeAnswers")}</span>
+          </Button>
+          <Button
+            variant={mode === "marks" ? "primary" : "secondary"}
+            size="sm"
+            role="tab"
+            aria-selected={mode === "marks"}
+            data-testid="grade-mode-marks"
+            onclick={() => switchMode("marks")}
+          >
+            <CheckSquare class="h-4 w-4" aria-hidden="true" />
+            <span>{$_("grade.modeMarks")}</span>
+          </Button>
+        </div>
+      </div>
+
+      {#if mode === "answers"}
+        <div class="grid gap-3 sm:grid-cols-2" data-testid="grade-answers-grid">
+          {#each worksheet.questions as q, idx (q.position)}
+            <div
+              class="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-subtle/40 px-3.5 py-2.5"
+            >
+              <label
+                for={`grade-ans-${q.position}`}
+                class="tabular-nums flex items-baseline gap-2 text-base font-semibold text-text"
+              >
+                <span class="text-xs font-bold text-text-muted">
+                  {q.position}.
+                </span>
+                <span>{q.prompt} =</span>
+              </label>
+
+              <input
+                id={`grade-ans-${q.position}`}
+                type="text"
+                inputmode={q.answer_kind === "quotient_remainder"
+                  ? "text"
+                  : "numeric"}
+                autocomplete="off"
+                value={answerValues[idx] ?? ""}
+                bind:this={answerInputRefs[idx]}
+                data-testid={`grade-ans-input-${q.position}`}
+                placeholder={q.answer_kind === "quotient_remainder"
+                  ? "q r resto"
+                  : ""}
+                oninput={(e) =>
+                  handleAnswerInput(
+                    idx,
+                    q.answer_kind === "quotient_remainder",
+                    e,
+                  )}
+                onkeydown={(e) => handleAnswerKeydown(idx, e)}
+                class="tabular-nums h-10 w-28 rounded-md border border-input bg-surface px-3 text-right text-base font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              />
+            </div>
+          {/each}
+        </div>
+      {:else if loadingAnswerKey}
+        <p class="py-6 text-center text-sm text-text-muted">
+          {$_("ui.loading")}
+        </p>
+      {:else}
+        <div
+          class="grid gap-3 sm:grid-cols-2"
+          role="listbox"
+          aria-label={$_("grade.modeMarks")}
+          data-testid="grade-marks-grid"
+        >
+          {#each worksheet.questions as q, idx (q.position)}
+            {@const currentMark = markValues[idx]}
+            {@const expectedAnswer = answerKeyByPos[q.position]}
+            <div
+              role="option"
+              aria-selected={activeMarkIndex === idx}
+              tabindex="0"
+              aria-label={`${q.position}. ${q.prompt}`}
+              bind:this={markRowRefs[idx]}
+              data-testid={`grade-mark-row-${q.position}`}
+              data-active={activeMarkIndex === idx ? "true" : "false"}
+              onkeydown={(e) => handleMarkRowKeydown(idx, e)}
+              onfocus={() => {
+                activeMarkIndex = idx;
+              }}
+              class="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-subtle/40 px-3.5 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <div class="space-y-0.5">
+                <p
+                  class="tabular-nums flex items-baseline gap-2 text-base font-semibold text-text"
+                >
+                  <span class="text-xs font-bold text-text-muted">
+                    {q.position}.
+                  </span>
+                  <span>{q.prompt}</span>
+                </p>
+                {#if expectedAnswer}
+                  <p class="tabular-nums text-xs text-text-muted">
+                    {$_("grade.expectedInline", {
+                      values: { answer: expectedAnswer },
+                    })}
+                  </p>
+                {/if}
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <Button
+                  variant={currentMark === true ? "primary" : "secondary"}
+                  size="sm"
+                  aria-pressed={currentMark === true}
+                  aria-label={`${$_("grade.markCorrectLabel")} ${q.position}`}
+                  data-testid={`grade-mark-ok-${q.position}`}
+                  onclick={() => setMark(idx, true, true)}
+                >
+                  <Check class="h-4 w-4" aria-hidden="true" />
+                </Button>
+                <Button
+                  variant={currentMark === false ? "primary" : "secondary"}
+                  size="sm"
+                  aria-pressed={currentMark === false}
+                  aria-label={`${$_("grade.markWrongLabel")} ${q.position}`}
+                  data-testid={`grade-mark-err-${q.position}`}
+                  onclick={() => setMark(idx, false, true)}
+                >
+                  <X class="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          {/each}
+        </div>
+      {/if}
+    </div>
+  </Card>
+
+  {#if worksheet.kind === "practice"}
+    <Card title={$_("grade.timeSectionTitle")} subtitle={$_("grade.timeHint")}>
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1.5">
+          <label
+            for="grade-time-minutes"
+            class="block text-sm font-semibold text-text"
+          >
+            {$_("grade.timeMinutesLabel")}
+          </label>
+          <input
+            id="grade-time-minutes"
+            type="text"
+            inputmode="numeric"
+            maxlength={3}
+            autocomplete="off"
+            bind:this={minutesInputRef}
+            bind:value={minutesText}
+            data-testid="grade-time-minutes"
+            placeholder="0"
+            class="tabular-nums h-11 w-28 rounded-md border border-input bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label
+            for="grade-time-seconds"
+            class="block text-sm font-semibold text-text"
+          >
+            {$_("grade.timeSecondsLabel")}
+          </label>
+          <input
+            id="grade-time-seconds"
+            type="text"
+            inputmode="numeric"
+            maxlength={2}
+            autocomplete="off"
+            bind:value={secondsText}
+            data-testid="grade-time-seconds"
+            placeholder="0"
+            class="tabular-nums h-11 w-28 rounded-md border border-input bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          />
+        </div>
+      </div>
+    </Card>
+  {/if}
+
+  <div class="flex justify-end">
+    <Button
+      variant="primary"
+      size="lg"
+      disabled={!canSubmit || submitting}
+      loading={submitting}
+      data-testid="grade-submit-btn"
+      onclick={() => {
+        confirmDialogOpen = true;
+      }}
+    >
+      {$_("grade.submitButton")}
+    </Button>
+  </div>
+</div>
+
+<Dialog
+  bind:open={confirmDialogOpen}
+  title={$_("grade.confirmDialogTitle")}
+  description={worksheet.kind === "placement" && hasExistingTrackProgress
+    ? $_("grade.confirmPlacementOverwriteDescription", {
+        values: {
+          code: worksheet.short_code,
+          track: $_(`track.${worksheet.track}`),
+        },
+      })
+    : $_("grade.confirmDialogDescription", {
+        values: { code: worksheet.short_code },
+      })}
+>
+  {#snippet footer()}
+    <Button
+      variant="secondary"
+      onclick={() => {
+        confirmDialogOpen = false;
+      }}
+    >
+      {$_("home.cancelButton")}
+    </Button>
+    <Button
+      variant="primary"
+      data-testid="confirm-grade-submit-btn"
+      onclick={handleConfirmSubmit}
+    >
+      {$_("grade.confirmSubmitButton")}
+    </Button>
+  {/snippet}
+</Dialog>

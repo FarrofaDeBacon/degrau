@@ -1,0 +1,20 @@
+{
+  "command": "mark_worksheet_printed",
+  "has_return_value": true,
+  "sample_output": {
+    "worksheet_id": "01950000-0000-7000-8000-000000000501",
+    "short_code": "F-0001",
+    "kind": "practice",
+    "student_id": "01950000-0000-7000-8000-000000000101",
+    "track": "addition",
+    "stage_id": "addition.01",
+    "question_count": 20,
+    "status": "pending",
+    "printed_count": 1,
+    "created_at": "2026-12-03T12:00:00Z",
+    "graded_at": null
+  },
+  "sample_errors": {
+    "NotFound": "Registro não encontrado: Folha não encontrada."
+  }
+}

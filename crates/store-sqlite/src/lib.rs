@@ -4,7 +4,8 @@ use degrau_core::{
     AttemptRecord, AuditLogEntry, AuditStore, BlockOrigin, BlockResultRecord, BlockStore,
     CoreError, CreateAuditLogInput, Outcome, ProgressStore, Result, SessionOrigin, SessionRecord,
     SessionStore, Setting, SettingStore, StageId, StoreBundle, Student, StudentProgressRecord,
-    StudentStore, Track, TransactionManager, TxStoreBundle,
+    StudentStore, Track, TransactionManager, TxStoreBundle, WorksheetKind, WorksheetRecord,
+    WorksheetStatus, WorksheetStore,
 };
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous};
 use sqlx::{Pool, Row, Sqlite};
@@ -15,7 +16,7 @@ use uuid::Uuid;
 
 pub use sqlx;
 pub type DbPool = Pool<Sqlite>;
-pub const CURRENT_MAX_MIGRATION: i64 = 2;
+pub const CURRENT_MAX_MIGRATION: i64 = 3;
 
 pub(crate) fn map_sqlx_err(err: sqlx::Error) -> CoreError {
     match &err {
@@ -209,7 +210,8 @@ impl TransactionManager for SqliteTxManager {
             audit: arc.clone(),
             progress: arc.clone(),
             blocks: arc.clone(),
-            sessions: arc,
+            sessions: arc.clone(),
+            worksheets: arc,
         }))
     }
 }
@@ -222,6 +224,7 @@ pub struct SqliteTxStoreBundle {
     pub progress: Arc<dyn ProgressStore>,
     pub blocks: Arc<dyn BlockStore>,
     pub sessions: Arc<dyn SessionStore>,
+    pub worksheets: Arc<dyn WorksheetStore>,
 }
 
 #[async_trait]
@@ -248,6 +251,10 @@ impl TxStoreBundle for SqliteTxStoreBundle {
 
     fn sessions(&self) -> &dyn SessionStore {
         self.sessions.as_ref()
+    }
+
+    fn worksheets(&self) -> &dyn WorksheetStore {
+        self.worksheets.as_ref()
     }
 
     async fn commit(self: Box<Self>) -> Result<()> {
@@ -295,7 +302,8 @@ impl SqliteStore {
             audit: arc.clone(),
             progress: arc.clone(),
             blocks: arc.clone(),
-            sessions: arc,
+            sessions: arc.clone(),
+            worksheets: arc,
             tx_manager,
         }
     }
@@ -381,6 +389,42 @@ fn map_block_result_row(r: sqlx::sqlite::SqliteRow) -> Result<BlockResultRecord>
         avg_seconds_per_question: u32::try_from(avg_seconds).unwrap_or(0),
         outcome: outcome_from_str(&outcome_raw)?,
         engine_version: u32::try_from(engine_version).unwrap_or(1),
+        created_at: r.get("created_at"),
+        updated_at: r.get("updated_at"),
+        deleted_at: r.get("deleted_at"),
+    })
+}
+
+fn map_worksheet_row(r: sqlx::sqlite::SqliteRow) -> Result<WorksheetRecord> {
+    let track_raw: String = r.get("track");
+    let stage_raw: Option<String> = r.get("stage_id");
+    let kind_raw: String = r.get("kind");
+    let status_raw: String = r.get("status");
+    let question_count: i64 = r.get("question_count");
+    let engine_version: i64 = r.get("engine_version");
+    let printed_count: i64 = r.get("printed_count");
+    let total_seconds: Option<i64> = r.get("total_seconds");
+
+    let stage_id = match stage_raw {
+        Some(raw) => Some(StageId::from_str(&raw)?),
+        None => None,
+    };
+
+    Ok(WorksheetRecord {
+        id: r.get("id"),
+        short_code: r.get("short_code"),
+        student_id: r.get("student_id"),
+        track: Track::from_str(&track_raw)?,
+        stage_id,
+        kind: WorksheetKind::from_str(&kind_raw)?,
+        question_count: u32::try_from(question_count).unwrap_or(0),
+        seed: r.get("seed"),
+        engine_version: u32::try_from(engine_version).unwrap_or(1),
+        items_json: r.get("items_json"),
+        status: WorksheetStatus::from_str(&status_raw)?,
+        printed_count: u32::try_from(printed_count).unwrap_or(0),
+        graded_at: r.get("graded_at"),
+        total_seconds: total_seconds.and_then(|v| u32::try_from(v).ok()),
         created_at: r.get("created_at"),
         updated_at: r.get("updated_at"),
         deleted_at: r.get("deleted_at"),
@@ -1089,6 +1133,250 @@ impl SessionStore for SqliteStore {
         SessionStore::find_by_id(self, id)
             .await?
             .ok_or_else(|| CoreError::NotFound(format!("Sessão {id}")))
+    }
+
+    async fn update_ended_at_and_origin(
+        &self,
+        id: &str,
+        ended_at: &str,
+        origin: SessionOrigin,
+        updated_at: &str,
+    ) -> Result<SessionRecord> {
+        let res = self
+            .executor
+            .execute(
+                sqlx::query(
+                    r#"
+                    UPDATE session
+                    SET ended_at = ?, origin = ?, updated_at = ?
+                    WHERE id = ? AND deleted_at IS NULL
+                    "#,
+                )
+                .bind(ended_at)
+                .bind(origin.as_str())
+                .bind(updated_at)
+                .bind(id),
+            )
+            .await?;
+
+        if res.rows_affected() == 0 {
+            return Err(CoreError::NotFound(format!("Sessão {id}")));
+        }
+
+        SessionStore::find_by_id(self, id)
+            .await?
+            .ok_or_else(|| CoreError::NotFound(format!("Sessão {id}")))
+    }
+}
+
+#[async_trait]
+impl WorksheetStore for SqliteStore {
+    async fn insert(&self, worksheet: &WorksheetRecord) -> Result<WorksheetRecord> {
+        let stage_str = worksheet.stage_id.as_ref().map(ToString::to_string);
+        self.executor
+            .execute(
+                sqlx::query(
+                    r#"
+                    INSERT INTO worksheet (
+                        id, short_code, student_id, track, stage_id, kind, question_count,
+                        seed, engine_version, items_json, status, printed_count,
+                        graded_at, total_seconds, created_at, updated_at, deleted_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    "#,
+                )
+                .bind(&worksheet.id)
+                .bind(&worksheet.short_code)
+                .bind(&worksheet.student_id)
+                .bind(worksheet.track.as_str())
+                .bind(&stage_str)
+                .bind(worksheet.kind.as_str())
+                .bind(i64::from(worksheet.question_count))
+                .bind(&worksheet.seed)
+                .bind(i64::from(worksheet.engine_version))
+                .bind(&worksheet.items_json)
+                .bind(worksheet.status.as_str())
+                .bind(i64::from(worksheet.printed_count))
+                .bind(&worksheet.graded_at)
+                .bind(worksheet.total_seconds.map(i64::from))
+                .bind(&worksheet.created_at)
+                .bind(&worksheet.updated_at)
+                .bind(&worksheet.deleted_at),
+            )
+            .await?;
+
+        Ok(worksheet.clone())
+    }
+
+    async fn find_by_id(&self, id: &str) -> Result<Option<WorksheetRecord>> {
+        let row = self
+            .executor
+            .fetch_optional(
+                sqlx::query(
+                    r#"
+                    SELECT id, short_code, student_id, track, stage_id, kind, question_count,
+                           seed, engine_version, items_json, status, printed_count,
+                           graded_at, total_seconds, created_at, updated_at, deleted_at
+                    FROM worksheet
+                    WHERE id = ? AND deleted_at IS NULL
+                    LIMIT 1
+                    "#,
+                )
+                .bind(id),
+            )
+            .await?;
+
+        match row {
+            Some(r) => Ok(Some(map_worksheet_row(r)?)),
+            None => Ok(None),
+        }
+    }
+
+    async fn list_by_student(
+        &self,
+        student_id: &str,
+        status: Option<WorksheetStatus>,
+    ) -> Result<Vec<WorksheetRecord>> {
+        let rows = match status {
+            Some(st) => {
+                self.executor
+                    .fetch_all(
+                        sqlx::query(
+                            r#"
+                            SELECT id, short_code, student_id, track, stage_id, kind, question_count,
+                                   seed, engine_version, items_json, status, printed_count,
+                                   graded_at, total_seconds, created_at, updated_at, deleted_at
+                            FROM worksheet
+                            WHERE student_id = ? AND status = ? AND deleted_at IS NULL
+                            ORDER BY created_at DESC, id DESC
+                            "#,
+                        )
+                        .bind(student_id)
+                        .bind(st.as_str()),
+                    )
+                    .await?
+            }
+            None => {
+                self.executor
+                    .fetch_all(
+                        sqlx::query(
+                            r#"
+                            SELECT id, short_code, student_id, track, stage_id, kind, question_count,
+                                   seed, engine_version, items_json, status, printed_count,
+                                   graded_at, total_seconds, created_at, updated_at, deleted_at
+                            FROM worksheet
+                            WHERE student_id = ? AND deleted_at IS NULL
+                            ORDER BY created_at DESC, id DESC
+                            "#,
+                        )
+                        .bind(student_id),
+                    )
+                    .await?
+            }
+        };
+
+        rows.into_iter().map(map_worksheet_row).collect()
+    }
+
+    async fn mark_graded(
+        &self,
+        id: &str,
+        graded_at: &str,
+        total_seconds: Option<u32>,
+        updated_at: &str,
+    ) -> Result<WorksheetRecord> {
+        let res = self
+            .executor
+            .execute(
+                sqlx::query(
+                    r#"
+                    UPDATE worksheet
+                    SET status = 'graded', graded_at = ?, total_seconds = ?, updated_at = ?
+                    WHERE id = ? AND status = 'pending' AND deleted_at IS NULL
+                    "#,
+                )
+                .bind(graded_at)
+                .bind(total_seconds.map(i64::from))
+                .bind(updated_at)
+                .bind(id),
+            )
+            .await?;
+
+        if res.rows_affected() == 0 {
+            return Err(CoreError::Conflict(format!(
+                "Folha {id} não está pendente ou não existe."
+            )));
+        }
+
+        WorksheetStore::find_by_id(self, id)
+            .await?
+            .ok_or_else(|| CoreError::NotFound(format!("Folha {id}")))
+    }
+
+    async fn increment_printed_count(&self, id: &str, updated_at: &str) -> Result<WorksheetRecord> {
+        let res = self
+            .executor
+            .execute(
+                sqlx::query(
+                    r#"
+                    UPDATE worksheet
+                    SET printed_count = printed_count + 1, updated_at = ?
+                    WHERE id = ? AND deleted_at IS NULL
+                    "#,
+                )
+                .bind(updated_at)
+                .bind(id),
+            )
+            .await?;
+
+        if res.rows_affected() == 0 {
+            return Err(CoreError::NotFound(format!("Folha {id}")));
+        }
+
+        WorksheetStore::find_by_id(self, id)
+            .await?
+            .ok_or_else(|| CoreError::NotFound(format!("Folha {id}")))
+    }
+
+    async fn next_short_number(&self) -> Result<u64> {
+        // Inclui registros com soft-delete (Regra 3b: maior número existente + 1)
+        let row = self
+            .executor
+            .fetch_one(sqlx::query(
+                r#"
+                SELECT COALESCE(MAX(CAST(SUBSTR(short_code, 3) AS INTEGER)), 0) AS max_num
+                FROM worksheet
+                WHERE short_code LIKE 'F-%'
+                "#,
+            ))
+            .await?;
+
+        let max_num: i64 = row.get("max_num");
+        let next = u64::try_from(max_num).unwrap_or(0).saturating_add(1);
+        Ok(next)
+    }
+
+    async fn soft_delete(&self, id: &str, deleted_at: &str) -> Result<()> {
+        let res = self
+            .executor
+            .execute(
+                sqlx::query(
+                    r#"
+                    UPDATE worksheet
+                    SET deleted_at = ?, updated_at = ?
+                    WHERE id = ? AND deleted_at IS NULL
+                    "#,
+                )
+                .bind(deleted_at)
+                .bind(deleted_at)
+                .bind(id),
+            )
+            .await?;
+
+        if res.rows_affected() == 0 {
+            return Err(CoreError::NotFound(format!("Folha {id}")));
+        }
+
+        Ok(())
     }
 }
 

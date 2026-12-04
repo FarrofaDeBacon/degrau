@@ -4,6 +4,7 @@ pub mod daily;
 pub mod placement;
 pub mod seed;
 pub mod students;
+pub mod worksheets;
 
 use crate::domain::{AppStatus, AuditLogEntry, CreateAuditLogInput, Setting};
 use crate::error::{CoreError, Result};

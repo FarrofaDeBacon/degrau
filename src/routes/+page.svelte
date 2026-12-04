@@ -3,11 +3,14 @@
   import { goto } from "$app/navigation";
   import {
     CheckCircle2,
+    ClipboardCheck,
     Compass,
     Divide,
+    FileText,
     Minus,
     Play,
     Plus,
+    Printer,
     RefreshCw,
     Sparkles,
     UserPlus,
@@ -19,6 +22,7 @@
     getLocalTzOffsetMinutes,
     getProgressRepository,
     getStudentRepository,
+    getWorksheetRepository,
     type DailyPlan,
     type Student,
     type StudentProgressOverview,
@@ -39,6 +43,8 @@
   let currentStudent = $state<Student | null>(null);
   let overview = $state<StudentProgressOverview | null>(null);
   let dailyPlan = $state<DailyPlan | null>(null);
+  let pendingWorksheetsCount = $state(0);
+  let creatingPaperPlacement = $state<Track | null>(null);
 
   let loading = $state(true);
   let loadError = $state(false);
@@ -75,13 +81,16 @@
   async function loadStudentData(studentId: string) {
     const progressRepo = getProgressRepository();
     const dailyRepo = getDailyRepository();
+    const worksheetRepo = getWorksheetRepository();
     const tzOffset = getLocalTzOffsetMinutes();
-    const [prog, plan] = await Promise.all([
+    const [prog, plan, pendingWs] = await Promise.all([
       progressRepo.getProgress(studentId),
       dailyRepo.getDailyPlan(studentId, tzOffset),
+      worksheetRepo.listWorksheets(studentId, "pending"),
     ]);
     overview = prog;
     dailyPlan = plan;
+    pendingWorksheetsCount = pendingWs.length;
   }
 
   async function loadInitialData() {
@@ -323,6 +332,29 @@
     await goto(`/placement?${params.toString()}`);
   }
 
+  async function handleCreatePaperPlacement(track: Track) {
+    if (!currentStudent) return;
+    creatingPaperPlacement = track;
+    try {
+      const wsRepo = getWorksheetRepository();
+      const created = await wsRepo.createPlacementWorksheet(
+        currentStudent.id,
+        track,
+      );
+      const params = new URLSearchParams({
+        printIds: created.worksheet_id,
+      });
+      await goto(`/worksheets?${params.toString()}`);
+    } catch (err) {
+      toastStore.push(
+        err instanceof Error ? err.message : String(err),
+        "gentle",
+      );
+    } finally {
+      creatingPaperPlacement = null;
+    }
+  }
+
   onMount(() => {
     void loadInitialData();
   });
@@ -425,6 +457,55 @@
         onChangeDailyCount={handleChangeDailyCount}
       />
     {/if}
+
+    <Card
+      title={$_("home.worksheetsCardTitle")}
+      subtitle={$_("home.worksheetsCardSubtitle")}
+    >
+      <div
+        class="flex flex-wrap items-center gap-3"
+        data-testid="home-worksheets-card"
+      >
+        <Button
+          variant="primary"
+          size="md"
+          data-testid="home-generate-worksheets-btn"
+          onclick={() => goto("/worksheets?tab=generate")}
+        >
+          <Printer class="h-4 w-4" aria-hidden="true" />
+          <span>{$_("home.worksheetsGenerateButton")}</span>
+        </Button>
+
+        <Button
+          variant="secondary"
+          size="md"
+          data-testid="home-grade-worksheets-btn"
+          onclick={() => goto("/worksheets/grade")}
+        >
+          <ClipboardCheck class="h-4 w-4" aria-hidden="true" />
+          <span>{$_("home.worksheetsGradeButton")}</span>
+          {#if pendingWorksheetsCount > 0}
+            <Badge variant="info" class="ml-1">
+              <span data-testid="home-pending-worksheets-count">
+                {$_("home.worksheetsGradePendingBadge", {
+                  values: { count: pendingWorksheetsCount },
+                })}
+              </span>
+            </Badge>
+          {/if}
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="md"
+          data-testid="home-manage-worksheets-btn"
+          onclick={() => goto("/worksheets")}
+        >
+          <FileText class="h-4 w-4" aria-hidden="true" />
+          <span>{$_("home.worksheetsManageButton")}</span>
+        </Button>
+      </div>
+    </Card>
 
     {#if overview && dailyPlan}
       <Card
@@ -540,21 +621,36 @@
                 </p>
               </div>
 
-              <Button
-                variant="secondary"
-                size="sm"
-                class="w-full"
-                data-testid={`placement-action-${pt.track}`}
-                onclick={() => handlePlacementClick(pt.track, pt.has_progress)}
-              >
-                {#if pt.has_progress}
-                  <RefreshCw class="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{$_("home.redoButton")}</span>
-                {:else}
-                  <Compass class="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{$_("home.discoverButton")}</span>
-                {/if}
-              </Button>
+              <div class="flex flex-col gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  class="w-full"
+                  data-testid={`placement-action-${pt.track}`}
+                  onclick={() =>
+                    handlePlacementClick(pt.track, pt.has_progress)}
+                >
+                  {#if pt.has_progress}
+                    <RefreshCw class="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{$_("home.redoButton")}</span>
+                  {:else}
+                    <Compass class="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{$_("home.discoverButton")}</span>
+                  {/if}
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  class="w-full"
+                  loading={creatingPaperPlacement === pt.track}
+                  data-testid={`placement-paper-${pt.track}`}
+                  onclick={() => handleCreatePaperPlacement(pt.track)}
+                >
+                  <Printer class="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{$_("home.paperPlacementButton")}</span>
+                </Button>
+              </div>
             </div>
           {/each}
         </div>

@@ -1,7 +1,7 @@
 use crate::domain::{
-    AnswerKind, AttemptRecord, BlockOrigin, BlockResultRecord, ReviewItem, StartedBlock,
-    StartedQuestion, StudentProgressOverview, StudentProgressRecord, SubmittedAnswerInput,
-    SubmittedBlock, TrackProgressSummary,
+    AnswerKind, AttemptRecord, BlockOrigin, BlockResultRecord, ReviewItem, SessionOrigin,
+    StartedBlock, StartedQuestion, StudentProgressOverview, StudentProgressRecord,
+    SubmittedAnswerInput, SubmittedBlock, TrackProgressSummary,
 };
 use crate::engine::{check_answer, generate_block, Answer, Question, Track, ENGINE_VERSION};
 use crate::error::{CoreError, Result};
@@ -356,6 +356,7 @@ impl CoreServices {
                             now_unix,
                             &ts,
                             tz_offset_minutes,
+                            SessionOrigin::Screen,
                         )
                         .await?;
                         br.session_id = Some(session.id);
@@ -374,6 +375,7 @@ impl CoreServices {
                 now_unix,
                 &now,
                 tz_offset_minutes,
+                SessionOrigin::Screen,
             )
             .await?;
             let mut br = block_result;

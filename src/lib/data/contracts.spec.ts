@@ -6,12 +6,14 @@ import {
   getProgressRepository,
   getStudentRepository,
   getSystemRepository,
+  getWorksheetRepository,
   setBlockRepository,
   setDailyRepository,
   setPlacementRepository,
   setProgressRepository,
   setStudentRepository,
   setSystemRepository,
+  setWorksheetRepository,
 } from "./index";
 import { resetMockBackendState } from "./mock-backend";
 import { resetMockSystemState } from "./mock-system-repository";
@@ -28,7 +30,7 @@ const fixtureModules = import.meta.glob<ContractFixture>(
   { eager: true, import: "default" },
 );
 
-describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3 e 4)", () => {
+describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4 e 5)", () => {
   beforeEach(() => {
     setSystemRepository(null);
     setStudentRepository(null);
@@ -36,16 +38,17 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3 e 4)", () => {
     setBlockRepository(null);
     setPlacementRepository(null);
     setDailyRepository(null);
+    setWorksheetRepository(null);
     resetMockSystemState();
     resetMockBackendState();
   });
 
-  it("contém todas as 17 fixtures dos comandos registrados", () => {
+  it("contém todas as 25 fixtures dos comandos registrados", () => {
     const keys = Object.keys(fixtureModules);
-    expect(keys.length).toBe(17);
+    expect(keys.length).toBe(25);
   });
 
-  it("cada fixture segue a estrutura canônica e start_block/start_placement não vazam gabarito nem etapa", () => {
+  it("cada fixture segue a estrutura canônica e start_block/start_placement/get_worksheet_for_print não vazam gabarito", () => {
     for (const [filePath, fixture] of Object.entries(fixtureModules)) {
       const expectedName = filePath
         .replace("./fixtures/contracts/", "")
@@ -70,6 +73,13 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3 e 4)", () => {
     expect(rawPlacement).not.toContain('"answer"');
     expect(rawPlacement).not.toContain("stage_id");
     expect(rawPlacement).not.toContain("error_tags");
+
+    const printWorksheetFixture =
+      fixtureModules["./fixtures/contracts/get_worksheet_for_print.json"];
+    const rawWorksheet = JSON.stringify(printWorksheetFixture.sample_output);
+    expect(rawWorksheet).not.toContain('"answer"');
+    expect(rawWorksheet).not.toContain("expected_display");
+    expect(rawWorksheet).not.toContain("error_tags");
   });
 
   it("SystemRepository devolve tipos concretos compatíveis com as fixtures", async () => {
@@ -158,5 +168,46 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3 e 4)", () => {
 
     await studentRepo.archiveStudent(student.id);
     expect(await studentRepo.getCurrentStudent()).toBeNull();
+  });
+
+  it("WorksheetRepository cumpre geração, impressão sem gabarito, gabarito separado e correção", async () => {
+    const studentRepo = getStudentRepository();
+    const wsRepo = getWorksheetRepository();
+
+    const student = await studentRepo.createStudent({ name: "Marina" });
+    const created = await wsRepo.createWorksheets(
+      student.id,
+      "addition",
+      null,
+      2,
+    );
+    expect(created.length).toBe(2);
+    expect(created[0].short_code).toBe("F-0001");
+
+    const printable = await wsRepo.getWorksheetForPrint(
+      created[0].worksheet_id,
+    );
+    expect(printable.questions.length).toBe(20);
+    expect(JSON.stringify(printable)).not.toContain('"answer"');
+    expect(JSON.stringify(printable)).not.toContain("expected_display");
+
+    const key = await wsRepo.getAnswerKey(created[0].worksheet_id);
+    expect(key.items.length).toBe(20);
+
+    const graded = await wsRepo.gradeWorksheet(
+      student.id,
+      created[0].worksheet_id,
+      {
+        mode: "answers",
+        answers: key.items.map((i) => ({
+          position: i.position,
+          given_answer: i.expected_display,
+        })),
+      },
+      120,
+      -180,
+    );
+    expect(graded.progress_applied).toBe(true);
+    expect(graded.evaluation.outcome).toBe("advance");
   });
 });

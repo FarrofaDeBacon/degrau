@@ -1,0 +1,14 @@
+{
+  "command": "grade_placement_worksheet",
+  "has_return_value": true,
+  "sample_output": {
+    "track": "addition",
+    "placed_stage": "addition.02",
+    "last_mastered": "addition.03",
+    "questions_asked": 36
+  },
+  "sample_errors": {
+    "Conflict": "Conflito: Esta folha já foi corrigida anteriormente.",
+    "Validation": "Erro de validação: Esta folha pertence a outro aluno."
+  }
+}

@@ -1,14 +1,22 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 import { setupI18n } from "$lib/i18n";
-import type { DailyPlan, Student } from "$lib/data";
+import type {
+  AnswerKey,
+  DailyPlan,
+  PrintableWorksheet,
+  Student,
+} from "$lib/data";
+import AnswerKeyDoc from "./AnswerKeyDoc.svelte";
 import Dialog from "./Dialog.svelte";
 import NumericInput from "./NumericInput.svelte";
 import NumericKeypad from "./NumericKeypad.svelte";
+import PrintableWorksheetDoc from "./PrintableWorksheetDoc.svelte";
 import ProgressBar from "./ProgressBar.svelte";
 import SessionCard from "./SessionCard.svelte";
 import StateView from "./StateView.svelte";
 import StudentSelectorBar from "./StudentSelectorBar.svelte";
+import WorksheetGradeForm from "./WorksheetGradeForm.svelte";
 
 setupI18n();
 
@@ -268,5 +276,186 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     expect(onCreateClick).toHaveBeenCalledOnce();
     expect(onEditClick).toHaveBeenCalledOnce();
     expect(onArchiveClick).toHaveBeenCalledOnce();
+  });
+
+  it("PrintableWorksheetDoc renderiza 20 questões em 2 colunas, cabeçalho completo, resto '= ____ r ____' e zero respostas no DOM", () => {
+    const sampleSheet: PrintableWorksheet = {
+      worksheet_id: "ws-1",
+      short_code: "F-0042",
+      kind: "practice",
+      student_name: "Lucas",
+      track: "division",
+      stage_id: "division.03",
+      created_at: "2026-12-03T12:00:00Z",
+      question_count: 20,
+      questions: Array.from({ length: 20 }, (_, i) => ({
+        position: i + 1,
+        prompt: `${17 + i} \u00F7 3`,
+        answer_kind: "quotient_remainder" as const,
+      })),
+    };
+
+    const { container } = render(PrintableWorksheetDoc, {
+      props: { worksheets: [sampleSheet] },
+    });
+
+    const pages = screen.getAllByTestId("print-page");
+    expect(pages.length).toBe(1);
+    expect(screen.getByTestId("print-short-code")).toHaveTextContent("F-0042");
+    expect(screen.getByTestId("print-header-first")).toHaveTextContent(
+      "Degrau",
+    );
+    expect(screen.getByTestId("print-header-first")).toHaveTextContent("Lucas");
+    expect(screen.getByTestId("print-stage-name")).toHaveTextContent(
+      "Divisão com resto por 1 dígito",
+    );
+    expect(screen.getByTestId("print-time-fields")).toHaveTextContent(
+      "Início ___:___",
+    );
+
+    const leftCol = screen.getByTestId("print-column-left");
+    const rightCol = screen.getByTestId("print-column-right");
+    expect(leftCol.querySelectorAll(".print-question").length).toBe(10);
+    expect(rightCol.querySelectorAll(".print-question").length).toBe(10);
+    expect(container.textContent).toContain("= ____ r ____");
+    // Nenhuma resposta real (ex.: "5 r 2") aparece no DOM da folha do aluno
+    expect(container.textContent).not.toContain("5 r 2");
+  });
+
+  it("PrintableWorksheetDoc pagina folha de nivelamento de 36 questões em 2 páginas sem exibir nomes de etapa", () => {
+    const placementSheet: PrintableWorksheet = {
+      worksheet_id: "ws-pl",
+      short_code: "F-0043",
+      kind: "placement",
+      student_name: "Bia",
+      track: "addition",
+      stage_id: null,
+      created_at: "2026-12-03T12:00:00Z",
+      question_count: 36,
+      questions: Array.from({ length: 36 }, (_, i) => ({
+        position: i + 1,
+        prompt: `${i + 1} + 2`,
+        answer_kind: "integer" as const,
+      })),
+    };
+
+    render(PrintableWorksheetDoc, {
+      props: { worksheets: [placementSheet] },
+    });
+
+    const pages = screen.getAllByTestId("print-page");
+    expect(pages.length).toBe(2);
+    expect(screen.queryByTestId("print-stage-name")).toBeNull();
+    expect(screen.getByTestId("print-header-compact")).toHaveTextContent(
+      "Bia • F-0043 • página 2/2",
+    );
+  });
+
+  it("AnswerKeyDoc exibe código, etapas agrupadas de 4 em 4 no placement e respostas numeradas", () => {
+    const ak: AnswerKey = {
+      worksheet_id: "ws-pl",
+      short_code: "F-0043",
+      kind: "placement",
+      stage_id: null,
+      items: [
+        { position: 1, stage_id: "addition.01", expected_display: "3" },
+        { position: 2, stage_id: "addition.01", expected_display: "4" },
+        { position: 3, stage_id: "addition.01", expected_display: "5" },
+        { position: 4, stage_id: "addition.01", expected_display: "2" },
+        { position: 5, stage_id: "addition.02", expected_display: "9" },
+      ],
+    };
+
+    render(AnswerKeyDoc, { props: { answerKey: ak } });
+    expect(screen.getByTestId("answer-key-code")).toHaveTextContent("F-0043");
+    expect(screen.getByTestId("answer-key-placement-groups")).toHaveTextContent(
+      "Somas até 5",
+    );
+    expect(screen.getByTestId("answer-key-placement-groups")).toHaveTextContent(
+      "Somas até 10",
+    );
+    expect(screen.getByTestId("ak-item-1")).toHaveTextContent("1. 3");
+  });
+
+  it("WorksheetGradeForm navega com Enter, usa atalhos c/e, desabilita envio até completar e abre Dialog", async () => {
+    const onSubmit = vi.fn();
+    const onRequestAnswerKey = vi.fn();
+    const smallSheet: PrintableWorksheet = {
+      worksheet_id: "ws-grade-1",
+      short_code: "F-0099",
+      kind: "practice",
+      student_name: "Lucas",
+      track: "addition",
+      stage_id: "addition.01",
+      created_at: "2026-12-03T12:00:00Z",
+      question_count: 2,
+      questions: [
+        { position: 1, prompt: "2 + 1", answer_kind: "integer" },
+        { position: 2, prompt: "1 + 3", answer_kind: "integer" },
+      ],
+    };
+    const key: AnswerKey = {
+      worksheet_id: "ws-grade-1",
+      short_code: "F-0099",
+      kind: "practice",
+      stage_id: "addition.01",
+      items: [
+        { position: 1, stage_id: "addition.01", expected_display: "3" },
+        { position: 2, stage_id: "addition.01", expected_display: "4" },
+      ],
+    };
+
+    render(WorksheetGradeForm, {
+      props: {
+        worksheet: smallSheet,
+        answerKey: key,
+        onRequestAnswerKey,
+        onSubmit,
+      },
+    });
+
+    // Botão desabilitado sem tempo
+    const submitBtn = screen.getByTestId("grade-submit-btn");
+    expect(submitBtn).toBeDisabled();
+
+    // Enter no campo 1 move foco para campo 2
+    const input1 = screen.getByTestId("grade-ans-input-1");
+    const input2 = screen.getByTestId("grade-ans-input-2");
+    input1.focus();
+    await fireEvent.keyDown(input1, { key: "Enter" });
+    expect(document.activeElement).toBe(input2);
+
+    // Alterna para modo Marcação e usa atalhos 'c' e 'e'
+    await fireEvent.click(screen.getByTestId("grade-mode-marks"));
+    expect(submitBtn).toBeDisabled();
+
+    const row1 = screen.getByTestId("grade-mark-row-1");
+    const row2 = screen.getByTestId("grade-mark-row-2");
+    await fireEvent.keyDown(row1, { key: "c" });
+    await fireEvent.keyDown(row2, { key: "e" });
+
+    // Ainda desabilitado sem tempo
+    expect(submitBtn).toBeDisabled();
+    await fireEvent.input(screen.getByTestId("grade-time-minutes"), {
+      target: { value: "2" },
+    });
+    expect(submitBtn).not.toBeDisabled();
+
+    // Abre Dialog de confirmação e confirma
+    await fireEvent.click(submitBtn);
+    expect(
+      screen.getByRole("dialog", { name: "Confirmar correção?" }),
+    ).toBeInTheDocument();
+    await fireEvent.click(screen.getByTestId("confirm-grade-submit-btn"));
+    expect(onSubmit).toHaveBeenCalledWith(
+      {
+        mode: "marks",
+        marks: [
+          { position: 1, correct: true },
+          { position: 2, correct: false },
+        ],
+      },
+      120,
+    );
   });
 });

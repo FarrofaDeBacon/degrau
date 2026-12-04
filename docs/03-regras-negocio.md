@@ -232,3 +232,26 @@ Usada igualmente pelo Modo Tela e pelo Modo Papel. Rejeita `question_count == 0`
   - `next_track`: menor índice de etapa atual; empate ⇒ prática mais antiga (nunca praticada primeiro); empate ⇒ ordem fixa `addition`, `subtraction`, `multiplication`, `division`. Havendo 2 ou mais elegíveis, exclui a trilha do último bloco concluído hoje (nunca a mesma trilha em blocos consecutivos). Sem elegíveis ⇒ `None`.
   - `session_completed`: `completed_blocks >= planned_blocks`; mesmo concluída, `next_track` continua calculado para permitir "Mais um bloco".
   - `streak_days`: dias locais consecutivos com ao menos 1 `block_result` terminando hoje; se hoje ainda não houver bloco, conta a sequência terminando ontem; caso contrário, `0`. Sem punição visual em caso de sequência quebrada.
+
+## 14. Modo Papel: Especificação
+
+### 14.1 Geração, `short_code` e Snapshot Imutável
+- Geração de folhas de treino (`create_worksheets`): gera de `1` a `5` folhas por pedido (`count` fora de `1..=5` ⇒ `CoreError::Validation` sem gravar nada). Etapa padrão = etapa atual do aluno na trilha (estado inicial se não houver progresso), permitindo escolher qualquer etapa válida da trilha.
+- Cada folha de treino contém 20 questões geradas por `generate_block(etapa, seed, 20)`, com seed distinta obtida de `SeedSource`, gravadas com snapshot completo (`items_json` + `engine_version` + `seed`) em **uma única transação**. Aluno inexistente/arquivado ou etapa inválida ⇒ `CoreError::Validation` sem gravar nada.
+- `short_code`: formato `"F-"` + número sequencial com no mínimo 4 dígitos (`F-0001`, `F-0002`, …, `F-10000`), calculado dentro da transação como `(maior número existente, inclusive registros com soft-delete) + 1`.
+- Reimpressão (`get_worksheet_for_print`) e correção (`grade_worksheet` / `grade_placement_worksheet`) utilizam **sempre** o snapshot gravado em `items_json`, nunca regenerando questões pelo motor.
+- Gabarito (`get_answer_key`) é comando separado; `get_worksheet_for_print` **nunca** inclui gabarito, `expected_display`, `error_tags` ou qualquer dado que permita derivar respostas.
+- `mark_worksheet_printed(worksheet_id)` incrementa `printed_count` (chamado no `afterprint` do frontend; estritamente informativo).
+
+### 14.2 Correção de Folha de Treino (`kind = practice`)
+- Entrada: `GradeSubmission` em modo `"answers"` (`[{ position, given_answer }]`) ou modo `"marks"` (`[{ position, correct }]`), acrescido de `total_seconds` (`1..=7200`) e `tz_offset_minutes` (`-840..=840`). Exige exatamente 20 posições únicas `1..20`.
+- No modo `"answers"`, o acerto é calculado exclusivamente por `engine::check_answer` (resposta vazia = errada); no modo `"marks"`, vale a marcação informada (`given_answer = NULL` em `attempt`).
+- Avalia com `evaluate_block` (`BlockInput { question_count: 20, correct_count, total_seconds }`) sobre o estado do aluno com `current_stage` substituído pela etapa da folha, mantendo o `time_goal_tightened` real do estado do aluno. No papel não existe tempo por questão (`attempt.elapsed_ms = NULL`).
+- Efeito no progresso: se `folha.stage_id == aluno.current_stage` na trilha, `progress_applied = true` e `student_progress` é atualizado via upsert com `new_state`; caso contrário, `progress_applied = false` (`block_result` e 20 `attempt`s são gravados no histórico, mas `student_progress` permanece inalterado).
+- Gravação em **uma única transação**: `session` do dia local (get-or-create; se já existir no dia com `origin` diferente, passa para `"mixed"`; atualiza `ended_at`) + `block_result` (`origin = "paper"`, `worksheet_id`, `session_id`, `seed` da folha) + 20 `attempt`s (`origin = "paper"`, `elapsed_ms = NULL`, `error_tag` nas erradas) + upsert de `student_progress` (quando `progress_applied = true`) + atualização da folha (`status = "graded"`, `graded_at`, `total_seconds`). Falha em qualquer ponto ⇒ rollback total e folha permanece `pending`. Folha já `graded`, de outro aluno ou inexistente ⇒ erro tipado sem gravar nada.
+- `get_daily_plan` (`completed_blocks` e `streak_days`) contabiliza blocos de qualquer origem (tela e papel).
+
+### 14.3 Folha de Nivelamento Fixa (`kind = placement`)
+- `create_placement_worksheet(student_id, track)`: gera 4 questões por etapa, da etapa `01` à última da trilha em ordem (Soma/Subtração = 36, Multiplicação = 28, Divisão = 20), com seed base do `SeedSource` e seed por etapa derivada via `SplitMix64`. `question_count = 4 × nº de etapas`, `stage_id = NULL` na folha (a folha do aluno não exibe nomes de etapa). Uma trilha por folha.
+- Correção (`grade_placement_worksheet`): aceita `GradeSubmission` (`"answers"` ou `"marks"`), **sem** `total_seconds`. Os acertos por grupo de 4 alimentam `evaluate_fixed_placement`.
+- Em **uma única transação**: upsert de `student_progress` via `ProgressState::from_placement` (`placed_by_placement = true`, `consecutive_approvals = 0`, `time_goal_tightened = false`), sobrescrevendo eventual registro anterior da trilha, e marca a folha como `graded` (`graded_at`, `total_seconds = NULL`). Não cria `block_result` nem `attempt`. Retorna `PlacementResult`.

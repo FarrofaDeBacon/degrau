@@ -160,14 +160,171 @@ body {
   }
 }
 
+/* Folha A4 (prévia na tela e impressão P&B — Seção 6.1) */
+.print-sheet-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.print-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 180mm;
+  margin-inline: auto;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10mm;
+}
+
+.print-header {
+  border-bottom: 1.5pt solid currentColor;
+  padding-bottom: 4mm;
+  margin-bottom: 6mm;
+  font-size: 11pt;
+  line-height: 1.4;
+}
+
+.print-header-compact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1pt solid currentColor;
+  padding-bottom: 2.5mm;
+  margin-bottom: 6mm;
+  font-size: 11pt;
+}
+
+.print-code-badge {
+  font-size: 14pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1.5pt solid currentColor;
+  padding: 1mm 3mm;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-time-row {
+  margin-top: 3mm;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5mm;
+  font-size: 11pt;
+}
+
+.print-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 10mm;
+}
+
+.print-column {
+  display: flex;
+  flex-direction: column;
+  gap: 5.5mm;
+}
+
+.print-question {
+  display: flex;
+  align-items: baseline;
+  gap: 2.5mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  min-height: 12mm;
+}
+
+.print-question-num {
+  font-size: 12pt;
+  font-weight: 600;
+  min-width: 7mm;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-question-prompt {
+  font-size: 16pt;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-answer-line {
+  display: inline-block;
+  min-width: 40mm;
+  border-bottom: 1pt solid currentColor;
+  height: 1em;
+}
+
+.print-answer-remainder {
+  font-size: 16pt;
+  white-space: nowrap;
+  min-width: 40mm;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-answer-key-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3mm 6mm;
+  font-size: 11pt;
+  font-variant-numeric: tabular-nums;
+}
+
 @media print {
   @page {
     size: A4 portrait;
-    margin: 14mm;
+    margin: 15mm;
   }
 
+  html,
   body {
-    background: oklch(1 0 0);
-    color: oklch(0 0 0);
+    background: oklch(1 0 0) !important;
+    color: oklch(0 0 0) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print,
+  header,
+  [data-testid="dev-mock-banner"] {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-sheet-stack {
+    display: block;
+    gap: 0;
+  }
+
+  .print-page {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: oklch(1 0 0) !important;
+    color: oklch(0 0 0) !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .print-page * {
+    color: oklch(0 0 0) !important;
+    background: transparent !important;
+    border-color: oklch(0 0 0) !important;
+    box-shadow: none !important;
   }
 }

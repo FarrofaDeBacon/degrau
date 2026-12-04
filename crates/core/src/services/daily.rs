@@ -24,13 +24,15 @@ fn track_fixed_order(track: Track) -> u8 {
     }
 }
 
-/// Obtém ou cria a sessão diária de `(student_id, dia_local)` dentro da transação de fechamento de bloco.
+/// Obtém ou cria a sessão diária de `(student_id, dia_local)` dentro da transação de fechamento.
+/// Se a sessão do dia já existir com origem diferente (`screen` vs `paper`), promove para `mixed`.
 pub(crate) async fn get_or_create_daily_session(
     sessions: &dyn SessionStore,
     student_id: &str,
     now_unix: i64,
     now_rfc3339: &str,
     tz_offset_minutes: i32,
+    block_origin: SessionOrigin,
 ) -> Result<SessionRecord> {
     let today = local_day_from_unix(now_unix, tz_offset_minutes)?;
     let existing_sessions = sessions.list_by_student(student_id).await?;
@@ -38,6 +40,16 @@ pub(crate) async fn get_or_create_daily_session(
     for session in existing_sessions {
         let session_day = local_day_from_rfc3339(&session.started_at, tz_offset_minutes)?;
         if session_day == today {
+            let next_origin = if session.origin == block_origin {
+                session.origin
+            } else {
+                SessionOrigin::Mixed
+            };
+            if next_origin != session.origin {
+                return sessions
+                    .update_ended_at_and_origin(&session.id, now_rfc3339, next_origin, now_rfc3339)
+                    .await;
+            }
             return sessions
                 .update_ended_at(&session.id, now_rfc3339, now_rfc3339)
                 .await;
@@ -49,7 +61,7 @@ pub(crate) async fn get_or_create_daily_session(
         student_id: student_id.to_string(),
         started_at: now_rfc3339.to_string(),
         ended_at: Some(now_rfc3339.to_string()),
-        origin: SessionOrigin::Screen,
+        origin: block_origin,
         created_at: now_rfc3339.to_string(),
         updated_at: now_rfc3339.to_string(),
         deleted_at: None,

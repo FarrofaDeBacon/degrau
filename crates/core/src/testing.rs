@@ -1,6 +1,7 @@
 use crate::domain::{
     AttemptRecord, BlockOrigin, BlockResultRecord, CreateAuditLogInput, SessionOrigin,
-    SessionRecord, Setting, Student, StudentProgressRecord,
+    SessionRecord, Setting, Student, StudentProgressRecord, WorksheetKind, WorksheetRecord,
+    WorksheetStatus,
 };
 use crate::engine::{StageId, Track, ENGINE_VERSION};
 use crate::error::CoreError;
@@ -832,6 +833,257 @@ pub async fn contract_session_store(stores: &StoreBundle) {
     assert_eq!(after_rollback.len(), 2);
 }
 
+/// 7. Contrato de WorksheetStore: único parcial de short_code, sequência inclusive soft-deleted, FK, ordenação, soft-delete ignorado e rollback.
+pub async fn contract_worksheet_store(stores: &StoreBundle) {
+    let now = Utc::now().to_rfc3339();
+    let student_id = Uuid::now_v7().to_string();
+    stores
+        .students
+        .create(&Student {
+            id: student_id.clone(),
+            name: "Mateus".to_string(),
+            birth_year: Some(2016),
+            active: true,
+            created_at: now.clone(),
+            updated_at: now.clone(),
+            deleted_at: None,
+        })
+        .await
+        .expect("create student for worksheet contract");
+
+    assert_eq!(
+        stores
+            .worksheets
+            .next_short_number()
+            .await
+            .expect("initial next_short_number"),
+        1
+    );
+
+    // 7a. FK rejeita folha para aluno inexistente
+    let fk_err = stores
+        .worksheets
+        .insert(&WorksheetRecord {
+            id: Uuid::now_v7().to_string(),
+            short_code: "F-0001".to_string(),
+            student_id: Uuid::now_v7().to_string(),
+            track: Track::Addition,
+            stage_id: Some(StageId::new(Track::Addition, 1).expect("add.01")),
+            kind: WorksheetKind::Practice,
+            question_count: 20,
+            seed: "1".to_string(),
+            engine_version: ENGINE_VERSION,
+            items_json: "{}".to_string(),
+            status: WorksheetStatus::Pending,
+            printed_count: 0,
+            graded_at: None,
+            total_seconds: None,
+            created_at: "2026-12-03T10:00:00Z".to_string(),
+            updated_at: "2026-12-03T10:00:00Z".to_string(),
+            deleted_at: None,
+        })
+        .await;
+    assert!(
+        matches!(fk_err, Err(CoreError::Validation(_))),
+        "FK de worksheet deveria retornar Validation, recebido: {fk_err:?}"
+    );
+
+    // 7b. Inserção, único parcial de short_code e sequência
+    let w1_id = Uuid::now_v7().to_string();
+    let w1 = stores
+        .worksheets
+        .insert(&WorksheetRecord {
+            id: w1_id.clone(),
+            short_code: "F-0001".to_string(),
+            student_id: student_id.clone(),
+            track: Track::Addition,
+            stage_id: Some(StageId::new(Track::Addition, 1).expect("add.01")),
+            kind: WorksheetKind::Practice,
+            question_count: 20,
+            seed: "10".to_string(),
+            engine_version: ENGINE_VERSION,
+            items_json: "{}".to_string(),
+            status: WorksheetStatus::Pending,
+            printed_count: 0,
+            graded_at: None,
+            total_seconds: None,
+            created_at: "2026-12-03T10:00:00Z".to_string(),
+            updated_at: "2026-12-03T10:00:00Z".to_string(),
+            deleted_at: None,
+        })
+        .await
+        .expect("insert w1");
+    assert_uuid_v7(&w1.id);
+
+    // short_code duplicado ativo => Conflict
+    let dup_err = stores
+        .worksheets
+        .insert(&WorksheetRecord {
+            id: Uuid::now_v7().to_string(),
+            short_code: "F-0001".to_string(),
+            student_id: student_id.clone(),
+            track: Track::Addition,
+            stage_id: Some(StageId::new(Track::Addition, 1).expect("add.01")),
+            kind: WorksheetKind::Practice,
+            question_count: 20,
+            seed: "11".to_string(),
+            engine_version: ENGINE_VERSION,
+            items_json: "{}".to_string(),
+            status: WorksheetStatus::Pending,
+            printed_count: 0,
+            graded_at: None,
+            total_seconds: None,
+            created_at: "2026-12-03T10:01:00Z".to_string(),
+            updated_at: "2026-12-03T10:01:00Z".to_string(),
+            deleted_at: None,
+        })
+        .await;
+    assert!(matches!(dup_err, Err(CoreError::Conflict(_))));
+
+    let w2_id = Uuid::now_v7().to_string();
+    stores
+        .worksheets
+        .insert(&WorksheetRecord {
+            id: w2_id.clone(),
+            short_code: "F-9999".to_string(),
+            student_id: student_id.clone(),
+            track: Track::Subtraction,
+            stage_id: Some(StageId::new(Track::Subtraction, 2).expect("sub.02")),
+            kind: WorksheetKind::Practice,
+            question_count: 20,
+            seed: "12".to_string(),
+            engine_version: ENGINE_VERSION,
+            items_json: "{}".to_string(),
+            status: WorksheetStatus::Pending,
+            printed_count: 0,
+            graded_at: None,
+            total_seconds: None,
+            created_at: "2026-12-03T10:05:00Z".to_string(),
+            updated_at: "2026-12-03T10:05:00Z".to_string(),
+            deleted_at: None,
+        })
+        .await
+        .expect("insert w2 F-9999");
+
+    // Sequência numérica (não lexicográfica): 9999 -> 10000
+    assert_eq!(
+        stores
+            .worksheets
+            .next_short_number()
+            .await
+            .expect("next after 9999"),
+        10_000
+    );
+
+    // 7c. Ordenação (mais recente primeiro), incremento de printed_count, mark_graded e filtro por status
+    let all = stores
+        .worksheets
+        .list_by_student(&student_id, None)
+        .await
+        .expect("list all");
+    assert_eq!(all.len(), 2);
+    assert_eq!(all[0].id, w2_id);
+    assert_eq!(all[1].id, w1_id);
+
+    let printed = stores
+        .worksheets
+        .increment_printed_count(&w1_id, "2026-12-03T10:06:00Z")
+        .await
+        .expect("increment_printed_count");
+    assert_eq!(printed.printed_count, 1);
+
+    let graded = stores
+        .worksheets
+        .mark_graded(
+            &w1_id,
+            "2026-12-03T10:10:00Z",
+            Some(120),
+            "2026-12-03T10:10:00Z",
+        )
+        .await
+        .expect("mark_graded");
+    assert_eq!(graded.status, WorksheetStatus::Graded);
+    assert_eq!(graded.total_seconds, Some(120));
+
+    let pending_only = stores
+        .worksheets
+        .list_by_student(&student_id, Some(WorksheetStatus::Pending))
+        .await
+        .expect("list pending");
+    assert_eq!(pending_only.len(), 1);
+    assert_eq!(pending_only[0].id, w2_id);
+
+    // 7d. Soft-delete oculta das consultas mas next_short_number ainda respeita o maior número existente
+    stores
+        .worksheets
+        .soft_delete(&w2_id, "2026-12-03T10:15:00Z")
+        .await
+        .expect("soft_delete w2");
+    assert!(stores
+        .worksheets
+        .find_by_id(&w2_id)
+        .await
+        .expect("find soft-deleted")
+        .is_none());
+    assert_eq!(
+        stores
+            .worksheets
+            .next_short_number()
+            .await
+            .expect("next after soft-delete"),
+        10_000
+    );
+
+    // 7e. Rollback transacional reverte inserção de folha
+    let tx_manager = stores
+        .tx_manager
+        .as_ref()
+        .expect("Store deve expor TransactionManager");
+    let sid_clone = student_id.clone();
+    let tx_res: crate::Result<()> = run_in_tx(
+        tx_manager.as_ref(),
+        &TransactionPolicy::default(),
+        move |tx| {
+            let sid = sid_clone.clone();
+            Box::pin(async move {
+                tx.worksheets()
+                    .insert(&WorksheetRecord {
+                        id: Uuid::now_v7().to_string(),
+                        short_code: "F-10000".to_string(),
+                        student_id: sid,
+                        track: Track::Division,
+                        stage_id: None,
+                        kind: WorksheetKind::Placement,
+                        question_count: 20,
+                        seed: "99".to_string(),
+                        engine_version: ENGINE_VERSION,
+                        items_json: "{}".to_string(),
+                        status: WorksheetStatus::Pending,
+                        printed_count: 0,
+                        graded_at: None,
+                        total_seconds: None,
+                        created_at: "2026-12-03T10:20:00Z".to_string(),
+                        updated_at: "2026-12-03T10:20:00Z".to_string(),
+                        deleted_at: None,
+                    })
+                    .await?;
+                Err(CoreError::Validation("Rollback de folha".to_string()))
+            })
+        },
+    )
+    .await;
+    assert!(matches!(tx_res, Err(CoreError::Validation(_))));
+    assert_eq!(
+        stores
+            .worksheets
+            .list_by_student(&student_id, None)
+            .await
+            .expect("after rollback")
+            .len(),
+        1
+    );
+}
+
 /// Suíte genérica de testes de contrato para qualquer implementação de StoreBundle.
 pub async fn run_store_contract_suite<F, Fut>(make_store: F)
 where
@@ -855,4 +1107,7 @@ where
 
     let s6 = make_store().await;
     contract_session_store(&s6).await;
+
+    let s7 = make_store().await;
+    contract_worksheet_store(&s7).await;
 }

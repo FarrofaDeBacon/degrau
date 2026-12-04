@@ -76,6 +76,38 @@ pub const COMMAND_REGISTRY: &[CommandDef] = &[
         name: "set_daily_block_count",
         has_return_value: true,
     },
+    CommandDef {
+        name: "create_worksheets",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "create_placement_worksheet",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "list_worksheets",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_worksheet_for_print",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_answer_key",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "mark_worksheet_printed",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "grade_worksheet",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "grade_placement_worksheet",
+        has_return_value: true,
+    },
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -90,8 +122,9 @@ pub struct ContractFixture {
 mod tests {
     use super::*;
     use degrau_core::{
-        AppStatus, DailyPlan, PlacementStep, Setting, StartedBlock, Student,
-        StudentProgressOverview, SubmittedBlock,
+        AnswerKey, AppStatus, DailyPlan, GradedWorksheetResult, PlacementResult, PlacementStep,
+        PrintableWorksheet, Setting, StartedBlock, Student, StudentProgressOverview,
+        SubmittedBlock, WorksheetSummary,
     };
     use std::collections::HashSet;
     use std::path::PathBuf;
@@ -229,6 +262,47 @@ mod tests {
                     let parsed: u32 = serde_json::from_value(fixture.sample_output)
                         .expect("sample_output de set_daily_block_count deve desserializar em u32");
                     assert!(parsed == 2 || parsed == 3);
+                }
+                "create_worksheets" | "list_worksheets" => {
+                    let parsed: Vec<WorksheetSummary> =
+                        serde_json::from_value(fixture.sample_output)
+                            .expect("sample_output deve desserializar em Vec<WorksheetSummary>");
+                    assert!(!parsed.is_empty());
+                }
+                "create_placement_worksheet" | "mark_worksheet_printed" => {
+                    let parsed: WorksheetSummary = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output deve desserializar em WorksheetSummary");
+                    assert!(parsed.short_code.starts_with("F-"));
+                }
+                "get_worksheet_for_print" => {
+                    let raw_output =
+                        serde_json::to_string(&fixture.sample_output).expect("serialize");
+                    assert!(
+                        !raw_output.contains("\"answer\"")
+                            && !raw_output.contains("expected_display")
+                            && !raw_output.contains("error_tags"),
+                        "Fixture de get_worksheet_for_print não pode expor gabarito nem tags"
+                    );
+                    let parsed: PrintableWorksheet = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de get_worksheet_for_print deve desserializar em PrintableWorksheet");
+                    assert!(!parsed.questions.is_empty());
+                }
+                "get_answer_key" => {
+                    let parsed: AnswerKey = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de get_answer_key deve desserializar em AnswerKey");
+                    assert!(!parsed.items.is_empty());
+                }
+                "grade_worksheet" => {
+                    let parsed: GradedWorksheetResult =
+                        serde_json::from_value(fixture.sample_output).expect(
+                            "sample_output de grade_worksheet deve desserializar em GradedWorksheetResult",
+                        );
+                    assert!(parsed.short_code.starts_with("F-"));
+                }
+                "grade_placement_worksheet" => {
+                    let parsed: PlacementResult = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de grade_placement_worksheet deve desserializar em PlacementResult");
+                    assert!(parsed.questions_asked > 0);
                 }
                 other => panic!("Validação de schema ausente para comando {other}"),
             }

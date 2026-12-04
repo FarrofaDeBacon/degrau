@@ -1,4 +1,4 @@
-use crate::engine::{StageId, Track};
+use crate::engine::{Answer, StageId, Track};
 use crate::error::{CoreError, Result};
 use crate::progress::{BlockEvaluation, Outcome, PlacementResult, ProgressState};
 use serde::{Deserialize, Serialize};
@@ -319,4 +319,262 @@ pub struct DailyPlan {
     pub streak_days: u32,
     pub practiced_today: bool,
     pub tracks: Vec<DailyPlanTrack>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum WorksheetKind {
+    Practice,
+    Placement,
+}
+
+impl WorksheetKind {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            WorksheetKind::Practice => "practice",
+            WorksheetKind::Placement => "placement",
+        }
+    }
+}
+
+impl fmt::Display for WorksheetKind {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl FromStr for WorksheetKind {
+    type Err = CoreError;
+
+    fn from_str(s: &str) -> Result<Self> {
+        match s {
+            "practice" => Ok(WorksheetKind::Practice),
+            "placement" => Ok(WorksheetKind::Placement),
+            _ => Err(CoreError::Validation(format!(
+                "Tipo de folha desconhecido: '{s}'"
+            ))),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum WorksheetStatus {
+    Pending,
+    Graded,
+}
+
+impl WorksheetStatus {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            WorksheetStatus::Pending => "pending",
+            WorksheetStatus::Graded => "graded",
+        }
+    }
+}
+
+impl fmt::Display for WorksheetStatus {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl FromStr for WorksheetStatus {
+    type Err = CoreError;
+
+    fn from_str(s: &str) -> Result<Self> {
+        match s {
+            "pending" => Ok(WorksheetStatus::Pending),
+            "graded" => Ok(WorksheetStatus::Graded),
+            _ => Err(CoreError::Validation(format!(
+                "Status de folha desconhecido: '{s}'"
+            ))),
+        }
+    }
+}
+
+/// Formato canônico de resposta dentro do snapshot `items_json` (docs/02-modelo-dados.md).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum SnapshotAnswer {
+    Integer { value: i64 },
+    QuotientRemainder { quotient: i64, remainder: i64 },
+}
+
+impl SnapshotAnswer {
+    pub fn from_engine_answer(answer: &Answer) -> Self {
+        match answer {
+            Answer::Integer(value) => Self::Integer { value: *value },
+            Answer::QuotientRemainder {
+                quotient,
+                remainder,
+            } => Self::QuotientRemainder {
+                quotient: *quotient,
+                remainder: *remainder,
+            },
+        }
+    }
+
+    pub fn to_engine_answer(&self) -> Answer {
+        match self {
+            Self::Integer { value } => Answer::Integer(*value),
+            Self::QuotientRemainder {
+                quotient,
+                remainder,
+            } => Answer::QuotientRemainder {
+                quotient: *quotient,
+                remainder: *remainder,
+            },
+        }
+    }
+
+    pub const fn answer_kind(&self) -> AnswerKind {
+        match self {
+            Self::Integer { .. } => AnswerKind::Integer,
+            Self::QuotientRemainder { .. } => AnswerKind::QuotientRemainder,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct WorksheetSnapshotItem {
+    pub position: u32,
+    pub stage_id: StageId,
+    pub prompt: String,
+    pub answer: SnapshotAnswer,
+    pub error_tags: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct WorksheetSnapshot {
+    pub engine_version: u32,
+    pub stage_id: Option<StageId>,
+    pub items: Vec<WorksheetSnapshotItem>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct WorksheetRecord {
+    pub id: String,
+    pub short_code: String,
+    pub student_id: String,
+    pub track: Track,
+    pub stage_id: Option<StageId>,
+    pub kind: WorksheetKind,
+    pub question_count: u32,
+    pub seed: String,
+    pub engine_version: u32,
+    pub items_json: String,
+    pub status: WorksheetStatus,
+    pub printed_count: u32,
+    pub graded_at: Option<String>,
+    pub total_seconds: Option<u32>,
+    pub created_at: String,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+}
+
+impl WorksheetRecord {
+    pub fn to_summary(&self) -> WorksheetSummary {
+        WorksheetSummary {
+            worksheet_id: self.id.clone(),
+            short_code: self.short_code.clone(),
+            kind: self.kind,
+            student_id: self.student_id.clone(),
+            track: self.track,
+            stage_id: self.stage_id.clone(),
+            question_count: self.question_count,
+            status: self.status,
+            printed_count: self.printed_count,
+            created_at: self.created_at.clone(),
+            graded_at: self.graded_at.clone(),
+        }
+    }
+}
+
+/// Questão da folha impressa do aluno.
+/// Nunca contém resposta, `expected_display`, `error_tags` nem `stage_id`.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PrintableQuestion {
+    pub position: u32,
+    pub prompt: String,
+    pub answer_kind: AnswerKind,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PrintableWorksheet {
+    pub worksheet_id: String,
+    pub short_code: String,
+    pub kind: WorksheetKind,
+    pub student_name: String,
+    pub track: Track,
+    pub stage_id: Option<StageId>,
+    pub created_at: String,
+    pub question_count: u32,
+    pub questions: Vec<PrintableQuestion>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AnswerKeyItem {
+    pub position: u32,
+    pub stage_id: StageId,
+    pub expected_display: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AnswerKey {
+    pub worksheet_id: String,
+    pub short_code: String,
+    pub kind: WorksheetKind,
+    pub stage_id: Option<StageId>,
+    pub items: Vec<AnswerKeyItem>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct WorksheetSummary {
+    pub worksheet_id: String,
+    pub short_code: String,
+    pub kind: WorksheetKind,
+    pub student_id: String,
+    pub track: Track,
+    pub stage_id: Option<StageId>,
+    pub question_count: u32,
+    pub status: WorksheetStatus,
+    pub printed_count: u32,
+    pub created_at: String,
+    pub graded_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct GradeAnswerItem {
+    pub position: u32,
+    pub given_answer: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct GradeMarkItem {
+    pub position: u32,
+    pub correct: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "mode", rename_all = "snake_case")]
+pub enum GradeSubmission {
+    Answers { answers: Vec<GradeAnswerItem> },
+    Marks { marks: Vec<GradeMarkItem> },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct WorksheetReviewItem {
+    pub position: u32,
+    pub prompt: String,
+    pub expected_display: String,
+    pub given_answer: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct GradedWorksheetResult {
+    pub short_code: String,
+    pub progress_applied: bool,
+    pub evaluation: BlockEvaluation,
+    pub review: Vec<WorksheetReviewItem>,
 }
