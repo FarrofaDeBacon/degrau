@@ -108,6 +108,30 @@ pub const COMMAND_REGISTRY: &[CommandDef] = &[
         name: "grade_placement_worksheet",
         has_return_value: true,
     },
+    CommandDef {
+        name: "export_backup",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "pick_backup_to_restore",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "restore_backup",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_backup_status",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_storage_info",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "ack_restore_notice",
+        has_return_value: false,
+    },
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -122,9 +146,10 @@ pub struct ContractFixture {
 mod tests {
     use super::*;
     use degrau_core::{
-        AnswerKey, AppStatus, DailyPlan, GradedWorksheetResult, PlacementResult, PlacementStep,
-        PrintableWorksheet, Setting, StartedBlock, Student, StudentProgressOverview,
-        SubmittedBlock, WorksheetSummary,
+        AnswerKey, AppStatus, BackupCandidate, BackupResult, BackupStatus, DailyPlan,
+        GradedWorksheetResult, PlacementResult, PlacementStep, PrintableWorksheet, RestoreStaged,
+        Setting, StartedBlock, StorageInfo, Student, StudentProgressOverview, SubmittedBlock,
+        WorksheetSummary,
     };
     use std::collections::HashSet;
     use std::path::PathBuf;
@@ -203,7 +228,7 @@ mod tests {
                         .expect("sample_output de get_current_student deve desserializar em Option<Student>");
                     assert!(parsed.is_some());
                 }
-                "archive_student" | "abort_placement" => {
+                "archive_student" | "abort_placement" | "ack_restore_notice" => {
                     assert!(fixture.sample_output.is_null());
                 }
                 "get_progress" => {
@@ -303,6 +328,54 @@ mod tests {
                     let parsed: PlacementResult = serde_json::from_value(fixture.sample_output)
                         .expect("sample_output de grade_placement_worksheet deve desserializar em PlacementResult");
                     assert!(parsed.questions_asked > 0);
+                }
+                "export_backup" => {
+                    let raw_output =
+                        serde_json::to_string(&fixture.sample_output).expect("serialize");
+                    assert!(
+                        !raw_output.contains(":\\") && !raw_output.contains('/'),
+                        "Fixture de export_backup não pode expor caminho completo de arquivo"
+                    );
+                    let parsed: Option<BackupResult> = serde_json::from_value(
+                        fixture.sample_output,
+                    )
+                    .expect(
+                        "sample_output de export_backup deve desserializar em Option<BackupResult>",
+                    );
+                    assert!(parsed.is_some());
+                }
+                "pick_backup_to_restore" => {
+                    let raw_output =
+                        serde_json::to_string(&fixture.sample_output).expect("serialize");
+                    assert!(
+                        !raw_output.contains(":\\") && !raw_output.contains("path"),
+                        "Fixture de pick_backup_to_restore não pode expor caminho de arquivo"
+                    );
+                    let parsed: Option<BackupCandidate> =
+                        serde_json::from_value(fixture.sample_output).expect(
+                            "sample_output de pick_backup_to_restore deve desserializar em Option<BackupCandidate>",
+                        );
+                    assert!(parsed.is_some());
+                }
+                "restore_backup" => {
+                    let parsed: RestoreStaged = serde_json::from_value(fixture.sample_output)
+                        .expect(
+                            "sample_output de restore_backup deve desserializar em RestoreStaged",
+                        );
+                    assert!(parsed.staged);
+                }
+                "get_backup_status" => {
+                    let parsed: BackupStatus = serde_json::from_value(fixture.sample_output)
+                        .expect(
+                            "sample_output de get_backup_status deve desserializar em BackupStatus",
+                        );
+                    assert!(parsed.last_backup_at.is_some());
+                }
+                "get_storage_info" => {
+                    let parsed: StorageInfo = serde_json::from_value(fixture.sample_output).expect(
+                        "sample_output de get_storage_info deve desserializar em StorageInfo",
+                    );
+                    assert!(!parsed.app_version.is_empty());
                 }
                 other => panic!("Validação de schema ausente para comando {other}"),
             }

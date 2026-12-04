@@ -11,6 +11,7 @@ const FORBIDDEN_STRINGS = [
   "MockPlacementRepository",
   "MockDailyRepository",
   "MockWorksheetRepository",
+  "MockBackupRepository",
   "mock-system-repository",
   "mock-student-repository",
   "mock-progress-repository",
@@ -18,10 +19,12 @@ const FORBIDDEN_STRINGS = [
   "mock-placement-repository",
   "mock-daily-repository",
   "mock-worksheet-repository",
+  "mock-backup-repository",
   "mock-backend",
   "resetMockSystemState",
   "resetMockBackendState",
   "0.1.0-dev",
+  "0.7.0-dev",
   "dev-mock-banner",
 ];
 

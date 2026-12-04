@@ -1,3 +1,4 @@
+pub mod backup;
 pub mod blocks;
 pub mod daily;
 pub mod placement;
