@@ -104,6 +104,19 @@ describe("Painel dos Pais (/panel — Fase 7)", () => {
         screen.getByTestId("activity-accessible-table"),
       ).toBeInTheDocument();
     });
+
+    // Seletor de Ritmo de tempo (100% -> 150%)
+    expect(screen.getByTestId("panel-pace-100")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await fireEvent.click(screen.getByTestId("panel-pace-150"));
+    await waitFor(() => {
+      expect(screen.getByTestId("panel-pace-150")).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    });
   });
 
   it("exibe erro calmo em PIN errado, bloqueio regressivo na 5ª tentativa e permite redefinir via Esqueci o PIN", async () => {
@@ -282,9 +295,10 @@ describe("Painel dos Pais (/panel — Fase 7)", () => {
     render(PrintableReportDoc, {
       props: {
         student,
+        pacePercent: 125,
         rangeDays: 30,
         generatedDate: "04/12/2026",
-        appVersion: "0.8.0",
+        appVersion: "0.9.0",
         overview,
         dailyActivity,
         streaks,
@@ -294,7 +308,8 @@ describe("Painel dos Pais (/panel — Fase 7)", () => {
 
     const doc = screen.getByTestId("printable-report-doc");
     expect(doc).toHaveTextContent("Ana");
-    expect(doc).toHaveTextContent("0.8.0");
+    expect(doc).toHaveTextContent("Ritmo: 125%");
+    expect(doc).toHaveTextContent("0.9.0");
     expect(doc).toHaveTextContent("92%");
     expect(doc).toHaveTextContent("Vai um na soma");
     expect(doc).toHaveTextContent("7 × 8");

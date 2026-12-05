@@ -2,10 +2,12 @@ import type { PanelRepository } from "./panel-repository";
 import {
   PanelLockedError,
   PanelSessionExpiredError,
+  ParentSessionRequiredError,
   type PanelStatus,
   type PanelUnlockResult,
   type PinResetResult,
   type PinSetupResult,
+  type StudentPacePercent,
 } from "./types";
 
 const IDLE_TIMEOUT_SECONDS = 600;
@@ -37,6 +39,7 @@ interface MockPanelInternalState {
   clockOffsetMs: number;
   tokenSeq: number;
   recoverySeq: number;
+  studentPaces: Map<string, StudentPacePercent>;
 }
 
 const DEFAULT_STATE = (): MockPanelInternalState => ({
@@ -51,6 +54,7 @@ const DEFAULT_STATE = (): MockPanelInternalState => ({
   clockOffsetMs: 0,
   tokenSeq: 1,
   recoverySeq: 0,
+  studentPaces: new Map<string, StudentPacePercent>(),
 });
 
 let state: MockPanelInternalState = DEFAULT_STATE();
@@ -139,6 +143,18 @@ export function validateMockPanelToken(token: string): void {
     throw new PanelSessionExpiredError();
   }
   state.lastUsedMs = nowMs();
+}
+
+export function requireMockParentSessionIfPinConfigured(
+  panelToken?: string | null,
+): void {
+  if (!state.pinConfigured) {
+    return;
+  }
+  if (!panelToken || !panelToken.trim()) {
+    throw new ParentSessionRequiredError();
+  }
+  validateMockPanelToken(panelToken);
 }
 
 export function configureMockPanelState(scenario: MockPanelScenario): void {
@@ -322,5 +338,28 @@ export class MockPanelRepository implements PanelRepository {
       token,
       idle_timeout_seconds: state.idleTimeoutSeconds,
     };
+  }
+
+  async getStudentPace(
+    token: string,
+    studentId: string,
+  ): Promise<StudentPacePercent> {
+    validateMockPanelToken(token);
+    return state.studentPaces.get(studentId) ?? 100;
+  }
+
+  async setStudentPace(
+    token: string,
+    studentId: string,
+    percent: StudentPacePercent,
+  ): Promise<StudentPacePercent> {
+    validateMockPanelToken(token);
+    if (![100, 125, 150, 200].includes(percent)) {
+      throw new Error(
+        `Ritmo de tempo inválido: ${percent}%. Valores aceitos: 100, 125, 150 ou 200.`,
+      );
+    }
+    state.studentPaces.set(studentId, percent);
+    return percent;
   }
 }

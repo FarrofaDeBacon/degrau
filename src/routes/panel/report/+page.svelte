@@ -7,6 +7,7 @@
   import {
     getBackupRepository,
     getLocalTzOffsetMinutes,
+    getPanelRepository,
     getReportRepository,
     isPanelSessionExpiredError,
     type CommonErrorsReport,
@@ -15,6 +16,7 @@
     type ReportRangeDays,
     type StreakSummary,
     type StudentOverviewReport,
+    type StudentPacePercent,
   } from "$lib/data";
   import { panelSession } from "$lib/panel/session.svelte";
   import { Button, Card, PrintableReportDoc, StateView } from "$lib/ui";
@@ -24,8 +26,9 @@
   let loadError = $state<string | null>(null);
 
   let student = $state<PanelStudent | null>(null);
+  let studentPace = $state<StudentPacePercent>(100);
   let rangeDays = $state<ReportRangeDays>(30);
-  let appVersion = $state("0.8.0");
+  let appVersion = $state("0.9.0");
   let generatedDate = $state("");
   let overview = $state<StudentOverviewReport | null>(null);
   let dailyActivity = $state<DailyActivityDay[]>([]);
@@ -98,7 +101,8 @@
       panelSession.selectedStudentId = targetStudent.id;
       panelSession.selectedRangeDays = parsedRange;
 
-      const [ov, daily, st, errors] = await Promise.all([
+      const panelRepo = getPanelRepository();
+      const [ov, daily, st, errors, pace] = await Promise.all([
         reportRepo.getStudentOverview(
           token,
           targetStudent.id,
@@ -118,12 +122,14 @@
           parsedRange,
           tzOffset,
         ),
+        panelRepo.getStudentPace(token, targetStudent.id),
       ]);
 
       overview = ov;
       dailyActivity = daily;
       streaks = st;
       commonErrors = errors;
+      studentPace = pace;
       panelSession.touch();
     } catch (err) {
       if (isPanelSessionExpiredError(err)) {
@@ -218,6 +224,7 @@
   {:else}
     <PrintableReportDoc
       {student}
+      pacePercent={studentPace}
       {rangeDays}
       {generatedDate}
       {appVersion}

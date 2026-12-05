@@ -1,14 +1,24 @@
 use crate::{map_core_err, AppState};
 use chrono::Local;
-use degrau_core::{BackupCandidate, BackupResult, BackupStatus, RestoreStaged, StorageInfo};
+use degrau_core::{
+    BackupCandidate, BackupResult, BackupStatus, RestoreStaged, StorageInfo, SupportInfo,
+};
 use serde::Deserialize;
 use std::time::Duration;
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
+#[derive(Debug, Default, Deserialize)]
+pub struct PickBackupToRestorePayload {
+    #[serde(default)]
+    pub panel_token: Option<String>,
+}
+
 #[derive(Debug, Deserialize)]
 pub struct RestoreBackupPayload {
     pub token: String,
+    #[serde(default)]
+    pub panel_token: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -63,7 +73,15 @@ pub async fn export_backup(
 pub async fn pick_backup_to_restore(
     app: AppHandle,
     state: State<'_, AppState>,
+    payload: Option<PickBackupToRestorePayload>,
 ) -> Result<Option<BackupCandidate>, String> {
+    let panel_token = payload.and_then(|p| p.panel_token);
+    state
+        .services
+        .require_parent_session_if_pin_configured(panel_token.as_deref())
+        .await
+        .map_err(map_core_err)?;
+
     let (tx, rx) = tokio::sync::oneshot::channel();
 
     app.dialog()
@@ -88,7 +106,7 @@ pub async fn pick_backup_to_restore(
 
     state
         .services
-        .register_restore_candidate(source)
+        .register_restore_candidate_authorized(source, panel_token.as_deref())
         .await
         .map(Some)
         .map_err(map_core_err)
@@ -102,7 +120,7 @@ pub async fn restore_backup(
 ) -> Result<RestoreStaged, String> {
     let staged = state
         .services
-        .stage_restore_from_token(&payload.token)
+        .stage_restore_from_token_authorized(&payload.token, payload.panel_token.as_deref())
         .await
         .map_err(map_core_err)?;
 
@@ -141,6 +159,32 @@ pub async fn ack_restore_notice(state: State<'_, AppState>) -> Result<(), String
     state
         .services
         .ack_restore_notice()
+        .await
+        .map_err(map_core_err)
+}
+
+fn detect_os_info() -> String {
+    let os_name = match std::env::consts::OS {
+        "windows" => "Windows",
+        "linux" => "Linux",
+        "macos" => "macOS",
+        other => other,
+    };
+    format!("{os_name} ({})", std::env::consts::ARCH)
+}
+
+#[tauri::command]
+pub async fn get_support_info(state: State<'_, AppState>) -> Result<SupportInfo, String> {
+    let os_info = detect_os_info();
+    let webview_version = tauri::webview_version().ok();
+    state
+        .services
+        .get_support_info(
+            &state.app_version,
+            &os_info,
+            webview_version.as_deref(),
+            &state.log_dir,
+        )
         .await
         .map_err(map_core_err)
 }

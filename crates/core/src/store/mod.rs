@@ -99,6 +99,9 @@ pub trait ReportStore: Send + Sync {
         offset: u64,
     ) -> Result<Vec<BlockHistoryRow>>;
     async fn find_block_by_id(&self, block_result_id: &str) -> Result<Option<BlockResultRecord>>;
+
+    /// Conta folhas não excluídas por status: `(pending_count, graded_count)`.
+    async fn count_worksheets_by_status(&self) -> Result<(u64, u64)>;
 }
 
 #[async_trait]

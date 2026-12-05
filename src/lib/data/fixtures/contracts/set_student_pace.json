@@ -1,0 +1,9 @@
+{
+  "command": "set_student_pace",
+  "has_return_value": true,
+  "sample_output": 150,
+  "sample_errors": {
+    "SessionExpired": "Erro de validação: [panel:parent_session_expired] Sessão do Painel dos Pais expirada. Digite o PIN novamente.",
+    "Validation": "Erro de validação: Ritmo de tempo inválido: 110%. Valores aceitos: 100, 125, 150 ou 200."
+  }
+}

@@ -65,11 +65,21 @@ pub struct BlockEvaluation {
     pub new_state: ProgressState,
 }
 
+/// Avalia um bloco concluído (Modo Tela ou Modo Papel) usando aritmética puramente inteira
+/// com ritmo padrão de 100%.
+pub fn evaluate_block(state: &ProgressState, input: &BlockInput) -> Result<BlockEvaluation> {
+    evaluate_block_with_pace(state, input, levels::DEFAULT_PACE_PERCENT)
+}
+
 /// Avalia um bloco concluído (Modo Tela ou Modo Papel) usando aritmética puramente inteira.
 ///
-/// A meta de tempo utilizada é `levels::goal_seconds(&state.current_stage, state.time_goal_tightened)`
+/// A meta de tempo utilizada é `levels::scaled_goal_seconds(&state.current_stage, state.time_goal_tightened, pace_percent)`
 /// avaliada **antes** da transição de estado.
-pub fn evaluate_block(state: &ProgressState, input: &BlockInput) -> Result<BlockEvaluation> {
+pub fn evaluate_block_with_pace(
+    state: &ProgressState,
+    input: &BlockInput,
+    pace_percent: u32,
+) -> Result<BlockEvaluation> {
     state.current_stage.validate()?;
     if state.current_stage.track != state.track {
         return Err(CoreError::Validation(format!(
@@ -90,7 +100,11 @@ pub fn evaluate_block(state: &ProgressState, input: &BlockInput) -> Result<Block
     }
 
     let info = levels::stage_info(&state.current_stage)?;
-    let goal_seconds = levels::goal_seconds(&state.current_stage, state.time_goal_tightened)?;
+    let goal_seconds = levels::scaled_goal_seconds(
+        &state.current_stage,
+        state.time_goal_tightened,
+        pace_percent,
+    )?;
 
     let count = u64::from(input.question_count);
     let correct = u64::from(input.correct_count);

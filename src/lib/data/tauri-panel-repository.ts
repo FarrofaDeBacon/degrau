@@ -9,6 +9,7 @@ import {
   type PanelUnlockResult,
   type PinResetResult,
   type PinSetupResult,
+  type StudentPacePercent,
 } from "./types";
 
 function mapPanelError(err: unknown): Error {
@@ -88,6 +89,33 @@ export class TauriPanelRepository implements PanelRepository {
     try {
       return await invoke<PinResetResult>("reset_parent_pin", {
         payload: { recovery_code: recoveryCode, new_pin: newPin },
+      });
+    } catch (err) {
+      throw mapPanelError(err);
+    }
+  }
+
+  async getStudentPace(
+    token: string,
+    studentId: string,
+  ): Promise<StudentPacePercent> {
+    try {
+      return await invoke<StudentPacePercent>("get_student_pace", {
+        payload: { token, student_id: studentId },
+      });
+    } catch (err) {
+      throw mapPanelError(err);
+    }
+  }
+
+  async setStudentPace(
+    token: string,
+    studentId: string,
+    percent: StudentPacePercent,
+  ): Promise<StudentPacePercent> {
+    try {
+      return await invoke<StudentPacePercent>("set_student_pace", {
+        payload: { token, student_id: studentId, percent },
       });
     } catch (err) {
       throw mapPanelError(err);

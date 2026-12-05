@@ -5,6 +5,7 @@
     AlertCircle,
     ArrowLeft,
     CheckCircle2,
+    Copy,
     Database,
     Download,
     FolderOpen,
@@ -18,13 +19,23 @@
     extractBackupValidationReason,
     getBackupRepository,
     getLocalTzOffsetMinutes,
+    isParentAuthError,
     type BackupCandidate,
     type BackupResult,
     type BackupStatus,
     type BackupValidationReason,
     type StorageInfo,
   } from "$lib/data";
-  import { Badge, Button, Card, Dialog, StateView, toastStore } from "$lib/ui";
+  import { panelSession } from "$lib/panel/session.svelte";
+  import {
+    Badge,
+    Button,
+    Card,
+    Dialog,
+    PinUnlockDialog,
+    StateView,
+    toastStore,
+  } from "$lib/ui";
 
   let loading = $state(true);
   let loadError = $state(false);
@@ -42,6 +53,12 @@
   let confirmRestoreOpen = $state(false);
   let stagingRestore = $state(false);
   let closingForRestore = $state(false);
+
+  let pinDialogOpen = $state(false);
+  let pendingPinAction = $state<"pick" | "restore" | null>(null);
+
+  let copyingSupportInfo = $state(false);
+  let supportCopied = $state(false);
 
   function formatBytes(bytes: number): string {
     if (bytes < 1024) {
@@ -108,18 +125,26 @@
     }
   }
 
-  async function handlePickBackup() {
+  async function handlePickBackup(tokenOverride?: string) {
     picking = true;
     invalidReason = null;
     genericRestoreError = null;
     try {
       const repo = getBackupRepository();
-      const picked = await repo.pickBackupToRestore();
+      const picked = await repo.pickBackupToRestore(
+        tokenOverride ?? panelSession.token,
+      );
       if (!picked) {
         return;
       }
       candidate = picked;
     } catch (err) {
+      if (isParentAuthError(err)) {
+        panelSession.clearToken();
+        pendingPinAction = "pick";
+        pinDialogOpen = true;
+        return;
+      }
       candidate = null;
       const reason = extractBackupValidationReason(err);
       if (reason) {
@@ -133,16 +158,26 @@
     }
   }
 
-  async function handleConfirmRestore() {
+  async function handleConfirmRestore(tokenOverride?: string) {
     if (!candidate) return;
     stagingRestore = true;
     try {
       const repo = getBackupRepository();
-      await repo.restoreBackup(candidate.token);
+      await repo.restoreBackup(
+        candidate.token,
+        tokenOverride ?? panelSession.token,
+      );
       confirmRestoreOpen = false;
       candidate = null;
       closingForRestore = true;
     } catch (err) {
+      if (isParentAuthError(err)) {
+        panelSession.clearToken();
+        confirmRestoreOpen = false;
+        pendingPinAction = "restore";
+        pinDialogOpen = true;
+        return;
+      }
       confirmRestoreOpen = false;
       const reason = extractBackupValidationReason(err);
       if (reason) {
@@ -153,6 +188,59 @@
       }
     } finally {
       stagingRestore = false;
+    }
+  }
+
+  async function handlePinUnlocked(token: string) {
+    const action = pendingPinAction;
+    pendingPinAction = null;
+    if (action === "pick") {
+      await handlePickBackup(token);
+    } else if (action === "restore") {
+      await handleConfirmRestore(token);
+    }
+  }
+
+  async function copyTextToClipboard(text: string): Promise<void> {
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === "function"
+    ) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch {
+        // Fallback para ambientes sem permissão explícita na Clipboard API
+      }
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  }
+
+  async function handleCopySupportInfo() {
+    copyingSupportInfo = true;
+    supportCopied = false;
+    try {
+      const repo = getBackupRepository();
+      const info = await repo.getSupportInfo();
+      await copyTextToClipboard(info.formatted_text);
+      supportCopied = true;
+      toastStore.push($_("settings.supportCopiedNotice"), "success");
+    } catch (err) {
+      toastStore.push(
+        err instanceof Error ? err.message : $_("settings.errors.generic"),
+        "gentle",
+      );
+    } finally {
+      copyingSupportInfo = false;
     }
   }
 
@@ -315,7 +403,9 @@
           variant="secondary"
           loading={picking}
           data-testid="backup-pick-btn"
-          onclick={handlePickBackup}
+          onclick={() => {
+            void handlePickBackup();
+          }}
         >
           <FolderOpen class="h-4 w-4" aria-hidden="true" />
           <span>
@@ -534,6 +624,41 @@
           <p class="text-xs text-text-muted">
             {$_("settings.aboutOfflineNote")}
           </p>
+
+          <div
+            class="space-y-2 border-t border-border pt-3"
+            data-testid="support-info-section"
+          >
+            <div class="flex flex-wrap items-center gap-3">
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={copyingSupportInfo}
+                onclick={handleCopySupportInfo}
+                data-testid="support-copy-btn"
+              >
+                <Copy class="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {copyingSupportInfo
+                    ? $_("settings.supportCopyingButton")
+                    : $_("settings.supportCopyButton")}
+                </span>
+              </Button>
+
+              {#if supportCopied}
+                <span
+                  role="status"
+                  class="text-xs font-medium text-success"
+                  data-testid="support-copy-feedback"
+                >
+                  {$_("settings.supportCopiedNotice")}
+                </span>
+              {/if}
+            </div>
+            <p class="text-xs text-text-muted">
+              {$_("settings.supportPrivacyHint")}
+            </p>
+          </div>
         </div>
       </Card>
     {/if}
@@ -558,9 +683,21 @@
       variant="primary"
       loading={stagingRestore}
       data-testid="restore-confirm-btn"
-      onclick={handleConfirmRestore}
+      onclick={() => {
+        void handleConfirmRestore();
+      }}
     >
       {$_("settings.confirmRestoreButton")}
     </Button>
   {/snippet}
 </Dialog>
+
+<PinUnlockDialog
+  bind:open={pinDialogOpen}
+  title={$_("settings.pinRequiredTitle")}
+  description={$_("settings.pinRequiredRestoreDescription")}
+  onUnlocked={handlePinUnlocked}
+  onCancel={() => {
+    pendingPinAction = null;
+  }}
+/>

@@ -4,7 +4,7 @@ pub mod evaluation;
 pub mod placement;
 
 pub use evaluation::{
-    evaluate_block, BlockEvaluation, BlockInput, Outcome, ProgressState,
+    evaluate_block, evaluate_block_with_pace, BlockEvaluation, BlockInput, Outcome, ProgressState,
     CONSECUTIVE_APPROVALS_TO_TIGHTEN,
 };
 pub use placement::{

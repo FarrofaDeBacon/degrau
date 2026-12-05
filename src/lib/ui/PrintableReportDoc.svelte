@@ -7,6 +7,7 @@
     ReportRangeDays,
     StreakSummary,
     StudentOverviewReport,
+    StudentPacePercent,
   } from "$lib/data";
   import {
     formatLocalDayShort,
@@ -16,6 +17,7 @@
 
   interface Props {
     student: PanelStudent;
+    pacePercent?: StudentPacePercent;
     rangeDays: ReportRangeDays;
     generatedDate: string;
     appVersion: string;
@@ -27,6 +29,7 @@
 
   let {
     student,
+    pacePercent = 100,
     rangeDays,
     generatedDate,
     appVersion,
@@ -56,7 +59,8 @@
           {#if student.archived}
             {$_("panel.controls.archivedSuffix")}
           {/if}
-          · <strong>{$_("report.periodLabel")}:</strong>
+          · <strong>{$_("report.paceLabel")}:</strong>
+          {pacePercent}% · <strong>{$_("report.periodLabel")}:</strong>
           {$_("report.periodValue", { values: { days: rangeDays } })}
         </p>
       </div>

@@ -6,6 +6,7 @@ import {
   mockSetCurrentStudent,
   mockUpdateStudent,
 } from "./mock-backend";
+import { requireMockParentSessionIfPinConfigured } from "./mock-panel-repository";
 import type { StudentRepository } from "./student-repository";
 import type { CreateStudentInput, Student, UpdateStudentInput } from "./types";
 
@@ -22,7 +23,8 @@ export class MockStudentRepository implements StudentRepository {
     return mockUpdateStudent(input);
   }
 
-  async archiveStudent(id: string): Promise<void> {
+  async archiveStudent(id: string, panelToken?: string | null): Promise<void> {
+    requireMockParentSessionIfPinConfigured(panelToken);
     mockArchiveStudent(id);
   }
 

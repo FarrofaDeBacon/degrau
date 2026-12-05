@@ -31,6 +31,7 @@
     type ReportRangeDays,
     type StreakSummary,
     type StudentOverviewReport,
+    type StudentPacePercent,
   } from "$lib/data";
   import {
     formatAvgSecondsFromMillis,
@@ -101,6 +102,8 @@
   let historyItems = $state<BlockHistoryItem[]>([]);
   let historyTotal = $state(0);
   let loadingMoreHistory = $state(false);
+  let studentPace = $state<StudentPacePercent>(100);
+  let updatingPace = $state(false);
 
   // Chart UI
   let chartMetric = $state<"blocks" | "minutes">("blocks");
@@ -217,12 +220,14 @@
 
     try {
       const reportRepo = getReportRepository();
-      const [ov, daily, st, errors, history] = await Promise.all([
+      const panelRepo = getPanelRepository();
+      const [ov, daily, st, errors, history, pace] = await Promise.all([
         reportRepo.getStudentOverview(token, studentId, range, tzOffset),
         reportRepo.getDailyActivity(token, studentId, range, tzOffset),
         reportRepo.getStreaks(token, studentId, tzOffset),
         reportRepo.getCommonErrors(token, studentId, range, tzOffset),
         reportRepo.getBlockHistory(token, studentId, PAGE_SIZE, 0, tzOffset),
+        panelRepo.getStudentPace(token, studentId),
       ]);
 
       overview = ov;
@@ -231,6 +236,7 @@
       commonErrors = errors;
       historyItems = history.items;
       historyTotal = history.total;
+      studentPace = pace;
       panelSession.selectedStudentId = studentId;
       panelSession.selectedRangeDays = range;
       panelSession.touch();
@@ -489,6 +495,42 @@
     rangeDays = nextRange;
     if (selectedStudentId) {
       await loadStudentReports(selectedStudentId, nextRange);
+    }
+  }
+
+  async function handlePaceChange(nextPace: StudentPacePercent) {
+    if (
+      !selectedStudentId ||
+      !panelSession.token ||
+      updatingPace ||
+      nextPace === studentPace
+    ) {
+      return;
+    }
+    updatingPace = true;
+    try {
+      const saved = await getPanelRepository().setStudentPace(
+        panelSession.token,
+        selectedStudentId,
+        nextPace,
+      );
+      studentPace = saved;
+      panelSession.touch();
+      toastStore.push(
+        $_("panel.pace.savedToast", { values: { percent: saved } }),
+        "success",
+      );
+    } catch (err) {
+      if (isPanelSessionExpiredError(err)) {
+        handleSessionExpired();
+      } else {
+        toastStore.push(
+          err instanceof Error ? err.message : String(err),
+          "gentle",
+        );
+      }
+    } finally {
+      updatingPace = false;
     }
   }
 
@@ -1128,6 +1170,47 @@
               </div>
             </div>
           </div>
+
+          {#if selectedStudentId}
+            <div
+              class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"
+              data-testid="panel-pace-control"
+            >
+              <div class="space-y-0.5">
+                <p
+                  class="text-xs font-semibold uppercase tracking-wide text-text-muted"
+                >
+                  {$_("panel.pace.label")}
+                </p>
+                <p class="text-xs text-text-muted">
+                  {$_("panel.pace.description")}
+                </p>
+              </div>
+
+              <div
+                class="inline-flex rounded-md border border-border bg-surface-subtle p-1"
+                role="group"
+                aria-label={$_("panel.pace.label")}
+              >
+                {#each [100, 125, 150, 200] as pct (pct)}
+                  <button
+                    type="button"
+                    disabled={updatingPace}
+                    onclick={() => handlePaceChange(pct as StudentPacePercent)}
+                    aria-pressed={studentPace === pct}
+                    data-testid={`panel-pace-${pct}`}
+                    class={`cursor-pointer rounded px-3 py-1.5 text-sm font-semibold tabular-nums transition-colors disabled:opacity-50 ${
+                      studentPace === pct
+                        ? "bg-primary text-primary-foreground"
+                        : "text-text-muted hover:text-text"
+                    }`}
+                  >
+                    {$_("panel.pace.optionLabel", { values: { percent: pct } })}
+                  </button>
+                {/each}
+              </div>
+            </div>
+          {/if}
         </Card>
 
         {#if dashboardLoading}

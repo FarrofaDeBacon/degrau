@@ -11,6 +11,7 @@ import {
   getSystemRepository,
   getWorksheetRepository,
   PanelSessionExpiredError,
+  ParentSessionRequiredError,
   setBackupRepository,
   setBlockRepository,
   setDailyRepository,
@@ -39,7 +40,7 @@ const fixtureModules = import.meta.glob<ContractFixture>(
   { eager: true, import: "default" },
 );
 
-describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5, 6 e 7)", () => {
+describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5, 6, 7 e 8)", () => {
   beforeEach(() => {
     setSystemRepository(null);
     setStudentRepository(null);
@@ -57,9 +58,9 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5, 6 e 7)", () => {
     resetMockPanelState();
   });
 
-  it("contém todas as 44 fixtures dos comandos registrados", () => {
+  it("contém todas as 47 fixtures dos comandos registrados", () => {
     const keys = Object.keys(fixtureModules);
-    expect(keys.length).toBe(44);
+    expect(keys.length).toBe(47);
   });
 
   it("cada fixture segue a estrutura canônica e start_block/start_placement/get_worksheet_for_print não vazam gabarito", () => {
@@ -263,12 +264,18 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5, 6 e 7)", () => {
 
     const storage = await backupRepo.getStorageInfo();
     expect(storage.schema_version).toBe(3);
-    expect(storage.app_version).toContain("0.8.0");
+    expect(storage.app_version).toContain("0.9.0");
+
+    const support = await backupRepo.getSupportInfo();
+    expect(support.app_version).toContain("0.9.0");
+    expect(support.formatted_text).toContain("Degrau");
   });
 
-  it("PanelRepository e ReportRepository cumprem criação de PIN, desbloqueio, relatórios e expiração de token", async () => {
+  it("PanelRepository e ReportRepository cumprem criação de PIN, ritmo, guarda em ações destrutivas, relatórios e expiração", async () => {
     const panelRepo = getPanelRepository();
     const reportRepo = getReportRepository();
+    const studentRepo = getStudentRepository();
+    const backupRepo = getBackupRepository();
 
     const before = await panelRepo.getPanelStatus();
     expect(before.pin_configured).toBe(false);
@@ -276,8 +283,27 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5, 6 e 7)", () => {
     const setup = await panelRepo.setupParentPin("1234", "1234");
     expect(setup.recovery_code.length).toBe(14);
 
+    // Com PIN configurado, arquivar e restaurar sem token exigem sessão do painel
+    const st = await studentRepo.createStudent({ name: "Guarda" });
+    await expect(studentRepo.archiveStudent(st.id)).rejects.toBeInstanceOf(
+      ParentSessionRequiredError,
+    );
+    await expect(backupRepo.pickBackupToRestore()).rejects.toBeInstanceOf(
+      ParentSessionRequiredError,
+    );
+
     const unlocked = await panelRepo.unlockParentPanel("1234");
     expect(unlocked.idle_timeout_seconds).toBe(600);
+
+    // Ritmo de tempo por aluno
+    expect(await panelRepo.getStudentPace(unlocked.token, st.id)).toBe(100);
+    expect(await panelRepo.setStudentPace(unlocked.token, st.id, 150)).toBe(
+      150,
+    );
+    expect(await panelRepo.getStudentPace(unlocked.token, st.id)).toBe(150);
+
+    // Com token válido, arquivar funciona normalmente
+    await studentRepo.archiveStudent(st.id, unlocked.token);
 
     const students = await reportRepo.listPanelStudents(unlocked.token);
     expect(students.length).toBeGreaterThanOrEqual(2);

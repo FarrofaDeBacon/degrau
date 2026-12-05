@@ -43,6 +43,17 @@ impl CoreError {
         rest[..end].parse().ok()
     }
 
+    pub fn parent_session_required() -> Self {
+        Self::Validation(
+            "[panel:parent_session_required] Digite o PIN do Painel dos Pais para continuar."
+                .to_string(),
+        )
+    }
+
+    pub fn is_parent_session_required(&self) -> bool {
+        matches!(self, Self::Validation(msg) if msg.starts_with("[panel:parent_session_required]"))
+    }
+
     pub fn parent_session_expired() -> Self {
         Self::Validation(
             "[panel:parent_session_expired] Sessão do Painel dos Pais expirada. Digite o PIN novamente."

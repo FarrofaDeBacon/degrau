@@ -6,7 +6,7 @@ use crate::domain::{
 use crate::engine::{check_answer, generate_block, Answer, Question, Track, ENGINE_VERSION};
 use crate::error::{CoreError, Result};
 use crate::levels;
-use crate::progress::{evaluate_block, BlockInput, Outcome, ProgressState};
+use crate::progress::{evaluate_block_with_pace, BlockInput, Outcome, ProgressState};
 use crate::services::clock::{format_utc_rfc3339, validate_tz_offset};
 use crate::services::daily::get_or_create_daily_session;
 use crate::services::CoreServices;
@@ -290,14 +290,16 @@ impl CoreServices {
         let total_seconds = rounded_total_seconds_from_ms(total_ms);
         let question_count = SCREEN_BLOCK_SIZE as u32;
         let avg_seconds_per_question = total_seconds / question_count;
+        let pace_percent = self.get_student_pace_internal(&pending.student_id).await?;
 
-        let evaluation = evaluate_block(
+        let evaluation = evaluate_block_with_pace(
             &pending.initial_state,
             &BlockInput {
                 question_count,
                 correct_count,
                 total_seconds,
             },
+            pace_percent,
         )?;
 
         let block_result = BlockResultRecord {
