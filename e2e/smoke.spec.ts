@@ -374,7 +374,7 @@ test.describe("Fluxo E2E — Configurações, Backup, Restauração e Zero Rede 
     await expect(page.getByTestId("backup-export-btn")).toBeVisible();
     await expect(page.getByTestId("storage-info-card")).toBeVisible();
     await expect(page.getByTestId("about-card")).toBeVisible();
-    await expect(page.getByTestId("about-version")).toContainText("0.8.0");
+    await expect(page.getByTestId("about-version")).toContainText("0.9.0");
 
     // 1. Exportar backup
     await page.getByTestId("backup-export-btn").click();
@@ -564,6 +564,97 @@ test.describe("Fluxo E2E — Painel dos Pais, PIN, Relatórios e PDF A4 (Fase 7)
     await page.getByTestId("recovery-saved-checkbox").check();
     await page.getByTestId("recovery-continue-btn").click();
     await expect(page.getByTestId("panel-dashboard")).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  });
+});
+
+test.describe("Fluxo E2E — Preparação para Uso Real (Fase 8)", () => {
+  test("protege arquivar aluno e restaurar backup com Dialog de PIN, ajusta Ritmo de tempo com reflexo no relatório A4 e copia diagnóstico de suporte sem requisições externas", async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://localhost:4173") &&
+        !url.startsWith("http://127.0.0.1:4173") &&
+        !url.startsWith("data:")
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    await page.goto("/");
+    await expect(page.getByTestId("welcome-empty-view")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // 1. Cria aluno na tela inicial
+    await page.getByTestId("welcome-create-student-btn").click();
+    await page.getByLabel("Nome do aluno").fill("Matheus");
+    await page.getByTestId("confirm-create-student-btn").click();
+    await expect(page.getByTestId("student-selector-bar")).toBeVisible();
+
+    // 2. Abre Painel dos Pais, cria PIN (2468), ajusta Ritmo de tempo para 150% e confere no relatório imprimível
+    await page.getByTestId("nav-panel-btn").click();
+    await expect(page.getByTestId("pin-setup-form")).toBeVisible();
+    await page.getByTestId("setup-pin-input").fill("2468");
+    await page.getByTestId("setup-pin-confirm-input").fill("2468");
+    await page.getByTestId("setup-pin-submit-btn").click();
+
+    await page.getByTestId("recovery-saved-checkbox").check();
+    await page.getByTestId("recovery-continue-btn").click();
+    await expect(page.getByTestId("panel-dashboard")).toBeVisible();
+
+    await page.getByTestId("panel-pace-150").click();
+    await expect(page.getByTestId("panel-pace-150")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    await page.getByTestId("panel-print-report-btn").click();
+    await expect(page.getByTestId("printable-report-doc")).toContainText(
+      "Ritmo: 150%",
+    );
+    await page.getByTestId("report-back-btn").click();
+
+    // Bloqueia o painel para testar o Dialog de PIN em ações destrutivas
+    await page.getByTestId("panel-lock-btn").click();
+    await expect(page.getByTestId("pin-unlock-gate")).toBeVisible();
+
+    // 3. Vai em Configurações: testa botão de diagnóstico de suporte e restauração protegida por PIN
+    await page.getByTestId("nav-settings-btn").click();
+    await expect(page.getByTestId("support-copy-btn")).toBeVisible();
+    await page.getByTestId("support-copy-btn").click();
+    await expect(page.getByTestId("support-copy-feedback")).toBeVisible();
+
+    // Tenta escolher backup para restaurar sem sessão -> abre PinUnlockDialog
+    await page.getByTestId("backup-pick-btn").click();
+    await expect(page.getByTestId("pin-unlock-dialog")).toBeVisible();
+    await page.keyboard.type("2468");
+    await page.getByTestId("keypad-confirm").click();
+    await expect(page.getByTestId("backup-candidate-card")).toBeVisible();
+
+    // 4. Bloqueia novamente no painel, volta à tela inicial e tenta Arquivar aluno -> abre PinUnlockDialog -> conclui arquivamento
+    await page.getByTestId("nav-panel-btn").click();
+    await expect(page.getByTestId("panel-dashboard")).toBeVisible();
+    await page.getByTestId("panel-lock-btn").click();
+
+    await page.getByTestId("panel-back-home-btn").click();
+    await expect(page.getByTestId("archive-student-btn")).toBeVisible();
+    await page.getByTestId("archive-student-btn").click();
+    await page.getByTestId("confirm-archive-student-btn").click();
+
+    await expect(page.getByTestId("pin-unlock-dialog")).toBeVisible();
+    await page.keyboard.type("2468");
+    await page.getByTestId("keypad-confirm").click();
+    await expect(page.getByTestId("welcome-empty-view")).toBeVisible();
 
     expect(pageErrors).toEqual([]);
     expect(externalRequests).toEqual([]);

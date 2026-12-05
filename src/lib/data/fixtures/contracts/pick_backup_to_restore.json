@@ -13,6 +13,8 @@
     }
   },
   "sample_errors": {
-    "Validation": "Erro de validação: [backup:not_sqlite] O arquivo selecionado não é um banco de dados SQLite válido do Degrau."
+    "Validation": "Erro de validação: [backup:not_sqlite] O arquivo selecionado não é um banco de dados SQLite válido do Degrau.",
+    "ParentSessionRequired": "Erro de validação: [panel:parent_session_required] Digite o PIN do Painel dos Pais para continuar.",
+    "ParentSessionExpired": "Erro de validação: [panel:parent_session_expired] Sessão do Painel dos Pais expirada. Digite o PIN novamente."
   }
 }

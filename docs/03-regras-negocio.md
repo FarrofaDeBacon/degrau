@@ -312,7 +312,8 @@ Usada igualmente pelo Modo Tela e pelo Modo Papel. Rejeita `question_count == 0`
 - Durante um bloqueio ativo, `PinHasher::verify` **não** é executado e o erro devolve os segundos restantes. Qualquer desbloqueio/redefinição bem-sucedido zera `parent_pin_failures` e limpa `parent_pin_locked_until`.
 - **Sessão em memória**: `unlock_parent_panel` e `reset_parent_pin` emitem um token opaco aleatório (OS RNG), mantido apenas em memória (1 sessão ativa por vez), com expiração por **10 minutos de inatividade** (renovado a cada uso), invalidado por `lock_parent_panel`, `change_parent_pin`, `reset_parent_pin` ou reinício do aplicativo. Comandos autenticados com token inválido/expirado retornam erro tipado `parent_session_expired`.
 - **Auditoria e privacidade**: eventos `pin_created`, `pin_changed`, `pin_reset` e `panel_locked_out` (com nível de bloqueio) são gravados em `audit_log` sem PII. PIN, código de recuperação, hashes e tokens nunca aparecem em logs, `audit_log` ou mensagens de erro.
-- **Backup e restauração**: como `parent_pin_hash` e `parent_recovery_hash` ficam em `setting`, o backup leva o PIN junto e restaurar um backup substitui o PIN atual pelo PIN do arquivo restaurado.
+- **Ações destrutivas protegidas pelo PIN**: quando há um PIN configurado, `archive_student`, `pick_backup_to_restore` e `restore_backup` exigem token válido de sessão do painel (`parent_session_required` se ausente; `parent_session_expired` se inválido/expirado). Sem PIN configurado, mantêm o comportamento livre. `export_backup`, criar/trocar aluno e todas as operações de treino continuam livres.
+- **Backup e restauração**: como `parent_pin_hash`, `parent_recovery_hash` e `student_pace_percent:<student_id>` ficam em `setting`, o backup leva o PIN e o ritmo juntos e restaurar um backup substitui os valores atuais pelos do arquivo restaurado.
 
 ### 16.2 Relatórios Analíticos (`ReportService`)
 - Todos os cálculos ocorrem no core em aritmética inteira; o frontend apenas exibe. Todos os comandos de relatório exigem token válido e `tz_offset_minutes` válido (quando dependentes de dia local). Alunos arquivados permanecem consultáveis; ausência de dados devolve estruturas vazias, nunca erro.
@@ -326,4 +327,27 @@ Usada igualmente pelo Modo Tela e pelo Modo Papel. Rejeita `question_count == 0`
 - **`get_block_detail(block_result_id)`**: lista ordenada por `position` de `{ position, prompt, expected_display, given_answer?, is_correct, elapsed_ms? }`.
 
 ### 16.3 Relatório Imprimível (`/panel/report`)
-- Folha A4 retrato, preto e branco, margens `15 mm`, 1 a 2 páginas, impressa via CSS `@media print` + `window.print()`: cabeçalho (Degrau, nome do aluno, período, data local de geração, versão do app), tabela por trilha, tabela de atividade dos últimos 14 dias (ou do período selecionado, o que for menor), principais pontos de atenção (tags e contas) e sequências. Barras em preto/cinza claro via CSS puro (sem gráficos coloridos e sem biblioteca de gráficos).
+- Folha A4 retrato, preto e branco, margens `15 mm`, 1 a 2 páginas, impressa via CSS `@media print` + `window.print()`: cabeçalho (Degrau, nome do aluno, ritmo configurado `Ritmo: <N>%`, período, data local de geração, versão do app), tabela por trilha, tabela de atividade dos últimos 14 dias (ou do período selecionado, o que for menor), principais pontos de atenção (tags e contas) e sequências. Barras em preto/cinza claro via CSS puro (sem gráficos coloridos e sem biblioteca de gráficos).
+
+## 17. Ritmo de Tempo (Meta Ajustável por Aluno)
+
+Autorizado explicitamente na Fase 8 para adaptar o tempo-limite por questão sem alterar as demais regras de aprovação (`>= 90%` para avançar, `80%..89%` para repetir, `< 80%` para voltar 1 degrau, 20 questões, aperto de meta após 3 avanços seguidos).
+
+- **Armazenamento**: chave `student_pace_percent:<student_id>` na tabela `setting` (sem nova migração), aceitando exclusivamente os valores inteiros **`100`**, **`125`**, **`150`** ou **`200`**. Ausência de registro equivale ao padrão **`100`**. Qualquer outro valor retorna `CoreError::Validation`.
+- **Fórmula da meta efetiva (aritmética inteira exata)**:
+  - Seja `meta_base = levels::goal_seconds(etapa, time_goal_tightened)` (inicial ou apertada).
+  - `meta_efetiva = ceil(meta_base × pace_percent / 100) = (meta_base × pace_percent + 99) / 100` (`levels::scaled_goal_seconds`).
+- **Tabela de referência exata**:
+
+| Meta base | 100% | 125% | 150% | 200% |
+| :--- | ---: | ---: | ---: | ---: |
+| 12 s (inicial) | 12 s | 15 s | 18 s | 24 s |
+| 20 s (inicial) | 20 s | 25 s | 30 s | 40 s |
+| 35 s (inicial) | 35 s | 44 s | 53 s | 70 s |
+| 10 s (apertada) | 10 s | 13 s | 15 s | 20 s |
+| 16 s (apertada) | 16 s | 20 s | 24 s | 32 s |
+| 28 s (apertada) | 28 s | 35 s | 42 s | 56 s |
+
+- **Aplicação**: `evaluate_block` (tanto no Modo Tela quanto na correção de folhas do Modo Papel) lê o ritmo do aluno internamente e usa `meta_efetiva` na verificação `total_seconds <= meta_efetiva × question_count`. `BlockEvaluation.goal_seconds` devolve a meta efetiva aplicada.
+- **Não retroatividade**: blocos e folhas já gravados nunca são reavaliados quando o ritmo muda.
+- **Controle parental e backup**: `get_student_pace(token, student_id)` e `set_student_pace(token, student_id, percent)` exigem token válido do Painel dos Pais. Como o ritmo vive em `setting`, é preservado automaticamente em exportações e restaurações de backup.

@@ -32,6 +32,19 @@ pub struct ResetParentPinPayload {
     pub new_pin: String,
 }
 
+#[derive(Debug, Deserialize)]
+pub struct GetStudentPacePayload {
+    pub token: String,
+    pub student_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SetStudentPacePayload {
+    pub token: String,
+    pub student_id: String,
+    pub percent: u32,
+}
+
 #[tauri::command]
 pub async fn get_panel_status(state: State<'_, AppState>) -> Result<PanelStatus, String> {
     state
@@ -97,6 +110,30 @@ pub async fn reset_parent_pin(
     state
         .services
         .reset_parent_pin(&payload.recovery_code, &payload.new_pin)
+        .await
+        .map_err(map_core_err)
+}
+
+#[tauri::command]
+pub async fn get_student_pace(
+    state: State<'_, AppState>,
+    payload: GetStudentPacePayload,
+) -> Result<u32, String> {
+    state
+        .services
+        .get_student_pace(&payload.token, &payload.student_id)
+        .await
+        .map_err(map_core_err)
+}
+
+#[tauri::command]
+pub async fn set_student_pace(
+    state: State<'_, AppState>,
+    payload: SetStudentPacePayload,
+) -> Result<u32, String> {
+    state
+        .services
+        .set_student_pace(&payload.token, &payload.student_id, payload.percent)
         .await
         .map_err(map_core_err)
 }

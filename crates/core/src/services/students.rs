@@ -195,8 +195,21 @@ impl CoreServices {
     }
 
     /// Arquiva um aluno via soft-delete, preservando todo o progresso e histórico.
-    /// Se for o aluno atual salvo em `setting`, limpa `current_student_id`.
+    /// Se houver PIN dos pais configurado, exige token válido do painel.
     pub async fn archive_student(&self, id: &str) -> Result<()> {
+        self.archive_student_authorized(id, None).await
+    }
+
+    /// Arquiva um aluno via soft-delete com verificação opcional do token do painel dos pais.
+    /// Se for o aluno atual salvo em `setting`, limpa `current_student_id`.
+    pub async fn archive_student_authorized(
+        &self,
+        id: &str,
+        panel_token: Option<&str>,
+    ) -> Result<()> {
+        self.require_parent_session_if_pin_configured(panel_token)
+            .await?;
+
         let trimmed_id = id.trim();
         if trimmed_id.is_empty() {
             return Err(CoreError::Validation(

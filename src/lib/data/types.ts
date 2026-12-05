@@ -325,6 +325,22 @@ export interface StorageInfo {
   app_version: string;
 }
 
+export interface SupportInfo {
+  app_version: string;
+  schema_version: number;
+  os_info: string;
+  webview_version: string | null;
+  active_students_count: number;
+  blocks_count: number;
+  pending_worksheets_count: number;
+  graded_worksheets_count: number;
+  last_backup_at: string | null;
+  log_dir: string;
+  formatted_text: string;
+}
+
+export type StudentPacePercent = 100 | 125 | 150 | 200;
+
 export interface PanelStatus {
   pin_configured: boolean;
   locked_until_seconds_remaining: number;
@@ -433,6 +449,16 @@ export interface BlockDetailAttempt {
   elapsed_ms: number | null;
 }
 
+export class ParentSessionRequiredError extends Error {
+  constructor(message?: string) {
+    super(
+      message ??
+        "[panel:parent_session_required] Digite o PIN do Painel dos Pais para continuar.",
+    );
+    this.name = "ParentSessionRequiredError";
+  }
+}
+
 export class PanelSessionExpiredError extends Error {
   constructor(message?: string) {
     super(
@@ -456,12 +482,24 @@ export class PanelLockedError extends Error {
   }
 }
 
+export function isParentSessionRequiredError(err: unknown): boolean {
+  if (err instanceof ParentSessionRequiredError) {
+    return true;
+  }
+  const text = err instanceof Error ? err.message : String(err);
+  return text.includes("[panel:parent_session_required]");
+}
+
 export function isPanelSessionExpiredError(err: unknown): boolean {
   if (err instanceof PanelSessionExpiredError) {
     return true;
   }
   const text = err instanceof Error ? err.message : String(err);
   return text.includes("[panel:parent_session_expired]");
+}
+
+export function isParentAuthError(err: unknown): boolean {
+  return isParentSessionRequiredError(err) || isPanelSessionExpiredError(err);
 }
 
 export function extractPanelLockedSeconds(err: unknown): number | null {

@@ -25,6 +25,7 @@
     getProgressRepository,
     getStudentRepository,
     getWorksheetRepository,
+    isParentAuthError,
     type BackupStatus,
     type DailyPlan,
     type RestoreNotice,
@@ -37,11 +38,13 @@
     Button,
     Card,
     Dialog,
+    PinUnlockDialog,
     SessionCard,
     StateView,
     StudentSelectorBar,
     toastStore,
   } from "$lib/ui";
+  import { panelSession } from "$lib/panel/session.svelte";
 
   let students = $state<Student[]>([]);
   let currentStudent = $state<Student | null>(null);
@@ -62,6 +65,7 @@
   let createDialogOpen = $state(false);
   let editDialogOpen = $state(false);
   let archiveDialogOpen = $state(false);
+  let archivePinDialogOpen = $state(false);
   let formName = $state("");
   let formBirthYear = $state("");
 
@@ -251,27 +255,41 @@
     }
   }
 
-  async function handleConfirmArchive() {
+  async function executeArchive(tokenOverride?: string) {
     if (!currentStudent) return;
     const archivedName = currentStudent.name;
     savingStudent = true;
     try {
       const studentRepo = getStudentRepository();
-      await studentRepo.archiveStudent(currentStudent.id);
+      await studentRepo.archiveStudent(
+        currentStudent.id,
+        tokenOverride ?? panelSession.token,
+      );
       archiveDialogOpen = false;
+      archivePinDialogOpen = false;
       toastStore.push(
         $_("home.studentArchivedToast", { values: { name: archivedName } }),
         "info",
       );
       await loadInitialData();
     } catch (err) {
-      toastStore.push(
-        err instanceof Error ? err.message : String(err),
-        "gentle",
-      );
+      if (isParentAuthError(err)) {
+        panelSession.clearToken();
+        archiveDialogOpen = false;
+        archivePinDialogOpen = true;
+      } else {
+        toastStore.push(
+          err instanceof Error ? err.message : String(err),
+          "gentle",
+        );
+      }
     } finally {
       savingStudent = false;
     }
+  }
+
+  async function handleConfirmArchive() {
+    await executeArchive();
   }
 
   async function handleChangeDailyCount(count: 2 | 3) {
@@ -880,6 +898,13 @@
     </Button>
   {/snippet}
 </Dialog>
+
+<PinUnlockDialog
+  bind:open={archivePinDialogOpen}
+  title={$_("panel.pinDialog.archiveTitle")}
+  description={$_("panel.pinDialog.archiveDescription")}
+  onUnlocked={(token) => executeArchive(token)}
+/>
 
 <Dialog
   bind:open={redoDialogOpen}

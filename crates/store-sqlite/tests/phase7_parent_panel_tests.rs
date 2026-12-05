@@ -627,10 +627,6 @@ async fn reports_aggregation_timezones_paper_detail_archived_and_auth_guards() {
         .submit_block(&bp.block_id, &ansp)
         .await
         .expect("sub pedro");
-    services
-        .archive_student(&pedro.id)
-        .await
-        .expect("archive pedro");
 
     // Agora o "hoje" do relatório é BASE_UNIX + 2 * DAY_SECONDS (Ana não praticou hoje, praticou ontem!)
     clock.set(BASE_UNIX + 2 * DAY_SECONDS);
@@ -639,6 +635,10 @@ async fn reports_aggregation_timezones_paper_detail_archived_and_auth_guards() {
         .await
         .expect("unlock after seeding")
         .token;
+    services
+        .archive_student_authorized(&pedro.id, Some(&token))
+        .await
+        .expect("archive pedro");
 
     // list_panel_students inclui ativos + arquivados
     let panel_students = services

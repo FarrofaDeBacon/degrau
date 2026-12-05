@@ -69,7 +69,7 @@ pnpm test:e2e
 
 ## Instalação para Usuário Final (Windows)
 
-1. Baixe o instalador principal **`Degrau_0.8.0_x64-setup.exe`** (ou o alternativo **`Degrau_0.8.0_x64_pt-BR.msi`**).
+1. Baixe o instalador principal **`Degrau_0.9.0_x64-setup.exe`** (ou o alternativo **`Degrau_0.9.0_x64_pt-BR.msi`**).
 2. Execute o instalador e siga as telas em português. O instalador `.exe` (NSIS) instala apenas para o usuário atual (`%LOCALAPPDATA%\Degrau`), **sem exigir privilégios de administrador**, criando atalho no Menu Iniciar e opção de atalho na Área de Trabalho.
 3. No Windows 10/11 atualizado, o Microsoft Edge WebView2 já vem instalado e nenhuma conexão com a internet é necessária. Em máquinas antigas sem WebView2, o bootstrapper embutido fará o download do runtime durante a instalação (veja [`ADR-0005`](docs/decisions/0005-backup-e-restauracao-por-arquivo.md) para gerar uma variante `offlineInstaller` sem rede durante a instalação).
 4. **Atualizações e desinstalação**: instalar uma versão mais nova por cima preserva todos os alunos, histórico e folhas automaticamente. A desinstalação padrão **não apaga** seus dados em `%APPDATA%\com.degrau.desktop\`.
@@ -99,6 +99,9 @@ Todos os dados do Degrau ficam salvos localmente em `%APPDATA%\com.degrau.deskto
 O **Painel dos Pais** (acessível pelo botão discreto na tela inicial) concentra o acompanhamento de progresso por trilha, atividade diária, sequências, pontos de atenção (tags e contas mais erradas), histórico paginado com detalhe por bloco e relatório imprimível em A4.
 
 - **PIN e código de recuperação**: no primeiro acesso, crie um PIN de 4 a 6 dígitos numéricos. O Degrau gera um **código de recuperação de 12 caracteres** exibido **uma única vez** — anote-o e guarde-o em local seguro. Caso esqueça o PIN, use **Esqueci o PIN** para definir um novo PIN com esse código (um novo código é gerado a cada troca ou redefinição).
+- **Proteção de ações destrutivas**: quando o PIN está configurado, **Arquivar aluno** e **Restaurar backup** também solicitam o PIN em um diálogo antes de prosseguir. Exportar backup, criar/trocar aluno e todas as atividades de treino continuam livres.
+- **Ritmo de tempo por aluno**: no painel, os pais podem escolher `100%`, `125%`, `150%` ou `200%` para ajustar a meta de tempo por questão de cada aluno sem mudar as demais regras de maestria (veja `docs/03-regras-negocio.md`, seção 17).
+- **Diagnóstico para suporte**: em **Configurações → Sobre**, o botão **Copiar informações para suporte** copia apenas versão do app/esquema/sistema, contagens agregadas, data do último backup e pasta de logs — sem nomes de alunos, respostas, PIN ou tokens.
 - **Bloqueio progressivo e inatividade**: após 5 tentativas incorretas seguidas, o acesso é bloqueado progressivamente (1 min → 5 min → 15 min → 60 min), persistido mesmo se o programa for fechado. A sessão do painel expira automaticamente após 10 minutos sem uso.
 - **Modelo de ameaça ([`ADR-0007`](docs/decisions/0007-hash-pin-argon2id-e-modelo-de-ameaca.md))**: o PIN impede que uma criança abra o painel pela interface, mas **não criptografa os dados em repouso** — o arquivo `degrau.db` e os backups `.db` permanecem em SQLite padrão sem criptografia.
 
@@ -108,12 +111,15 @@ O **Painel dos Pais** (acessível pelo botão discreto na tela inicial) concentr
 pnpm tauri build
 ```
 
-Os instaladores Windows (`Degrau_0.7.0_x64-setup.exe` e `Degrau_0.7.0_x64_pt-BR.msi`) são gerados em `target/release/bundle/`.
+Os instaladores Windows (`Degrau_0.9.0_x64-setup.exe` e `Degrau_0.9.0_x64_pt-BR.msi`) são gerados em `target/release/bundle/`.
 
 Em execução local no Windows, o banco SQLite (`degrau.db`) e os logs diários (`logs/degrau.log.YYYY-MM-DD`) ficam salvos em `%APPDATA%\com.degrau.desktop\`.
 
-## Documentação
+## Documentação e Teste Real
 
+- [`docs/teste-real.md`](docs/teste-real.md) — roteiro de 14 dias de uso real com o aluno
+- [`docs/feedback-teste-real.md`](docs/feedback-teste-real.md) — modelo de registro de observações e feedback
+- [`#instalacao-para-usuario-final-windows`](#instalação-para-usuário-final-windows) — guia de instalação no Windows (`0.9.0`)
 - [`AGENTS.md`](AGENTS.md) — regras permanentes de engenharia
 - [`docs/00-visao.md`](docs/00-visao.md) a [`docs/05-roadmap.md`](docs/05-roadmap.md) — visão, arquitetura, dados, regras de negócio, design system e roadmap
 - [`docs/decisions/`](docs/decisions/) — ADRs

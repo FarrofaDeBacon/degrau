@@ -16,6 +16,11 @@ pub const SETTING_PARENT_PIN_HASH: &str = "parent_pin_hash";
 pub const SETTING_PARENT_RECOVERY_HASH: &str = "parent_recovery_hash";
 pub const SETTING_PARENT_PIN_FAILURES: &str = "parent_pin_failures";
 pub const SETTING_PARENT_PIN_LOCKED_UNTIL: &str = "parent_pin_locked_until";
+pub const SETTING_STUDENT_PACE_PREFIX: &str = "student_pace_percent:";
+
+pub fn student_pace_setting_key(student_id: &str) -> String {
+    format!("{SETTING_STUDENT_PACE_PREFIX}{student_id}")
+}
 
 pub const PARENT_SESSION_IDLE_TIMEOUT_SECONDS: u64 = 600;
 pub const PIN_MIN_DIGITS: usize = 4;
@@ -638,5 +643,130 @@ impl CoreServices {
             token,
             idle_timeout_seconds: PARENT_SESSION_IDLE_TIMEOUT_SECONDS,
         })
+    }
+
+    /// Exige sessão válida do Painel dos Pais somente quando há um PIN configurado.
+    /// Sem PIN configurado, libera a operação mantendo o comportamento anterior.
+    pub async fn require_parent_session_if_pin_configured(
+        &self,
+        panel_token: Option<&str>,
+    ) -> Result<()> {
+        let pin_configured = self
+            .stores
+            .settings
+            .get(SETTING_PARENT_PIN_HASH)
+            .await?
+            .is_some_and(|s| !s.setting_value.trim().is_empty());
+
+        if !pin_configured {
+            return Ok(());
+        }
+
+        let Some(raw) = panel_token else {
+            return Err(CoreError::parent_session_required());
+        };
+        if raw.trim().is_empty() {
+            return Err(CoreError::parent_session_required());
+        }
+
+        self.validate_and_touch_panel_token(raw)
+    }
+
+    /// Lê o ritmo de tempo do aluno (`100`, `125`, `150` ou `200`; padrão `100` se ausente).
+    pub(crate) async fn get_student_pace_internal(&self, student_id: &str) -> Result<u32> {
+        let key = student_pace_setting_key(student_id);
+        let Some(setting) = self.stores.settings.get(&key).await? else {
+            return Ok(crate::levels::DEFAULT_PACE_PERCENT);
+        };
+        let parsed = setting.setting_value.trim().parse::<u32>().map_err(|_| {
+            CoreError::Validation(format!(
+                "Ritmo de tempo inválido salvo para o aluno: '{}'.",
+                setting.setting_value
+            ))
+        })?;
+        crate::levels::validate_pace_percent(parsed)
+    }
+
+    async fn ensure_student_exists_for_panel(&self, student_id: &str) -> Result<String> {
+        let trimmed = student_id.trim();
+        if trimmed.is_empty() {
+            return Err(CoreError::Validation(
+                "Identificador do aluno é obrigatório.".to_string(),
+            ));
+        }
+        if let Some(reports) = &self.stores.reports {
+            reports
+                .find_student_including_archived(trimmed)
+                .await?
+                .ok_or_else(|| CoreError::NotFound("Aluno não encontrado.".to_string()))?;
+        } else {
+            self.stores
+                .students
+                .find_by_id(trimmed)
+                .await?
+                .ok_or_else(|| CoreError::NotFound("Aluno não encontrado.".to_string()))?;
+        }
+        Ok(trimmed.to_string())
+    }
+
+    /// Consulta o ritmo de tempo configurado para o aluno (exige token do painel).
+    pub async fn get_student_pace(&self, token: &str, student_id: &str) -> Result<u32> {
+        self.validate_and_touch_panel_token(token)?;
+        let sid = self.ensure_student_exists_for_panel(student_id).await?;
+        self.get_student_pace_internal(&sid).await
+    }
+
+    /// Define o ritmo de tempo do aluno em `{100, 125, 150, 200}` (exige token do painel).
+    pub async fn set_student_pace(
+        &self,
+        token: &str,
+        student_id: &str,
+        percent: u32,
+    ) -> Result<u32> {
+        self.validate_and_touch_panel_token(token)?;
+        let sid = self.ensure_student_exists_for_panel(student_id).await?;
+        let valid = crate::levels::validate_pace_percent(percent)?;
+        let now_iso = format_utc_rfc3339(self.clock.now_unix_seconds());
+        let setting = make_setting(
+            &student_pace_setting_key(&sid),
+            &valid.to_string(),
+            &now_iso,
+        );
+
+        if let Some(tx_manager) = &self.stores.tx_manager {
+            let sid_clone = sid.clone();
+            run_in_tx(
+                tx_manager.as_ref(),
+                &TransactionPolicy::default(),
+                move |tx| {
+                    let setting = setting.clone();
+                    let sid_clone = sid_clone.clone();
+                    Box::pin(async move {
+                        tx.settings().set(&setting).await?;
+                        tx.audit()
+                            .record(&CreateAuditLogInput {
+                                action: "student.pace_updated".to_string(),
+                                entity: "student".to_string(),
+                                entity_id: Some(sid_clone),
+                            })
+                            .await?;
+                        Ok(())
+                    })
+                },
+            )
+            .await?;
+        } else {
+            self.stores.settings.set(&setting).await?;
+            self.stores
+                .audit
+                .record(&CreateAuditLogInput {
+                    action: "student.pace_updated".to_string(),
+                    entity: "student".to_string(),
+                    entity_id: Some(sid),
+                })
+                .await?;
+        }
+
+        Ok(valid)
     }
 }

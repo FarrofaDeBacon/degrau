@@ -4,6 +4,8 @@
   "sample_output": null,
   "sample_errors": {
     "NotFound": "Registro não encontrado: Aluno não encontrado.",
-    "Validation": "Erro de validação: Identificador do aluno é obrigatório."
+    "Validation": "Erro de validação: Identificador do aluno é obrigatório.",
+    "ParentSessionRequired": "Erro de validação: [panel:parent_session_required] Digite o PIN do Painel dos Pais para continuar.",
+    "ParentSessionExpired": "Erro de validação: [panel:parent_session_expired] Sessão do Painel dos Pais expirada. Digite o PIN novamente."
   }
 }

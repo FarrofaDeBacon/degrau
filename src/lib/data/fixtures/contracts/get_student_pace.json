@@ -1,0 +1,9 @@
+{
+  "command": "get_student_pace",
+  "has_return_value": true,
+  "sample_output": 125,
+  "sample_errors": {
+    "SessionExpired": "Erro de validação: [panel:parent_session_expired] Sessão do Painel dos Pais expirada. Digite o PIN novamente.",
+    "NotFound": "Registro não encontrado: Aluno não encontrado."
+  }
+}

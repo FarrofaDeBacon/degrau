@@ -3,14 +3,29 @@ import type { BackupRepository } from "./backup-repository";
 import {
   BackupValidationError,
   extractBackupValidationReason,
+  isPanelSessionExpiredError,
+  isParentSessionRequiredError,
+  PanelSessionExpiredError,
+  ParentSessionRequiredError,
   type BackupCandidate,
   type BackupResult,
   type BackupStatus,
   type RestoreStaged,
   type StorageInfo,
+  type SupportInfo,
 } from "./types";
 
 function wrapBackupError(err: unknown): never {
+  if (isParentSessionRequiredError(err)) {
+    throw new ParentSessionRequiredError(
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+  if (isPanelSessionExpiredError(err)) {
+    throw new PanelSessionExpiredError(
+      err instanceof Error ? err.message : String(err),
+    );
+  }
   const reason = extractBackupValidationReason(err);
   if (reason) {
     throw new BackupValidationError(
@@ -30,18 +45,25 @@ export class TauriBackupRepository implements BackupRepository {
     }
   }
 
-  async pickBackupToRestore(): Promise<BackupCandidate | null> {
+  async pickBackupToRestore(
+    panelToken?: string | null,
+  ): Promise<BackupCandidate | null> {
     try {
-      return await invoke<BackupCandidate | null>("pick_backup_to_restore");
+      return await invoke<BackupCandidate | null>("pick_backup_to_restore", {
+        payload: { panel_token: panelToken ?? null },
+      });
     } catch (err) {
       wrapBackupError(err);
     }
   }
 
-  async restoreBackup(token: string): Promise<RestoreStaged> {
+  async restoreBackup(
+    token: string,
+    panelToken?: string | null,
+  ): Promise<RestoreStaged> {
     try {
       return await invoke<RestoreStaged>("restore_backup", {
-        payload: { token },
+        payload: { token, panel_token: panelToken ?? null },
       });
     } catch (err) {
       wrapBackupError(err);
@@ -56,6 +78,10 @@ export class TauriBackupRepository implements BackupRepository {
 
   async getStorageInfo(): Promise<StorageInfo> {
     return invoke<StorageInfo>("get_storage_info");
+  }
+
+  async getSupportInfo(): Promise<SupportInfo> {
+    return invoke<SupportInfo>("get_support_info");
   }
 
   async ackRestoreNotice(): Promise<void> {

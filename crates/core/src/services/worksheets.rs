@@ -9,7 +9,7 @@ use crate::engine::{check_answer, generate_block, Question, StageId, Track, ENGI
 use crate::error::{CoreError, Result};
 use crate::levels;
 use crate::progress::{
-    evaluate_block, evaluate_fixed_placement, BlockInput, PlacementResult, ProgressState,
+    evaluate_block_with_pace, evaluate_fixed_placement, BlockInput, PlacementResult, ProgressState,
     StageSample, FIXED_QUESTIONS_PER_STAGE,
 };
 use crate::services::clock::{format_utc_rfc3339, validate_tz_offset};
@@ -699,13 +699,15 @@ impl CoreServices {
         };
 
         let question_count = WORKSHEET_PRACTICE_QUESTION_COUNT as u32;
-        let evaluation = evaluate_block(
+        let pace_percent = self.get_student_pace_internal(&student.id).await?;
+        let evaluation = evaluate_block_with_pace(
             &eval_state,
             &BlockInput {
                 question_count,
                 correct_count,
                 total_seconds,
             },
+            pace_percent,
         )?;
 
         let block_result = BlockResultRecord {

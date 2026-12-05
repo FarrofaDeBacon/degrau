@@ -1,6 +1,28 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { StudentRepository } from "./student-repository";
-import type { CreateStudentInput, Student, UpdateStudentInput } from "./types";
+import {
+  isPanelSessionExpiredError,
+  isParentSessionRequiredError,
+  PanelSessionExpiredError,
+  ParentSessionRequiredError,
+  type CreateStudentInput,
+  type Student,
+  type UpdateStudentInput,
+} from "./types";
+
+function mapStudentAuthError(err: unknown): Error {
+  if (isParentSessionRequiredError(err)) {
+    return new ParentSessionRequiredError(
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+  if (isPanelSessionExpiredError(err)) {
+    return new PanelSessionExpiredError(
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+  return err instanceof Error ? err : new Error(String(err));
+}
 
 export class TauriStudentRepository implements StudentRepository {
   async listStudents(): Promise<Student[]> {
@@ -26,10 +48,14 @@ export class TauriStudentRepository implements StudentRepository {
     });
   }
 
-  async archiveStudent(id: string): Promise<void> {
-    return invoke<void>("archive_student", {
-      payload: { id },
-    });
+  async archiveStudent(id: string, panelToken?: string | null): Promise<void> {
+    try {
+      return await invoke<void>("archive_student", {
+        payload: { id, panel_token: panelToken ?? null },
+      });
+    } catch (err) {
+      throw mapStudentAuthError(err);
+    }
   }
 
   async getCurrentStudent(): Promise<Student | null> {

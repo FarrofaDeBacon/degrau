@@ -31,6 +31,7 @@ const FORBIDDEN_STRINGS = [
   "0.1.0-dev",
   "0.7.0-dev",
   "0.8.0-dev",
+  "0.9.0-dev",
   "dev-mock-banner",
 ];
 

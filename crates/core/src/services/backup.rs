@@ -1,6 +1,6 @@
 use crate::domain::{
     BackupCandidate, BackupInfo, BackupResult, BackupStatus, CreateAuditLogInput, RestoreNotice,
-    RestoreOutcome, RestoreStaged, Setting, StorageInfo,
+    RestoreOutcome, RestoreStaged, Setting, StorageInfo, SupportInfo,
 };
 use crate::error::{CoreError, Result};
 use crate::services::clock::{
@@ -109,6 +109,17 @@ impl CoreServices {
     /// Valida o arquivo candidato e registra o caminho em memória sob um token efêmero de uso único.
     /// O caminho do arquivo nunca é devolvido ao frontend.
     pub async fn register_restore_candidate(&self, path: PathBuf) -> Result<BackupCandidate> {
+        self.register_restore_candidate_authorized(path, None).await
+    }
+
+    /// Valida o arquivo candidato exigindo sessão do painel quando o PIN estiver configurado.
+    pub async fn register_restore_candidate_authorized(
+        &self,
+        path: PathBuf,
+        panel_token: Option<&str>,
+    ) -> Result<BackupCandidate> {
+        self.require_parent_session_if_pin_configured(panel_token)
+            .await?;
         let info = self.inspect_backup_candidate(&path).await?;
         let token = Uuid::now_v7().to_string();
         {
@@ -122,6 +133,17 @@ impl CoreServices {
 
     /// Consome o token de uso único, revalida o candidato e prepara `<db>.restore-pending`.
     pub async fn stage_restore_from_token(&self, token: &str) -> Result<RestoreStaged> {
+        self.stage_restore_from_token_authorized(token, None).await
+    }
+
+    /// Consome o token de uso único exigindo sessão do painel quando o PIN estiver configurado.
+    pub async fn stage_restore_from_token_authorized(
+        &self,
+        token: &str,
+        panel_token: Option<&str>,
+    ) -> Result<RestoreStaged> {
+        self.require_parent_session_if_pin_configured(panel_token)
+            .await?;
         let trimmed = token.trim();
         if trimmed.is_empty() {
             return Err(CoreError::Validation(
@@ -294,6 +316,72 @@ impl CoreServices {
             db_size_bytes,
             schema_version,
             app_version: app_version.to_string(),
+        })
+    }
+
+    /// Monta informações técnicas agregadas para suporte, sem nomes de alunos,
+    /// respostas, PIN, códigos de recuperação ou tokens.
+    pub async fn get_support_info(
+        &self,
+        app_version: &str,
+        os_info: &str,
+        webview_version: Option<&str>,
+        log_dir: &Path,
+    ) -> Result<SupportInfo> {
+        let backup_store = self.backup_store()?;
+        let schema_version = backup_store.schema_version().await?;
+        let active_students_count = self.stores.students.count_active().await?;
+        let blocks_count = self.stores.blocks.count_all().await?;
+        let (pending_worksheets_count, graded_worksheets_count) = match &self.stores.reports {
+            Some(reports) => reports.count_worksheets_by_status().await?,
+            None => (0, 0),
+        };
+        let last_backup_at = self
+            .stores
+            .settings
+            .get(SETTING_LAST_BACKUP_AT)
+            .await?
+            .map(|s| s.setting_value)
+            .filter(|v| !v.trim().is_empty());
+
+        let clean_webview = webview_version
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .map(str::to_string);
+        let log_dir_str = log_dir.display().to_string();
+
+        let mut lines = vec![
+            "Degrau — Informações para suporte".to_string(),
+            format!("Versão do app: {app_version}"),
+            format!("Versão do esquema: {schema_version}"),
+            format!("Sistema operacional: {os_info}"),
+        ];
+        if let Some(wv) = &clean_webview {
+            lines.push(format!("WebView2: {wv}"));
+        }
+        lines.push(format!("Alunos ativos: {active_students_count}"));
+        lines.push(format!("Blocos concluídos: {blocks_count}"));
+        lines.push(format!(
+            "Folhas pendentes/corrigidas: {pending_worksheets_count}/{graded_worksheets_count}"
+        ));
+        lines.push(format!(
+            "Último backup: {}",
+            last_backup_at.as_deref().unwrap_or("nenhum")
+        ));
+        lines.push(format!("Pasta de logs: {log_dir_str}"));
+
+        Ok(SupportInfo {
+            app_version: app_version.to_string(),
+            schema_version,
+            os_info: os_info.to_string(),
+            webview_version: clean_webview,
+            active_students_count,
+            blocks_count,
+            pending_worksheets_count,
+            graded_worksheets_count,
+            last_backup_at,
+            log_dir: log_dir_str,
+            formatted_text: lines.join("\n"),
         })
     }
 }

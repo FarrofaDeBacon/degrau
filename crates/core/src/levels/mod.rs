@@ -116,6 +116,20 @@ pub fn stage_info(stage: &StageId) -> Result<StageInfo> {
     })
 }
 
+pub const DEFAULT_PACE_PERCENT: u32 = 100;
+pub const ALLOWED_PACE_PERCENTS: [u32; 4] = [100, 125, 150, 200];
+
+/// Valida o percentual de ritmo permitido (`100`, `125`, `150` ou `200`).
+pub fn validate_pace_percent(pace_percent: u32) -> Result<u32> {
+    if ALLOWED_PACE_PERCENTS.contains(&pace_percent) {
+        Ok(pace_percent)
+    } else {
+        Err(CoreError::Validation(format!(
+            "Ritmo de tempo inválido: {pace_percent}%. Valores aceitos: 100, 125, 150 ou 200."
+        )))
+    }
+}
+
 /// Retorna a meta de tempo por questão em segundos inteiros (normal ou apertada).
 pub fn goal_seconds(stage: &StageId, tightened: bool) -> Result<u32> {
     let initial = initial_goal_for_valid_stage(stage)?;
@@ -125,4 +139,14 @@ pub fn goal_seconds(stage: &StageId, tightened: bool) -> Result<u32> {
     } else {
         Ok(initial)
     }
+}
+
+/// Retorna a meta de tempo efetiva por questão ajustada pelo ritmo do aluno:
+/// `ceil(goal_seconds(stage, tightened) * pace_percent / 100)` em aritmética inteira exata.
+pub fn scaled_goal_seconds(stage: &StageId, tightened: bool, pace_percent: u32) -> Result<u32> {
+    validate_pace_percent(pace_percent)?;
+    let base = goal_seconds(stage, tightened)?;
+    let scaled = (u64::from(base) * u64::from(pace_percent)).div_ceil(100);
+    u32::try_from(scaled)
+        .map_err(|_| CoreError::Internal("Overflow ao calcular meta de tempo.".to_string()))
 }

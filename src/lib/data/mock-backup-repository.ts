@@ -1,4 +1,5 @@
 import type { BackupRepository } from "./backup-repository";
+import { requireMockParentSessionIfPinConfigured } from "./mock-panel-repository";
 import {
   BackupValidationError,
   type BackupCandidate,
@@ -8,6 +9,7 @@ import {
   type RestoreNotice,
   type RestoreStaged,
   type StorageInfo,
+  type SupportInfo,
 } from "./types";
 
 export interface MockBackupScenario {
@@ -139,7 +141,10 @@ export class MockBackupRepository implements BackupRepository {
     };
   }
 
-  async pickBackupToRestore(): Promise<BackupCandidate | null> {
+  async pickBackupToRestore(
+    panelToken?: string | null,
+  ): Promise<BackupCandidate | null> {
+    requireMockParentSessionIfPinConfigured(panelToken);
     if (state.pickOutcome === "cancel") {
       return null;
     }
@@ -161,7 +166,11 @@ export class MockBackupRepository implements BackupRepository {
     };
   }
 
-  async restoreBackup(token: string): Promise<RestoreStaged> {
+  async restoreBackup(
+    token: string,
+    panelToken?: string | null,
+  ): Promise<RestoreStaged> {
+    requireMockParentSessionIfPinConfigured(panelToken);
     if (!state.validTokens.has(token)) {
       throw new Error(
         "Seleção de backup inválida ou expirada. Escolha o arquivo novamente.",
@@ -191,7 +200,37 @@ export class MockBackupRepository implements BackupRepository {
       log_dir: "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop\\logs",
       db_size_bytes: 65536,
       schema_version: 3,
-      app_version: "0.8.0-dev",
+      app_version: "0.9.0-dev",
+    };
+  }
+
+  async getSupportInfo(): Promise<SupportInfo> {
+    const lastBackup = state.lastBackupAt ?? "nenhum";
+    const logDir = "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop\\logs";
+    const lines = [
+      "Degrau — Informações para suporte",
+      "Versão do app: 0.9.0-dev",
+      "Versão do esquema: 3",
+      "Sistema operacional: Windows (x86_64)",
+      "WebView2: 131.0.2903.112",
+      "Alunos ativos: 2",
+      "Blocos concluídos: 12",
+      "Folhas pendentes/corrigidas: 1/2",
+      `Último backup: ${lastBackup}`,
+      `Pasta de logs: ${logDir}`,
+    ];
+    return {
+      app_version: "0.9.0-dev",
+      schema_version: 3,
+      os_info: "Windows (x86_64)",
+      webview_version: "131.0.2903.112",
+      active_students_count: 2,
+      blocks_count: 12,
+      pending_worksheets_count: 1,
+      graded_worksheets_count: 2,
+      last_backup_at: state.lastBackupAt,
+      log_dir: logDir,
+      formatted_text: lines.join("\n"),
     };
   }
 

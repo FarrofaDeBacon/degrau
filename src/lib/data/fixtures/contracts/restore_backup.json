@@ -6,6 +6,8 @@
     "requires_reopen": true
   },
   "sample_errors": {
-    "Validation": "Erro de validação: Seleção de backup inválida ou expirada. Escolha o arquivo novamente."
+    "Validation": "Erro de validação: Seleção de backup inválida ou expirada. Escolha o arquivo novamente.",
+    "ParentSessionRequired": "Erro de validação: [panel:parent_session_required] Digite o PIN do Painel dos Pais para continuar.",
+    "ParentSessionExpired": "Erro de validação: [panel:parent_session_expired] Sessão do Painel dos Pais expirada. Digite o PIN novamente."
   }
 }

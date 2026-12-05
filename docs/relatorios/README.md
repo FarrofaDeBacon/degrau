@@ -10,3 +10,4 @@ Um relatório por fase, no padrão de `TEMPLATE.md`. Atualizar esta lista a cada
 - [Fase 5 — Modo Papel (Impressão e Correção)](fase-5.md) (`v0.6.0-fase5`)
 - [Fase 6 — Instalador, Backup e Modo Offline](fase-6.md) (`v0.7.0-fase6`)
 - [Fase 7 — Painel dos Pais](fase-7.md) (`v0.8.0-fase7`)
+- [Fase 8 — Preparação para o Uso Real](fase-8.md) (`v0.9.0-fase8`)

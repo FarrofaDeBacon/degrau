@@ -368,6 +368,12 @@
     "aboutSectionTitle": "Sobre",
     "aboutVersionLabel": "Versão do aplicativo",
     "aboutOfflineNote": "O componente WebView2 do Windows, fora do controle do Degrau, pode fazer conexões próprias com a Microsoft; nenhum dado do Degrau é enviado.",
+    "supportCopyButton": "Copiar informações para suporte",
+    "supportCopyingButton": "Preparando informações...",
+    "supportCopiedNotice": "Informações técnicas copiadas. Nenhum nome, resposta ou PIN foi incluído.",
+    "supportPrivacyHint": "Inclui apenas versões, sistema, contagens gerais, data do último backup e pasta de logs.",
+    "pinRequiredTitle": "Confirmar PIN dos pais",
+    "pinRequiredRestoreDescription": "Digite o PIN do Painel dos Pais para restaurar um backup.",
     "errors": {
       "not_sqlite": "Este arquivo não é um banco de dados SQLite válido do Degrau.",
       "corrupt": "Este arquivo de backup está corrompido ou incompleto e não pode ser restaurado.",
@@ -482,6 +488,17 @@
       "changePinButton": "Alterar PIN",
       "lockButton": "Bloquear painel"
     },
+    "pace": {
+      "label": "Ritmo de tempo",
+      "description": "100% = metas padrão; 150% = 50% mais tempo por questão. Vale apenas para novos blocos e folhas.",
+      "optionLabel": "{percent}%",
+      "savedToast": "Ritmo de tempo ajustado para {percent}%."
+    },
+    "pinDialog": {
+      "archiveTitle": "Confirmar PIN dos pais",
+      "archiveDescription": "Digite o PIN do Painel dos Pais para arquivar o perfil deste aluno.",
+      "cancelButton": "Cancelar"
+    },
     "emptyStudentsTitle": "Nenhum aluno cadastrado ainda",
     "emptyStudentsDescription": "Crie um perfil na tela inicial para acompanhar o progresso por aqui.",
     "overview": {
@@ -578,6 +595,7 @@
     "lockedDescription": "Digite o PIN no painel dos pais para abrir e imprimir este relatório.",
     "goToPanelButton": "Ir para o painel",
     "studentLabel": "Aluno",
+    "paceLabel": "Ritmo",
     "periodLabel": "Período",
     "generatedAtLabel": "Gerado em",
     "versionLabel": "Versão",

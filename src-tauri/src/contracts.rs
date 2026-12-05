@@ -184,6 +184,18 @@ pub const COMMAND_REGISTRY: &[CommandDef] = &[
         name: "get_block_detail",
         has_return_value: true,
     },
+    CommandDef {
+        name: "get_student_pace",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "set_student_pace",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_support_info",
+        has_return_value: true,
+    },
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -203,7 +215,7 @@ mod tests {
         PanelStatus, PanelStudent, PanelUnlockResult, PinResetResult, PinSetupResult,
         PlacementResult, PlacementStep, PrintableWorksheet, RestoreStaged, Setting, StartedBlock,
         StorageInfo, StreakSummary, Student, StudentOverviewReport, StudentProgressOverview,
-        SubmittedBlock, WorksheetSummary,
+        SubmittedBlock, SupportInfo, WorksheetSummary,
     };
     use std::collections::HashSet;
     use std::path::PathBuf;
@@ -505,6 +517,24 @@ mod tests {
                     let parsed: Vec<BlockDetailAttempt> = serde_json::from_value(fixture.sample_output)
                         .expect("sample_output de get_block_detail deve desserializar em Vec<BlockDetailAttempt>");
                     assert!(!parsed.is_empty());
+                }
+                "get_student_pace" | "set_student_pace" => {
+                    let parsed: u32 = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de ritmo deve desserializar em u32");
+                    assert!(degrau_core::ALLOWED_PACE_PERCENTS.contains(&parsed));
+                }
+                "get_support_info" => {
+                    let raw_output =
+                        serde_json::to_string(&fixture.sample_output).expect("serialize");
+                    assert!(
+                        !raw_output.contains("$argon2") && !raw_output.contains("pin_hash"),
+                        "Fixture de get_support_info não pode expor segredos"
+                    );
+                    let parsed: SupportInfo = serde_json::from_value(fixture.sample_output).expect(
+                        "sample_output de get_support_info deve desserializar em SupportInfo",
+                    );
+                    assert!(!parsed.app_version.is_empty());
+                    assert!(!parsed.formatted_text.is_empty());
                 }
                 other => panic!("Validação de schema ausente para comando {other}"),
             }

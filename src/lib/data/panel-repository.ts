@@ -3,6 +3,7 @@ import type {
   PanelUnlockResult,
   PinResetResult,
   PinSetupResult,
+  StudentPacePercent,
 } from "./types";
 
 export interface PanelRepository {
@@ -16,4 +17,10 @@ export interface PanelRepository {
     newPin: string,
   ): Promise<PinSetupResult>;
   resetParentPin(recoveryCode: string, newPin: string): Promise<PinResetResult>;
+  getStudentPace(token: string, studentId: string): Promise<StudentPacePercent>;
+  setStudentPace(
+    token: string,
+    studentId: string,
+    percent: StudentPacePercent,
+  ): Promise<StudentPacePercent>;
 }

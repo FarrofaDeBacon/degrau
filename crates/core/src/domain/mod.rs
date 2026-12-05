@@ -706,6 +706,21 @@ pub struct StorageInfo {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SupportInfo {
+    pub app_version: String,
+    pub schema_version: i64,
+    pub os_info: String,
+    pub webview_version: Option<String>,
+    pub active_students_count: u64,
+    pub blocks_count: u64,
+    pub pending_worksheets_count: u64,
+    pub graded_worksheets_count: u64,
+    pub last_backup_at: Option<String>,
+    pub log_dir: String,
+    pub formatted_text: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct PanelStatus {
     pub pin_configured: bool,
     pub locked_until_seconds_remaining: u64,

@@ -21,18 +21,19 @@ pub use domain::{
     ReviewItem, SessionOrigin, SessionRecord, Setting, SnapshotAnswer, StartedBlock,
     StartedQuestion, StorageInfo, StreakSummary, Student, StudentOverviewReport,
     StudentProgressOverview, StudentProgressRecord, SubmittedAnswerInput, SubmittedBlock,
-    TrackOverviewItem, TrackProgressSummary, UpdateStudentInput, WorksheetKind, WorksheetRecord,
-    WorksheetReviewItem, WorksheetSnapshot, WorksheetSnapshotItem, WorksheetStatus,
-    WorksheetSummary,
+    SupportInfo, TrackOverviewItem, TrackProgressSummary, UpdateStudentInput, WorksheetKind,
+    WorksheetRecord, WorksheetReviewItem, WorksheetSnapshot, WorksheetSnapshotItem,
+    WorksheetStatus, WorksheetSummary,
 };
 pub use engine::{check_answer, generate_block, Answer, Question, StageId, Track, ENGINE_VERSION};
 pub use error::{CoreError, Result};
 pub use levels::{
-    first_stage, goal_seconds, last_stage, next_stage, previous_stage, stage_info, StageInfo,
+    first_stage, goal_seconds, last_stage, next_stage, previous_stage, scaled_goal_seconds,
+    stage_info, validate_pace_percent, StageInfo, ALLOWED_PACE_PERCENTS, DEFAULT_PACE_PERCENT,
 };
 pub use progress::{
-    evaluate_block, evaluate_fixed_placement, AdaptivePlacement, BlockEvaluation, BlockInput,
-    Outcome, PlacementResult, ProgressState, StageSample,
+    evaluate_block, evaluate_block_with_pace, evaluate_fixed_placement, AdaptivePlacement,
+    BlockEvaluation, BlockInput, Outcome, PlacementResult, ProgressState, StageSample,
 };
 pub use services::backup::{
     BACKUP_REMINDER_DAYS, MAX_PENDING_RESTORE_TOKENS, SETTING_LAST_BACKUP_AT,
@@ -47,11 +48,12 @@ pub use services::clock::{
 };
 pub use services::daily::{DEFAULT_DAILY_BLOCK_COUNT, SETTING_DAILY_BLOCK_COUNT};
 pub use services::panel::{
-    generate_recovery_code, lockout_duration_and_level, normalize_recovery_code, validate_pin,
-    Argon2PinHasher, PinHasher, ARGON2_PROD_M_COST_KIB, ARGON2_PROD_P_COST, ARGON2_PROD_T_COST,
-    PARENT_SESSION_IDLE_TIMEOUT_SECONDS, PIN_MAX_DIGITS, PIN_MIN_DIGITS, RECOVERY_ALPHABET,
-    RECOVERY_CODE_LENGTH, SETTING_PARENT_PIN_FAILURES, SETTING_PARENT_PIN_HASH,
-    SETTING_PARENT_PIN_LOCKED_UNTIL, SETTING_PARENT_RECOVERY_HASH,
+    generate_recovery_code, lockout_duration_and_level, normalize_recovery_code,
+    student_pace_setting_key, validate_pin, Argon2PinHasher, PinHasher, ARGON2_PROD_M_COST_KIB,
+    ARGON2_PROD_P_COST, ARGON2_PROD_T_COST, PARENT_SESSION_IDLE_TIMEOUT_SECONDS, PIN_MAX_DIGITS,
+    PIN_MIN_DIGITS, RECOVERY_ALPHABET, RECOVERY_CODE_LENGTH, SETTING_PARENT_PIN_FAILURES,
+    SETTING_PARENT_PIN_HASH, SETTING_PARENT_PIN_LOCKED_UNTIL, SETTING_PARENT_RECOVERY_HASH,
+    SETTING_STUDENT_PACE_PREFIX,
 };
 pub use services::placement::MAX_PENDING_PLACEMENTS;
 pub use services::reports::{

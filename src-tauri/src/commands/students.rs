@@ -19,6 +19,8 @@ pub struct UpdateStudentPayload {
 #[derive(Debug, Deserialize)]
 pub struct ArchiveStudentPayload {
     pub id: String,
+    #[serde(default)]
+    pub panel_token: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -65,7 +67,7 @@ pub async fn archive_student(
 ) -> Result<(), String> {
     state
         .services
-        .archive_student(&payload.id)
+        .archive_student_authorized(&payload.id, payload.panel_token.as_deref())
         .await
         .map_err(map_core_err)
 }

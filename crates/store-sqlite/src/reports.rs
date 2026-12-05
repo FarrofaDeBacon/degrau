@@ -203,4 +203,25 @@ impl ReportStore for SqliteStore {
             None => Ok(None),
         }
     }
+
+    async fn count_worksheets_by_status(&self) -> Result<(u64, u64)> {
+        let row = self
+            .executor
+            .fetch_one(sqlx::query(
+                r#"
+                SELECT
+                    COALESCE(SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END), 0) AS pending_cnt,
+                    COALESCE(SUM(CASE WHEN status = 'graded' THEN 1 ELSE 0 END), 0) AS graded_cnt
+                FROM worksheet
+                WHERE deleted_at IS NULL
+                "#,
+            ))
+            .await?;
+        let pending: i64 = row.get("pending_cnt");
+        let graded: i64 = row.get("graded_cnt");
+        Ok((
+            u64::try_from(pending).unwrap_or(0),
+            u64::try_from(graded).unwrap_or(0),
+        ))
+    }
 }

@@ -59,6 +59,7 @@ Chave-valor local (PIN dos pais com hash Argon2id, preferências). Exceção doc
 - `parent_recovery_hash`: hash PHC Argon2id do código de recuperação de 12 caracteres (nunca em texto plano).
 - `parent_pin_failures`: contador inteiro de falhas consecutivas de PIN ou código de recuperação (persistido entre reinícios).
 - `parent_pin_locked_until`: timestamp UTC ISO-8601 do término do bloqueio progressivo, ou vazio quando desbloqueado.
+- `student_pace_percent:<student_id>`: ritmo de tempo do aluno em percentual inteiro (`"100"`, `"125"`, `"150"` ou `"200"`, padrão implícito `100` quando ausente).
 
 ### `audit_log`
 `action`, `entity`, `entity_id`, `created_at`. Nunca persiste PIN, hash ou dado de resposta da criança além do necessário.
