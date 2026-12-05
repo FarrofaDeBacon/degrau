@@ -81,19 +81,50 @@ Entrega completa da **Fase 8 (`0.9.0`)**, preparando o Degrau para 2 semanas de 
 
 ---
 
-## 6. Pendências, Riscos e Validações Não Executadas
+## 6. Instaladores `0.9.0`, Teste de Atualização `0.7.0 → 0.9.0` e Pendências
 
-- **Instaladores `0.9.0` finais (NSIS e MSI) com SHA-256**: conforme o fluxo do projeto, os instaladores finais `0.9.0` são gerados a partir da `main` **após** a aprovação e merge do PR #9.
-- **Upgrade encadeado (`0.7.0 → 0.8.0 → 0.9.0`) em máquina Windows**: **não foi executado** neste ambiente automatizado para não sobrescrever o ambiente do usuário nem alterar `%APPDATA%\com.degrau.desktop\degrau.db`. Como não houve novas migrações SQLite desde `0003_worksheets.sql` (Fase 5) e o instalador NSIS mantém `installMode: currentUser` sem apagar `%APPDATA%`, o upgrade preserva os dados; a confirmação interativa do instalador encadeado fica registrada para validação manual do Diretor.
-- **Validação interativa no WebView2 real** (cliques nos diálogos nativos, clipboard real do Windows e impressão em PDF/papel): fica para o teste manual do Diretor.
+### 6.1 Instaladores `0.9.0` gerados a partir da `main` (`2a74547`, CI `47498752312` 3/3 verde)
+
+| Artefato | Caminho | Tamanho | SHA-256 |
+| :--- | :--- | ---: | :--- |
+| **NSIS (`.exe`)** | `D:\degrau\target\release\bundle\nsis\Degrau_0.9.0_x64-setup.exe` | 6.052.925 bytes | `EFEB42909B07FC987ECF3C3BFD9DCC633E3B994F81AE28EA16065FD6782634D4` |
+| **MSI (`.msi`)** | `D:\degrau\target\release\bundle\msi\Degrau_0.9.0_x64_pt-BR.msi` | 8.192.000 bytes | `F1EB191B08E2E9C28B3C72D7CFC012CF3E18F4205504F465F69607BC5D3A986E` |
+
+### 6.2 Teste de atualização `0.7.0 → 0.9.0` (registro real do que foi executado)
+
+- **Estado encontrado na máquina antes do teste:**
+  - `C:\Program Files\Degrau\degrau-app.exe` (`ProductVersion = 0.7.0`, instalado via MSI, PID `26296`) encontrava-se em execução com `%APPDATA%\com.degrau.desktop\degrau.db` (180.224 bytes).
+  - Para **não** encerrar o aplicativo aberto do usuário nem alterar/sobrescrever o banco real em `%APPDATA%\com.degrau.desktop\`, o teste de instalador foi executado em diretório isolado (`/S /D=...`) e a compatibilidade de migrações foi verificada separadamente.
+- **O que FOI executado e saída real dos comandos:**
+  1. **Compatibilidade de migrações (`v0.7.0-fase6` → `main` `0.9.0`):**
+     ```text
+     > git diff --stat v0.7.0-fase6..HEAD -- crates/store-sqlite/migrations/
+     (saída vazia — 0 alterações em 0001_init.sql, 0002_progress_and_blocks.sql e 0003_worksheets.sql)
+     ```
+  2. **Instalação NSIS `0.7.0` seguida de atualização `0.9.0` por cima (diretório isolado, seguida de limpeza):**
+     ```text
+     TEST_DIR=C:\Users\FARROF~1\AppData\Local\Temp\degrau_nsis_upgrade_ba3e38c0
+     INSTALL_070_EXIT=0
+     AFTER_070_EXE_VERSION=0.7.0
+     AFTER_070_REG_VERSION=0.7.0
+     UPGRADE_090_EXIT=0
+     AFTER_090_EXE_VERSION=0.9.0
+     AFTER_090_REG_VERSION=0.9.0
+     CLEANUP_UNINSTALL_EXIT=0
+     CLEANUP_HKCU_CLEAN=True
+     ```
+- **O que NÃO foi executado interativamente (fica para o usuário/Diretor):**
+  - Fechar a instância `0.7.0` MSI aberta em `C:\Program Files\Degrau\`, instalar a `0.9.0` por cima com os dados vivos de `%APPDATA%\com.degrau.desktop\degrau.db`, abrir a janela da `0.9.0` e confirmar visualmente os dados preservados e a tela de criação de PIN no Painel dos Pais.
+  - **Nota prática de empacotamento Windows:** como a `0.7.0` atual nesta máquina foi instalada via **MSI** (`C:\Program Files\Degrau\`), recomenda-se atualizar com **`Degrau_0.9.0_x64_pt-BR.msi`** (ou desinstalar a `0.7.0` MSI antes de passar para o instalador NSIS por usuário `Degrau_0.9.0_x64-setup.exe`, evitando duas entradas simultâneas; em ambos os casos, os dados em `%APPDATA%\com.degrau.desktop\degrau.db` são preservados).
 
 ---
 
 ## 7. Fechamento
 
-- **Tag criada:** `v0.9.0-fase8` (no commit final da branch `fase-8-preparacao-uso-real`).
+- **Status:** Mesclada na `main` (`2a74547`, CI `47498752312` 3/3 verde) e pronta para o ciclo de **14 dias de uso real**.
+- **Tag criada:** `v0.9.0-fase8` (no commit final da `main`).
 - **DoD (4 níveis) conferido:**
   - Nível 1: core sem Tauri/sqlx, zero dependências novas, zero migrações novas, zero `unwrap`/`expect`/`panic!` em produção, capabilities em `["core:default"]`.
-  - Nível 2: `pnpm verify` 13/13 verde, `pnpm test:e2e` 5/5 verde, `pnpm tauri build --no-bundle` verde.
-  - Nível 3: 47 fixtures sincronizadas, `docs/02-modelo-dados.md`, `docs/03-regras-negocio.md`, `docs/teste-real.md`, `docs/feedback-teste-real.md` e `README.md` atualizados.
-  - Nível 4: PR #9 aberto contra `main` aguardando CI 3/3 verde e aprovação explícita do Diretor antes do merge e da geração dos instaladores `0.9.0` finais.
+  - Nível 2: `pnpm verify` 13/13 verde, `pnpm test:e2e` 5/5 verde, `pnpm tauri build` (NSIS e MSI `0.9.0`) verde.
+  - Nível 3: 47 fixtures sincronizadas, `docs/02-modelo-dados.md`, `docs/03-regras-negocio.md`, `docs/teste-real.md`, `docs/feedback-teste-real.md`, `docs/relatorios/fase-8.md` e `README.md` atualizados.
+  - Nível 4: PR #9 aprovado e mesclado na `main`, instaladores `0.9.0` gerados com SHA-256 e desenvolvimento pausado aguardando feedback do teste real.
