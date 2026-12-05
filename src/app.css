@@ -271,6 +271,61 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Relatório imprimível do Painel dos Pais (A4 retrato P&B, 1–2 páginas) */
+.print-report-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 180mm;
+  margin-inline: auto;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10mm;
+  font-size: 10.5pt;
+  line-height: 1.4;
+}
+
+.print-report-section {
+  margin-top: 5mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.print-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-report-table th,
+.print-report-table td {
+  border-bottom: 0.75pt solid currentColor;
+  padding: 1.8mm 2mm;
+  text-align: left;
+}
+
+.print-report-bar-track {
+  width: 100%;
+  height: 3.5mm;
+  border: 0.75pt solid currentColor;
+  background: transparent;
+  overflow: hidden;
+}
+
+.print-report-bar-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    currentColor,
+    currentColor 1.2pt,
+    transparent 1.2pt,
+    transparent 2.8pt
+  );
+  border-right: 0.75pt solid currentColor;
+}
+
 @media print {
   @page {
     size: A4 portrait;
@@ -326,5 +381,35 @@ body {
     background: transparent !important;
     border-color: oklch(0 0 0) !important;
     box-shadow: none !important;
+  }
+
+  .print-report-page {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: oklch(1 0 0) !important;
+    color: oklch(0 0 0) !important;
+    box-shadow: none !important;
+  }
+
+  .print-report-page * {
+    color: oklch(0 0 0) !important;
+    border-color: oklch(0 0 0) !important;
+    box-shadow: none !important;
+  }
+
+  .print-report-bar-fill {
+    background: repeating-linear-gradient(
+      -45deg,
+      oklch(0 0 0),
+      oklch(0 0 0) 1.2pt,
+      oklch(1 0 0) 1.2pt,
+      oklch(1 0 0) 2.8pt
+    ) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

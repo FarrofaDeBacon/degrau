@@ -48,7 +48,17 @@ Em `kind = placement`, o campo raiz `stage_id` é `null` e cada item mantém seu
 > Nota de integridade (`block_result.worksheet_id`): a coluna `worksheet_id` foi criada em `0002_progress_and_blocks.sql` antes da criação da tabela `worksheet` em `0003_worksheets.sql`. Sem reconstruir `block_result` (Regra 16), a integridade referencial e de pertencimento ao aluno é garantida no core durante a transação de correção.
 
 ### `setting`
-Chave-valor local (PIN dos pais com hash Argon2id, preferências). Exceção documentada à Regra 3: sem `deleted_at`; `UNIQUE (setting_key)`; alterações sensíveis registradas em `audit_log`. Chaves de operação local incluem `current_student_id` (UUID do aluno ativo selecionado; limpa se arquivado ou inexistente) e `daily_block_count` (`"2"` ou `"3"`, padrão `"3"`).
+Chave-valor local (PIN dos pais com hash Argon2id, preferências). Exceção documentada à Regra 3: sem `deleted_at`; `UNIQUE (setting_key)`; alterações sensíveis registradas em `audit_log`. Chaves de operação local:
+- `ui.theme_preference`: preferência de tema (`"light"` ou `"dark"`).
+- `current_student_id`: UUID do aluno ativo selecionado (limpa se arquivado ou inexistente).
+- `daily_block_count`: meta diária de blocos (`"2"` ou `"3"`, padrão `"3"`).
+- `last_backup_at`: data/hora UTC (ISO-8601) do último backup exportado com sucesso.
+- `last_restore_at`: data/hora UTC (ISO-8601) da última restauração aplicada no boot.
+- `restore_outcome_pending_notice`: JSON de aviso único pós-restauração (`applied` ou `discarded`), limpo por `ack_restore_notice`.
+- `parent_pin_hash`: hash PHC Argon2id do PIN dos pais (4 a 6 dígitos; nunca em texto plano).
+- `parent_recovery_hash`: hash PHC Argon2id do código de recuperação de 12 caracteres (nunca em texto plano).
+- `parent_pin_failures`: contador inteiro de falhas consecutivas de PIN ou código de recuperação (persistido entre reinícios).
+- `parent_pin_locked_until`: timestamp UTC ISO-8601 do término do bloqueio progressivo, ou vazio quando desbloqueado.
 
 ### `audit_log`
 `action`, `entity`, `entity_id`, `created_at`. Nunca persiste PIN, hash ou dado de resposta da criança além do necessário.

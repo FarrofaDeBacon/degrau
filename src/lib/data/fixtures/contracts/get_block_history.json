@@ -1,0 +1,34 @@
+{
+  "command": "get_block_history",
+  "has_return_value": true,
+  "sample_output": {
+    "total": 2,
+    "items": [
+      {
+        "block_result_id": "01950000-0000-7000-8000-000000000101",
+        "local_day": 20260418,
+        "track": "addition",
+        "stage_id": "addition.03",
+        "origin": "screen",
+        "accuracy_percent": 95,
+        "avg_millis_per_question": 7400,
+        "outcome": "advance",
+        "short_code": null
+      },
+      {
+        "block_result_id": "01950000-0000-7000-8000-000000000102",
+        "local_day": 20260417,
+        "track": "subtraction",
+        "stage_id": "subtraction.02",
+        "origin": "paper",
+        "accuracy_percent": 90,
+        "avg_millis_per_question": 9000,
+        "outcome": "repeat",
+        "short_code": "F-0001"
+      }
+    ]
+  },
+  "sample_errors": {
+    "SessionExpired": "Erro de validação: [panel:parent_session_expired] A sessão do painel dos pais expirou. Digite o PIN novamente."
+  }
+}

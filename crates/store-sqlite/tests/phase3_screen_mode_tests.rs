@@ -579,6 +579,7 @@ async fn injected_failure_mid_submit_rolls_back_everything() {
         sessions: real_bundle.sessions.clone(),
         worksheets: real_bundle.worksheets.clone(),
         backup: real_bundle.backup.clone(),
+        reports: real_bundle.reports.clone(),
         tx_manager: Some(Arc::new(FailingTxManager { pool })),
     };
 

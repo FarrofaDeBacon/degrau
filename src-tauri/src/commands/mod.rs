@@ -1,7 +1,9 @@
 pub mod backup;
 pub mod blocks;
 pub mod daily;
+pub mod panel;
 pub mod placement;
+pub mod reports;
 pub mod students;
 pub mod system;
 pub mod worksheets;

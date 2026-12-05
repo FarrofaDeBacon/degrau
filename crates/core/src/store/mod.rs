@@ -1,7 +1,7 @@
 use crate::domain::{
-    AttemptRecord, AuditLogEntry, BackupInfo, BlockResultRecord, CreateAuditLogInput,
-    SessionOrigin, SessionRecord, Setting, Student, StudentProgressRecord, WorksheetRecord,
-    WorksheetStatus,
+    AttemptRecord, AttemptReportRow, AuditLogEntry, BackupInfo, BlockHistoryRow, BlockResultRecord,
+    CreateAuditLogInput, PanelStudent, SessionOrigin, SessionRecord, Setting, Student,
+    StudentProgressRecord, WorksheetRecord, WorksheetStatus,
 };
 use crate::engine::Track;
 use crate::error::{CoreError, Result};
@@ -70,6 +70,35 @@ pub trait BackupStore: Send + Sync {
     async fn stage_restore(&self, source: &Path) -> Result<()>;
     async fn db_size_bytes(&self) -> Result<u64>;
     async fn schema_version(&self) -> Result<i64>;
+}
+
+#[async_trait]
+pub trait ReportStore: Send + Sync {
+    async fn list_all_students_including_archived(&self) -> Result<Vec<PanelStudent>>;
+    async fn find_student_including_archived(
+        &self,
+        student_id: &str,
+    ) -> Result<Option<PanelStudent>>;
+    async fn list_blocks_in_utc_window(
+        &self,
+        student_id: &str,
+        start_utc_iso: &str,
+        end_utc_iso: &str,
+    ) -> Result<Vec<BlockResultRecord>>;
+    async fn list_attempts_in_utc_window(
+        &self,
+        student_id: &str,
+        start_utc_iso: &str,
+        end_utc_iso: &str,
+    ) -> Result<Vec<AttemptReportRow>>;
+    async fn count_blocks_by_student(&self, student_id: &str) -> Result<u64>;
+    async fn list_block_history_page(
+        &self,
+        student_id: &str,
+        limit: u32,
+        offset: u64,
+    ) -> Result<Vec<BlockHistoryRow>>;
+    async fn find_block_by_id(&self, block_result_id: &str) -> Result<Option<BlockResultRecord>>;
 }
 
 #[async_trait]
@@ -142,6 +171,7 @@ pub struct StoreBundle {
     pub sessions: Arc<dyn SessionStore>,
     pub worksheets: Arc<dyn WorksheetStore>,
     pub backup: Option<Arc<dyn BackupStore>>,
+    pub reports: Option<Arc<dyn ReportStore>>,
     pub tx_manager: Option<Arc<dyn TransactionManager>>,
 }
 

@@ -9,3 +9,4 @@ Um relatório por fase, no padrão de `TEMPLATE.md`. Atualizar esta lista a cada
 - [Fase 4 — Alunos, Nivelamento na Tela e Sessão Diária](fase-4.md) (`v0.5.0-fase4`)
 - [Fase 5 — Modo Papel (Impressão e Correção)](fase-5.md) (`v0.6.0-fase5`)
 - [Fase 6 — Instalador, Backup e Modo Offline](fase-6.md) (`v0.7.0-fase6`)
+- [Fase 7 — Painel dos Pais](fase-7.md) (`v0.8.0-fase7`)

@@ -1,6 +1,6 @@
 [package]
 name = "degrau-app"
-version = "0.7.0"
+version = "0.8.0"
 description = "Degrau - Treino de matemática offline por maestria progressiva"
 authors = ["Degrau Team"]
 edition = "2021"

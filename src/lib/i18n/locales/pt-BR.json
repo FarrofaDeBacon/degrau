@@ -16,7 +16,8 @@
   },
   "nav": {
     "homeLabel": "Ir para a tela inicial",
-    "settingsLabel": "Abrir configurações"
+    "settingsLabel": "Abrir configurações",
+    "parentPanelLabel": "Painel dos pais"
   },
   "track": {
     "addition": "Soma",
@@ -375,5 +376,226 @@
       "missing_tables": "Este arquivo de backup está incompleto (faltam tabelas obrigatórias do Degrau).",
       "generic": "Não foi possível concluir a operação agora. Tente novamente."
     }
+  },
+  "errorTags": {
+    "carry": {
+      "label": "Vai um na soma",
+      "explanation": "Contas de adição em que a soma das unidades passa de 9 e sobe uma dezena."
+    },
+    "borrow": {
+      "label": "Empresta na subtração",
+      "explanation": "Contas de subtração em que é preciso reagrupar uma dezena para subtrair as unidades."
+    },
+    "times_table_2": {
+      "label": "Tabuada do 2",
+      "explanation": "Fatos básicos de multiplicação e divisão inversa envolvendo o número 2."
+    },
+    "times_table_3": {
+      "label": "Tabuada do 3",
+      "explanation": "Fatos básicos de multiplicação e divisão inversa envolvendo o número 3."
+    },
+    "times_table_4": {
+      "label": "Tabuada do 4",
+      "explanation": "Fatos básicos de multiplicação e divisão inversa envolvendo o número 4."
+    },
+    "times_table_5": {
+      "label": "Tabuada do 5",
+      "explanation": "Fatos básicos de multiplicação e divisão inversa envolvendo o número 5."
+    },
+    "times_table_6": {
+      "label": "Tabuada do 6",
+      "explanation": "Fatos básicos de multiplicação e divisão inversa envolvendo o número 6."
+    },
+    "times_table_7": {
+      "label": "Tabuada do 7",
+      "explanation": "Fatos básicos de multiplicação e divisão inversa envolvendo o número 7."
+    },
+    "times_table_8": {
+      "label": "Tabuada do 8",
+      "explanation": "Fatos básicos de multiplicação e divisão inversa envolvendo o número 8."
+    },
+    "times_table_9": {
+      "label": "Tabuada do 9",
+      "explanation": "Fatos básicos de multiplicação e divisão inversa envolvendo o número 9."
+    },
+    "remainder": {
+      "label": "Divisão com resto",
+      "explanation": "Divisões que não são exatas e precisam indicar quociente e resto."
+    },
+    "place_value": {
+      "label": "Valor posicional (dezenas e centenas)",
+      "explanation": "Contas com números de dois dígitos que exigem organizar unidades, dezenas e centenas."
+    },
+    "other": {
+      "label": "Outras contas",
+      "explanation": "Questões variadas que não pertencem a um grupo específico para treinar mais."
+    }
+  },
+  "panel": {
+    "title": "Painel dos pais",
+    "subtitle": "Acompanhe o ritmo de estudo, os pontos de atenção e o histórico completo de blocos.",
+    "backToHome": "Voltar à tela inicial",
+    "loading": "Carregando painel dos pais...",
+    "loadErrorTitle": "Não foi possível carregar o painel agora",
+    "loadErrorDescription": "Confira se o aplicativo está pronto e tente novamente.",
+    "retryButton": "Tentar novamente",
+    "gate": {
+      "setupTitle": "Criar PIN do painel dos pais",
+      "setupSubtitle": "Escolha um PIN de 4 a 6 números para manter o painel separado da área de estudo da criança.",
+      "pinLabel": "Novo PIN (4 a 6 dígitos)",
+      "pinConfirmLabel": "Confirme o PIN",
+      "pinPlaceholder": "Digite de 4 a 6 dígitos",
+      "setupButton": "Criar PIN",
+      "creatingButton": "Salvando PIN...",
+      "pinLengthError": "O PIN deve ter de 4 a 6 dígitos numéricos.",
+      "pinMismatchError": "Os dois campos de PIN precisam ser iguais.",
+      "recoveryOnceTitle": "Guarde seu código de recuperação",
+      "recoveryOnceDescription": "Este código aparece apenas uma vez. Anote em um lugar seguro caso precise redefinir o PIN sem perder os dados.",
+      "recoverySavedCheckbox": "Guardei o código",
+      "recoveryContinueButton": "Continuar para o painel",
+      "unlockTitle": "Digite o PIN para entrar",
+      "unlockSubtitle": "Use o teclado numérico ou digite no teclado do computador.",
+      "pinInputAria": "PIN do painel dos pais",
+      "unlockButton": "Entrar",
+      "unlockingButton": "Verificando...",
+      "wrongPin": "PIN incorreto. Tente de novo.",
+      "lockedMessage": "Muitas tentativas incorretas. Tente de novo em {time}.",
+      "sessionExpired": "O painel foi bloqueado após um período sem uso. Digite o PIN para continuar.",
+      "forgotPinButton": "Esqueci o PIN",
+      "resetTitle": "Redefinir PIN com código de recuperação",
+      "resetSubtitle": "Informe o código de recuperação anotado anteriormente e escolha um novo PIN.",
+      "recoveryCodeLabel": "Código de recuperação",
+      "recoveryCodePlaceholder": "Ex.: A7K3-M9P2-X4Q8",
+      "newPinLabel": "Novo PIN (4 a 6 dígitos)",
+      "newPinConfirmLabel": "Confirme o novo PIN",
+      "resetSubmitButton": "Redefinir PIN",
+      "resetBackButton": "Voltar ao PIN",
+      "resetCodeRequired": "Digite o código de recuperação.",
+      "resetInvalidCode": "Código de recuperação inválido. Confira e tente de novo."
+    },
+    "controls": {
+      "studentLabel": "Aluno",
+      "archivedSuffix": "(arquivado)",
+      "rangeLabel": "Período",
+      "rangeDays": "{days} dias",
+      "printReportButton": "Relatório para imprimir",
+      "changePinButton": "Alterar PIN",
+      "lockButton": "Bloquear painel"
+    },
+    "emptyStudentsTitle": "Nenhum aluno cadastrado ainda",
+    "emptyStudentsDescription": "Crie um perfil na tela inicial para acompanhar o progresso por aqui.",
+    "overview": {
+      "sectionTitle": "Visão por trilha",
+      "sectionSubtitle": "Etapa atual e desempenho no período selecionado.",
+      "stageCounter": "etapa {index} de {total}",
+      "completedBadge": "Trilha concluída",
+      "blocksCount": "{count} bloco(s) no período",
+      "accuracyValue": "{percent}% de acerto",
+      "noBlocksInRange": "Sem blocos no período",
+      "outcomesSummary": "Avanços: {advances} · Repetições: {repeats} · Revisões: {regresses}",
+      "lastActivity": "Última prática: {date}",
+      "noActivityYet": "Sem prática registrada neste período"
+    },
+    "activity": {
+      "sectionTitle": "Atividade e consistência",
+      "sectionSubtitle": "Ritmo diário de estudo e sequências de dias com treino.",
+      "currentStreakLabel": "Sequência atual",
+      "longestStreakLabel": "Maior sequência",
+      "daysCount": "{days} dia(s)",
+      "metricBlocks": "Blocos por dia",
+      "metricMinutes": "Minutos por dia",
+      "chartAriaLabel": "Gráfico de atividade diária nos últimos {days} dias",
+      "showTableButton": "Ver dados em tabela",
+      "hideTableButton": "Ocultar tabela",
+      "tableDate": "Data",
+      "tableBlocks": "Blocos",
+      "tableMinutes": "Minutos",
+      "tableOrigin": "Tela / Papel",
+      "noActivityInRange": "Nenhum bloco registrado neste período."
+    },
+    "attention": {
+      "sectionTitle": "Para treinar mais",
+      "sectionSubtitle": "Pontos de atenção mais frequentes nas contas deste período.",
+      "tagsTitle": "Temas com mais pontos de atenção",
+      "promptsTitle": "Contas para treinar mais",
+      "tagStats": "{count} ocorrência(s) ({percent}%)",
+      "promptStats": "{wrong} de {total}",
+      "noErrorsTitle": "Nenhum ponto de atenção neste período",
+      "noErrorsDescription": "Sem contas marcadas para revisão nos últimos {days} dias."
+    },
+    "history": {
+      "sectionTitle": "Histórico de blocos",
+      "sectionSubtitle": "Clique em um bloco para ver cada conta respondida.",
+      "colDate": "Data",
+      "colTrack": "Trilha e etapa",
+      "colOrigin": "Origem",
+      "colAccuracy": "Acerto",
+      "colSpeed": "Tempo médio",
+      "colOutcome": "Resultado",
+      "originScreen": "Tela",
+      "originPaper": "Papel ({code})",
+      "originPaperNoCode": "Papel",
+      "avgSeconds": "{seconds} s/conta",
+      "outcomeAdvance": "Avançou",
+      "outcomeRepeat": "Repetiu",
+      "outcomeRegress": "Voltou 1 degrau",
+      "viewMoreButton": "Ver mais",
+      "loadingMore": "Carregando...",
+      "emptyHistory": "Nenhum bloco concluído por este aluno ainda.",
+      "detailDialogTitle": "Detalhes do bloco",
+      "detailDialogDescription": "Todas as contas registradas neste bloco.",
+      "detailLoading": "Carregando contas...",
+      "detailColNum": "#",
+      "detailColPrompt": "Conta",
+      "detailColExpected": "Esperado",
+      "detailColGiven": "Resposta",
+      "detailColStatus": "Situação",
+      "detailColTime": "Tempo",
+      "detailMarkedWrong": "Marcada como errada",
+      "detailCorrect": "Acertou",
+      "detailNeedsPractice": "Para treinar",
+      "detailTimeNone": "—",
+      "closeButton": "Fechar"
+    },
+    "changePin": {
+      "dialogTitle": "Alterar PIN do painel",
+      "dialogDescription": "Ao salvar o novo PIN, um novo código de recuperação será gerado e o anterior deixará de valer.",
+      "currentPinLabel": "PIN atual",
+      "newPinLabel": "Novo PIN (4 a 6 dígitos)",
+      "confirmPinLabel": "Confirme o novo PIN",
+      "saveButton": "Salvar novo PIN",
+      "savingButton": "Salvando...",
+      "cancelButton": "Cancelar",
+      "successTitle": "Novo PIN salvo",
+      "successDescription": "Guarde o novo código de recuperação abaixo. Depois de confirmar, digite o novo PIN para entrar novamente."
+    }
+  },
+  "report": {
+    "title": "Relatório de acompanhamento",
+    "toolbarPrint": "Imprimir",
+    "toolbarBack": "Voltar ao painel",
+    "lockedTitle": "Painel bloqueado",
+    "lockedDescription": "Digite o PIN no painel dos pais para abrir e imprimir este relatório.",
+    "goToPanelButton": "Ir para o painel",
+    "studentLabel": "Aluno",
+    "periodLabel": "Período",
+    "generatedAtLabel": "Gerado em",
+    "versionLabel": "Versão",
+    "periodValue": "Últimos {days} dias",
+    "tracksTitle": "Progresso por trilha",
+    "colTrack": "Trilha",
+    "colStage": "Etapa atual",
+    "colProgress": "Posição",
+    "colBlocks": "Blocos",
+    "colAccuracy": "Acerto no período",
+    "activityTitle": "Atividade recente (últimos {days} dias)",
+    "colDate": "Data",
+    "colMinutes": "Minutos",
+    "colBar": "Ritmo",
+    "attentionTitle": "Pontos de atenção para treinar mais",
+    "tagsSubtitle": "Temas mais frequentes",
+    "promptsSubtitle": "Contas mais erradas",
+    "streaksTitle": "Consistência",
+    "footerNote": "Degrau — Seus dados ficam só neste computador. O Degrau não usa internet."
   }
 }

@@ -374,7 +374,7 @@ test.describe("Fluxo E2E — Configurações, Backup, Restauração e Zero Rede 
     await expect(page.getByTestId("backup-export-btn")).toBeVisible();
     await expect(page.getByTestId("storage-info-card")).toBeVisible();
     await expect(page.getByTestId("about-card")).toBeVisible();
-    await expect(page.getByTestId("about-version")).toContainText("0.7.0");
+    await expect(page.getByTestId("about-version")).toContainText("0.8.0");
 
     // 1. Exportar backup
     await page.getByTestId("backup-export-btn").click();
@@ -408,6 +408,162 @@ test.describe("Fluxo E2E — Configurações, Backup, Restauração e Zero Rede 
     await expect(page.getByTestId("restore-closing-notice")).toContainText(
       "Pronto. O Degrau vai fechar; abra-o novamente para concluir",
     );
+
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  });
+});
+
+test.describe("Fluxo E2E — Painel dos Pais, PIN, Relatórios e PDF A4 (Fase 7)", () => {
+  test("cria PIN, exibe código de recuperação uma vez, navega no dashboard, imprime relatório A4 (1-2 páginas), bloqueia, aciona bloqueio progressivo (5 erros), desbloqueia e redefine PIN sem requisições externas", async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://localhost:4173") &&
+        !url.startsWith("http://127.0.0.1:4173") &&
+        !url.startsWith("data:")
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    await page.goto("/");
+    await expect(page.getByTestId("nav-panel-btn")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // 1. Acessa /panel e cria PIN
+    await page.getByTestId("nav-panel-btn").click();
+    await expect(page).toHaveURL(/\/panel/);
+    await expect(page.getByTestId("pin-setup-form")).toBeVisible();
+
+    await page.getByTestId("setup-pin-input").fill("2580");
+    await page.getByTestId("setup-pin-confirm-input").fill("2580");
+    await page.getByTestId("setup-pin-submit-btn").click();
+
+    // 2. Código de recuperação exibido uma vez + checkbox obrigatório
+    await expect(page.getByTestId("recovery-once-card")).toBeVisible();
+    const firstRecoveryCode = (
+      await page.getByTestId("recovery-code-value").innerText()
+    ).trim();
+    expect(firstRecoveryCode).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+    await expect(page.getByTestId("recovery-continue-btn")).toBeDisabled();
+    await page.getByTestId("recovery-saved-checkbox").check();
+    await page.getByTestId("recovery-continue-btn").click();
+
+    // 3. Dashboard carregado com dados de Ana
+    await expect(page.getByTestId("panel-dashboard")).toBeVisible();
+    await expect(page.getByTestId("panel-track-card-addition")).toBeVisible();
+    await expect(page.getByTestId("panel-attention-section")).toContainText(
+      "7 × 8",
+    );
+
+    // 4. Trocar período (7 dias) e trocar para aluno arquivado (Pedro)
+    await page.getByTestId("panel-range-7").click();
+    await expect(page.getByTestId("panel-range-7")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    const studentSelect = page.getByTestId("panel-student-select");
+    const pedroOption = await studentSelect
+      .locator("option", { hasText: "Pedro" })
+      .getAttribute("value");
+    expect(pedroOption).toBeTruthy();
+    await studentSelect.selectOption(pedroOption!);
+    await expect(page.getByTestId("panel-track-card-addition")).toContainText(
+      "Trilha concluída",
+    );
+
+    // Volta para Ana e abre detalhe de um bloco de papel
+    const anaOption = await studentSelect
+      .locator("option", { hasText: "Ana" })
+      .getAttribute("value");
+    await studentSelect.selectOption(anaOption!);
+    await expect(page.getByTestId("panel-history-table")).toContainText(
+      "F-0001",
+    );
+    await page
+      .getByTestId("history-row-01950000-0000-7000-8000-000000000302")
+      .click();
+    await expect(page.getByTestId("block-detail-dialog-body")).toContainText(
+      "Marcada como errada",
+    );
+    await page.getByRole("button", { name: "Fechar" }).last().click();
+
+    // 5. Abre relatório imprimível e verifica PDF A4 (1 ou 2 páginas)
+    await page.getByTestId("panel-print-report-btn").click();
+    await expect(page).toHaveURL(/\/panel\/report\?/);
+    await expect(page.getByTestId("printable-report-doc")).toBeVisible();
+    await expect(page.getByTestId("printable-report-doc")).toContainText("Ana");
+
+    await page.emulateMedia({ media: "print" });
+    const reportPdf = await page.pdf({ format: "A4" });
+    const pdfPages = countPdfPages(reportPdf);
+    expect(pdfPages).toBeGreaterThanOrEqual(1);
+    expect(pdfPages).toBeLessThanOrEqual(2);
+    await page.emulateMedia({ media: "screen" });
+
+    // Volta ao painel ainda desbloqueado
+    await page.getByTestId("report-back-btn").click();
+    await expect(page).toHaveURL(/\/panel$/);
+    await expect(page.getByTestId("panel-dashboard")).toBeVisible();
+
+    // 6. Bloqueia painel manualmente
+    await page.getByTestId("panel-lock-btn").click();
+    await expect(page.getByTestId("pin-unlock-gate")).toBeVisible();
+
+    // 7. Erra o PIN 5 vezes -> ativa bloqueio de 01:00
+    for (let i = 1; i <= 5; i += 1) {
+      await page.keyboard.type("9999");
+      await page.getByTestId("keypad-confirm").click();
+      if (i < 5) {
+        await expect(page.getByTestId("gate-error-alert")).toContainText(
+          "PIN incorreto",
+        );
+      }
+    }
+    await expect(page.getByTestId("pin-locked-countdown")).toBeVisible();
+
+    // 8. Avança relógio simulado além de 60s e atualiza estado do gate sem perder memória
+    await page.evaluate(() => {
+      window.__DEGRAU_MOCK_PANEL__?.advanceSeconds(65);
+    });
+    await page.getByTestId("forgot-pin-btn").click();
+    await page.getByTestId("reset-back-btn").click();
+    await expect(page.getByTestId("pin-unlock-gate")).toBeVisible();
+    await expect(page.getByTestId("pin-locked-countdown")).not.toBeVisible();
+
+    await page.keyboard.type("2580");
+    await page.getByTestId("keypad-confirm").click();
+    await expect(page.getByTestId("panel-dashboard")).toBeVisible();
+
+    // 9. Bloqueia e testa "Esqueci o PIN" com o código de recuperação
+    await page.getByTestId("panel-lock-btn").click();
+    await page.getByTestId("forgot-pin-btn").click();
+    await expect(page.getByTestId("pin-reset-form")).toBeVisible();
+
+    await page.getByTestId("reset-recovery-input").fill(firstRecoveryCode);
+    await page.getByTestId("reset-new-pin-input").fill("6789");
+    await page.getByTestId("reset-new-pin-confirm-input").fill("6789");
+    await page.getByTestId("reset-submit-btn").click();
+
+    await expect(page.getByTestId("recovery-once-card")).toBeVisible();
+    const secondRecoveryCode = (
+      await page.getByTestId("recovery-code-value").innerText()
+    ).trim();
+    expect(secondRecoveryCode).not.toBe(firstRecoveryCode);
+
+    await page.getByTestId("recovery-saved-checkbox").check();
+    await page.getByTestId("recovery-continue-btn").click();
+    await expect(page.getByTestId("panel-dashboard")).toBeVisible();
 
     expect(pageErrors).toEqual([]);
     expect(externalRequests).toEqual([]);

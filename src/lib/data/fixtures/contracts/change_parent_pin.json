@@ -1,0 +1,10 @@
+{
+  "command": "change_parent_pin",
+  "has_return_value": true,
+  "sample_output": {
+    "recovery_code": "B8N4-Q6R2-Y5W9"
+  },
+  "sample_errors": {
+    "SessionExpired": "Erro de validação: [panel:parent_session_expired] A sessão do painel dos pais expirou. Digite o PIN novamente."
+  }
+}

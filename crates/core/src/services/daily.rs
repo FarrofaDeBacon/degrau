@@ -70,7 +70,7 @@ pub(crate) async fn get_or_create_daily_session(
     sessions.create(&new_session).await
 }
 
-fn calculate_streak_days(days_with_blocks: &HashSet<i64>, local_day: i64) -> u32 {
+pub(crate) fn calculate_streak_days(days_with_blocks: &HashSet<i64>, local_day: i64) -> u32 {
     let mut cursor = if days_with_blocks.contains(&local_day) {
         local_day
     } else if days_with_blocks.contains(&(local_day - 1)) {

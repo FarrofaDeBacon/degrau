@@ -2,7 +2,9 @@ pub mod backup;
 pub mod block;
 pub mod clock;
 pub mod daily;
+pub mod panel;
 pub mod placement;
+pub mod reports;
 pub mod seed;
 pub mod students;
 pub mod worksheets;
@@ -12,6 +14,7 @@ use crate::error::{CoreError, Result};
 use crate::services::backup::PendingRestoreStore;
 use crate::services::block::PendingBlockStore;
 use crate::services::clock::{format_utc_rfc3339, Clock, SystemClock};
+use crate::services::panel::{Argon2PinHasher, PendingPanelSessions, PinHasher};
 use crate::services::placement::PendingPlacementStore;
 use crate::services::seed::{FixedSeedSource, SeedSource};
 use crate::store::{run_in_tx, StoreBundle, TransactionPolicy};
@@ -25,9 +28,11 @@ pub struct CoreServices {
     pub stores: StoreBundle,
     pub(crate) seed_source: Arc<dyn SeedSource>,
     pub(crate) clock: Arc<dyn Clock>,
+    pub(crate) pin_hasher: Arc<dyn PinHasher>,
     pub(crate) pending_blocks: Arc<Mutex<PendingBlockStore>>,
     pub(crate) pending_placements: Arc<Mutex<PendingPlacementStore>>,
     pub(crate) pending_restores: Arc<Mutex<PendingRestoreStore>>,
+    pub(crate) panel_sessions: Arc<Mutex<PendingPanelSessions>>,
 }
 
 impl CoreServices {
@@ -48,13 +53,29 @@ impl CoreServices {
         seed_source: Arc<dyn SeedSource>,
         clock: Arc<dyn Clock>,
     ) -> Self {
+        Self::with_seed_clock_and_hasher(
+            stores,
+            seed_source,
+            clock,
+            Arc::new(Argon2PinHasher::production()),
+        )
+    }
+
+    pub fn with_seed_clock_and_hasher(
+        stores: StoreBundle,
+        seed_source: Arc<dyn SeedSource>,
+        clock: Arc<dyn Clock>,
+        pin_hasher: Arc<dyn PinHasher>,
+    ) -> Self {
         Self {
             stores,
             seed_source,
             clock,
+            pin_hasher,
             pending_blocks: Arc::new(Mutex::new(PendingBlockStore::default())),
             pending_placements: Arc::new(Mutex::new(PendingPlacementStore::default())),
             pending_restores: Arc::new(Mutex::new(PendingRestoreStore::default())),
+            panel_sessions: Arc::new(Mutex::new(PendingPanelSessions::default())),
         }
     }
 

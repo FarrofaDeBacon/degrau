@@ -132,6 +132,58 @@ pub const COMMAND_REGISTRY: &[CommandDef] = &[
         name: "ack_restore_notice",
         has_return_value: false,
     },
+    CommandDef {
+        name: "get_panel_status",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "setup_parent_pin",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "unlock_parent_panel",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "lock_parent_panel",
+        has_return_value: false,
+    },
+    CommandDef {
+        name: "change_parent_pin",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "reset_parent_pin",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "list_panel_students",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_student_overview",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_daily_activity",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_streaks",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_common_errors",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_block_history",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_block_detail",
+        has_return_value: true,
+    },
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -146,10 +198,12 @@ pub struct ContractFixture {
 mod tests {
     use super::*;
     use degrau_core::{
-        AnswerKey, AppStatus, BackupCandidate, BackupResult, BackupStatus, DailyPlan,
-        GradedWorksheetResult, PlacementResult, PlacementStep, PrintableWorksheet, RestoreStaged,
-        Setting, StartedBlock, StorageInfo, Student, StudentProgressOverview, SubmittedBlock,
-        WorksheetSummary,
+        AnswerKey, AppStatus, BackupCandidate, BackupResult, BackupStatus, BlockDetailAttempt,
+        BlockHistoryPage, CommonErrorsReport, DailyActivityDay, DailyPlan, GradedWorksheetResult,
+        PanelStatus, PanelStudent, PanelUnlockResult, PinResetResult, PinSetupResult,
+        PlacementResult, PlacementStep, PrintableWorksheet, RestoreStaged, Setting, StartedBlock,
+        StorageInfo, StreakSummary, Student, StudentOverviewReport, StudentProgressOverview,
+        SubmittedBlock, WorksheetSummary,
     };
     use std::collections::HashSet;
     use std::path::PathBuf;
@@ -228,7 +282,8 @@ mod tests {
                         .expect("sample_output de get_current_student deve desserializar em Option<Student>");
                     assert!(parsed.is_some());
                 }
-                "archive_student" | "abort_placement" | "ack_restore_notice" => {
+                "archive_student" | "abort_placement" | "ack_restore_notice"
+                | "lock_parent_panel" => {
                     assert!(fixture.sample_output.is_null());
                 }
                 "get_progress" => {
@@ -376,6 +431,80 @@ mod tests {
                         "sample_output de get_storage_info deve desserializar em StorageInfo",
                     );
                     assert!(!parsed.app_version.is_empty());
+                }
+                "get_panel_status" => {
+                    let raw_output =
+                        serde_json::to_string(&fixture.sample_output).expect("serialize");
+                    assert!(
+                        !raw_output.contains("$argon2") && !raw_output.contains("pin_hash"),
+                        "Fixture de get_panel_status não pode expor hash de PIN"
+                    );
+                    let parsed: PanelStatus = serde_json::from_value(fixture.sample_output).expect(
+                        "sample_output de get_panel_status deve desserializar em PanelStatus",
+                    );
+                    assert!(parsed.pin_configured);
+                }
+                "setup_parent_pin" | "change_parent_pin" => {
+                    let raw_output =
+                        serde_json::to_string(&fixture.sample_output).expect("serialize");
+                    assert!(
+                        !raw_output.contains("$argon2") && !raw_output.contains("pin_hash"),
+                        "Fixture de PIN não pode expor hash"
+                    );
+                    let parsed: PinSetupResult = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output deve desserializar em PinSetupResult");
+                    assert_eq!(parsed.recovery_code.len(), 14);
+                }
+                "unlock_parent_panel" => {
+                    let parsed: PanelUnlockResult = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de unlock_parent_panel deve desserializar em PanelUnlockResult");
+                    assert!(!parsed.token.is_empty());
+                    assert_eq!(parsed.idle_timeout_seconds, 600);
+                }
+                "reset_parent_pin" => {
+                    let parsed: PinResetResult = serde_json::from_value(fixture.sample_output)
+                        .expect(
+                        "sample_output de reset_parent_pin deve desserializar em PinResetResult",
+                    );
+                    assert_eq!(parsed.recovery_code.len(), 14);
+                    assert!(!parsed.token.is_empty());
+                }
+                "list_panel_students" => {
+                    let parsed: Vec<PanelStudent> = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de list_panel_students deve desserializar em Vec<PanelStudent>");
+                    assert!(!parsed.is_empty());
+                }
+                "get_student_overview" => {
+                    let parsed: StudentOverviewReport = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de get_student_overview deve desserializar em StudentOverviewReport");
+                    assert_eq!(parsed.tracks.len(), 4);
+                }
+                "get_daily_activity" => {
+                    let parsed: Vec<DailyActivityDay> = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de get_daily_activity deve desserializar em Vec<DailyActivityDay>");
+                    assert!(!parsed.is_empty());
+                }
+                "get_streaks" => {
+                    let parsed: StreakSummary = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de get_streaks deve desserializar em StreakSummary");
+                    assert!(parsed.longest_streak_days >= parsed.current_streak_days);
+                }
+                "get_common_errors" => {
+                    let parsed: CommonErrorsReport = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de get_common_errors deve desserializar em CommonErrorsReport");
+                    assert!(parsed.total_errors > 0);
+                }
+                "get_block_history" => {
+                    let parsed: BlockHistoryPage = serde_json::from_value(fixture.sample_output)
+                        .expect(
+                        "sample_output de get_block_history deve desserializar em BlockHistoryPage",
+                    );
+                    assert!(!parsed.items.is_empty());
+                }
+                "get_block_detail" => {
+                    let parsed: Vec<BlockDetailAttempt> = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de get_block_detail deve desserializar em Vec<BlockDetailAttempt>");
+                    assert!(!parsed.is_empty());
                 }
                 other => panic!("Validação de schema ausente para comando {other}"),
             }

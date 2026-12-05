@@ -1,0 +1,65 @@
+{
+  "command": "get_student_overview",
+  "has_return_value": true,
+  "sample_output": {
+    "student_id": "01950000-0000-7000-8000-000000000001",
+    "range_days": 30,
+    "tracks": [
+      {
+        "track": "addition",
+        "current_stage": "addition.03",
+        "stage_index": 3,
+        "total_stages": 9,
+        "track_completed": false,
+        "blocks_in_range": 4,
+        "accuracy_percent": 92,
+        "advance_count": 2,
+        "repeat_count": 2,
+        "regress_count": 0,
+        "last_activity_day": 20260418
+      },
+      {
+        "track": "subtraction",
+        "current_stage": "subtraction.02",
+        "stage_index": 2,
+        "total_stages": 9,
+        "track_completed": false,
+        "blocks_in_range": 2,
+        "accuracy_percent": 85,
+        "advance_count": 1,
+        "repeat_count": 1,
+        "regress_count": 0,
+        "last_activity_day": 20260417
+      },
+      {
+        "track": "multiplication",
+        "current_stage": "multiplication.01",
+        "stage_index": 1,
+        "total_stages": 7,
+        "track_completed": false,
+        "blocks_in_range": 0,
+        "accuracy_percent": null,
+        "advance_count": 0,
+        "repeat_count": 0,
+        "regress_count": 0,
+        "last_activity_day": null
+      },
+      {
+        "track": "division",
+        "current_stage": "division.01",
+        "stage_index": 1,
+        "total_stages": 5,
+        "track_completed": false,
+        "blocks_in_range": 0,
+        "accuracy_percent": null,
+        "advance_count": 0,
+        "repeat_count": 0,
+        "regress_count": 0,
+        "last_activity_day": null
+      }
+    ]
+  },
+  "sample_errors": {
+    "SessionExpired": "Erro de validação: [panel:parent_session_expired] A sessão do painel dos pais expirou. Digite o PIN novamente."
+  }
+}

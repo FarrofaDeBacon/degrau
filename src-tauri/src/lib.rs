@@ -224,6 +224,19 @@ pub fn run() {
             commands::backup::get_backup_status,
             commands::backup::get_storage_info,
             commands::backup::ack_restore_notice,
+            commands::panel::get_panel_status,
+            commands::panel::setup_parent_pin,
+            commands::panel::unlock_parent_panel,
+            commands::panel::lock_parent_panel,
+            commands::panel::change_parent_pin,
+            commands::panel::reset_parent_pin,
+            commands::reports::list_panel_students,
+            commands::reports::get_student_overview,
+            commands::reports::get_daily_activity,
+            commands::reports::get_streaks,
+            commands::reports::get_common_errors,
+            commands::reports::get_block_history,
+            commands::reports::get_block_detail,
         ])
         .build(tauri::generate_context!());
 
