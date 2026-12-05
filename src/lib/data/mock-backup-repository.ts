@@ -191,7 +191,7 @@ export class MockBackupRepository implements BackupRepository {
       log_dir: "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop\\logs",
       db_size_bytes: 65536,
       schema_version: 3,
-      app_version: "0.7.0-dev",
+      app_version: "0.8.0-dev",
     };
   }
 

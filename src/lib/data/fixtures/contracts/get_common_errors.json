@@ -1,0 +1,34 @@
+{
+  "command": "get_common_errors",
+  "has_return_value": true,
+  "sample_output": {
+    "total_errors": 12,
+    "top_tags": [
+      {
+        "tag": "carry",
+        "count": 7,
+        "percent_of_errors": 58
+      },
+      {
+        "tag": "times_table_7",
+        "count": 5,
+        "percent_of_errors": 41
+      }
+    ],
+    "top_missed_prompts": [
+      {
+        "prompt": "7 × 8",
+        "wrong_count": 4,
+        "total_count": 6
+      },
+      {
+        "prompt": "28 + 17",
+        "wrong_count": 2,
+        "total_count": 4
+      }
+    ]
+  },
+  "sample_errors": {
+    "SessionExpired": "Erro de validação: [panel:parent_session_expired] A sessão do painel dos pais expirou. Digite o PIN novamente."
+  }
+}

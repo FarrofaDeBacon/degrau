@@ -2,7 +2,7 @@
   import "../app.css";
   import type { Snippet } from "svelte";
   import { ModeWatcher, mode, toggleMode } from "mode-watcher";
-  import { Monitor, Moon, Settings, Sun, WifiOff } from "lucide-svelte";
+  import { Lock, Monitor, Moon, Settings, Sun, WifiOff } from "lucide-svelte";
   import { goto } from "$app/navigation";
   import { setupI18n, _ } from "$lib/i18n";
   import { isTauriRuntime } from "$lib/data";
@@ -96,6 +96,19 @@
             <WifiOff class="h-3.5 w-3.5" aria-hidden="true" />
             <span>{$_("app.offlineBadge")}</span>
           </Badge>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onclick={() => {
+              void goto("/panel");
+            }}
+            aria-label={$_("nav.parentPanelLabel")}
+            data-testid="nav-panel-btn"
+          >
+            <Lock class="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{$_("nav.parentPanelLabel")}</span>
+          </Button>
 
           <Button
             variant="secondary"

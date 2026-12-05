@@ -1,0 +1,21 @@
+{
+  "command": "list_panel_students",
+  "has_return_value": true,
+  "sample_output": [
+    {
+      "id": "01950000-0000-7000-8000-000000000001",
+      "name": "Ana",
+      "birth_year": 2017,
+      "archived": false
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000002",
+      "name": "Pedro",
+      "birth_year": 2015,
+      "archived": true
+    }
+  ],
+  "sample_errors": {
+    "SessionExpired": "Erro de validação: [panel:parent_session_expired] A sessão do painel dos pais expirou. Digite o PIN novamente."
+  }
+}

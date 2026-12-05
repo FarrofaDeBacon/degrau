@@ -1,0 +1,11 @@
+{
+  "command": "get_streaks",
+  "has_return_value": true,
+  "sample_output": {
+    "current_streak_days": 3,
+    "longest_streak_days": 7
+  },
+  "sample_errors": {
+    "SessionExpired": "Erro de validação: [panel:parent_session_expired] A sessão do painel dos pais expirou. Digite o PIN novamente."
+  }
+}

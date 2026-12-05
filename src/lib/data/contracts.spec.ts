@@ -3,22 +3,28 @@ import {
   getBackupRepository,
   getBlockRepository,
   getDailyRepository,
+  getPanelRepository,
   getPlacementRepository,
   getProgressRepository,
+  getReportRepository,
   getStudentRepository,
   getSystemRepository,
   getWorksheetRepository,
+  PanelSessionExpiredError,
   setBackupRepository,
   setBlockRepository,
   setDailyRepository,
+  setPanelRepository,
   setPlacementRepository,
   setProgressRepository,
+  setReportRepository,
   setStudentRepository,
   setSystemRepository,
   setWorksheetRepository,
 } from "./index";
 import { resetMockBackendState } from "./mock-backend";
 import { resetMockBackupState } from "./mock-backup-repository";
+import { resetMockPanelState } from "./mock-panel-repository";
 import { resetMockSystemState } from "./mock-system-repository";
 
 interface ContractFixture {
@@ -33,7 +39,7 @@ const fixtureModules = import.meta.glob<ContractFixture>(
   { eager: true, import: "default" },
 );
 
-describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5 e 6)", () => {
+describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5, 6 e 7)", () => {
   beforeEach(() => {
     setSystemRepository(null);
     setStudentRepository(null);
@@ -43,14 +49,17 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5 e 6)", () => {
     setDailyRepository(null);
     setWorksheetRepository(null);
     setBackupRepository(null);
+    setPanelRepository(null);
+    setReportRepository(null);
     resetMockSystemState();
     resetMockBackendState();
     resetMockBackupState();
+    resetMockPanelState();
   });
 
-  it("contém todas as 31 fixtures dos comandos registrados", () => {
+  it("contém todas as 44 fixtures dos comandos registrados", () => {
     const keys = Object.keys(fixtureModules);
-    expect(keys.length).toBe(31);
+    expect(keys.length).toBe(44);
   });
 
   it("cada fixture segue a estrutura canônica e start_block/start_placement/get_worksheet_for_print não vazam gabarito", () => {
@@ -96,6 +105,15 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5 e 6)", () => {
       fixtureModules["./fixtures/contracts/pick_backup_to_restore.json"];
     expect(JSON.stringify(pickBackupFixture.sample_output)).not.toContain(
       "path",
+    );
+
+    const panelStatusFixture =
+      fixtureModules["./fixtures/contracts/get_panel_status.json"];
+    expect(JSON.stringify(panelStatusFixture.sample_output)).not.toContain(
+      "$argon2",
+    );
+    expect(JSON.stringify(panelStatusFixture.sample_output)).not.toContain(
+      "pin_hash",
     );
   });
 
@@ -245,6 +263,77 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5 e 6)", () => {
 
     const storage = await backupRepo.getStorageInfo();
     expect(storage.schema_version).toBe(3);
-    expect(storage.app_version).toContain("0.7.0");
+    expect(storage.app_version).toContain("0.8.0");
+  });
+
+  it("PanelRepository e ReportRepository cumprem criação de PIN, desbloqueio, relatórios e expiração de token", async () => {
+    const panelRepo = getPanelRepository();
+    const reportRepo = getReportRepository();
+
+    const before = await panelRepo.getPanelStatus();
+    expect(before.pin_configured).toBe(false);
+
+    const setup = await panelRepo.setupParentPin("1234", "1234");
+    expect(setup.recovery_code.length).toBe(14);
+
+    const unlocked = await panelRepo.unlockParentPanel("1234");
+    expect(unlocked.idle_timeout_seconds).toBe(600);
+
+    const students = await reportRepo.listPanelStudents(unlocked.token);
+    expect(students.length).toBeGreaterThanOrEqual(2);
+    expect(students.some((s) => s.archived)).toBe(true);
+
+    const overview = await reportRepo.getStudentOverview(
+      unlocked.token,
+      students[0].id,
+      30,
+      -180,
+    );
+    expect(overview.tracks.length).toBe(4);
+
+    const daily = await reportRepo.getDailyActivity(
+      unlocked.token,
+      students[0].id,
+      7,
+      -180,
+    );
+    expect(daily.length).toBe(7);
+
+    const streaks = await reportRepo.getStreaks(
+      unlocked.token,
+      students[0].id,
+      -180,
+    );
+    expect(streaks.longest_streak_days).toBeGreaterThanOrEqual(
+      streaks.current_streak_days,
+    );
+
+    const errors = await reportRepo.getCommonErrors(
+      unlocked.token,
+      students[0].id,
+      30,
+      -180,
+    );
+    expect(errors.top_tags.length).toBeGreaterThan(0);
+
+    const history = await reportRepo.getBlockHistory(
+      unlocked.token,
+      students[0].id,
+      50,
+      0,
+      -180,
+    );
+    expect(history.items.length).toBeGreaterThan(0);
+
+    const detail = await reportRepo.getBlockDetail(
+      unlocked.token,
+      history.items[0].block_result_id,
+    );
+    expect(detail.length).toBeGreaterThan(0);
+
+    await panelRepo.lockParentPanel(unlocked.token);
+    await expect(
+      reportRepo.listPanelStudents(unlocked.token),
+    ).rejects.toBeInstanceOf(PanelSessionExpiredError);
   });
 });

@@ -965,6 +965,7 @@ async fn rollback_on_injected_failure_keeps_worksheet_pending_and_writes_nothing
         sessions: real_bundle.sessions.clone(),
         worksheets: real_bundle.worksheets.clone(),
         backup: real_bundle.backup.clone(),
+        reports: real_bundle.reports.clone(),
         tx_manager: Some(Arc::new(FailingGradeTxManager { pool })),
     };
 

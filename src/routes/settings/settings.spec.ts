@@ -29,7 +29,7 @@ describe("Tela de Configurações (/settings — Fase 6)", () => {
     expect(screen.getByTestId("last-backup-value")).toHaveTextContent(
       "Nenhum backup feito ainda",
     );
-    expect(screen.getByTestId("about-version")).toHaveTextContent("0.7.0-dev");
+    expect(screen.getByTestId("about-version")).toHaveTextContent("0.8.0-dev");
     expect(screen.getByTestId("about-card")).toHaveTextContent(
       "Seus dados ficam só neste computador. O Degrau não usa internet.",
     );

@@ -10,16 +10,20 @@ pub mod store;
 pub mod testing;
 
 pub use domain::{
-    AnswerKey, AnswerKeyItem, AnswerKind, AppStatus, AttemptRecord, AuditLogEntry, BackupCandidate,
-    BackupInfo, BackupResult, BackupStatus, BackupValidationReason, BlockOrigin, BlockResultRecord,
-    CreateAuditLogInput, CreateStudentInput, DailyPlan, DailyPlanTrack, GradeAnswerItem,
-    GradeMarkItem, GradeSubmission, GradedWorksheetResult, PlacementQuestion, PlacementStep,
+    AnswerKey, AnswerKeyItem, AnswerKind, AppStatus, AttemptRecord, AttemptReportRow,
+    AuditLogEntry, BackupCandidate, BackupInfo, BackupResult, BackupStatus, BackupValidationReason,
+    BlockDetailAttempt, BlockHistoryItem, BlockHistoryPage, BlockHistoryRow, BlockOrigin,
+    BlockResultRecord, CommonErrorsReport, CreateAuditLogInput, CreateStudentInput,
+    DailyActivityDay, DailyPlan, DailyPlanTrack, ErrorTagStat, GradeAnswerItem, GradeMarkItem,
+    GradeSubmission, GradedWorksheetResult, MissedPromptStat, PanelStatus, PanelStudent,
+    PanelUnlockResult, PinResetResult, PinSetupResult, PlacementQuestion, PlacementStep,
     PrintableQuestion, PrintableWorksheet, RestoreNotice, RestoreOutcome, RestoreStaged,
     ReviewItem, SessionOrigin, SessionRecord, Setting, SnapshotAnswer, StartedBlock,
-    StartedQuestion, StorageInfo, Student, StudentProgressOverview, StudentProgressRecord,
-    SubmittedAnswerInput, SubmittedBlock, TrackProgressSummary, UpdateStudentInput, WorksheetKind,
-    WorksheetRecord, WorksheetReviewItem, WorksheetSnapshot, WorksheetSnapshotItem,
-    WorksheetStatus, WorksheetSummary,
+    StartedQuestion, StorageInfo, StreakSummary, Student, StudentOverviewReport,
+    StudentProgressOverview, StudentProgressRecord, SubmittedAnswerInput, SubmittedBlock,
+    TrackOverviewItem, TrackProgressSummary, UpdateStudentInput, WorksheetKind, WorksheetRecord,
+    WorksheetReviewItem, WorksheetSnapshot, WorksheetSnapshotItem, WorksheetStatus,
+    WorksheetSummary,
 };
 pub use engine::{check_answer, generate_block, Answer, Question, StageId, Track, ENGINE_VERSION};
 pub use error::{CoreError, Result};
@@ -42,7 +46,18 @@ pub use services::clock::{
     FixedClock, SystemClock, MAX_TZ_OFFSET_MINUTES, MIN_TZ_OFFSET_MINUTES,
 };
 pub use services::daily::{DEFAULT_DAILY_BLOCK_COUNT, SETTING_DAILY_BLOCK_COUNT};
+pub use services::panel::{
+    generate_recovery_code, lockout_duration_and_level, normalize_recovery_code, validate_pin,
+    Argon2PinHasher, PinHasher, ARGON2_PROD_M_COST_KIB, ARGON2_PROD_P_COST, ARGON2_PROD_T_COST,
+    PARENT_SESSION_IDLE_TIMEOUT_SECONDS, PIN_MAX_DIGITS, PIN_MIN_DIGITS, RECOVERY_ALPHABET,
+    RECOVERY_CODE_LENGTH, SETTING_PARENT_PIN_FAILURES, SETTING_PARENT_PIN_HASH,
+    SETTING_PARENT_PIN_LOCKED_UNTIL, SETTING_PARENT_RECOVERY_HASH,
+};
 pub use services::placement::MAX_PENDING_PLACEMENTS;
+pub use services::reports::{
+    ALLOWED_REPORT_RANGES, MAX_BLOCK_HISTORY_LIMIT, MAX_TOP_ERROR_TAGS, MAX_TOP_MISSED_PROMPTS,
+    OTHER_ERROR_TAG,
+};
 pub use services::seed::{FixedSeedSource, SeedSource};
 pub use services::students::{
     validate_birth_year, validate_student_name, SETTING_CURRENT_STUDENT_ID, STUDENT_BIRTH_YEAR_MAX,
@@ -54,7 +69,7 @@ pub use services::worksheets::{
 };
 pub use services::{CoreServices, SETTING_THEME_PREFERENCE};
 pub use store::{
-    run_in_tx, AuditStore, BackupStore, BlockStore, ProgressStore, SessionStore, SettingStore,
-    StoreBundle, StudentStore, TransactionManager, TransactionPolicy, TxStoreBundle,
+    run_in_tx, AuditStore, BackupStore, BlockStore, ProgressStore, ReportStore, SessionStore,
+    SettingStore, StoreBundle, StudentStore, TransactionManager, TransactionPolicy, TxStoreBundle,
     WorksheetStore,
 };

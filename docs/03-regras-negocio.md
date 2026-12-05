@@ -296,3 +296,34 @@ Usada igualmente pelo Modo Tela e pelo Modo Papel. Rejeita `question_count == 0`
 ### 15.5 Garantia Offline
 - Seus dados ficam só neste computador. O Degrau não usa internet: CSP sem origens `http(s)` externas (apenas `'self'`, `data:`, `blob:`, `ipc:` e `http://ipc.localhost`), nenhum plugin de rede/updater/shell/http, `capabilities/default.json` estritamente em `["core:default"]`, zero URLs externas no pacote estático (fora allowlist explícita de namespaces XML/SVG e referências estáticas de framework) e zero uso de `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` ou `sendBeacon` em `src/`.
 - **Nota de plataforma (ADR-0006)**: O componente WebView2 do Windows, fora do controle do Degrau, pode fazer conexões próprias com a Microsoft; nenhum dado do Degrau é enviado.
+
+## 16. Painel dos Pais
+
+### 16.1 PIN, Código de Recuperação e Bloqueio Progressivo (`ParentPanelService`)
+- **PIN**: 4 a 6 dígitos numéricos (`0`–`9`), armazenado em `setting` (`parent_pin_hash`) exclusivamente como hash Argon2id (`m = 19456 KiB`, `t = 2`, `p = 1`, sal de 16 bytes via OS RNG; ver `ADR-0007`).
+- **Código de recuperação**: 12 caracteres gerados pelo OS RNG sobre o alfabeto sem ambíguos `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` (32 símbolos), exibido **uma única vez** ao criar, alterar ou redefinir o PIN e persistido apenas como hash Argon2id em `parent_recovery_hash`.
+- **Bloqueio progressivo persistido** (`parent_pin_failures` e `parent_pin_locked_until`; reiniciar o aplicativo **não** zera):
+  - 1ª a 4ª falha consecutiva: sem bloqueio.
+  - 5ª falha: bloqueio de **60 s**.
+  - 6ª falha: bloqueio de **300 s** (5 min).
+  - 7ª falha: bloqueio de **900 s** (15 min).
+  - 8ª falha ou mais: bloqueio de **3600 s** (60 min).
+- Falhas de PIN (inclusive PIN atual errado em `change_parent_pin`) e falhas de código de recuperação compartilham o mesmo contador e o mesmo bloqueio.
+- Durante um bloqueio ativo, `PinHasher::verify` **não** é executado e o erro devolve os segundos restantes. Qualquer desbloqueio/redefinição bem-sucedido zera `parent_pin_failures` e limpa `parent_pin_locked_until`.
+- **Sessão em memória**: `unlock_parent_panel` e `reset_parent_pin` emitem um token opaco aleatório (OS RNG), mantido apenas em memória (1 sessão ativa por vez), com expiração por **10 minutos de inatividade** (renovado a cada uso), invalidado por `lock_parent_panel`, `change_parent_pin`, `reset_parent_pin` ou reinício do aplicativo. Comandos autenticados com token inválido/expirado retornam erro tipado `parent_session_expired`.
+- **Auditoria e privacidade**: eventos `pin_created`, `pin_changed`, `pin_reset` e `panel_locked_out` (com nível de bloqueio) são gravados em `audit_log` sem PII. PIN, código de recuperação, hashes e tokens nunca aparecem em logs, `audit_log` ou mensagens de erro.
+- **Backup e restauração**: como `parent_pin_hash` e `parent_recovery_hash` ficam em `setting`, o backup leva o PIN junto e restaurar um backup substitui o PIN atual pelo PIN do arquivo restaurado.
+
+### 16.2 Relatórios Analíticos (`ReportService`)
+- Todos os cálculos ocorrem no core em aritmética inteira; o frontend apenas exibe. Todos os comandos de relatório exigem token válido e `tz_offset_minutes` válido (quando dependentes de dia local). Alunos arquivados permanecem consultáveis; ausência de dados devolve estruturas vazias, nunca erro.
+- **`get_student_overview(student_id, range_days ∈ {7, 30, 90})`**: por trilha (nas 4 trilhas), retorna `current_stage`, `stage_index` (1..N), `total_stages`, `track_completed`, `blocks_in_range`, `accuracy_percent` (`floor(sum(correct_count) * 100 / sum(question_count))`, nulo se `blocks_in_range == 0`), `advance_count`, `repeat_count`, `regress_count` e `last_activity_day`.
+- **`get_daily_activity(student_id, range_days)`**: lista **contínua** de dias locais no período (inclusive dias com zero blocos), cada dia com `local_day`, `blocks_count`, `questions_count`, `correct_count`, `total_seconds` (soma de `block_result.total_seconds` de tela e papel), `screen_blocks` e `paper_blocks`.
+- **`get_streaks(student_id)`**: `{ current_streak_days, longest_streak_days }`, usando a mesma definição de dia local da Fase 4 e calculando `longest_streak_days` sobre todo o histórico do aluno.
+- **`get_common_errors(student_id, range_days)`**: `{ total_errors, top_tags, top_missed_prompts }`:
+  - `top_tags`: até 5 tags ordenadas por frequência descendente (desempate por nome ascendente), extraídas de `attempt.error_tag` (separadas por vírgula) somente de tentativas erradas (`is_correct = 0`); tentativas erradas sem tag contam como `"other"`; `percent_of_errors = floor(count * 100 / total_errors)`. Folhas corrigidas por marcação (`given_answer = NULL`) entram normalmente.
+  - `top_missed_prompts`: até 10 contas com `total_count >= 2` e `wrong_count >= 1`, ordenadas por `wrong_count DESC`, depois proporção de erro (`wrong_count / total_count DESC` via multiplicação cruzada inteira), depois `prompt ASC`.
+- **`get_block_history(student_id, limit ≤ 50, offset)`**: histórico paginado do mais recente ao mais antigo (`total` + `items` com `block_result_id`, `local_day`, `track`, `stage_id`, `origin`, `accuracy_percent`, `avg_millis_per_question`, `outcome`, `short_code` para papel).
+- **`get_block_detail(block_result_id)`**: lista ordenada por `position` de `{ position, prompt, expected_display, given_answer?, is_correct, elapsed_ms? }`.
+
+### 16.3 Relatório Imprimível (`/panel/report`)
+- Folha A4 retrato, preto e branco, margens `15 mm`, 1 a 2 páginas, impressa via CSS `@media print` + `window.print()`: cabeçalho (Degrau, nome do aluno, período, data local de geração, versão do app), tabela por trilha, tabela de atividade dos últimos 14 dias (ou do período selecionado, o que for menor), principais pontos de atenção (tags e contas) e sequências. Barras em preto/cinza claro via CSS puro (sem gráficos coloridos e sem biblioteca de gráficos).

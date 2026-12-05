@@ -1,0 +1,12 @@
+{
+  "command": "unlock_parent_panel",
+  "has_return_value": true,
+  "sample_output": {
+    "token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "idle_timeout_seconds": 600
+  },
+  "sample_errors": {
+    "Validation": "Erro de validação: PIN incorreto. Tente de novo.",
+    "Locked": "Erro de validação: [panel:locked:60] Muitas tentativas incorretas. Tente de novo em 01:00."
+  }
+}

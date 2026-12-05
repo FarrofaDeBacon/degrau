@@ -1,0 +1,10 @@
+{
+  "command": "setup_parent_pin",
+  "has_return_value": true,
+  "sample_output": {
+    "recovery_code": "A7K3-M9P2-X4Q8"
+  },
+  "sample_errors": {
+    "Validation": "Erro de validação: O PIN deve conter de 4 a 6 dígitos numéricos."
+  }
+}

@@ -704,3 +704,140 @@ pub struct StorageInfo {
     pub schema_version: i64,
     pub app_version: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PanelStatus {
+    pub pin_configured: bool,
+    pub locked_until_seconds_remaining: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PinSetupResult {
+    pub recovery_code: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PanelUnlockResult {
+    pub token: String,
+    pub idle_timeout_seconds: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PinResetResult {
+    pub recovery_code: String,
+    pub token: String,
+    pub idle_timeout_seconds: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PanelStudent {
+    pub id: String,
+    pub name: String,
+    pub birth_year: Option<i32>,
+    pub archived: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct TrackOverviewItem {
+    pub track: Track,
+    pub current_stage: StageId,
+    pub stage_index: u32,
+    pub total_stages: u32,
+    pub track_completed: bool,
+    pub blocks_in_range: u64,
+    pub accuracy_percent: Option<u32>,
+    pub advance_count: u64,
+    pub repeat_count: u64,
+    pub regress_count: u64,
+    pub last_activity_day: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct StudentOverviewReport {
+    pub student_id: String,
+    pub range_days: u32,
+    pub tracks: Vec<TrackOverviewItem>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DailyActivityDay {
+    pub local_day: i64,
+    pub blocks_count: u64,
+    pub questions_count: u64,
+    pub correct_count: u64,
+    pub total_seconds: u64,
+    pub screen_blocks: u64,
+    pub paper_blocks: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct StreakSummary {
+    pub current_streak_days: u32,
+    pub longest_streak_days: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ErrorTagStat {
+    pub tag: String,
+    pub count: u64,
+    pub percent_of_errors: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MissedPromptStat {
+    pub prompt: String,
+    pub wrong_count: u64,
+    pub total_count: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CommonErrorsReport {
+    pub total_errors: u64,
+    pub top_tags: Vec<ErrorTagStat>,
+    pub top_missed_prompts: Vec<MissedPromptStat>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BlockHistoryItem {
+    pub block_result_id: String,
+    pub local_day: i64,
+    pub track: Track,
+    pub stage_id: StageId,
+    pub origin: BlockOrigin,
+    pub accuracy_percent: u32,
+    pub avg_millis_per_question: u64,
+    pub outcome: Outcome,
+    pub short_code: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BlockHistoryPage {
+    pub total: u64,
+    pub items: Vec<BlockHistoryItem>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BlockDetailAttempt {
+    pub position: u32,
+    pub prompt: String,
+    pub expected_display: String,
+    pub given_answer: Option<String>,
+    pub is_correct: bool,
+    pub elapsed_ms: Option<u32>,
+}
+
+/// Linha leve de bloco + short_code opcional para histórico paginado.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BlockHistoryRow {
+    pub block: BlockResultRecord,
+    pub short_code: Option<String>,
+}
+
+/// Linha leve de tentativa para agregação de erros comuns sem carregar colunas desnecessárias.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AttemptReportRow {
+    pub block_created_at: String,
+    pub prompt: String,
+    pub is_correct: bool,
+    pub error_tag: Option<String>,
+}

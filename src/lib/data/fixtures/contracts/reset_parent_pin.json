@@ -1,0 +1,12 @@
+{
+  "command": "reset_parent_pin",
+  "has_return_value": true,
+  "sample_output": {
+    "recovery_code": "C9P5-S7T3-Z2V6",
+    "token": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+    "idle_timeout_seconds": 600
+  },
+  "sample_errors": {
+    "Validation": "Erro de validação: Código de recuperação inválido. Confira e tente de novo."
+  }
+}

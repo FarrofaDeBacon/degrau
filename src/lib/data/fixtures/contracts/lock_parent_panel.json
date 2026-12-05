@@ -1,0 +1,6 @@
+{
+  "command": "lock_parent_panel",
+  "has_return_value": false,
+  "sample_output": null,
+  "sample_errors": {}
+}

@@ -325,6 +325,160 @@ export interface StorageInfo {
   app_version: string;
 }
 
+export interface PanelStatus {
+  pin_configured: boolean;
+  locked_until_seconds_remaining: number;
+}
+
+export interface PinSetupResult {
+  recovery_code: string;
+}
+
+export interface PanelUnlockResult {
+  token: string;
+  idle_timeout_seconds: number;
+}
+
+export interface PinResetResult {
+  recovery_code: string;
+  token: string;
+  idle_timeout_seconds: number;
+}
+
+export interface PanelStudent {
+  id: string;
+  name: string;
+  birth_year: number | null;
+  archived: boolean;
+}
+
+export type ReportRangeDays = 7 | 30 | 90;
+
+export interface TrackOverviewItem {
+  track: Track;
+  current_stage: string;
+  stage_index: number;
+  total_stages: number;
+  track_completed: boolean;
+  blocks_in_range: number;
+  accuracy_percent: number | null;
+  advance_count: number;
+  repeat_count: number;
+  regress_count: number;
+  last_activity_day: number | null;
+}
+
+export interface StudentOverviewReport {
+  student_id: string;
+  range_days: number;
+  tracks: TrackOverviewItem[];
+}
+
+export interface DailyActivityDay {
+  local_day: number;
+  blocks_count: number;
+  questions_count: number;
+  correct_count: number;
+  total_seconds: number;
+  screen_blocks: number;
+  paper_blocks: number;
+}
+
+export interface StreakSummary {
+  current_streak_days: number;
+  longest_streak_days: number;
+}
+
+export interface ErrorTagStat {
+  tag: string;
+  count: number;
+  percent_of_errors: number;
+}
+
+export interface MissedPromptStat {
+  prompt: string;
+  wrong_count: number;
+  total_count: number;
+}
+
+export interface CommonErrorsReport {
+  total_errors: number;
+  top_tags: ErrorTagStat[];
+  top_missed_prompts: MissedPromptStat[];
+}
+
+export interface BlockHistoryItem {
+  block_result_id: string;
+  local_day: number;
+  track: Track;
+  stage_id: string;
+  origin: BlockOrigin;
+  accuracy_percent: number;
+  avg_millis_per_question: number;
+  outcome: Outcome;
+  short_code: string | null;
+}
+
+export interface BlockHistoryPage {
+  total: number;
+  items: BlockHistoryItem[];
+}
+
+export interface BlockDetailAttempt {
+  position: number;
+  prompt: string;
+  expected_display: string;
+  given_answer: string | null;
+  is_correct: boolean;
+  elapsed_ms: number | null;
+}
+
+export class PanelSessionExpiredError extends Error {
+  constructor(message?: string) {
+    super(
+      message ??
+        "[panel:parent_session_expired] A sessão do painel dos pais expirou. Digite o PIN novamente.",
+    );
+    this.name = "PanelSessionExpiredError";
+  }
+}
+
+export class PanelLockedError extends Error {
+  readonly remainingSeconds: number;
+
+  constructor(remainingSeconds: number, message?: string) {
+    super(
+      message ??
+        `[panel:locked:${remainingSeconds}] Muitas tentativas incorretas.`,
+    );
+    this.name = "PanelLockedError";
+    this.remainingSeconds = remainingSeconds;
+  }
+}
+
+export function isPanelSessionExpiredError(err: unknown): boolean {
+  if (err instanceof PanelSessionExpiredError) {
+    return true;
+  }
+  const text = err instanceof Error ? err.message : String(err);
+  return text.includes("[panel:parent_session_expired]");
+}
+
+export function extractPanelLockedSeconds(err: unknown): number | null {
+  if (err instanceof PanelLockedError) {
+    return err.remainingSeconds;
+  }
+  const text = err instanceof Error ? err.message : String(err);
+  const match = text.match(/\[panel:locked:(\d+)\]/);
+  if (match) {
+    const secs = Number.parseInt(match[1], 10);
+    if (Number.isFinite(secs) && secs > 0) {
+      return secs;
+    }
+  }
+  return null;
+}
+
 const VALID_BACKUP_REASONS: readonly BackupValidationReason[] = [
   "not_sqlite",
   "corrupt",

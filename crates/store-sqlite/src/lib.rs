@@ -1,4 +1,5 @@
 pub mod backup;
+pub mod reports;
 
 use async_trait::async_trait;
 use chrono::Utc;
@@ -325,7 +326,8 @@ impl SqliteStore {
             blocks: arc.clone(),
             sessions: arc.clone(),
             worksheets: arc.clone(),
-            backup: Some(arc),
+            backup: Some(arc.clone()),
+            reports: Some(arc),
             tx_manager,
         }
     }
@@ -385,7 +387,7 @@ fn map_progress_row(r: sqlx::sqlite::SqliteRow) -> Result<StudentProgressRecord>
     })
 }
 
-fn map_block_result_row(r: sqlx::sqlite::SqliteRow) -> Result<BlockResultRecord> {
+pub(crate) fn map_block_result_row(r: sqlx::sqlite::SqliteRow) -> Result<BlockResultRecord> {
     let track_raw: String = r.get("track");
     let stage_raw: String = r.get("stage_id");
     let origin_raw: String = r.get("origin");

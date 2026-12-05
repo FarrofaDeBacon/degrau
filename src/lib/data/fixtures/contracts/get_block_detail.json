@@ -1,0 +1,25 @@
+{
+  "command": "get_block_detail",
+  "has_return_value": true,
+  "sample_output": [
+    {
+      "position": 1,
+      "prompt": "18 + 7",
+      "expected_display": "25",
+      "given_answer": "25",
+      "is_correct": true,
+      "elapsed_ms": 5400
+    },
+    {
+      "position": 2,
+      "prompt": "28 + 17",
+      "expected_display": "45",
+      "given_answer": null,
+      "is_correct": false,
+      "elapsed_ms": null
+    }
+  ],
+  "sample_errors": {
+    "SessionExpired": "Erro de validação: [panel:parent_session_expired] A sessão do painel dos pais expirou. Digite o PIN novamente."
+  }
+}

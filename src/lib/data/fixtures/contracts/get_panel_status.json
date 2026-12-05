@@ -1,0 +1,11 @@
+{
+  "command": "get_panel_status",
+  "has_return_value": true,
+  "sample_output": {
+    "pin_configured": true,
+    "locked_until_seconds_remaining": 0
+  },
+  "sample_errors": {
+    "Database": "Erro de banco de dados: Erro interno de banco de dados. Operação cancelada."
+  }
+}

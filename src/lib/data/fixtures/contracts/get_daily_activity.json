@@ -1,0 +1,27 @@
+{
+  "command": "get_daily_activity",
+  "has_return_value": true,
+  "sample_output": [
+    {
+      "local_day": 20260417,
+      "blocks_count": 2,
+      "questions_count": 40,
+      "correct_count": 37,
+      "total_seconds": 360,
+      "screen_blocks": 1,
+      "paper_blocks": 1
+    },
+    {
+      "local_day": 20260418,
+      "blocks_count": 1,
+      "questions_count": 20,
+      "correct_count": 19,
+      "total_seconds": 180,
+      "screen_blocks": 1,
+      "paper_blocks": 0
+    }
+  ],
+  "sample_errors": {
+    "SessionExpired": "Erro de validação: [panel:parent_session_expired] A sessão do painel dos pais expirou. Digite o PIN novamente."
+  }
+}

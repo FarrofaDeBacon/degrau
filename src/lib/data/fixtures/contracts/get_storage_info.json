@@ -6,7 +6,7 @@
     "log_dir": "C:\\Users\\Familia\\AppData\\Roaming\\com.degrau.desktop\\logs",
     "db_size_bytes": 65536,
     "schema_version": 3,
-    "app_version": "0.7.0"
+    "app_version": "0.8.0"
   },
   "sample_errors": {
     "Database": "Erro de banco de dados: Erro interno de banco de dados. Operação cancelada."

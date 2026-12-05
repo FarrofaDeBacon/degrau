@@ -42,6 +42,32 @@ impl CoreError {
         let end = rest.find(']')?;
         rest[..end].parse().ok()
     }
+
+    pub fn parent_session_expired() -> Self {
+        Self::Validation(
+            "[panel:parent_session_expired] Sessão do Painel dos Pais expirada. Digite o PIN novamente."
+                .to_string(),
+        )
+    }
+
+    pub fn is_parent_session_expired(&self) -> bool {
+        matches!(self, Self::Validation(msg) if msg.starts_with("[panel:parent_session_expired]"))
+    }
+
+    pub fn parent_panel_locked(remaining_seconds: u64) -> Self {
+        Self::Validation(format!(
+            "[panel:locked:{remaining_seconds}] Muitas tentativas incorretas. Tente novamente em {remaining_seconds} segundos."
+        ))
+    }
+
+    pub fn parent_locked_seconds(&self) -> Option<u64> {
+        let Self::Validation(msg) = self else {
+            return None;
+        };
+        let rest = msg.strip_prefix("[panel:locked:")?;
+        let end = rest.find(']')?;
+        rest[..end].parse().ok()
+    }
 }
 
 pub type Result<T> = std::result::Result<T, CoreError>;
