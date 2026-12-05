@@ -41,7 +41,7 @@ pub fn shm_path(db_path: &Path) -> PathBuf {
 }
 
 fn is_transient_windows_lock(err: &std::io::Error) -> bool {
-    matches!(err.raw_os_error(), Some(5 | 32 | 33))
+    matches!(err.raw_os_error(), Some(5 | 32 | 33 | 1224))
         || err.kind() == std::io::ErrorKind::PermissionDenied
 }
 

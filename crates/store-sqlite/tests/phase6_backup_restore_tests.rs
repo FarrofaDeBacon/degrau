@@ -783,8 +783,21 @@ async fn restore_lifecycle_pending_pre_restore_overwrite_invalid_noop_tokens_and
     }
 
     // Garante existência de -wal e -shm artificiais antes do boot para comprovar limpeza
-    std::fs::write(wal_path(&db_path), b"wal-antigo").expect("criar wal");
-    std::fs::write(shm_path(&db_path), b"shm-antigo").expect("criar shm");
+    // (no Windows, o mapeamento de -shm do sqlx-sqlite pode levar alguns ms para soltar após pool.close())
+    for (p, data) in [
+        (wal_path(&db_path), b"wal-antigo".as_slice()),
+        (shm_path(&db_path), b"shm-antigo".as_slice()),
+    ] {
+        let mut ok = false;
+        for _ in 0..20 {
+            if std::fs::write(&p, data).is_ok() {
+                ok = true;
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+        assert!(ok, "falha ao criar arquivo sintético {}", p.display());
+    }
 
     // 2. Boot com pending válido: troca banco, cria .pre-restore, remove -wal/-shm, grava last_restore_at e aviso
     let outcome = apply_pending_restore(&db_path)
