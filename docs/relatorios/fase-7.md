@@ -96,9 +96,21 @@ Executado com `cargo test -p degrau-store-sqlite --test phase7_parent_panel_test
 
 ---
 
-## 6. Pendências e Riscos
+## 6. Pendências, Riscos e Validação Real no Executável Release
 
-- **Validação interativa no WebView2 real**: a execução do diálogo nativo de impressão (`"Salvar como PDF"` / impressora física) no WebView2 do Windows e a inspeção visual manual do aplicativo desktop ficam para validação interativa do Diretor (o layout A4 em `@media print` foi validado via Chromium `page.pdf({ format: "A4" })` no Playwright E2E, confirmando 1–2 páginas).
+- **O que FOI executado automaticamente nesta fase:**
+  - Compilação limpa do binário release `0.8.0` (`pnpm tauri build --no-bundle` -> `target/release/degrau-app.exe`).
+  - `pnpm verify` (13/13), carga de 5.000 blocos / 100.000 tentativas (`< 120 ms` em debug) e `pnpm test:e2e` (4/4 no Chromium, incluindo `page.pdf({ format: "A4" })` confirmando 1–2 páginas e zero requisições externas).
+- **O que NÃO foi executado interativamente no executável release `degrau-app.exe` (fica para validação do Diretor):**
+  - Criação de PIN e código de recuperação pela janela nativa do `degrau-app.exe`.
+  - Navegação interativa no Painel dos Pais com dados reais gravados no banco desktop.
+  - Impressão / **"Salvar como PDF"** do relatório (`/panel/report`) pelo diálogo nativo do WebView2.
+- **Roteiro rápido para validação manual pelo Diretor no executável:**
+  1. Abrir o Degrau, criar/usar um aluno e concluir pelo menos 1 bloco na tela (ou corrigir 1 folha).
+  2. Clicar em **Painel dos pais** no cabeçalho, criar um PIN de 4–6 dígitos, anotar o código de recuperação exibido uma vez, marcar **"Guardei o código"** e entrar.
+  3. Conferir cartões por trilha, gráfico de atividade, seção **Para treinar mais** e clique em um bloco do histórico.
+  4. Clicar em **Relatório para imprimir** -> **Imprimir** -> **"Salvar como PDF"** e verificar layout A4 retrato em P&B (1–2 páginas).
+  5. Clicar em **Bloquear painel**, errar o PIN 5 vezes (conferir contagem `01:00`) e testar **Esqueci o PIN** após o bloqueio expirar.
 - **Backup contendo PIN**: como documentado no `README.md` e em `docs/03-regras-negocio.md`, o hash do PIN acompanha o banco exportado em backups; restaurar um backup antigo restaura o PIN daquele arquivo.
 
 ---
