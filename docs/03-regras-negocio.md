@@ -294,4 +294,5 @@ Usada igualmente pelo Modo Tela e pelo Modo Papel. Rejeita `question_count == 0`
 - Na Home, quando `reminder_due` for verdadeiro, exibe-se um cartão discreto e não bloqueante com atalho para Configurações/Backup.
 
 ### 15.5 Garantia Offline
-- O Degrau não realiza chamadas de rede em execução: CSP sem origens `http(s)` externas (apenas `'self'`, `data:`, `blob:`, `ipc:` e `http://ipc.localhost`), nenhum plugin de rede/updater/shell/http, `capabilities/default.json` estritamente em `["core:default"]`, zero URLs externas no pacote estático (fora allowlist explícita de namespaces XML/SVG) e zero uso de `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` ou `sendBeacon` em `src/`.
+- Seus dados ficam só neste computador. O Degrau não usa internet: CSP sem origens `http(s)` externas (apenas `'self'`, `data:`, `blob:`, `ipc:` e `http://ipc.localhost`), nenhum plugin de rede/updater/shell/http, `capabilities/default.json` estritamente em `["core:default"]`, zero URLs externas no pacote estático (fora allowlist explícita de namespaces XML/SVG e referências estáticas de framework) e zero uso de `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` ou `sendBeacon` em `src/`.
+- **Nota de plataforma (ADR-0006)**: O componente WebView2 do Windows, fora do controle do Degrau, pode fazer conexões próprias com a Microsoft; nenhum dado do Degrau é enviado.

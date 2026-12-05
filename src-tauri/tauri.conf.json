@@ -19,7 +19,7 @@
         "minHeight": 600,
         "resizable": true,
         "fullscreen": false,
-        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,InterestFeedContent --disable-background-networking --disable-component-update --disable-domain-reliability --disable-sync --disable-metrics --disable-metrics-reporting --disable-breakpad --no-pings --metrics-recording-only --host-resolver-rules=\"MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE *.localhost , EXCLUDE 127.0.0.1 , EXCLUDE [::1]\""
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,InterestFeedContent --disable-background-networking --disable-component-update --disable-domain-reliability --disable-sync --disable-metrics --disable-metrics-reporting --disable-breakpad --no-pings --host-resolver-rules=\"MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE *.localhost , EXCLUDE 127.0.0.1 , EXCLUDE [::1]\""
       }
     ],
     "security": {
@@ -32,7 +32,7 @@
     "publisher": "Degrau",
     "copyright": "Copyright © 2026 Degrau",
     "category": "Education",
-    "shortDescription": "Degrau — treino de matemática por maestria progressiva, 100% offline",
+    "shortDescription": "Degrau — treino de matemática por maestria progressiva. Seus dados ficam só neste computador. O Degrau não usa internet.",
     "longDescription": "Aplicativo desktop local de treino de matemática para crianças, com blocos na tela e folhas A4 imprimíveis, sem conexão com a internet.",
     "icon": [
       "icons/32x32.png",

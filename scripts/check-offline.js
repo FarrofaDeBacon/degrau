@@ -1,4 +1,11 @@
 #!/usr/bin/env node
+/**
+ * Verificação automatizada de ausência de rede no código, dependências, CSP e pacote do Degrau.
+ *
+ * Limitação conhecida do runtime de plataforma (ver ADR-0006):
+ * O componente WebView2 do Windows, fora do controle do Degrau, pode fazer conexões próprias
+ * com a Microsoft na inicialização; nenhum dado do Degrau é enviado.
+ */
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";

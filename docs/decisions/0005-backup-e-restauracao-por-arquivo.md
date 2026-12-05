@@ -6,7 +6,7 @@
 
 ## Contexto e Problema
 
-O Degrau é um aplicativo desktop 100% offline cujo único repositório de estado é o banco SQLite local (`degrau.db`) em `%APPDATA%\com.degrau.desktop\`. Famílias precisam de:
+Seus dados ficam só neste computador. O Degrau não usa internet e seu único repositório de estado é o banco SQLite local (`degrau.db`) em `%APPDATA%\com.degrau.desktop\`. (Nota: o componente WebView2 do Windows, fora do controle do Degrau, pode fazer conexões próprias com a Microsoft; nenhum dado do Degrau é enviado — ver `ADR-0006`.) Famílias precisam de:
 1. Exportar uma cópia de segurança consistente do banco sem interromper o uso nem corromper transações em andamento (WAL).
 2. Restaurar um backup de forma segura, sem risco de corromper o banco atual, sem expor caminhos arbitrários do sistema de arquivos ao frontend e sem quebrar o controle de instância única (`tauri-plugin-single-instance`).
 3. Instalar e atualizar o aplicativo no Windows sem exigir privilégios de administrador, preservando os dados do usuário em atualizações e desinstalações.
@@ -49,7 +49,7 @@ Toda inspeção abre o arquivo com `read_only(true)` e `create_if_missing(false)
 - **Instalador alternativo mantido**: MSI via WiX (`Degrau_0.7.0_x64_pt-BR.msi`) com `language: "pt-BR"`.
 - **WebView2 (`embedBootstrapper`)**:
   - **Trade-off**: embutir o bootstrapper adiciona ~1,8 MiB ao instalador e garante suporte amplo sem inflar o pacote para ~130+ MiB. No Windows 10/11 atualizado, o Microsoft Edge WebView2 já vem pré-instalado no sistema e **nenhuma conexão com a internet é usada** na instalação nem na execução. Somente em máquinas sem WebView2 instalado o bootstrapper precisará de acesso à rede durante a instalação para baixar o runtime da Microsoft.
-  - **Variante 100% offline de instalação (`offlineInstaller`, documentação apenas)**: para ambientes sem nenhum acesso à rede nem WebView2 pré-instalado, basta alterar temporariamente `bundle.windows.webviewInstallMode.type` em `src-tauri/tauri.conf.json` de `"embedBootstrapper"` para `"offlineInstaller"` (mantendo `"silent": true`) e executar `pnpm tauri build`. O Tauri embutirá o instalador completo do WebView2 (~127 MiB extras), permitindo instalação em máquinas totalmente isoladas.
+  - **Variante sem rede na instalação (`offlineInstaller`, documentação apenas)**: para ambientes sem nenhum acesso à rede nem WebView2 pré-instalado, basta alterar temporariamente `bundle.windows.webviewInstallMode.type` em `src-tauri/tauri.conf.json` de `"embedBootstrapper"` para `"offlineInstaller"` (mantendo `"silent": true`) e executar `pnpm tauri build`. O Tauri embutirá o instalador completo do WebView2 (~127 MiB extras), permitindo instalação em máquinas totalmente isoladas.
 - **Preservação de dados**:
   - A desinstalação padrão **não apaga** `%APPDATA%\com.degrau.desktop\` (banco SQLite e logs do usuário permanecem preservados; a remoção de AppData no NSIS só ocorre se explicitamente solicitada pelo usuário ou flag `/DELETEAPPDATA`, e nunca por padrão).
   - Atualizar instalando uma versão igual ou superior por cima preserva integralmente o banco local e executa automaticamente migrações pendentes no próximo boot.

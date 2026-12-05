@@ -1,6 +1,8 @@
 # Degrau
 
-Programa de PC, instalável e **100% offline**, de treino de matemática por **maestria progressiva** (Modo Tela e Modo Papel com impressão A4 e correção no aplicativo).
+Programa de PC, instalável, de treino de matemática por **maestria progressiva** (Modo Tela e Modo Papel com impressão A4 e correção no aplicativo). **Seus dados ficam só neste computador. O Degrau não usa internet.**
+
+> **Nota sobre o Windows WebView2:** O componente WebView2 do Windows, fora do controle do Degrau, pode fazer conexões próprias com a Microsoft; nenhum dado do Degrau é enviado. Veja [`ADR-0006`](docs/decisions/0006-trafego-residual-webview2-e-argumentos-navegador.md).
 
 ## Stack
 
@@ -69,7 +71,7 @@ pnpm test:e2e
 
 1. Baixe o instalador principal **`Degrau_0.7.0_x64-setup.exe`** (ou o alternativo **`Degrau_0.7.0_x64_pt-BR.msi`**).
 2. Execute o instalador e siga as telas em português. O instalador `.exe` (NSIS) instala apenas para o usuário atual (`%LOCALAPPDATA%\Degrau`), **sem exigir privilégios de administrador**, criando atalho no Menu Iniciar e opção de atalho na Área de Trabalho.
-3. No Windows 10/11 atualizado, o Microsoft Edge WebView2 já vem instalado e nenhuma conexão com a internet é necessária. Em máquinas antigas sem WebView2, o bootstrapper embutido fará o download do runtime durante a instalação (veja [`ADR-0005`](docs/decisions/0005-backup-e-restauracao-por-arquivo.md) para gerar uma variante `offlineInstaller` 100% offline).
+3. No Windows 10/11 atualizado, o Microsoft Edge WebView2 já vem instalado e nenhuma conexão com a internet é necessária. Em máquinas antigas sem WebView2, o bootstrapper embutido fará o download do runtime durante a instalação (veja [`ADR-0005`](docs/decisions/0005-backup-e-restauracao-por-arquivo.md) para gerar uma variante `offlineInstaller` sem rede durante a instalação).
 4. **Atualizações e desinstalação**: instalar uma versão mais nova por cima preserva todos os alunos, histórico e folhas automaticamente. A desinstalação padrão **não apaga** seus dados em `%APPDATA%\com.degrau.desktop\`.
 
 ## Backup e Restauração

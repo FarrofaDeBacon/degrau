@@ -60,7 +60,7 @@
 
     <header class="no-print border-b border-border bg-surface">
       <div
-        class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6"
+        class="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-2"
       >
         <a
           href="/"

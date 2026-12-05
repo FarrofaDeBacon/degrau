@@ -1,8 +1,8 @@
 {
   "app": {
     "name": "Degrau",
-    "tagline": "Treino de matemática passo a passo, 100% offline",
-    "offlineBadge": "100% offline",
+    "tagline": "Treino de matemática passo a passo",
+    "offlineBadge": "Seus dados ficam só neste computador. O Degrau não usa internet.",
     "versionLabel": "Versão {version}",
     "initializing": "Preparando o Degrau...",
     "desktopOnlyTitle": "Abra o Degrau pelo aplicativo instalado",
@@ -65,7 +65,7 @@
     }
   },
   "home": {
-    "welcomeBadge": "100% offline",
+    "welcomeBadge": "Seus dados ficam só neste computador. O Degrau não usa internet.",
     "welcomeTitle": "Bem-vindo ao Degrau",
     "welcomeSubtitle": "Um degrau por dia, no seu ritmo, para dominar as quatro operações com tranquilidade.",
     "welcomeCreateButton": "Criar aluno",
@@ -366,7 +366,7 @@
     "storageSchemaLabel": "Versão do esquema",
     "aboutSectionTitle": "Sobre",
     "aboutVersionLabel": "Versão do aplicativo",
-    "aboutOfflineNote": "O Degrau funciona 100% offline. Nenhum dado sai deste computador.",
+    "aboutOfflineNote": "O componente WebView2 do Windows, fora do controle do Degrau, pode fazer conexões próprias com a Microsoft; nenhum dado do Degrau é enviado.",
     "errors": {
       "not_sqlite": "Este arquivo não é um banco de dados SQLite válido do Degrau.",
       "corrupt": "Este arquivo de backup está corrompido ou incompleto e não pode ser restaurado.",

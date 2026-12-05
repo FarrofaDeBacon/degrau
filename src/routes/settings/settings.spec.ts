@@ -30,6 +30,10 @@ describe("Tela de Configurações (/settings — Fase 6)", () => {
       "Nenhum backup feito ainda",
     );
     expect(screen.getByTestId("about-version")).toHaveTextContent("0.7.0-dev");
+    expect(screen.getByTestId("about-card")).toHaveTextContent(
+      "Seus dados ficam só neste computador. O Degrau não usa internet.",
+    );
+    expect(screen.getByTestId("about-card")).toHaveTextContent("WebView2");
 
     await fireEvent.click(screen.getByTestId("backup-export-btn"));
 

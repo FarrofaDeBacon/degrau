@@ -52,7 +52,12 @@ test.describe("Fluxo E2E — Alunos, Nivelamento e Sessão Diária (Fase 4)", ()
       timeout: 15_000,
     });
     await expect(
-      page.getByRole("banner").getByText("100% offline", { exact: true }),
+      page
+        .getByRole("banner")
+        .getByText(
+          "Seus dados ficam só neste computador. O Degrau não usa internet.",
+          { exact: true },
+        ),
     ).toBeVisible();
 
     await page.getByTestId("welcome-create-student-btn").click();
