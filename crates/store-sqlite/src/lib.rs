@@ -1092,6 +1092,13 @@ impl BackupStore for SqliteStore {
                 "Caminho do banco local não está configurado para restauração.".into(),
             )
         })?;
+        // Garante que páginas pendentes no WAL sejam consolidadas no arquivo principal
+        // para que `<db>.pre-restore` seja sempre uma cópia autocontida e íntegra.
+        if let SqliteExecutor::Pool(pool) = &self.executor {
+            let _ = sqlx::query("PRAGMA wal_checkpoint(TRUNCATE);")
+                .execute(pool)
+                .await;
+        }
         stage_pending_restore(source, db_path).await
     }
 
