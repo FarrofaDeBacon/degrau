@@ -1,6 +1,8 @@
 # Degrau
 
-Programa de PC, instalável e **100% offline**, de treino de matemática por **maestria progressiva** (Modo Tela e Modo Papel com impressão A4 e correção no aplicativo).
+Programa de PC, instalável, de treino de matemática por **maestria progressiva** (Modo Tela e Modo Papel com impressão A4 e correção no aplicativo). **Seus dados ficam só neste computador. O Degrau não usa internet.**
+
+> **Nota sobre o Windows WebView2:** O componente WebView2 do Windows, fora do controle do Degrau, pode fazer conexões próprias com a Microsoft; nenhum dado do Degrau é enviado. Veja [`ADR-0006`](docs/decisions/0006-trafego-residual-webview2-e-argumentos-navegador.md).
 
 ## Stack
 
@@ -44,16 +46,19 @@ pnpm verify
 
 O comando executa, em sequência:
 
-1. `pnpm check` (`svelte-kit sync` + `svelte-check`)
-2. `pnpm lint` (`prettier --check` + `eslint`)
-3. `node scripts/check-no-hardcoded-colors.js`
-4. `pnpm test:run` (Vitest + contratos IPC)
-5. `pnpm build` (build estático de produção, sem mocks)
-6. `node scripts/check-no-mocks-in-build.js`
-7. `node scripts/check-migrations.js` (congelamento de migrações)
-8. `cargo fmt --all -- --check`
-9. `cargo clippy --workspace --all-targets -- -D warnings`
-10. `cargo test --workspace` (core + suíte de contrato SQLite + contratos IPC)
+1. `node scripts/check-versions.js` (versão única entre `package.json`, workspace Cargo e `tauri.conf.json`)
+2. `pnpm check` (`svelte-kit sync` + `svelte-check`)
+3. `pnpm lint` (`prettier --check` + `eslint`)
+4. `node scripts/check-no-hardcoded-colors.js`
+5. `pnpm test:run` (Vitest + contratos IPC)
+6. `pnpm build` (build estático de produção, sem mocks)
+7. `node scripts/check-no-mocks-in-build.js`
+8. `node scripts/check-offline.js` (ausência de rede na CSP, dependências, capabilities, código-fonte e build)
+9. `node scripts/test-check-offline.js` (autoteste do verificador offline)
+10. `node scripts/check-migrations.js` (congelamento de migrações)
+11. `cargo fmt --all -- --check`
+12. `cargo clippy --workspace --all-targets -- -D warnings`
+13. `cargo test --workspace` (core + suíte de contrato SQLite + backup/restauração + contratos IPC)
 
 Para rodar os testes E2E (Playwright):
 
@@ -62,13 +67,38 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
+## Instalação para Usuário Final (Windows)
+
+1. Baixe o instalador principal **`Degrau_0.7.0_x64-setup.exe`** (ou o alternativo **`Degrau_0.7.0_x64_pt-BR.msi`**).
+2. Execute o instalador e siga as telas em português. O instalador `.exe` (NSIS) instala apenas para o usuário atual (`%LOCALAPPDATA%\Degrau`), **sem exigir privilégios de administrador**, criando atalho no Menu Iniciar e opção de atalho na Área de Trabalho.
+3. No Windows 10/11 atualizado, o Microsoft Edge WebView2 já vem instalado e nenhuma conexão com a internet é necessária. Em máquinas antigas sem WebView2, o bootstrapper embutido fará o download do runtime durante a instalação (veja [`ADR-0005`](docs/decisions/0005-backup-e-restauracao-por-arquivo.md) para gerar uma variante `offlineInstaller` sem rede durante a instalação).
+4. **Atualizações e desinstalação**: instalar uma versão mais nova por cima preserva todos os alunos, histórico e folhas automaticamente. A desinstalação padrão **não apaga** seus dados em `%APPDATA%\com.degrau.desktop\`.
+
+## Backup e Restauração
+
+Todos os dados do Degrau ficam salvos localmente em `%APPDATA%\com.degrau.desktop\degrau.db`.
+
+### Como fazer backup
+
+1. Na tela inicial do Degrau, clique no ícone de **Configurações** (engrenagem) no canto superior.
+2. Na seção **Backup**, clique em **Fazer backup agora**.
+3. Escolha onde salvar o arquivo (ex.: pendrive, pasta Documentos ou nuvem pessoal). O nome sugerido é `degrau-backup-AAAAMMDD-HHMMSS.db`.
+4. Guarde o arquivo em local seguro: ele não é criptografado e contém os dados de estudo do aluno.
+
+### Como restaurar um backup
+
+1. Abra **Configurações** e, na seção **Restaurar**, clique em **Escolher backup…**.
+2. Selecione o arquivo `.db`. O Degrau verifica a integridade do arquivo em modo somente leitura e exibe o resumo (quantidade de alunos, blocos, folhas, última atividade e tamanho).
+3. Confira o resumo e clique em **Restaurar** na janela de confirmação. Os dados atuais serão substituídos, mas uma cópia de segurança automática (`degrau.db.pre-restore`) será mantida na pasta de dados.
+4. O Degrau exibirá uma mensagem e será fechado automaticamente. **Abra o Degrau novamente** para concluir a restauração e ver a confirmação na tela inicial.
+
 ## Build de Produção e Instalador Windows
 
 ```bash
 pnpm tauri build
 ```
 
-Os instaladores Windows (`.msi` / `.exe`) são gerados em `target/release/bundle/`.
+Os instaladores Windows (`Degrau_0.7.0_x64-setup.exe` e `Degrau_0.7.0_x64_pt-BR.msi`) são gerados em `target/release/bundle/`.
 
 Em execução local no Windows, o banco SQLite (`degrau.db`) e os logs diários (`logs/degrau.log.YYYY-MM-DD`) ficam salvos em `%APPDATA%\com.degrau.desktop\`.
 

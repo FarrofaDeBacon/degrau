@@ -1,8 +1,8 @@
 {
   "app": {
     "name": "Degrau",
-    "tagline": "Treino de matemática passo a passo, 100% offline",
-    "offlineBadge": "100% offline",
+    "tagline": "Treino de matemática passo a passo",
+    "offlineBadge": "Seus dados ficam só neste computador. O Degrau não usa internet.",
     "versionLabel": "Versão {version}",
     "initializing": "Preparando o Degrau...",
     "desktopOnlyTitle": "Abra o Degrau pelo aplicativo instalado",
@@ -13,6 +13,10 @@
     "toggleLabel": "Alternar tema claro ou escuro",
     "light": "Tema claro",
     "dark": "Tema escuro"
+  },
+  "nav": {
+    "homeLabel": "Ir para a tela inicial",
+    "settingsLabel": "Abrir configurações"
   },
   "track": {
     "addition": "Soma",
@@ -61,7 +65,7 @@
     }
   },
   "home": {
-    "welcomeBadge": "100% offline",
+    "welcomeBadge": "Seus dados ficam só neste computador. O Degrau não usa internet.",
     "welcomeTitle": "Bem-vindo ao Degrau",
     "welcomeSubtitle": "Um degrau por dia, no seu ritmo, para dominar as quatro operações com tranquilidade.",
     "welcomeCreateButton": "Criar aluno",
@@ -302,5 +306,74 @@
     "progressNotAppliedNotice": "Esta folha era de uma etapa anterior. O resultado foi guardado no histórico e a etapa atual não mudou.",
     "reviewNoGivenLabel": "Marcada como errada",
     "gradeAnotherButton": "Corrigir outra folha"
+  },
+  "backupReminder": {
+    "title": "Hora de guardar uma cópia de segurança",
+    "descriptionNever": "Você já tem treinos salvos neste computador. Faça um backup em arquivo para proteger o progresso.",
+    "descriptionDays": "Já se passaram {days} dias desde o último backup. Vale guardar uma nova cópia em local seguro.",
+    "actionButton": "Fazer backup"
+  },
+  "restoreNotice": {
+    "appliedTitle": "Backup restaurado com sucesso",
+    "appliedDescription": "Os dados do backup escolhido foram carregados neste computador. Uma cópia de segurança do banco anterior foi mantida na pasta de dados.",
+    "discardedTitle": "Não foi possível aplicar a restauração",
+    "discardedDescription": "O arquivo preparado estava inválido e foi descartado. Seus dados atuais permaneceram intactos.",
+    "closeButton": "Entendi"
+  },
+  "settings": {
+    "pageTitle": "Configurações",
+    "pageSubtitle": "Gerencie cópias de segurança, restauração de dados e informações do aplicativo.",
+    "backHomeButton": "Voltar ao início",
+    "loadErrorTitle": "Não foi possível carregar as configurações",
+    "loadErrorDescription": "Verifique o estado local do aplicativo e tente novamente.",
+    "retryAction": "Tentar novamente",
+    "backupSectionTitle": "Backup",
+    "backupSectionSubtitle": "Exporte uma cópia completa do banco local (alunos, progresso, sessões e folhas).",
+    "exportButton": "Fazer backup agora",
+    "exportingButton": "Gerando backup...",
+    "lastBackupLabel": "Último backup:",
+    "lastBackupNever": "Nenhum backup feito ainda",
+    "privacyNotice": "Aviso de privacidade: o arquivo de backup não é criptografado e contém os dados de estudo dos alunos. Guarde-o em local seguro.",
+    "exportSuccessTitle": "Backup salvo com sucesso",
+    "exportSuccessDetail": "Arquivo {fileName} ({size}).",
+    "exportCanceledToast": "Exportação cancelada.",
+    "restoreSectionTitle": "Restaurar",
+    "restoreSectionSubtitle": "Escolha um arquivo de backup (.db) salvo anteriormente para inspecionar antes de restaurar.",
+    "pickButton": "Escolher backup…",
+    "pickingButton": "Verificando arquivo...",
+    "candidateTitle": "Resumo do backup escolhido",
+    "candidateStudents": "Alunos ativos",
+    "candidateBlocks": "Blocos concluídos",
+    "candidateWorksheets": "Folhas",
+    "candidateLastActivity": "Última atividade",
+    "candidateNoActivity": "Sem atividade registrada",
+    "candidateSize": "Tamanho do arquivo",
+    "candidateSchema": "Esquema do banco",
+    "schemaVersionValue": "Versão {version}",
+    "openRestoreConfirmButton": "Restaurar",
+    "cancelCandidateButton": "Cancelar",
+    "confirmDialogTitle": "Substituir os dados atuais?",
+    "confirmDialogDescription": "Os dados ATUAIS deste computador serão substituídos pelo conteúdo do backup escolhido. Uma cópia de segurança automática do banco atual será guardada antes da troca.",
+    "confirmRestoreButton": "Restaurar",
+    "confirmCancelButton": "Cancelar",
+    "closingTitle": "Restauração preparada",
+    "closingMessage": "Pronto. O Degrau vai fechar; abra-o novamente para concluir",
+    "storageSectionTitle": "Armazenamento",
+    "storageSectionSubtitle": "Informações somente leitura sobre onde seus dados ficam guardados neste computador.",
+    "storageDbPathLabel": "Local dos dados",
+    "storageLogDirLabel": "Pasta de logs",
+    "storageDbSizeLabel": "Tamanho do banco",
+    "storageSchemaLabel": "Versão do esquema",
+    "aboutSectionTitle": "Sobre",
+    "aboutVersionLabel": "Versão do aplicativo",
+    "aboutOfflineNote": "O componente WebView2 do Windows, fora do controle do Degrau, pode fazer conexões próprias com a Microsoft; nenhum dado do Degrau é enviado.",
+    "errors": {
+      "not_sqlite": "Este arquivo não é um banco de dados SQLite válido do Degrau.",
+      "corrupt": "Este arquivo de backup está corrompido ou incompleto e não pode ser restaurado.",
+      "foreign_schema": "Este arquivo não pertence ao Degrau ou possui um esquema incompatível.",
+      "newer_than_app": "Este backup foi criado por uma versão mais nova do Degrau. Atualize o aplicativo antes de restaurar.",
+      "missing_tables": "Este arquivo de backup está incompleto (faltam tabelas obrigatórias do Degrau).",
+      "generic": "Não foi possível concluir a operação agora. Tente novamente."
+    }
   }
 }

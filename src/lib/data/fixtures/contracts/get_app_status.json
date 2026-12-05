@@ -2,7 +2,7 @@
   "command": "get_app_status",
   "has_return_value": true,
   "sample_output": {
-    "app_version": "0.1.0",
+    "app_version": "0.7.0",
     "database_ready": true,
     "student_count": 0,
     "theme_preference": "light"

@@ -3,7 +3,7 @@ pub mod contracts;
 pub mod seed;
 
 use degrau_core::{CoreError, CoreServices};
-use degrau_store_sqlite::{init_db, DbPool, SqliteStore};
+use degrau_store_sqlite::{apply_pending_restore, init_db, DbPool, SqliteStore};
 use seed::SystemSeedSource;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
@@ -19,6 +19,7 @@ pub struct AppState {
     pub services: CoreServices,
     pub db_pool: DbPool,
     pub app_version: String,
+    pub db_path: PathBuf,
     pub log_dir: PathBuf,
 }
 
@@ -103,6 +104,16 @@ async fn initialize_app(app_handle: &AppHandle) -> Result<AppState, (String, Str
     init_logging(&log_dir);
 
     let db_path = resolve_db_path(&app_dir);
+    tracing::info!("Verificando restauração pendente antes de abrir o banco SQLite");
+
+    let restore_outcome = apply_pending_restore(&db_path).await.map_err(|e| {
+        tracing::error!("Erro ao aplicar restauração pendente no boot: {}", e);
+        (
+            format!("Falha ao aplicar restauração pendente do banco de dados: {e}"),
+            log_dir_display.clone(),
+        )
+    })?;
+
     tracing::info!("Inicializando banco SQLite local");
 
     let pool = init_db(&db_path).await.map_err(|e| {
@@ -113,8 +124,16 @@ async fn initialize_app(app_handle: &AppHandle) -> Result<AppState, (String, Str
         )
     })?;
 
-    let store_bundle = SqliteStore::new(pool.clone()).into_bundle();
+    let store_bundle = SqliteStore::with_db_path(pool.clone(), db_path.clone()).into_bundle();
     let services = CoreServices::with_seed_source(store_bundle, Arc::new(SystemSeedSource::new()));
+
+    if let Err(err) = services.record_boot_restore_outcome(&restore_outcome).await {
+        tracing::warn!(
+            error = %err,
+            "Não foi possível registrar o aviso pós-restauração em setting"
+        );
+    }
+
     let app_version = env!("CARGO_PKG_VERSION").to_string();
 
     tracing::info!(version = %app_version, "Degrau inicializado com sucesso");
@@ -123,6 +142,7 @@ async fn initialize_app(app_handle: &AppHandle) -> Result<AppState, (String, Str
         services,
         db_pool: pool,
         app_version,
+        db_path,
         log_dir,
     })
 }
@@ -198,6 +218,12 @@ pub fn run() {
             commands::worksheets::mark_worksheet_printed,
             commands::worksheets::grade_worksheet,
             commands::worksheets::grade_placement_worksheet,
+            commands::backup::export_backup,
+            commands::backup::pick_backup_to_restore,
+            commands::backup::restore_backup,
+            commands::backup::get_backup_status,
+            commands::backup::get_storage_info,
+            commands::backup::ack_restore_notice,
         ])
         .build(tauri::generate_context!());
 

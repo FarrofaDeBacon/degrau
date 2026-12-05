@@ -578,3 +578,129 @@ pub struct GradedWorksheetResult {
     pub evaluation: BlockEvaluation,
     pub review: Vec<WorksheetReviewItem>,
 }
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum BackupValidationReason {
+    NotSqlite,
+    Corrupt,
+    ForeignSchema,
+    NewerThanApp,
+    MissingTables,
+}
+
+impl BackupValidationReason {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            BackupValidationReason::NotSqlite => "not_sqlite",
+            BackupValidationReason::Corrupt => "corrupt",
+            BackupValidationReason::ForeignSchema => "foreign_schema",
+            BackupValidationReason::NewerThanApp => "newer_than_app",
+            BackupValidationReason::MissingTables => "missing_tables",
+        }
+    }
+
+    pub const fn default_message(self) -> &'static str {
+        match self {
+            BackupValidationReason::NotSqlite => {
+                "O arquivo selecionado não é um banco de dados SQLite válido do Degrau."
+            }
+            BackupValidationReason::Corrupt => {
+                "O arquivo de backup está corrompido ou incompleto e não pode ser restaurado."
+            }
+            BackupValidationReason::ForeignSchema => {
+                "O arquivo selecionado não pertence ao Degrau ou possui esquema incompatível."
+            }
+            BackupValidationReason::NewerThanApp => {
+                "Este backup foi criado por uma versão mais nova do Degrau. Atualize o aplicativo antes de restaurar."
+            }
+            BackupValidationReason::MissingTables => {
+                "O arquivo de backup está incompleto (faltam tabelas obrigatórias do Degrau)."
+            }
+        }
+    }
+}
+
+impl fmt::Display for BackupValidationReason {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl FromStr for BackupValidationReason {
+    type Err = CoreError;
+
+    fn from_str(s: &str) -> Result<Self> {
+        match s {
+            "not_sqlite" => Ok(BackupValidationReason::NotSqlite),
+            "corrupt" => Ok(BackupValidationReason::Corrupt),
+            "foreign_schema" => Ok(BackupValidationReason::ForeignSchema),
+            "newer_than_app" => Ok(BackupValidationReason::NewerThanApp),
+            "missing_tables" => Ok(BackupValidationReason::MissingTables),
+            _ => Err(CoreError::Validation(format!(
+                "Motivo de validação de backup desconhecido: '{s}'"
+            ))),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BackupInfo {
+    pub schema_version: i64,
+    pub students_count: u64,
+    pub blocks_count: u64,
+    pub worksheets_count: u64,
+    pub last_activity_at: Option<String>,
+    pub file_size_bytes: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BackupResult {
+    pub file_name: String,
+    pub size_bytes: u64,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BackupCandidate {
+    pub token: String,
+    pub info: BackupInfo,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RestoreStaged {
+    pub staged: bool,
+    pub requires_reopen: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub enum RestoreOutcome {
+    Applied,
+    Discarded { reason: BackupValidationReason },
+    NothingPending,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "outcome", rename_all = "snake_case")]
+pub enum RestoreNotice {
+    Applied,
+    Discarded { reason: BackupValidationReason },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BackupStatus {
+    pub last_backup_at: Option<String>,
+    pub days_since_backup: Option<u64>,
+    pub reminder_due: bool,
+    pub restore_outcome_pending_notice: Option<RestoreNotice>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct StorageInfo {
+    pub db_path: String,
+    pub log_dir: String,
+    pub db_size_bytes: u64,
+    pub schema_version: i64,
+    pub app_version: String,
+}

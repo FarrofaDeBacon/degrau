@@ -1,0 +1,14 @@
+{
+  "command": "get_storage_info",
+  "has_return_value": true,
+  "sample_output": {
+    "db_path": "C:\\Users\\Familia\\AppData\\Roaming\\com.degrau.desktop\\degrau.db",
+    "log_dir": "C:\\Users\\Familia\\AppData\\Roaming\\com.degrau.desktop\\logs",
+    "db_size_bytes": 65536,
+    "schema_version": 3,
+    "app_version": "0.7.0"
+  },
+  "sample_errors": {
+    "Database": "Erro de banco de dados: Erro interno de banco de dados. Operação cancelada."
+  }
+}

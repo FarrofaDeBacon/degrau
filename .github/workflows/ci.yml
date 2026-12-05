@@ -35,10 +35,17 @@ jobs:
       - name: Autoteste do verificador de migrações
         run: node scripts/test-check-migrations.js
 
-      - name: Instalar Rust Toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
+      - name: Autoteste do verificador offline
+        run: node scripts/test-check-offline.js
+
+      - name: Instalar Rust Toolchain (rust-toolchain.toml)
+        shell: bash
+        run: |
+          rustup show active-toolchain
+          rustc --version
+          cargo --version
+          cargo clippy --version
+          rustfmt --version
 
       - name: Cache do Cargo
         uses: actions/cache@v4
@@ -106,8 +113,12 @@ jobs:
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
-      - name: Instalar Rust Toolchain
-        uses: dtolnay/rust-toolchain@stable
+      - name: Instalar Rust Toolchain (rust-toolchain.toml)
+        shell: bash
+        run: |
+          rustup show active-toolchain
+          rustc --version
+          cargo --version
 
       - name: Cache do Cargo
         uses: actions/cache@v4

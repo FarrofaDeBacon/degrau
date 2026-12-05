@@ -2,7 +2,9 @@
 
 ## 1. O Produto
 
-O **Degrau** é um programa de PC, instalável e 100% offline, de treino de matemática por **maestria progressiva**: o aluno só avança de etapa quando domina a atual com precisão e fluência. Inspira-se no método de fixação por repetição curta e diária das escolas de matemática tradicionais, sem usar marca ou material de terceiros.
+O **Degrau** é um programa de PC, instalável, de treino de matemática por **maestria progressiva**: o aluno só avança de etapa quando domina a atual com precisão e fluência. **Seus dados ficam só neste computador. O Degrau não usa internet.** Inspira-se no método de fixação por repetição curta e diária das escolas de matemática tradicionais, sem usar marca ou material de terceiros.
+
+> **Nota:** O componente WebView2 do Windows, fora do controle do Degrau, pode fazer conexões próprias com a Microsoft; nenhum dado do Degrau é enviado (ver `docs/decisions/0006-trafego-residual-webview2-e-argumentos-navegador.md`).
 
 Público inicial: crianças de 9 a 12 anos com base fraca em aritmética. Primeiro usuário: um aluno de 11 anos entrando no 6º ano do fundamental, que precisa reconstruir os fundamentos (soma, subtração, tabuada, divisão) antes de frações e decimais.
 

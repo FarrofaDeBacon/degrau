@@ -1,0 +1,8 @@
+{
+  "command": "ack_restore_notice",
+  "has_return_value": false,
+  "sample_output": null,
+  "sample_errors": {
+    "Database": "Erro de banco de dados: Erro interno de banco de dados. Operação cancelada."
+  }
+}

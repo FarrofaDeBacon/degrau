@@ -2,7 +2,8 @@
   import "../app.css";
   import type { Snippet } from "svelte";
   import { ModeWatcher, mode, toggleMode } from "mode-watcher";
-  import { Monitor, Moon, Sun, WifiOff } from "lucide-svelte";
+  import { Monitor, Moon, Settings, Sun, WifiOff } from "lucide-svelte";
+  import { goto } from "$app/navigation";
   import { setupI18n, _ } from "$lib/i18n";
   import { isTauriRuntime } from "$lib/data";
   import { Badge, Button, ToastContainer } from "$lib/ui";
@@ -59,9 +60,13 @@
 
     <header class="no-print border-b border-border bg-surface">
       <div
-        class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6"
+        class="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-2"
       >
-        <div class="flex items-center gap-3">
+        <a
+          href="/"
+          aria-label={$_("nav.homeLabel")}
+          class="flex items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
           <div
             class="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground"
             aria-hidden="true"
@@ -84,13 +89,25 @@
             </p>
             <p class="text-xs text-text-muted">{$_("app.tagline")}</p>
           </div>
-        </div>
+        </a>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
           <Badge variant="success">
             <WifiOff class="h-3.5 w-3.5" aria-hidden="true" />
             <span>{$_("app.offlineBadge")}</span>
           </Badge>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onclick={() => {
+              void goto("/settings");
+            }}
+            aria-label={$_("nav.settingsLabel")}
+            data-testid="nav-settings-btn"
+          >
+            <Settings class="h-4 w-4" aria-hidden="true" />
+          </Button>
 
           <Button
             variant="secondary"

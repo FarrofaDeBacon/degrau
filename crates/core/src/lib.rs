@@ -10,14 +10,16 @@ pub mod store;
 pub mod testing;
 
 pub use domain::{
-    AnswerKey, AnswerKeyItem, AnswerKind, AppStatus, AttemptRecord, AuditLogEntry, BlockOrigin,
-    BlockResultRecord, CreateAuditLogInput, CreateStudentInput, DailyPlan, DailyPlanTrack,
-    GradeAnswerItem, GradeMarkItem, GradeSubmission, GradedWorksheetResult, PlacementQuestion,
-    PlacementStep, PrintableQuestion, PrintableWorksheet, ReviewItem, SessionOrigin, SessionRecord,
-    Setting, SnapshotAnswer, StartedBlock, StartedQuestion, Student, StudentProgressOverview,
-    StudentProgressRecord, SubmittedAnswerInput, SubmittedBlock, TrackProgressSummary,
-    UpdateStudentInput, WorksheetKind, WorksheetRecord, WorksheetReviewItem, WorksheetSnapshot,
-    WorksheetSnapshotItem, WorksheetStatus, WorksheetSummary,
+    AnswerKey, AnswerKeyItem, AnswerKind, AppStatus, AttemptRecord, AuditLogEntry, BackupCandidate,
+    BackupInfo, BackupResult, BackupStatus, BackupValidationReason, BlockOrigin, BlockResultRecord,
+    CreateAuditLogInput, CreateStudentInput, DailyPlan, DailyPlanTrack, GradeAnswerItem,
+    GradeMarkItem, GradeSubmission, GradedWorksheetResult, PlacementQuestion, PlacementStep,
+    PrintableQuestion, PrintableWorksheet, RestoreNotice, RestoreOutcome, RestoreStaged,
+    ReviewItem, SessionOrigin, SessionRecord, Setting, SnapshotAnswer, StartedBlock,
+    StartedQuestion, StorageInfo, Student, StudentProgressOverview, StudentProgressRecord,
+    SubmittedAnswerInput, SubmittedBlock, TrackProgressSummary, UpdateStudentInput, WorksheetKind,
+    WorksheetRecord, WorksheetReviewItem, WorksheetSnapshot, WorksheetSnapshotItem,
+    WorksheetStatus, WorksheetSummary,
 };
 pub use engine::{check_answer, generate_block, Answer, Question, StageId, Track, ENGINE_VERSION};
 pub use error::{CoreError, Result};
@@ -27,6 +29,10 @@ pub use levels::{
 pub use progress::{
     evaluate_block, evaluate_fixed_placement, AdaptivePlacement, BlockEvaluation, BlockInput,
     Outcome, PlacementResult, ProgressState, StageSample,
+};
+pub use services::backup::{
+    BACKUP_REMINDER_DAYS, MAX_PENDING_RESTORE_TOKENS, SETTING_LAST_BACKUP_AT,
+    SETTING_LAST_RESTORE_AT, SETTING_RESTORE_OUTCOME_PENDING_NOTICE,
 };
 pub use services::block::{
     rounded_total_seconds_from_ms, MAX_PENDING_BLOCKS, MAX_QUESTION_ELAPSED_MS, SCREEN_BLOCK_SIZE,
@@ -48,6 +54,7 @@ pub use services::worksheets::{
 };
 pub use services::{CoreServices, SETTING_THEME_PREFERENCE};
 pub use store::{
-    run_in_tx, AuditStore, BlockStore, ProgressStore, SessionStore, SettingStore, StoreBundle,
-    StudentStore, TransactionManager, TransactionPolicy, TxStoreBundle, WorksheetStore,
+    run_in_tx, AuditStore, BackupStore, BlockStore, ProgressStore, SessionStore, SettingStore,
+    StoreBundle, StudentStore, TransactionManager, TransactionPolicy, TxStoreBundle,
+    WorksheetStore,
 };

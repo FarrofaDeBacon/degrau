@@ -12,18 +12,22 @@
     Plus,
     Printer,
     RefreshCw,
+    ShieldCheck,
     Sparkles,
     UserPlus,
     X,
   } from "lucide-svelte";
   import { _ } from "$lib/i18n";
   import {
+    getBackupRepository,
     getDailyRepository,
     getLocalTzOffsetMinutes,
     getProgressRepository,
     getStudentRepository,
     getWorksheetRepository,
+    type BackupStatus,
     type DailyPlan,
+    type RestoreNotice,
     type Student,
     type StudentProgressOverview,
     type Track,
@@ -45,6 +49,9 @@
   let dailyPlan = $state<DailyPlan | null>(null);
   let pendingWorksheetsCount = $state(0);
   let creatingPaperPlacement = $state<Track | null>(null);
+  let backupStatus = $state<BackupStatus | null>(null);
+  let restoreNotice = $state<RestoreNotice | null>(null);
+  let restoreNoticeOpen = $state(false);
 
   let loading = $state(true);
   let loadError = $state(false);
@@ -98,11 +105,21 @@
     loadError = false;
     try {
       const studentRepo = getStudentRepository();
-      const [list, savedCurrent] = await Promise.all([
+      const backupRepo = getBackupRepository();
+      const tzOffset = getLocalTzOffsetMinutes();
+      const [list, savedCurrent, bStatus] = await Promise.all([
         studentRepo.listStudents(),
         studentRepo.getCurrentStudent(),
+        backupRepo.getBackupStatus(tzOffset).catch(() => null),
       ]);
       students = list;
+      backupStatus = bStatus;
+
+      if (bStatus?.restore_outcome_pending_notice) {
+        restoreNotice = bStatus.restore_outcome_pending_notice;
+        restoreNoticeOpen = true;
+        void backupRepo.ackRestoreNotice().catch(() => {});
+      }
 
       if (list.length === 0) {
         currentStudent = null;
@@ -417,6 +434,48 @@
         archiveDialogOpen = true;
       }}
     />
+
+    {#if backupStatus?.reminder_due}
+      <Card class="border-warning/35 bg-warning-subtle/40">
+        <div
+          class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+          data-testid="backup-reminder-card"
+        >
+          <div class="flex items-start gap-3">
+            <div
+              class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-warning-subtle text-warning"
+            >
+              <ShieldCheck class="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div class="space-y-0.5">
+              <p class="text-sm font-semibold text-text">
+                {$_("backupReminder.title")}
+              </p>
+              <p class="text-sm text-text-muted">
+                {#if backupStatus.days_since_backup !== null}
+                  {$_("backupReminder.descriptionDays", {
+                    values: { days: backupStatus.days_since_backup },
+                  })}
+                {:else}
+                  {$_("backupReminder.descriptionNever")}
+                {/if}
+              </p>
+            </div>
+          </div>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            data-testid="backup-reminder-btn"
+            onclick={() => {
+              void goto("/settings");
+            }}
+          >
+            {$_("backupReminder.actionButton")}
+          </Button>
+        </div>
+      </Card>
+    {/if}
 
     {#if dailyPlan && !hasAnyTrackProgress}
       <Card class="border-primary/30 bg-primary-subtle/40">
@@ -847,6 +906,38 @@
       onclick={handleConfirmRedoPlacement}
     >
       {$_("home.redoPlacementDialogConfirm")}
+    </Button>
+  {/snippet}
+</Dialog>
+
+<Dialog
+  bind:open={restoreNoticeOpen}
+  title={restoreNotice?.outcome === "applied"
+    ? $_("restoreNotice.appliedTitle")
+    : $_("restoreNotice.discardedTitle")}
+  description={restoreNotice?.outcome === "applied"
+    ? $_("restoreNotice.appliedDescription")
+    : $_("restoreNotice.discardedDescription")}
+>
+  {#if restoreNotice?.outcome === "discarded"}
+    <p
+      class="rounded-md border border-warning/35 bg-warning-subtle/50 p-3 text-sm text-text"
+      data-testid="restore-notice-reason"
+    >
+      {$_(`settings.errors.${restoreNotice.reason}`)}
+    </p>
+  {/if}
+
+  {#snippet footer()}
+    <Button
+      variant="primary"
+      data-testid="restore-notice-ack-btn"
+      onclick={() => {
+        restoreNoticeOpen = false;
+        restoreNotice = null;
+      }}
+    >
+      {$_("restoreNotice.closeButton")}
     </Button>
   {/snippet}
 </Dialog>

@@ -1,0 +1,201 @@
+import type { BackupRepository } from "./backup-repository";
+import {
+  BackupValidationError,
+  type BackupCandidate,
+  type BackupResult,
+  type BackupStatus,
+  type BackupValidationReason,
+  type RestoreNotice,
+  type RestoreStaged,
+  type StorageInfo,
+} from "./types";
+
+export interface MockBackupScenario {
+  exportOutcome?: "ok" | "cancel" | "error";
+  pickOutcome?: "ok" | "cancel" | BackupValidationReason;
+  lastBackupAt?: string | null;
+  daysSinceBackup?: number | null;
+  reminderDue?: boolean;
+  pendingNotice?: RestoreNotice | null;
+  candidateStudentsCount?: number;
+  candidateBlocksCount?: number;
+  candidateWorksheetsCount?: number;
+  candidateLastActivityAt?: string | null;
+  candidateFileSizeBytes?: number;
+}
+
+interface MockBackupInternalState {
+  exportOutcome: "ok" | "cancel" | "error";
+  pickOutcome: "ok" | "cancel" | BackupValidationReason;
+  lastBackupAt: string | null;
+  daysSinceBackup: number | null;
+  reminderDue: boolean;
+  pendingNotice: RestoreNotice | null;
+  candidateStudentsCount: number;
+  candidateBlocksCount: number;
+  candidateWorksheetsCount: number;
+  candidateLastActivityAt: string | null;
+  candidateFileSizeBytes: number;
+  validTokens: Set<string>;
+  tokenSeq: number;
+}
+
+const DEFAULT_STATE = (): MockBackupInternalState => ({
+  exportOutcome: "ok",
+  pickOutcome: "ok",
+  lastBackupAt: null,
+  daysSinceBackup: null,
+  reminderDue: false,
+  pendingNotice: null,
+  candidateStudentsCount: 2,
+  candidateBlocksCount: 12,
+  candidateWorksheetsCount: 3,
+  candidateLastActivityAt: "2026-12-03T18:30:00Z",
+  candidateFileSizeBytes: 53248,
+  validTokens: new Set<string>(),
+  tokenSeq: 1,
+});
+
+let state: MockBackupInternalState = DEFAULT_STATE();
+
+declare global {
+  interface Window {
+    __DEGRAU_MOCK_BACKUP__?: {
+      configure: (scenario: MockBackupScenario) => void;
+      reset: () => void;
+    };
+  }
+}
+
+export function configureMockBackupState(scenario: MockBackupScenario): void {
+  if (scenario.exportOutcome !== undefined) {
+    state.exportOutcome = scenario.exportOutcome;
+  }
+  if (scenario.pickOutcome !== undefined) {
+    state.pickOutcome = scenario.pickOutcome;
+  }
+  if (scenario.lastBackupAt !== undefined) {
+    state.lastBackupAt = scenario.lastBackupAt;
+  }
+  if (scenario.daysSinceBackup !== undefined) {
+    state.daysSinceBackup = scenario.daysSinceBackup;
+  }
+  if (scenario.reminderDue !== undefined) {
+    state.reminderDue = scenario.reminderDue;
+  }
+  if (scenario.pendingNotice !== undefined) {
+    state.pendingNotice = scenario.pendingNotice;
+  }
+  if (scenario.candidateStudentsCount !== undefined) {
+    state.candidateStudentsCount = scenario.candidateStudentsCount;
+  }
+  if (scenario.candidateBlocksCount !== undefined) {
+    state.candidateBlocksCount = scenario.candidateBlocksCount;
+  }
+  if (scenario.candidateWorksheetsCount !== undefined) {
+    state.candidateWorksheetsCount = scenario.candidateWorksheetsCount;
+  }
+  if (scenario.candidateLastActivityAt !== undefined) {
+    state.candidateLastActivityAt = scenario.candidateLastActivityAt;
+  }
+  if (scenario.candidateFileSizeBytes !== undefined) {
+    state.candidateFileSizeBytes = scenario.candidateFileSizeBytes;
+  }
+}
+
+export function resetMockBackupState(): void {
+  state = DEFAULT_STATE();
+}
+
+function attachDevWindowBridge(): void {
+  if (typeof window !== "undefined" && import.meta.env.DEV) {
+    window.__DEGRAU_MOCK_BACKUP__ = {
+      configure: configureMockBackupState,
+      reset: resetMockBackupState,
+    };
+  }
+}
+
+export class MockBackupRepository implements BackupRepository {
+  constructor() {
+    attachDevWindowBridge();
+  }
+
+  async exportBackup(): Promise<BackupResult | null> {
+    if (state.exportOutcome === "cancel") {
+      return null;
+    }
+    if (state.exportOutcome === "error") {
+      throw new Error("Não foi possível gravar o arquivo de backup.");
+    }
+    const createdAt = "2026-12-04T12:00:00Z";
+    state.lastBackupAt = createdAt;
+    state.daysSinceBackup = 0;
+    state.reminderDue = false;
+    return {
+      file_name: "degrau-backup-20261204-090000.db",
+      size_bytes: 53248,
+      created_at: createdAt,
+    };
+  }
+
+  async pickBackupToRestore(): Promise<BackupCandidate | null> {
+    if (state.pickOutcome === "cancel") {
+      return null;
+    }
+    if (state.pickOutcome !== "ok") {
+      throw new BackupValidationError(state.pickOutcome);
+    }
+    const token = `mock-restore-token-${state.tokenSeq++}`;
+    state.validTokens.add(token);
+    return {
+      token,
+      info: {
+        schema_version: 3,
+        students_count: state.candidateStudentsCount,
+        blocks_count: state.candidateBlocksCount,
+        worksheets_count: state.candidateWorksheetsCount,
+        last_activity_at: state.candidateLastActivityAt,
+        file_size_bytes: state.candidateFileSizeBytes,
+      },
+    };
+  }
+
+  async restoreBackup(token: string): Promise<RestoreStaged> {
+    if (!state.validTokens.has(token)) {
+      throw new Error(
+        "Seleção de backup inválida ou expirada. Escolha o arquivo novamente.",
+      );
+    }
+    state.validTokens.delete(token);
+    return {
+      staged: true,
+      requires_reopen: true,
+    };
+  }
+
+  async getBackupStatus(_tzOffsetMinutes: number): Promise<BackupStatus> {
+    void _tzOffsetMinutes;
+    return {
+      last_backup_at: state.lastBackupAt,
+      days_since_backup: state.daysSinceBackup,
+      reminder_due: state.reminderDue,
+      restore_outcome_pending_notice: state.pendingNotice,
+    };
+  }
+
+  async getStorageInfo(): Promise<StorageInfo> {
+    return {
+      db_path:
+        "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop\\degrau.db",
+      log_dir: "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop\\logs",
+      db_size_bytes: 65536,
+      schema_version: 3,
+      app_version: "0.7.0-dev",
+    };
+  }
+
+  async ackRestoreNotice(): Promise<void> {
+    state.pendingNotice = null;
+  }
+}

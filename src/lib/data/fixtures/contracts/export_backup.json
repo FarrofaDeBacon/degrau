@@ -1,0 +1,12 @@
+{
+  "command": "export_backup",
+  "has_return_value": true,
+  "sample_output": {
+    "file_name": "degrau-backup-20261204-093000.db",
+    "size_bytes": 49152,
+    "created_at": "2026-12-04T12:30:00Z"
+  },
+  "sample_errors": {
+    "Database": "Erro de banco de dados: Não foi possível concluir a gravação do arquivo de backup."
+  }
+}

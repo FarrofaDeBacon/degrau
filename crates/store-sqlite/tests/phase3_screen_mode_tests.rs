@@ -481,6 +481,10 @@ impl BlockStore for FailingAttemptsBlockStore {
     async fn list_attempts(&self, block_result_id: &str) -> Result<Vec<AttemptRecord>> {
         self.tx_store.list_attempts(block_result_id).await
     }
+
+    async fn count_all(&self) -> Result<u64> {
+        self.tx_store.count_all().await
+    }
 }
 
 struct FailingTxBundle {
@@ -574,6 +578,7 @@ async fn injected_failure_mid_submit_rolls_back_everything() {
         blocks: real_bundle.blocks.clone(),
         sessions: real_bundle.sessions.clone(),
         worksheets: real_bundle.worksheets.clone(),
+        backup: real_bundle.backup.clone(),
         tx_manager: Some(Arc::new(FailingTxManager { pool })),
     };
 

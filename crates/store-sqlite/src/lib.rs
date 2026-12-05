@@ -1,22 +1,30 @@
+pub mod backup;
+
 use async_trait::async_trait;
 use chrono::Utc;
 use degrau_core::{
-    AttemptRecord, AuditLogEntry, AuditStore, BlockOrigin, BlockResultRecord, BlockStore,
-    CoreError, CreateAuditLogInput, Outcome, ProgressStore, Result, SessionOrigin, SessionRecord,
-    SessionStore, Setting, SettingStore, StageId, StoreBundle, Student, StudentProgressRecord,
-    StudentStore, Track, TransactionManager, TxStoreBundle, WorksheetKind, WorksheetRecord,
-    WorksheetStatus, WorksheetStore,
+    AttemptRecord, AuditLogEntry, AuditStore, BackupInfo, BackupStore, BlockOrigin,
+    BlockResultRecord, BlockStore, CoreError, CreateAuditLogInput, Outcome, ProgressStore, Result,
+    SessionOrigin, SessionRecord, SessionStore, Setting, SettingStore, StageId, StoreBundle,
+    Student, StudentProgressRecord, StudentStore, Track, TransactionManager, TxStoreBundle,
+    WorksheetKind, WorksheetRecord, WorksheetStatus, WorksheetStore,
 };
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous};
 use sqlx::{Pool, Row, Sqlite};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::Arc;
 use uuid::Uuid;
 
+pub use backup::{
+    apply_pending_restore, backup_temp_path, export_sqlite_backup, inspect_sqlite_backup,
+    pre_restore_path, query_schema_version, restore_pending_path, shm_path, stage_pending_restore,
+    wal_path,
+};
 pub use sqlx;
 pub type DbPool = Pool<Sqlite>;
 pub const CURRENT_MAX_MIGRATION: i64 = 3;
+pub static EMBEDDED_MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!("./migrations");
 
 pub(crate) fn map_sqlx_err(err: sqlx::Error) -> CoreError {
     match &err {
@@ -106,7 +114,7 @@ pub async fn init_memory_db() -> Result<DbPool> {
 }
 
 pub async fn run_migrations(pool: &DbPool) -> Result<()> {
-    sqlx::migrate!("./migrations")
+    EMBEDDED_MIGRATOR
         .run(pool)
         .await
         .map_err(|e| CoreError::Migration(e.to_string()))?;
@@ -201,6 +209,7 @@ impl TransactionManager for SqliteTxManager {
         let tx_mutex = Arc::new(tokio::sync::Mutex::new(Some(tx)));
         let store = SqliteStore {
             executor: SqliteExecutor::Tx(tx_mutex.clone()),
+            db_path: None,
         };
         let arc = Arc::new(store);
         Ok(Box::new(SqliteTxStoreBundle {
@@ -277,17 +286,29 @@ impl TxStoreBundle for SqliteTxStoreBundle {
 #[derive(Clone)]
 pub struct SqliteStore {
     executor: SqliteExecutor,
+    db_path: Option<PathBuf>,
 }
 
 impl SqliteStore {
     pub fn new(pool: DbPool) -> Self {
         Self {
             executor: SqliteExecutor::Pool(pool),
+            db_path: None,
+        }
+    }
+
+    pub fn with_db_path(pool: DbPool, db_path: PathBuf) -> Self {
+        Self {
+            executor: SqliteExecutor::Pool(pool),
+            db_path: Some(db_path),
         }
     }
 
     pub fn from_executor(executor: SqliteExecutor) -> Self {
-        Self { executor }
+        Self {
+            executor,
+            db_path: None,
+        }
     }
 
     pub fn into_bundle(self) -> StoreBundle {
@@ -303,7 +324,8 @@ impl SqliteStore {
             progress: arc.clone(),
             blocks: arc.clone(),
             sessions: arc.clone(),
-            worksheets: arc,
+            worksheets: arc.clone(),
+            backup: Some(arc),
             tx_manager,
         }
     }
@@ -1031,6 +1053,67 @@ impl BlockStore for SqliteStore {
             .await?;
 
         rows.into_iter().map(map_attempt_row).collect()
+    }
+
+    async fn count_all(&self) -> Result<u64> {
+        let row = self
+            .executor
+            .fetch_one(sqlx::query(
+                r#"
+                SELECT COUNT(*) AS cnt
+                FROM block_result
+                WHERE deleted_at IS NULL
+                "#,
+            ))
+            .await?;
+        let count: i64 = row.get("cnt");
+        Ok(u64::try_from(count).unwrap_or(0))
+    }
+}
+
+#[async_trait]
+impl BackupStore for SqliteStore {
+    async fn backup_to(&self, dest: &Path) -> Result<u64> {
+        let SqliteExecutor::Pool(pool) = &self.executor else {
+            return Err(CoreError::Internal(
+                "Exportação de backup não pode ser executada dentro de uma transação.".to_string(),
+            ));
+        };
+        export_sqlite_backup(pool, dest).await
+    }
+
+    async fn inspect_backup(&self, path: &Path) -> Result<BackupInfo> {
+        inspect_sqlite_backup(path).await
+    }
+
+    async fn stage_restore(&self, source: &Path) -> Result<()> {
+        let db_path = self.db_path.as_deref().ok_or_else(|| {
+            CoreError::Internal(
+                "Caminho do banco local não está configurado para restauração.".into(),
+            )
+        })?;
+        // Garante que páginas pendentes no WAL sejam consolidadas no arquivo principal
+        // para que `<db>.pre-restore` seja sempre uma cópia autocontida e íntegra.
+        if let SqliteExecutor::Pool(pool) = &self.executor {
+            let _ = sqlx::query("PRAGMA wal_checkpoint(TRUNCATE);")
+                .execute(pool)
+                .await;
+        }
+        stage_pending_restore(source, db_path).await
+    }
+
+    async fn db_size_bytes(&self) -> Result<u64> {
+        let Some(db_path) = self.db_path.as_deref() else {
+            return Ok(0);
+        };
+        Ok(std::fs::metadata(db_path).map(|m| m.len()).unwrap_or(0))
+    }
+
+    async fn schema_version(&self) -> Result<i64> {
+        let SqliteExecutor::Pool(pool) = &self.executor else {
+            return Ok(CURRENT_MAX_MIGRATION);
+        };
+        query_schema_version(pool).await
     }
 }
 

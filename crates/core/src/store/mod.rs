@@ -1,11 +1,13 @@
 use crate::domain::{
-    AttemptRecord, AuditLogEntry, BlockResultRecord, CreateAuditLogInput, SessionOrigin,
-    SessionRecord, Setting, Student, StudentProgressRecord, WorksheetRecord, WorksheetStatus,
+    AttemptRecord, AuditLogEntry, BackupInfo, BlockResultRecord, CreateAuditLogInput,
+    SessionOrigin, SessionRecord, Setting, Student, StudentProgressRecord, WorksheetRecord,
+    WorksheetStatus,
 };
 use crate::engine::Track;
 use crate::error::{CoreError, Result};
 use async_trait::async_trait;
 use std::future::Future;
+use std::path::Path;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
@@ -58,6 +60,16 @@ pub trait BlockStore: Send + Sync {
     ) -> Result<Vec<BlockResultRecord>>;
     async fn list_all_by_student(&self, student_id: &str) -> Result<Vec<BlockResultRecord>>;
     async fn list_attempts(&self, block_result_id: &str) -> Result<Vec<AttemptRecord>>;
+    async fn count_all(&self) -> Result<u64>;
+}
+
+#[async_trait]
+pub trait BackupStore: Send + Sync {
+    async fn backup_to(&self, dest: &Path) -> Result<u64>;
+    async fn inspect_backup(&self, path: &Path) -> Result<BackupInfo>;
+    async fn stage_restore(&self, source: &Path) -> Result<()>;
+    async fn db_size_bytes(&self) -> Result<u64>;
+    async fn schema_version(&self) -> Result<i64>;
 }
 
 #[async_trait]
@@ -129,6 +141,7 @@ pub struct StoreBundle {
     pub blocks: Arc<dyn BlockStore>,
     pub sessions: Arc<dyn SessionStore>,
     pub worksheets: Arc<dyn WorksheetStore>,
+    pub backup: Option<Arc<dyn BackupStore>>,
     pub tx_manager: Option<Arc<dyn TransactionManager>>,
 }
 

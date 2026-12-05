@@ -274,6 +274,92 @@ export interface DailyPlan {
   tracks: DailyPlanTrack[];
 }
 
+export type BackupValidationReason =
+  | "not_sqlite"
+  | "corrupt"
+  | "foreign_schema"
+  | "newer_than_app"
+  | "missing_tables";
+
+export interface BackupInfo {
+  schema_version: number;
+  students_count: number;
+  blocks_count: number;
+  worksheets_count: number;
+  last_activity_at: string | null;
+  file_size_bytes: number;
+}
+
+export interface BackupResult {
+  file_name: string;
+  size_bytes: number;
+  created_at: string;
+}
+
+export interface BackupCandidate {
+  token: string;
+  info: BackupInfo;
+}
+
+export interface RestoreStaged {
+  staged: boolean;
+  requires_reopen: boolean;
+}
+
+export type RestoreNotice =
+  | { outcome: "applied" }
+  | { outcome: "discarded"; reason: BackupValidationReason };
+
+export interface BackupStatus {
+  last_backup_at: string | null;
+  days_since_backup: number | null;
+  reminder_due: boolean;
+  restore_outcome_pending_notice: RestoreNotice | null;
+}
+
+export interface StorageInfo {
+  db_path: string;
+  log_dir: string;
+  db_size_bytes: number;
+  schema_version: number;
+  app_version: string;
+}
+
+const VALID_BACKUP_REASONS: readonly BackupValidationReason[] = [
+  "not_sqlite",
+  "corrupt",
+  "foreign_schema",
+  "newer_than_app",
+  "missing_tables",
+];
+
+export class BackupValidationError extends Error {
+  readonly reason: BackupValidationReason;
+
+  constructor(reason: BackupValidationReason, message?: string) {
+    super(message ?? `[backup:${reason}]`);
+    this.name = "BackupValidationError";
+    this.reason = reason;
+  }
+}
+
+export function extractBackupValidationReason(
+  err: unknown,
+): BackupValidationReason | null {
+  if (err instanceof BackupValidationError) {
+    return err.reason;
+  }
+  const text = err instanceof Error ? err.message : String(err);
+  const match = text.match(/\[backup:([a-z_]+)\]/);
+  if (match) {
+    const candidate = match[1] as BackupValidationReason;
+    if (VALID_BACKUP_REASONS.includes(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
 /**
  * Minutos a leste de UTC (ex.: UTC-3 => -180).
  * O frontend envia `-new Date().getTimezoneOffset()`.
