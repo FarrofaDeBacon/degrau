@@ -55,11 +55,13 @@ Fases oficiais definidas pela Direção do Projeto. Cada fase = uma branch = um 
 ### Fase 9 — Fundação para Novas Trilhas + Múltiplos e Divisores (Concluída — `0.10.0`)
 - Catálogo único de trilhas (`levels::track_catalog()`), migração `0004_open_track_catalog.sql` com cópia automática pré-migração, pré-requisitos e liberação manual pelos pais, layout `equation | blank`, cartão de exemplo resolvido (`StageIntroCard` e caixa P&B na folha A4), isolamento de dados de desenvolvimento (`DEGRAU_DATA_DIR`, ADR-0010) e nova trilha `factors` (8 etapas de múltiplos, MMC e MDC).
 
-### Fase 10 — Frações (em andamento — `0.11.0`)
+### Fase 10 — Frações (Concluída — `0.11.0`)
 - Novos formatos de resposta (`fraction` e `mixed`), forma canônica (`canonical`), verificação detalhada (`NotSimplified` / `WrongFormat`) com tag `not_simplified`, motor `ENGINE_VERSION = 3`, trilha `fractions` (16 etapas), componente `FractionText` para exibição empilhada em tela e papel A4, entrada com prévia ao vivo e teclas `/` e espaço no teclado na tela.
 
-### Fases Planejadas (pós-Fase 10)
-- **Fase 11**: Decimais.
+### Fase 11 — Decimais (em andamento — `0.12.0`)
+- Novo formato de resposta `decimal` (`Answer::Decimal { units, scale }` em aritmética inteira exata, `canonical_decimal`, notação brasileira com vírgula), motor `ENGINE_VERSION = 4`, trilha `decimals` (16 etapas com pré-requisitos `addition >= 07`, `subtraction >= 07`, `multiplication >= 06`, `division >= 03`), tecla `","` exclusiva para `decimal` no `NumericKeypad`, 16 exemplos resolvidos e 5 etiquetas no Painel dos Pais (`decimal_fraction`, `decimal_add`, `decimal_shift`, `decimal_mul`, `decimal_div`).
+
+### Fases Planejadas (pós-Fase 11)
 - **Fase 12**: Porcentagem, potências e raízes.
 - **Futuro**: Comparação de frações, operações com números mistos, inteiros negativos, expressões numéricas, equações e problemas com texto.
 

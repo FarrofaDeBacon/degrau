@@ -115,6 +115,21 @@
     if (kind === "quotient_remainder") {
       return raw.replace(/[^0-9rR\s]/g, "").slice(0, 16);
     }
+    if (kind === "decimal") {
+      let out = "";
+      let hasSep = false;
+      let digits = 0;
+      for (const ch of raw) {
+        if (ch >= "0" && ch <= "9" && digits < 9) {
+          out += ch;
+          digits += 1;
+        } else if ((ch === "," || ch === ".") && !hasSep) {
+          out += ",";
+          hasSep = true;
+        }
+      }
+      return out;
+    }
     if (kind === "fraction" || kind === "mixed") {
       let out = "";
       let hasSlash = false;
@@ -281,18 +296,24 @@
               <input
                 id={`grade-ans-${q.position}`}
                 type="text"
-                inputmode={q.answer_kind === "integer" ? "numeric" : "text"}
+                inputmode={q.answer_kind === "decimal"
+                  ? "decimal"
+                  : q.answer_kind === "integer"
+                    ? "numeric"
+                    : "text"}
                 autocomplete="off"
                 value={answerValues[idx] ?? ""}
                 bind:this={answerInputRefs[idx]}
                 data-testid={`grade-ans-input-${q.position}`}
                 placeholder={q.answer_kind === "quotient_remainder"
                   ? "q r resto"
-                  : q.answer_kind === "mixed"
-                    ? "1 3/4"
-                    : q.answer_kind === "fraction"
-                      ? "3/4"
-                      : ""}
+                  : q.answer_kind === "decimal"
+                    ? "1,25"
+                    : q.answer_kind === "mixed"
+                      ? "1 3/4"
+                      : q.answer_kind === "fraction"
+                        ? "3/4"
+                        : ""}
                 oninput={(e) => handleAnswerInput(idx, q.answer_kind, e)}
                 onkeydown={(e) => handleAnswerKeydown(idx, e)}
                 class="tabular-nums h-10 w-28 rounded-md border border-input bg-surface px-3 text-right text-base font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

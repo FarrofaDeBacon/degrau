@@ -41,7 +41,7 @@ describe("Tela de Configurações (/settings — Fases 6 e 8)", () => {
     expect(screen.getByTestId("last-backup-value")).toHaveTextContent(
       "Nenhum backup feito ainda",
     );
-    expect(screen.getByTestId("about-version")).toHaveTextContent("0.11.0-dev");
+    expect(screen.getByTestId("about-version")).toHaveTextContent("0.12.0-dev");
     expect(screen.getByTestId("about-card")).toHaveTextContent(
       "Seus dados ficam só neste computador. O Degrau não usa internet.",
     );
@@ -195,7 +195,7 @@ describe("Tela de Configurações (/settings — Fases 6 e 8)", () => {
 
     expect(writeText).toHaveBeenCalledTimes(1);
     const copied = writeText.mock.calls[0][0] as string;
-    expect(copied).toContain("Versão do app: 0.11.0-dev");
+    expect(copied).toContain("Versão do app: 0.12.0-dev");
     expect(copied).toContain("Folhas pendentes/corrigidas:");
     expect(copied).not.toContain("Ana");
   });

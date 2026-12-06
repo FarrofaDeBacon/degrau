@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import {
+    Calculator,
     CheckCircle2,
     ClipboardCheck,
     Compass,
@@ -657,6 +658,8 @@
                         <Divide class="h-5 w-5" />
                       {:else if item.track === "fractions"}
                         <PieChart class="h-5 w-5" />
+                      {:else if item.track === "decimals"}
+                        <Calculator class="h-5 w-5" />
                       {:else}
                         <Layers class="h-5 w-5" />
                       {/if}

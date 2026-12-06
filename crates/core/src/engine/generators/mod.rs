@@ -1,4 +1,5 @@
 pub mod addition;
+pub mod decimals;
 pub mod division;
 pub mod factors;
 pub mod fractions;

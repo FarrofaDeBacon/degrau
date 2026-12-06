@@ -422,3 +422,32 @@ Motor `ENGINE_VERSION = 3` (as 38 etapas anteriores das versões 1 e 2 permanece
   - `Incorrect(NotSimplified)`: valor igual ao esperado, mas não simplificado (ex.: `2/4` para `1/2`, `4/4` para `1`, `1 2/4` para `1 1/2`). Acrescenta a etiqueta `not_simplified` em `attempt.error_tag` e exibe mensagem calma na revisão.
   - `Incorrect(WrongFormat)`: valor igual ao esperado e já irredutível, mas em formato diferente do esperado (ex.: fração imprópria `7/4` quando o esperado é número misto `1 3/4`). Exibe orientação calma na revisão.
   - `Incorrect(Wrong)`: valor divergente ou entrada malformada.
+
+## 22. Trilha Decimais (`decimals`)
+
+Motor `ENGINE_VERSION = 4` (as 54 etapas anteriores de v1, v2 e v3 permanecem com saída bit-a-bit idêntica). Pré-requisitos no catálogo: `addition >= 07`, `subtraction >= 07`, `multiplication >= 06` e `division >= 03` (ou trilha concluída em cada um), com liberação manual disponível pelos pais no Painel. Blocos de 20 questões, operandos com vírgula sem zero inicial desnecessário (`"0,7"`, nunca `",7"`), sem zero à direita na parte decimal salvo onde indicado, resultados positivos e sempre em forma canônica, toda aritmética em inteiros escalados (sem float):
+
+| Etapa | Conteúdo | Faixas e regras | Formato resposta | Layout | Tag | Meta inicial |
+| :--- | :--- | :--- | :--- | :--- | :--- | ---: |
+| `decimals.01` | Decimal → fração decimal (décimos) | `w ∈ 0..3`, `u ∈ 1..9`; prompt `w,u = __/10` | `integer` (`w·10+u`) | `blank` | `decimal_fraction` | 12 s |
+| `decimals.02` | Decimal → fração decimal (centésimos) | `w ∈ 0..2`, `c ∈ 1..99` (`10 ∤ c`); prompt `w,cc = __/100` | `integer` (`w·100+c`) | `blank` | `decimal_fraction` | 12 s |
+| `decimals.03` | Fração decimal → decimal | `n/d` com `d ∈ {10, 100, 1000}`, `n ∈ 1..d-1` (`10 ∤ n` para `d ∈ {100,1000}`) | `decimal` | `equation` | `decimal_fraction` | 20 s |
+| `decimals.04` | Fração comum → decimal exato | `n/d` com `d ∈ {2, 4, 5, 8, 20, 25}`, `n ∈ 1..d-1`, `mdc(n, d) = 1` | `decimal` (até 3 casas) | `equation` | `decimal_fraction` | 20 s |
+| `decimals.05` | Soma de decimais (1 casa) | `a, b ∈ 0,1..9,9`, exatamente 1 casa (sem zero à direita); `a + b` | canônica (`decimal` ou `integer`) | `equation` | `decimal_add` | 20 s |
+| `decimals.06` | Subtração de decimais (1 casa) | Mesmas faixas de `05`, `a > b`; `a − b` | canônica (`decimal` ou `integer`) | `equation` | `decimal_add` | 20 s |
+| `decimals.07` | Soma ou subtração (2 casas) | Operandos com exatamente 2 casas (sem zero à direita), valores `≤ 20,00`, resultado `> 0` | canônica | `equation` | `decimal_add` | 20 s |
+| `decimals.08` | Soma ou subtração (casas diferentes) | Um operando inteiro ou 1 casa e o outro com 2 casas (inclui `3 − 0,4`), valores `≤ 20`, resultado `> 0` | canônica | `equation` | `decimal_add` | 35 s |
+| `decimals.09` | Soma ou subtração (maiores) | Parte inteira até `99`, 1 ou 2 casas, valores `≤ 100`, resultado `> 0` | canônica | `equation` | `decimal_add` | 35 s |
+| `decimals.10` | Multiplicar por 10, 100 ou 1000 | Decimal `d` com 1 a 3 casas (sem zero à direita), `d < 100`; `d × 10^k` | canônica | `equation` | `decimal_shift` | 20 s |
+| `decimals.11` | Dividir por 10, 100 ou 1000 | `x` inteiro (`2..99999`) ou decimal (1 a 3 casas); `x ÷ 10^k` | canônica | `equation` | `decimal_shift` | 20 s |
+| `decimals.12` | Decimal × inteiro | Decimal com 1 casa (`0,2..9,9`, sem zero à direita), inteiro `n ∈ 2..9`, ordem aleatória por seed | canônica | `equation` | `decimal_mul` | 20 s |
+| `decimals.13` | Decimal × decimal | Ambos com exatamente 1 casa (`0,2..9,9`, sem zero à direita) | canônica (até 2 casas) | `equation` | `decimal_mul` | 35 s |
+| `decimals.14` | Decimal ÷ inteiro (exata) | Divisor `n ∈ 2..9`, quociente `q` com 1 ou 2 casas (sem zero à direita), dividendo `a = q × n` canônico | canônica | `equation` | `decimal_div` | 35 s |
+| `decimals.15` | Inteiro ÷ inteiro (decimal exato) | `n ÷ d`, `d ∈ {2, 4, 5, 8, 20, 25}`, `n ∈ 1..200`, `d ∤ n` | `decimal` (até 3 casas) | `equation` | `decimal_div` | 35 s |
+| `decimals.16` | Decimal ÷ decimal (exata) | Divisor `b` com 1 casa (`0,2..9,9`), quociente `q` inteiro (`2..50`) ou 1 casa (sem zero à direita), `a = q × b` canônico | canônica | `equation` | `decimal_div` | 35 s |
+
+## 23. Formato de Resposta Decimal
+
+- **Tipo no core (`Answer::Decimal { units, scale }`)**: representa `units / 10^scale` em inteiros exatos (`scale >= 1`, `units > 0`, `units % 10 != 0`). Se após remoção de zeros à direita `scale == 0`, `canonical_decimal(units, scale)` retorna `Answer::Integer(units)`.
+- **Exibição e DTO**: `answer_kind = "decimal"`, snapshot `{ "kind": "decimal", "units": n, "scale": s }`, `expected_display` com vírgula (`"3,45"`, `"0,7"`).
+- **Validação (`check_answer` / `check_answer_detailed`)**: aceita inteiros (`"123"`), vírgula (`"1,25"`), ponto (`"1.25"`), forma `",5"` / `".5"` (`= 0,5`), zeros à direita (`"0,50"`, `"2,0"`) e zeros à esquerda (`"00,5"`). Valor numericamente igual ⇒ `Correct` (nunca `NotSimplified`). Rejeita sem pânico: vazio, letras, separador no final (`"5,"`), dois separadores, sinais, espaços internos, frações (`"1/2"` ⇒ `Wrong` para esperado decimal) e mais de 9 dígitos no total.

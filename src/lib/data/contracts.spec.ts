@@ -43,7 +43,7 @@ const fixtureModules = import.meta.glob<ContractFixture>(
   { eager: true, import: "default" },
 );
 
-describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 10)", () => {
+describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 11)", () => {
   beforeEach(() => {
     setSystemRepository(null);
     setStudentRepository(null);
@@ -268,10 +268,10 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 10)", () => {
 
     const storage = await backupRepo.getStorageInfo();
     expect(storage.schema_version).toBe(4);
-    expect(storage.app_version).toContain("0.11.0");
+    expect(storage.app_version).toContain("0.12.0");
 
     const support = await backupRepo.getSupportInfo();
-    expect(support.app_version).toContain("0.11.0");
+    expect(support.app_version).toContain("0.12.0");
     expect(support.formatted_text).toContain("Degrau");
   });
 
@@ -319,7 +319,7 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 10)", () => {
       30,
       -180,
     );
-    expect(overview.tracks.length).toBe(6);
+    expect(overview.tracks.length).toBe(7);
 
     const daily = await reportRepo.getDailyActivity(
       unlocked.token,
@@ -367,7 +367,7 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 10)", () => {
     ).rejects.toBeInstanceOf(PanelSessionExpiredError);
   });
 
-  it("CatalogRepository cumpre catálogo de 6 trilhas, bloqueio de factors e fractions, liberação manual e intro_seen", async () => {
+  it("CatalogRepository cumpre catálogo de 7 trilhas, bloqueio de factors/fractions/decimals, liberação manual e intro_seen", async () => {
     const catalogRepo = getCatalogRepository();
     const studentRepo = getStudentRepository();
     const blockRepo = getBlockRepository();
@@ -381,6 +381,7 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 10)", () => {
       "division",
       "factors",
       "fractions",
+      "decimals",
     ]);
 
     const student = await studentRepo.createStudent({ name: "Nina" });
@@ -391,12 +392,18 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 10)", () => {
     const fractions = statuses.find((s) => s.track === "fractions");
     expect(fractions?.unlocked).toBe(false);
     expect(fractions?.reason).toBe("locked");
+    const decimals = statuses.find((s) => s.track === "decimals");
+    expect(decimals?.unlocked).toBe(false);
+    expect(decimals?.reason).toBe("locked");
 
     await expect(
       blockRepo.startBlock(student.id, "factors", -180),
     ).rejects.toBeInstanceOf(TrackLockedError);
     await expect(
       blockRepo.startBlock(student.id, "fractions", -180),
+    ).rejects.toBeInstanceOf(TrackLockedError);
+    await expect(
+      blockRepo.startBlock(student.id, "decimals", -180),
     ).rejects.toBeInstanceOf(TrackLockedError);
 
     await panelRepo.setupParentPin("4321", "4321");

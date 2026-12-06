@@ -4,7 +4,8 @@ export type Track =
   | "multiplication"
   | "division"
   | "factors"
-  | "fractions";
+  | "fractions"
+  | "decimals";
 
 export type QuestionLayout = "equation" | "blank";
 
@@ -36,6 +37,7 @@ export const ALL_TRACKS: Track[] = [
   "division",
   "factors",
   "fractions",
+  "decimals",
 ];
 
 export const TRACK_STAGE_COUNTS: Record<Track, number> = {
@@ -45,6 +47,7 @@ export const TRACK_STAGE_COUNTS: Record<Track, number> = {
   division: 5,
   factors: 8,
   fractions: 16,
+  decimals: 16,
 };
 
 export function stagesForTrack(track: Track, stageCount?: number): string[] {
@@ -142,7 +145,7 @@ export type Outcome = "advance" | "repeat" | "regress";
 export type BlockOrigin = "screen" | "paper";
 
 export type AnswerKind =
-  "integer" | "quotient_remainder" | "fraction" | "mixed";
+  "integer" | "quotient_remainder" | "fraction" | "mixed" | "decimal";
 
 export interface AppStatus {
   app_version: string;

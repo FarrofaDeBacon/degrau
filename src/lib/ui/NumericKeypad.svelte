@@ -6,11 +6,13 @@
   interface Props {
     allowRemainder?: boolean;
     allowFraction?: boolean;
+    allowDecimal?: boolean;
     disabled?: boolean;
     onDigit: (digit: string) => void;
     onRemainder?: () => void;
     onSlash?: () => void;
     onSpace?: () => void;
+    onComma?: () => void;
     onBackspace: () => void;
     onClear?: () => void;
     onConfirm: () => void;
@@ -20,11 +22,13 @@
   let {
     allowRemainder = false,
     allowFraction = false,
+    allowDecimal = false,
     disabled = false,
     onDigit,
     onRemainder,
     onSlash,
     onSpace,
+    onComma,
     onBackspace,
     onClear,
     onConfirm,
@@ -67,6 +71,17 @@
       class="flex h-14 items-center justify-center rounded-lg border border-info/30 bg-info-subtle text-xl font-bold text-info hover:opacity-90 active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
     >
       {$_("keypad.remainderKey")}
+    </button>
+  {:else if allowDecimal}
+    <button
+      type="button"
+      {disabled}
+      onclick={() => onComma?.()}
+      aria-label={$_("keypad.commaLabel")}
+      data-testid="keypad-comma"
+      class="flex h-14 items-center justify-center rounded-lg border border-info/30 bg-info-subtle text-2xl font-bold text-info hover:opacity-90 active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
+    >
+      {$_("keypad.commaKey")}
     </button>
   {:else}
     <button
