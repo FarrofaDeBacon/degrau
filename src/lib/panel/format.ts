@@ -22,6 +22,11 @@ const KNOWN_ERROR_TAGS = new Set<string>([
   "frac_mul",
   "frac_div",
   "not_simplified",
+  "decimal_fraction",
+  "decimal_add",
+  "decimal_shift",
+  "decimal_mul",
+  "decimal_div",
   "other",
 ]);
 

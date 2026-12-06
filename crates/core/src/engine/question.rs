@@ -1,4 +1,4 @@
-use crate::engine::stage::StageId;
+use crate::engine::stage::{StageId, Track};
 use crate::error::{CoreError, Result};
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -20,6 +20,30 @@ pub enum Answer {
         numerator: i64,
         denominator: i64,
     },
+    Decimal {
+        units: i64,
+        scale: u8,
+    },
+}
+
+const MAX_DECIMAL_SCALE: u8 = 9;
+const MAX_DECIMAL_TOTAL_DIGITS: usize = 9;
+
+fn pow10_i64(scale: u8) -> i64 {
+    10_i64.pow(u32::from(scale))
+}
+
+/// Formata um número decimal exato `units / 10^scale` com vírgula brasileira (sem float).
+/// Ex.: `(7, 1) -> "0,7"`, `(7, 2) -> "0,07"`, `(345, 2) -> "3,45"`, `(12, 0) -> "12"`.
+pub fn format_decimal_units(units: i64, scale: u8) -> String {
+    if scale == 0 {
+        return units.to_string();
+    }
+    let factor = pow10_i64(scale);
+    let int_part = units / factor;
+    let frac_part = (units % factor).abs();
+    let width = usize::from(scale);
+    format!("{int_part},{frac_part:0width$}")
 }
 
 impl fmt::Display for Answer {
@@ -39,6 +63,7 @@ impl fmt::Display for Answer {
                 numerator,
                 denominator,
             } => write!(f, "{whole} {numerator}/{denominator}"),
+            Answer::Decimal { units, scale } => f.write_str(&format_decimal_units(*units, *scale)),
         }
     }
 }
@@ -96,6 +121,27 @@ pub fn canonical(num: i64, den: i64) -> Result<Answer> {
             numerator: n % d,
             denominator: d,
         })
+    }
+}
+
+/// Reduz um decimal positivo `units / 10^scale` à forma canônica oficial (ADR-0012):
+/// - remove todos os zeros à direita da parte decimal;
+/// - se `scale == 0`, retorna `Answer::Integer(units)`;
+/// - caso contrário, retorna `Answer::Decimal { units, scale }`.
+pub fn canonical_decimal(mut units: i64, mut scale: u8) -> Result<Answer> {
+    if units <= 0 || scale > MAX_DECIMAL_SCALE {
+        return Err(CoreError::Validation(format!(
+            "Decimal canônico exige units > 0 e scale <= {MAX_DECIMAL_SCALE} (recebido units={units}, scale={scale})."
+        )));
+    }
+    while scale > 0 && units % 10 == 0 {
+        units /= 10;
+        scale -= 1;
+    }
+    if scale == 0 {
+        Ok(Answer::Integer(units))
+    } else {
+        Ok(Answer::Decimal { units, scale })
     }
 }
 
@@ -215,8 +261,66 @@ fn parse_rational_input(raw: &str) -> Option<ParsedRational> {
     }
 }
 
+fn parse_decimal_input(raw: &str) -> Option<(i64, u8)> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+
+    // Rejeita qualquer caractere fora de dígitos ASCII, ',' e '.' (sem sinais, letras, espaços internos ou '/')
+    if !trimmed
+        .bytes()
+        .all(|b| b.is_ascii_digit() || b == b',' || b == b'.')
+    {
+        return None;
+    }
+
+    let sep_count = trimmed.bytes().filter(|&b| b == b',' || b == b'.').count();
+    if sep_count > 1 {
+        return None;
+    }
+
+    let (int_part, frac_part) = if sep_count == 1 {
+        let sep_idx = trimmed.find([',', '.'])?;
+        let (left, rest) = trimmed.split_at(sep_idx);
+        let right = &rest[1..];
+        // Rejeita separador no final ("5,", "5.", ",", ".")
+        if right.is_empty() {
+            return None;
+        }
+        (left, right)
+    } else {
+        (trimmed, "")
+    };
+
+    let total_digits = int_part.len() + frac_part.len();
+    if total_digits == 0 || total_digits > MAX_DECIMAL_TOTAL_DIGITS {
+        return None;
+    }
+
+    let mut units: i64 = 0;
+    for b in int_part.bytes().chain(frac_part.bytes()) {
+        let digit = i64::from(b - b'0');
+        units = units.checked_mul(10)?.checked_add(digit)?;
+    }
+    let mut scale = u8::try_from(frac_part.len()).ok()?;
+    while scale > 0 && units % 10 == 0 {
+        units /= 10;
+        scale -= 1;
+    }
+    Some((units, scale))
+}
+
+fn normalize_expected_decimal(mut units: i64, mut scale: u8) -> (i64, u8) {
+    while scale > 0 && units % 10 == 0 {
+        units /= 10;
+        scale -= 1;
+    }
+    (units, scale)
+}
+
 /// Avalia a resposta digitada (`given`) retornando o veredito detalhado (`Correct`, `Wrong`,
-/// `NotSimplified` ou `WrongFormat`), sem nunca causar panic (ADR-0011).
+/// `NotSimplified` ou `WrongFormat`), sem nunca causar panic (ADR-0011 e ADR-0012).
 pub fn check_answer_detailed(question: &Question, given: &str) -> AnswerVerdict {
     let trimmed = given.trim();
     if trimmed.is_empty() {
@@ -225,6 +329,12 @@ pub fn check_answer_detailed(question: &Question, given: &str) -> AnswerVerdict 
 
     match &question.answer {
         Answer::Integer(expected) => {
+            if question.stage_id.track == Track::Decimals {
+                return match parse_decimal_input(trimmed) {
+                    Some((u, 0)) if u == *expected => AnswerVerdict::Correct,
+                    _ => AnswerVerdict::Incorrect(IncorrectReason::Wrong),
+                };
+            }
             let Some(parsed) = parse_rational_input(trimmed) else {
                 return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
             };
@@ -342,6 +452,20 @@ pub fn check_answer_detailed(question: &Question, given: &str) -> AnswerVerdict 
                         AnswerVerdict::Incorrect(IncorrectReason::WrongFormat)
                     }
                 }
+            }
+        }
+        Answer::Decimal {
+            units: exp_u,
+            scale: exp_s,
+        } => {
+            let Some((got_u, got_s)) = parse_decimal_input(trimmed) else {
+                return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+            };
+            let (norm_exp_u, norm_exp_s) = normalize_expected_decimal(*exp_u, *exp_s);
+            if got_u == norm_exp_u && got_s == norm_exp_s {
+                AnswerVerdict::Correct
+            } else {
+                AnswerVerdict::Incorrect(IncorrectReason::Wrong)
             }
         }
     }

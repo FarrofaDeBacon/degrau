@@ -62,6 +62,7 @@ fn answer_kind_of(answer: &Answer) -> AnswerKind {
         Answer::QuotientRemainder { .. } => AnswerKind::QuotientRemainder,
         Answer::Fraction { .. } => AnswerKind::Fraction,
         Answer::Mixed { .. } => AnswerKind::Mixed,
+        Answer::Decimal { .. } => AnswerKind::Decimal,
     }
 }
 

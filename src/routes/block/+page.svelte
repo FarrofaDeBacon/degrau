@@ -94,6 +94,7 @@
   );
   let isMixedQuestion = $derived(currentQuestion?.answer_kind === "mixed");
   let isFractionOrMixed = $derived(isFractionQuestion || isMixedQuestion);
+  let isDecimalQuestion = $derived(currentQuestion?.answer_kind === "decimal");
   let isBlankQuestion = $derived(currentQuestion?.layout === "blank");
   let stageExampleText = $derived(getStageExampleText($_, block?.stage_id));
 
@@ -264,9 +265,22 @@
   }
 
   function handleDigit(digit: string) {
+    if (isDecimalQuestion) {
+      const digitsCount = answerValue.replace(/[^0-9]/g, "").length;
+      if (digitsCount >= 9) return;
+      answerValue = `${answerValue}${digit}`;
+      answerInputRef?.focus();
+      return;
+    }
     const maxLen = isFractionOrMixed ? 20 : 16;
     if (answerValue.length >= maxLen) return;
     answerValue = `${answerValue}${digit}`;
+    answerInputRef?.focus();
+  }
+
+  function handleCommaKey() {
+    if (!isDecimalQuestion || answerValue.includes(",")) return;
+    answerValue = `${answerValue},`;
     answerInputRef?.focus();
   }
 
@@ -717,14 +731,16 @@
         {/if}
       </div>
 
-      {#if isFractionOrMixed}
+      {#if isFractionOrMixed || isDecimalQuestion}
         <p
           class="text-center text-sm font-medium text-info"
           data-testid="answer-format-label"
         >
-          {isMixedQuestion
-            ? $_("block.answerFormatMixed")
-            : $_("block.answerFormatFraction")}
+          {isDecimalQuestion
+            ? $_("block.answerFormatDecimal")
+            : isMixedQuestion
+              ? $_("block.answerFormatMixed")
+              : $_("block.answerFormatFraction")}
         </p>
       {/if}
 
@@ -733,22 +749,27 @@
         label={$_("block.answerLabel")}
         placeholder={isRemainderQuestion
           ? $_("block.answerPlaceholderRemainder")
-          : isMixedQuestion
-            ? $_("block.answerPlaceholderMixed")
-            : isFractionQuestion
-              ? $_("block.answerPlaceholderFraction")
-              : $_("block.answerPlaceholderInteger")}
+          : isDecimalQuestion
+            ? $_("block.answerPlaceholderDecimal")
+            : isMixedQuestion
+              ? $_("block.answerPlaceholderMixed")
+              : isFractionQuestion
+                ? $_("block.answerPlaceholderFraction")
+                : $_("block.answerPlaceholderInteger")}
         hint={isRemainderQuestion
           ? $_("block.answerHintRemainder")
-          : isMixedQuestion
-            ? $_("block.answerHintMixed")
-            : isFractionQuestion
-              ? $_("block.answerHintFraction")
-              : isBlankQuestion
-                ? $_("block.blankAnswerHint")
-                : $_("block.answerHintInteger")}
+          : isDecimalQuestion
+            ? $_("block.answerHintDecimal")
+            : isMixedQuestion
+              ? $_("block.answerHintMixed")
+              : isFractionQuestion
+                ? $_("block.answerHintFraction")
+                : isBlankQuestion
+                  ? $_("block.blankAnswerHint")
+                  : $_("block.answerHintInteger")}
         allowRemainder={isRemainderQuestion}
         allowFraction={isFractionOrMixed}
+        allowDecimal={isDecimalQuestion}
         bind:value={answerValue}
         bind:inputRef={answerInputRef}
         onConfirm={handleConfirm}
@@ -772,10 +793,12 @@
       <NumericKeypad
         allowRemainder={isRemainderQuestion}
         allowFraction={isFractionOrMixed}
+        allowDecimal={isDecimalQuestion}
         onDigit={handleDigit}
         onRemainder={handleRemainderKey}
         onSlash={handleSlashKey}
         onSpace={handleSpaceKey}
+        onComma={handleCommaKey}
         onBackspace={handleBackspace}
         onClear={handleClear}
         onConfirm={handleConfirm}

@@ -505,7 +505,9 @@ fn check_answer_detailed_full_matrix_and_coherence_with_check_answer() {
 
 #[test]
 fn fractions_16_stages_1000_seeds_exhaustive_independent_rational_validation() {
-    assert_eq!(ENGINE_VERSION, 3);
+    const {
+        assert!(ENGINE_VERSION >= 3);
+    }
 
     for stage_num in 1..=16_u8 {
         let stage = StageId::new(Track::Fractions, stage_num).expect("valid fractions stage");
@@ -558,8 +560,8 @@ fn fractions_16_stages_1000_seeds_exhaustive_independent_rational_validation() {
                         assert!(*whole >= 1 && *numerator >= 1 && *numerator < *denominator);
                         assert_eq!(ref_gcd(*numerator, *denominator), 1);
                     }
-                    Answer::QuotientRemainder { .. } => {
-                        panic!("Frações nunca produzem QuotientRemainder")
+                    Answer::QuotientRemainder { .. } | Answer::Decimal { .. } => {
+                        panic!("Frações nunca produzem QuotientRemainder nem Decimal")
                     }
                 }
 
@@ -884,29 +886,22 @@ fn fractions_16_stages_1000_seeds_exhaustive_independent_rational_validation() {
 
 #[test]
 fn golden_snapshot_matches_engine_v3_fractions_output() {
-    let mut stages = BTreeMap::new();
-    for num in 1..=16_u8 {
-        let stage = StageId::new(Track::Fractions, num).expect("fractions stage");
-        let block = generate_block(&stage, GOLDEN_V3_SEED, BLOCK_SIZE).expect("fractions block");
-        stages.insert(stage.to_string(), block);
-    }
-
-    let actual = GoldenSnapshot {
-        engine_version: ENGINE_VERSION,
-        seed: GOLDEN_V3_SEED,
-        block_size: BLOCK_SIZE,
-        stages,
-    };
-
     let raw = include_str!("golden/engine_v3_fractions.json");
     let expected: GoldenSnapshot =
         serde_json::from_str(raw).expect("Golden snapshot v3 fractions JSON inválido");
 
     assert_eq!(expected.engine_version, 3);
     assert_eq!(expected.seed, GOLDEN_V3_SEED);
+    assert_eq!(ENGINE_VERSION, 4);
     assert_eq!(expected.stages.len(), 16);
-    assert_eq!(
-        actual, expected,
-        "A saída da trilha fractions divergiu do snapshot golden v3 congelado!"
-    );
+
+    for (stage_key, expected_block) in &expected.stages {
+        let stage: StageId = stage_key.parse().expect("StageId válido no snapshot v3");
+        let actual_block =
+            generate_block(&stage, expected.seed, expected.block_size).expect("fractions block");
+        assert_eq!(
+            &actual_block, expected_block,
+            "A saída da etapa v3 '{stage}' divergiu do snapshot golden v3 congelado!"
+        );
+    }
 }

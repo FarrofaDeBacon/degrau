@@ -11,6 +11,7 @@
     maxLength?: number;
     allowRemainder?: boolean;
     allowFraction?: boolean;
+    allowDecimal?: boolean;
     inputRef?: HTMLInputElement | null;
     onConfirm?: (value: string) => void;
     class?: string;
@@ -26,6 +27,7 @@
     maxLength = 16,
     allowRemainder = false,
     allowFraction = false,
+    allowDecimal = false,
     inputRef = $bindable(null),
     onConfirm,
     class: className = "",
@@ -34,8 +36,24 @@
   let hintId = $derived(`${id}-hint`);
 
   let effectiveMaxLength = $derived(
-    allowFraction ? Math.max(maxLength, 20) : maxLength,
+    allowFraction ? Math.max(maxLength, 20) : allowDecimal ? 10 : maxLength,
   );
+
+  function sanitizeDecimal(raw: string): string {
+    let out = "";
+    let hasSep = false;
+    let digits = 0;
+    for (const ch of raw) {
+      if (ch >= "0" && ch <= "9" && digits < 9) {
+        out += ch;
+        digits += 1;
+      } else if ((ch === "," || ch === ".") && !hasSep) {
+        out += ",";
+        hasSep = true;
+      }
+    }
+    return out;
+  }
 
   function sanitizeFraction(raw: string): string {
     let out = "";
@@ -57,6 +75,9 @@
   }
 
   function sanitize(raw: string): string {
+    if (allowDecimal) {
+      return sanitizeDecimal(raw);
+    }
     if (allowFraction) {
       return sanitizeFraction(raw);
     }
@@ -94,8 +115,14 @@
     bind:this={inputRef}
     {id}
     type="text"
-    inputmode={allowRemainder || allowFraction ? "text" : "numeric"}
-    pattern={allowRemainder || allowFraction ? undefined : "[0-9]*"}
+    inputmode={allowDecimal
+      ? "decimal"
+      : allowRemainder || allowFraction
+        ? "text"
+        : "numeric"}
+    pattern={allowDecimal || allowRemainder || allowFraction
+      ? undefined
+      : "[0-9]*"}
     autocomplete="off"
     spellcheck="false"
     {disabled}

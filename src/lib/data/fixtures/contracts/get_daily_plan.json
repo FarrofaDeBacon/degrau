@@ -51,6 +51,13 @@
         "has_progress": false,
         "track_completed": false,
         "unlocked": false
+      },
+      {
+        "track": "decimals",
+        "current_stage": "decimals.01",
+        "has_progress": false,
+        "track_completed": false,
+        "unlocked": false
       }
     ]
   },

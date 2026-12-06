@@ -66,6 +66,22 @@ fn all_30_stages_match_official_levels_table_and_navigation() {
         ("fractions.14", 14, false, false, 35, 28, 18),
         ("fractions.15", 15, false, false, 35, 28, 18),
         ("fractions.16", 16, false, true, 35, 28, 18),
+        ("decimals.01", 1, true, false, 12, 10, 6),
+        ("decimals.02", 2, false, false, 12, 10, 6),
+        ("decimals.03", 3, false, false, 20, 16, 10),
+        ("decimals.04", 4, false, false, 20, 16, 10),
+        ("decimals.05", 5, false, false, 20, 16, 10),
+        ("decimals.06", 6, false, false, 20, 16, 10),
+        ("decimals.07", 7, false, false, 20, 16, 10),
+        ("decimals.08", 8, false, false, 35, 28, 18),
+        ("decimals.09", 9, false, false, 35, 28, 18),
+        ("decimals.10", 10, false, false, 20, 16, 10),
+        ("decimals.11", 11, false, false, 20, 16, 10),
+        ("decimals.12", 12, false, false, 20, 16, 10),
+        ("decimals.13", 13, false, false, 35, 28, 18),
+        ("decimals.14", 14, false, false, 35, 28, 18),
+        ("decimals.15", 15, false, false, 35, 28, 18),
+        ("decimals.16", 16, false, true, 35, 28, 18),
     ];
 
     assert_eq!(expected.len(), StageId::all().len());

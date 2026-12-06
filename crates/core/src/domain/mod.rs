@@ -195,6 +195,7 @@ pub enum AnswerKind {
     QuotientRemainder,
     Fraction,
     Mixed,
+    Decimal,
 }
 
 /// Questão enviada à UI no início do bloco.
@@ -451,6 +452,10 @@ pub enum SnapshotAnswer {
         numerator: i64,
         denominator: i64,
     },
+    Decimal {
+        units: i64,
+        scale: u8,
+    },
 }
 
 impl SnapshotAnswer {
@@ -479,6 +484,10 @@ impl SnapshotAnswer {
                 whole: *whole,
                 numerator: *numerator,
                 denominator: *denominator,
+            },
+            Answer::Decimal { units, scale } => Self::Decimal {
+                units: *units,
+                scale: *scale,
             },
         }
     }
@@ -509,6 +518,10 @@ impl SnapshotAnswer {
                 numerator: *numerator,
                 denominator: *denominator,
             },
+            Self::Decimal { units, scale } => Answer::Decimal {
+                units: *units,
+                scale: *scale,
+            },
         }
     }
 
@@ -518,6 +531,7 @@ impl SnapshotAnswer {
             Self::QuotientRemainder { .. } => AnswerKind::QuotientRemainder,
             Self::Fraction { .. } => AnswerKind::Fraction,
             Self::Mixed { .. } => AnswerKind::Mixed,
+            Self::Decimal { .. } => AnswerKind::Decimal,
         }
     }
 }

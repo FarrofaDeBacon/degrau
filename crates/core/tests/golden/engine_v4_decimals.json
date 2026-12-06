@@ -1,0 +1,4623 @@
+{
+  "engine_version": 4,
+  "seed": 20261207,
+  "block_size": 20,
+  "stages": {
+    "decimals.01": [
+      {
+        "stage_id": "decimals.01",
+        "prompt": "0,1 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "1,8 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "2,4 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "0,3 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "2,6 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 26
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "2,2 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 22
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "3,1 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 31
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "1,7 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "2,5 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "2,3 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 23
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "0,4 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "2,9 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 29
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "1,1 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "0,5 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "3,6 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "0,7 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "0,6 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "3,8 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 38
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "0,9 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.01",
+        "prompt": "3,3 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 33
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      }
+    ],
+    "decimals.02": [
+      {
+        "stage_id": "decimals.02",
+        "prompt": "0,31 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 31
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "2,61 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 261
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "1,19 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 119
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "0,67 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 67
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "0,28 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "2,09 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 209
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "0,42 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 42
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "1,74 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 174
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "0,44 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 44
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "0,92 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 92
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "2,13 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 213
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "0,25 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "1,17 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 117
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "2,17 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 217
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "2,38 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 238
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "2,99 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 299
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "1,69 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 169
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "2,82 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 282
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "1,25 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 125
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "decimals.02",
+        "prompt": "0,54 = __/100",
+        "answer": {
+          "kind": "integer",
+          "value": 54
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "blank"
+      }
+    ],
+    "decimals.03": [
+      {
+        "stage_id": "decimals.03",
+        "prompt": "206/1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 206,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "93/100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 93,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "61/100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 61,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "47/100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 47,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "56/100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 56,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "72/100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 72,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "677/1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 677,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "891/1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 891,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "3/10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 3,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "356/1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 356,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "507/1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 507,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "812/1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 812,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "4/10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 4,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "31/100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 31,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "731/1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 731,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "7/10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 7,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "5/10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 5,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "8/10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 8,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "27/100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 27,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.03",
+        "prompt": "64/100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 64,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.04": [
+      {
+        "stage_id": "decimals.04",
+        "prompt": "13/20",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 65,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "1/20",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 5,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "2/5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 4,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "5/8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 625,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "21/25",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 84,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "17/25",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 68,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "3/5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 6,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "16/25",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 64,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "11/20",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 55,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "18/25",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 72,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "3/25",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 12,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "13/25",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 52,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "4/5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 8,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "3/20",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 15,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "14/25",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 56,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "19/20",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 95,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "1/2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 5,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "1/5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "7/20",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 35,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.04",
+        "prompt": "9/20",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 45,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_fraction"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.05": [
+      {
+        "stage_id": "decimals.05",
+        "prompt": "0,5 + 5,3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 58,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "6,8 + 1,3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 81,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "4,8 + 9,6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 144,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "8,3 + 3,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 121,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "7,7 + 5,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 129,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "8,6 + 9,6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 182,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "7,2 + 6,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 141,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "1,2 + 5,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 64,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "7,2 + 0,1",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 73,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "3,2 + 3,7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 69,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "4,2 + 5,6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 98,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "7,7 + 3,6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 113,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "0,4 + 5,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 56,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "7,3 + 2,3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 96,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "2,8 + 4,3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 71,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "2,8 + 3,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 66,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "1,2 + 6,5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 77,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "9,8 + 1,2",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "5,9 + 2,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 88,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.05",
+        "prompt": "8,3 + 9,6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 179,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.06": [
+      {
+        "stage_id": "decimals.06",
+        "prompt": "5,5 − 3,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 17,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "8,6 − 7,7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 9,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "6,8 − 4,7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 21,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "6,4 − 3,4",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "5,7 − 4,7",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "7,3 − 4,7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 26,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "6,3 − 4,6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 17,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "5,1 − 4,5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 6,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "8,7 − 3,1",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 56,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "7,6 − 5,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 18,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "9,5 − 4,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 46,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "7,4 − 3,1",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 43,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "6,7 − 3,7",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "8,8 − 2,8",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "8,6 − 2,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 57,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "4,7 − 0,4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 43,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "8,6 − 1,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 67,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "9,9 − 8,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 17,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "4,4 − 2,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 22,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.06",
+        "prompt": "5,6 − 3,6",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.07": [
+      {
+        "stage_id": "decimals.07",
+        "prompt": "18,83 − 1,41",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1742,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "4,82 − 0,02",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 48,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "15,38 − 13,77",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 161,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "1,73 − 0,82",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 91,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "18,65 + 15,63",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 3428,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "7,24 + 0,58",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 782,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "7,59 − 3,21",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 438,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "18,04 − 7,11",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1093,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "4,93 + 14,71",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1964,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "6,54 + 4,58",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1112,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "2,15 + 7,82",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 997,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "12,49 + 10,45",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2294,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "12,06 + 16,78",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2884,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "10,16 + 9,71",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1987,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "7,11 − 3,94",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 317,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "19,92 − 11,54",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 838,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "12,96 + 15,51",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2847,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "8,01 + 9,37",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1738,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "13,89 + 8,81",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 227,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.07",
+        "prompt": "4,44 + 16,02",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2046,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.08": [
+      {
+        "stage_id": "decimals.08",
+        "prompt": "16,97 + 0,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1717,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "20 − 14,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 58,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "8,08 + 19,4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2748,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "14 − 9,6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 44,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "17,8 + 0,49",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1829,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "11 − 6,98",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 402,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "5,78 + 5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1078,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "5,77 + 19,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2557,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "15 + 7,78",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2278,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "17 + 17,13",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 3413,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "19 + 17,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 369,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "19 − 3,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 151,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "7,17 + 18,4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2557,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "18 + 8,4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 264,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "18,9 − 14",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 49,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "12 − 2,37",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 963,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "10 − 0,5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 95,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "11,02 + 16",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2702,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "15,4 + 16",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 314,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.08",
+        "prompt": "14,8 + 3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 178,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.09": [
+      {
+        "stage_id": "decimals.09",
+        "prompt": "55,44 + 23,7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 7914,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "58,8 − 27,54",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 3126,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "36,49 + 61,5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 9799,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "48,1 + 44,95",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 9305,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "38,43 − 23,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1453,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "46,79 + 7,68",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 5447,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "65,1 + 12,12",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 7722,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "32,8 + 37,33",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 7013,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "66,6 + 13,3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 799,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "81,35 + 5,56",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 8691,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "41,79 + 30,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 7259,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "49,75 + 34,1",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 8385,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "47,75 − 7,7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 4005,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "24,1 + 58,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 829,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "87,3 − 11,4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 759,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "73,8 + 0,76",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 7456,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "61,95 + 14,64",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 7659,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "20,78 + 39,99",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 6077,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "90,3 − 82,88",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 742,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.09",
+        "prompt": "72,18 + 24,23",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 9641,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_add"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.10": [
+      {
+        "stage_id": "decimals.10",
+        "prompt": "30,652 × 1000",
+        "answer": {
+          "kind": "integer",
+          "value": 30652
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "71,9 × 1000",
+        "answer": {
+          "kind": "integer",
+          "value": 71900
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "5,868 × 100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 5868,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "73,394 × 100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 73394,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "38,454 × 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 38454,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "26,17 × 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2617,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "81,71 × 1000",
+        "answer": {
+          "kind": "integer",
+          "value": 81710
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "10,61 × 100",
+        "answer": {
+          "kind": "integer",
+          "value": 1061
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "62,923 × 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 62923,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "53,2 × 1000",
+        "answer": {
+          "kind": "integer",
+          "value": 53200
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "14,552 × 100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 14552,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "14,3 × 10",
+        "answer": {
+          "kind": "integer",
+          "value": 143
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "3,88 × 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 388,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "67,959 × 1000",
+        "answer": {
+          "kind": "integer",
+          "value": 67959
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "97,02 × 100",
+        "answer": {
+          "kind": "integer",
+          "value": 9702
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "15,9 × 10",
+        "answer": {
+          "kind": "integer",
+          "value": 159
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "84,4 × 100",
+        "answer": {
+          "kind": "integer",
+          "value": 8440
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "94,639 × 100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 94639,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "16,718 × 1000",
+        "answer": {
+          "kind": "integer",
+          "value": 16718
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.10",
+        "prompt": "30,612 × 100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 30612,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.11": [
+      {
+        "stage_id": "decimals.11",
+        "prompt": "41 ÷ 1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 41,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "713 ÷ 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 713,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "140 ÷ 10",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "728 ÷ 1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 728,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "94 ÷ 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 94,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "58,478 ÷ 1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 58478,
+            "scale": 6
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "12,827 ÷ 100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 12827,
+            "scale": 5
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "26396 ÷ 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 26396,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "967 ÷ 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 967,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "9922 ÷ 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 9922,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "21,4 ÷ 100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 214,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "31,121 ÷ 100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 31121,
+            "scale": 5
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "41,809 ÷ 100",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 41809,
+            "scale": 5
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "45 ÷ 1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 45,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "41876 ÷ 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 41876,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "89,6 ÷ 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 896,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "77,07 ÷ 1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 7707,
+            "scale": 5
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "1786 ÷ 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1786,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "1958 ÷ 10",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1958,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.11",
+        "prompt": "53,226 ÷ 1000",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 53226,
+            "scale": 6
+          }
+        },
+        "error_tags": [
+          "decimal_shift"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.12": [
+      {
+        "stage_id": "decimals.12",
+        "prompt": "2 × 9,1",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 182,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "7,5 × 4",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "2,4 × 2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 48,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "5 × 4,5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 225,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "8 × 4,5",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "7,1 × 6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 426,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "4,8 × 3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 144,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "2 × 1,4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 28,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "5,1 × 6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 306,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "4,5 × 3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 135,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "4 × 9,3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 372,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "7,6 × 3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 228,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "2,9 × 6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 174,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "7 × 1,5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 105,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "7,3 × 4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 292,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "7 × 7,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 504,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "4,7 × 6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 282,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "5,4 × 4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 216,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "4 × 4,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 192,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.12",
+        "prompt": "7 × 5,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 406,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.13": [
+      {
+        "stage_id": "decimals.13",
+        "prompt": "7,1 × 1,6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1136,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "3,3 × 9,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 3234,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "4,1 × 7,7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 3157,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "5,6 × 5,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 3304,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "1,5 × 3,1",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 465,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "8,8 × 9,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 8096,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "4,9 × 0,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 98,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "8,8 × 7,4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 6512,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "5,3 × 2,3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1219,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "1,4 × 3,7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 518,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "6,3 × 5,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 3717,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "7,8 × 4,5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 351,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "8,2 × 4,3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 3526,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "8,6 × 6,3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 5418,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "2,5 × 5,5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1375,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "1,3 × 6,1",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 793,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "5,9 × 8,4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 4956,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "3,2 × 5,7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1824,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "8,7 × 2,4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2088,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.13",
+        "prompt": "7,5 × 7,6",
+        "answer": {
+          "kind": "integer",
+          "value": 57
+        },
+        "error_tags": [
+          "decimal_mul"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.14": [
+      {
+        "stage_id": "decimals.14",
+        "prompt": "19,5 ÷ 5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 39,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "13,86 ÷ 3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 462,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "66,6 ÷ 9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 74,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "29 ÷ 5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 58,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "54,6 ÷ 6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 91,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "25,8 ÷ 3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 86,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "20,4 ÷ 3",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 68,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "53,44 ÷ 8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 668,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "35,76 ÷ 6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 596,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "2,5 ÷ 2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 125,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "5,64 ÷ 2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 282,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "39,34 ÷ 7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 562,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "28,8 ÷ 4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 72,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "8,6 ÷ 2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 43,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "42,7 ÷ 7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 61,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "36 ÷ 5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 72,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "36,1 ÷ 5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 722,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "73,68 ÷ 8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 921,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "17,2 ÷ 4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 43,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.14",
+        "prompt": "67,2 ÷ 7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 96,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.15": [
+      {
+        "stage_id": "decimals.15",
+        "prompt": "99 ÷ 25",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 396,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "140 ÷ 8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 175,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "67 ÷ 8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 8375,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "46 ÷ 5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 92,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "68 ÷ 8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 85,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "169 ÷ 20",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 845,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "16 ÷ 25",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 64,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "175 ÷ 4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 4375,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "147 ÷ 5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 294,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "35 ÷ 4",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 875,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "191 ÷ 2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 955,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "126 ÷ 20",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 63,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "190 ÷ 8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2375,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "42 ÷ 20",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 21,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "109 ÷ 5",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 218,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "190 ÷ 25",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 76,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "77 ÷ 2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 385,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "46 ÷ 25",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 184,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "186 ÷ 20",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 93,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.15",
+        "prompt": "21 ÷ 8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2625,
+            "scale": 3
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "decimals.16": [
+      {
+        "stage_id": "decimals.16",
+        "prompt": "153 ÷ 3,4",
+        "answer": {
+          "kind": "integer",
+          "value": 45
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "28,8 ÷ 2,4",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "20,8 ÷ 5,2",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "61,77 ÷ 8,7",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 71,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "15,54 ÷ 2,1",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 74,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "44,72 ÷ 8,6",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 52,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "6,3 ÷ 4,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 15,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "32 ÷ 6,4",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "12,39 ÷ 5,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 21,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "20,4 ÷ 1,7",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "32,34 ÷ 9,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 33,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "420 ÷ 8,4",
+        "answer": {
+          "kind": "integer",
+          "value": 50
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "11 ÷ 2,2",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "17,16 ÷ 3,9",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 44,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "1,22 ÷ 0,2",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 61,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "237,8 ÷ 8,2",
+        "answer": {
+          "kind": "integer",
+          "value": 29
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "3,76 ÷ 0,8",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 47,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "59,8 ÷ 2,3",
+        "answer": {
+          "kind": "integer",
+          "value": 26
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "437,1 ÷ 9,3",
+        "answer": {
+          "kind": "integer",
+          "value": 47
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "decimals.16",
+        "prompt": "139,4 ÷ 3,4",
+        "answer": {
+          "kind": "integer",
+          "value": 41
+        },
+        "error_tags": [
+          "decimal_div"
+        ],
+        "layout": "equation"
+      }
+    ]
+  }
+}

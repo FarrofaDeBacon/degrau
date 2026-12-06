@@ -57,6 +57,16 @@ const MOCK_TRACK_CATALOG: TrackInfo[] = [
       { track: "division", min_stage_index: 3 },
     ],
   },
+  {
+    track: "decimals",
+    stage_count: 16,
+    prerequisites: [
+      { track: "addition", min_stage_index: 7 },
+      { track: "subtraction", min_stage_index: 7 },
+      { track: "multiplication", min_stage_index: 6 },
+      { track: "division", min_stage_index: 3 },
+    ],
+  },
 ];
 
 const TRACK_MAX_STAGE: Record<Track, number> = {
@@ -66,6 +76,7 @@ const TRACK_MAX_STAGE: Record<Track, number> = {
   division: 5,
   factors: 8,
   fractions: 16,
+  decimals: 16,
 };
 
 const TRACK_FIXED_ORDER: Record<Track, number> = {
@@ -75,6 +86,7 @@ const TRACK_FIXED_ORDER: Record<Track, number> = {
   division: 3,
   factors: 4,
   fractions: 5,
+  decimals: 6,
 };
 
 type MockVerdict =
@@ -263,8 +275,57 @@ function goalSecondsFor(track: Track, num: number, tightened: boolean): number {
     initial = 20;
   } else if (track === "fractions" && num >= 10) {
     initial = 35;
+  } else if (
+    track === "decimals" &&
+    ((num >= 3 && num <= 7) || (num >= 10 && num <= 12))
+  ) {
+    initial = 20;
+  } else if (track === "decimals" && (num === 8 || num === 9 || num >= 13)) {
+    initial = 35;
   }
   return tightened ? Math.floor((initial * 8 + 5) / 10) : initial;
+}
+
+function parseMockDecimal(
+  raw: string,
+): { units: number; scale: number } | null {
+  const trimmed = raw.trim();
+  if (!trimmed || !/^[0-9,.]+$/.test(trimmed)) return null;
+  const seps = trimmed.match(/[,.]/g);
+  if (seps && seps.length > 1) return null;
+  let intPart = trimmed;
+  let fracPart = "";
+  if (seps && seps.length === 1) {
+    const idx = trimmed.search(/[,.]/);
+    intPart = trimmed.slice(0, idx);
+    fracPart = trimmed.slice(idx + 1);
+    if (!fracPart) return null;
+  }
+  const totalDigits = intPart.length + fracPart.length;
+  if (totalDigits === 0 || totalDigits > 9) return null;
+  let units = Number.parseInt(intPart + fracPart, 10);
+  let scale = fracPart.length;
+  while (scale > 0 && units % 10 === 0) {
+    units = Math.floor(units / 10);
+    scale -= 1;
+  }
+  return { units, scale };
+}
+
+function checkMockDecimal(
+  expUnits: number,
+  expScale: number,
+  given: string,
+): boolean {
+  const parsed = parseMockDecimal(given);
+  if (!parsed) return false;
+  let u = expUnits;
+  let s = expScale;
+  while (s > 0 && u % 10 === 0) {
+    u = Math.floor(u / 10);
+    s -= 1;
+  }
+  return parsed.units === u && parsed.scale === s;
 }
 
 function parseMockRational(
@@ -765,6 +826,58 @@ function generateMockQuestions(
           expectedDisplay: "3/4",
           check: (g) => detailed(g).kind === "correct",
           checkDetailed: detailed,
+        });
+      }
+    } else if (track === "decimals") {
+      if (stageNum === 1) {
+        const w = i % 4;
+        const u = 1 + (i % 9);
+        const ans = w * 10 + u;
+        out.push({
+          position: pos,
+          prompt: `${w},${u} = __/10`,
+          answerKind: "integer",
+          layout: "blank",
+          expectedDisplay: String(ans),
+          check: (g) => checkMockDecimal(ans, 0, g),
+        });
+      } else if (stageNum === 2) {
+        const w = i % 3;
+        const c = 7 + (i % 8) * 11;
+        const ans = w * 100 + c;
+        out.push({
+          position: pos,
+          prompt: `${w},${String(c).padStart(2, "0")} = __/100`,
+          answerKind: "integer",
+          layout: "blank",
+          expectedDisplay: String(ans),
+          check: (g) => checkMockDecimal(ans, 0, g),
+        });
+      } else if (stageNum === 5) {
+        // Questões 1 e 2 fixas em "0,8 + 0,5" = "1,3" para validação E2E de "1,3" e "1.3"
+        const a = i < 2 ? 8 : 2 + (i % 7);
+        const b = i < 2 ? 5 : 1 + ((i + 2) % 8);
+        const sum = a + b;
+        const isInt = sum % 10 === 0;
+        const disp = isInt
+          ? String(Math.floor(sum / 10))
+          : `${Math.floor(sum / 10)},${sum % 10}`;
+        out.push({
+          position: pos,
+          prompt: `0,${a} + 0,${b}`,
+          answerKind: isInt ? "integer" : "decimal",
+          layout: "equation",
+          expectedDisplay: disp,
+          check: (g) => checkMockDecimal(sum, 1, g),
+        });
+      } else {
+        out.push({
+          position: pos,
+          prompt: "1,25 + 0,5",
+          answerKind: "decimal",
+          layout: "equation",
+          expectedDisplay: "1,75",
+          check: (g) => checkMockDecimal(175, 2, g),
         });
       }
     } else if (stageNum === 3 || stageNum === 5) {
