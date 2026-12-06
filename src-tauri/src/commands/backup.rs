@@ -149,7 +149,12 @@ pub async fn get_backup_status(
 pub async fn get_storage_info(state: State<'_, AppState>) -> Result<StorageInfo, String> {
     state
         .services
-        .get_storage_info(&state.db_path, &state.log_dir, &state.app_version)
+        .get_storage_info_with_channel(
+            &state.db_path,
+            &state.log_dir,
+            &state.app_version,
+            state.build_channel,
+        )
         .await
         .map_err(map_core_err)
 }

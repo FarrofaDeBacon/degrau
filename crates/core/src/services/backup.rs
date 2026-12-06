@@ -306,6 +306,18 @@ impl CoreServices {
         log_dir: &Path,
         app_version: &str,
     ) -> Result<StorageInfo> {
+        self.get_storage_info_with_channel(db_path, log_dir, app_version, "test")
+            .await
+    }
+
+    /// Retorna metadados somente leitura do armazenamento local incluindo o canal de build.
+    pub async fn get_storage_info_with_channel(
+        &self,
+        db_path: &Path,
+        log_dir: &Path,
+        app_version: &str,
+        channel: &str,
+    ) -> Result<StorageInfo> {
         let backup_store = self.backup_store()?;
         let db_size_bytes = backup_store.db_size_bytes().await?;
         let schema_version = backup_store.schema_version().await?;
@@ -316,6 +328,7 @@ impl CoreServices {
             db_size_bytes,
             schema_version,
             app_version: app_version.to_string(),
+            channel: channel.to_string(),
         })
     }
 

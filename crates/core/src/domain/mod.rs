@@ -802,6 +802,10 @@ pub struct BackupStatus {
     pub restore_outcome_pending_notice: Option<RestoreNotice>,
 }
 
+fn default_build_channel() -> String {
+    "test".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct StorageInfo {
     pub db_path: String,
@@ -809,6 +813,8 @@ pub struct StorageInfo {
     pub db_size_bytes: u64,
     pub schema_version: i64,
     pub app_version: String,
+    #[serde(default = "default_build_channel")]
+    pub channel: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

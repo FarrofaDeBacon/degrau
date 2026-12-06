@@ -365,12 +365,15 @@ export interface BackupStatus {
   restore_outcome_pending_notice: RestoreNotice | null;
 }
 
+export type BuildChannel = "prod" | "test";
+
 export interface StorageInfo {
   db_path: string;
   log_dir: string;
   db_size_bytes: number;
   schema_version: number;
   app_version: string;
+  channel?: BuildChannel;
 }
 
 export interface SupportInfo {

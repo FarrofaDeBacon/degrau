@@ -89,6 +89,8 @@ Este documento estabelece as diretrizes arquiteturais, de qualidade de código, 
     - Código-fonte, identificadores, arquivos e banco em **inglês**; documentação de engenharia e negócio em **português**; interface em **pt-BR**.
 21. **Isolamento de Dados de Desenvolvimento**:
     - Validações em ambiente de desenvolvimento usam sempre `DEGRAU_DATA_DIR` apontando para diretório temporário; é proibido tocar em `%APPDATA%\com.degrau.desktop`.
+22. **Canal de Build e Proteção do Diretório Real**:
+    - Binário que não saiu de `pnpm build:installer` **NUNCA** abre o diretório real (`%APPDATA%\com.degrau.desktop`). Somente builds de release compilados com `DEGRAU_CHANNEL=prod` (exclusivo de `pnpm build:installer`) acessam o diretório real; qualquer outro build (debug ou release, inclusive `pnpm tauri build --no-bundle` e CI) usa `com.degrau.desktop.dev` por padrão, exibe `"Degrau (teste)"` na janela e mostra `Canal: teste` em `Configurações > Sobre`.
 
 ---
 
