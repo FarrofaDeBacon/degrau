@@ -3,6 +3,7 @@
   import { _ } from "$lib/i18n";
   import type {
     AnswerKey,
+    AnswerKind,
     GradeSubmission,
     PrintableWorksheet,
   } from "$lib/data";
@@ -10,6 +11,7 @@
   import Button from "./Button.svelte";
   import Card from "./Card.svelte";
   import Dialog from "./Dialog.svelte";
+  import FractionText from "./FractionText.svelte";
 
   interface Props {
     worksheet: PrintableWorksheet;
@@ -109,20 +111,34 @@
     }
   }
 
-  function sanitizeAnswerInput(raw: string, allowRemainder: boolean): string {
-    if (allowRemainder) {
+  function sanitizeAnswerInput(raw: string, kind: AnswerKind): string {
+    if (kind === "quotient_remainder") {
       return raw.replace(/[^0-9rR\s]/g, "").slice(0, 16);
+    }
+    if (kind === "fraction" || kind === "mixed") {
+      let out = "";
+      let hasSlash = false;
+      let hasSpace = false;
+      for (const ch of raw) {
+        if (ch >= "0" && ch <= "9") {
+          out += ch;
+        } else if (ch === "/" && !hasSlash) {
+          out += "/";
+          hasSlash = true;
+        } else if (ch === " " && !hasSpace) {
+          out += " ";
+          hasSpace = true;
+        }
+        if (out.length >= 20) break;
+      }
+      return out;
     }
     return raw.replace(/[^0-9]/g, "").slice(0, 12);
   }
 
-  function handleAnswerInput(
-    idx: number,
-    allowRemainder: boolean,
-    event: Event,
-  ) {
+  function handleAnswerInput(idx: number, kind: AnswerKind, event: Event) {
     const target = event.currentTarget as HTMLInputElement;
-    const cleaned = sanitizeAnswerInput(target.value, allowRemainder);
+    const cleaned = sanitizeAnswerInput(target.value, kind);
     if (target.value !== cleaned) {
       target.value = cleaned;
     }
@@ -249,33 +265,35 @@
             >
               <label
                 for={`grade-ans-${q.position}`}
-                class="tabular-nums flex items-baseline gap-2 text-base font-semibold text-text"
+                class="tabular-nums flex items-center gap-2 text-base font-semibold text-text"
               >
                 <span class="text-xs font-bold text-text-muted">
                   {q.position}.
                 </span>
-                <span>{q.prompt} =</span>
+                <span>
+                  <FractionText text={q.prompt} />
+                  {#if q.layout !== "blank"}
+                    =
+                  {/if}
+                </span>
               </label>
 
               <input
                 id={`grade-ans-${q.position}`}
                 type="text"
-                inputmode={q.answer_kind === "quotient_remainder"
-                  ? "text"
-                  : "numeric"}
+                inputmode={q.answer_kind === "integer" ? "numeric" : "text"}
                 autocomplete="off"
                 value={answerValues[idx] ?? ""}
                 bind:this={answerInputRefs[idx]}
                 data-testid={`grade-ans-input-${q.position}`}
                 placeholder={q.answer_kind === "quotient_remainder"
                   ? "q r resto"
-                  : ""}
-                oninput={(e) =>
-                  handleAnswerInput(
-                    idx,
-                    q.answer_kind === "quotient_remainder",
-                    e,
-                  )}
+                  : q.answer_kind === "mixed"
+                    ? "1 3/4"
+                    : q.answer_kind === "fraction"
+                      ? "3/4"
+                      : ""}
+                oninput={(e) => handleAnswerInput(idx, q.answer_kind, e)}
                 onkeydown={(e) => handleAnswerKeydown(idx, e)}
                 class="tabular-nums h-10 w-28 rounded-md border border-input bg-surface px-3 text-right text-base font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               />
@@ -312,18 +330,19 @@
             >
               <div class="space-y-0.5">
                 <p
-                  class="tabular-nums flex items-baseline gap-2 text-base font-semibold text-text"
+                  class="tabular-nums flex items-center gap-2 text-base font-semibold text-text"
                 >
                   <span class="text-xs font-bold text-text-muted">
                     {q.position}.
                   </span>
-                  <span>{q.prompt}</span>
+                  <FractionText text={q.prompt} />
                 </p>
                 {#if expectedAnswer}
                   <p class="tabular-nums text-xs text-text-muted">
-                    {$_("grade.expectedInline", {
-                      values: { answer: expectedAnswer },
-                    })}
+                    <span class="inline-flex items-center gap-1">
+                      <span>{$_("result.reviewExpectedPrefix")}</span>
+                      <FractionText text={expectedAnswer} />
+                    </span>
                   </p>
                 {/if}
               </div>

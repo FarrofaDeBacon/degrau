@@ -11,4 +11,5 @@ Um relatório por fase, no padrão de `TEMPLATE.md`. Atualizar esta lista a cada
 - [Fase 6 — Instalador, Backup e Modo Offline](fase-6.md) (`v0.7.0-fase6`)
 - [Fase 7 — Painel dos Pais](fase-7.md) (`v0.8.0-fase7`)
 - [Fase 8 — Preparação para o Uso Real](fase-8.md) (`v0.9.0-fase8`)
-- [Fase 9 — Fundação para Novas Trilhas + Múltiplos e Divisores](fase-9.md) (`v0.10.0-fase9`, em revisão no PR #10)
+- [Fase 9 — Fundação para Novas Trilhas + Múltiplos e Divisores](fase-9.md) (`v0.10.0-fase9`)
+- [Fase 10 — Trilha Frações](fase-10.md) (`v0.11.0-fase10`, em revisão no PR #12)

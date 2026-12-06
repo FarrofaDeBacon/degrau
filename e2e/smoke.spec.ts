@@ -374,7 +374,7 @@ test.describe("Fluxo E2E — Configurações, Backup, Restauração e Zero Rede 
     await expect(page.getByTestId("backup-export-btn")).toBeVisible();
     await expect(page.getByTestId("storage-info-card")).toBeVisible();
     await expect(page.getByTestId("about-card")).toBeVisible();
-    await expect(page.getByTestId("about-version")).toContainText("0.10.0");
+    await expect(page.getByTestId("about-version")).toContainText("0.11.0");
 
     // 1. Exportar backup
     await page.getByTestId("backup-export-btn").click();
@@ -778,6 +778,193 @@ test.describe("Fluxo E2E — Novas Trilhas, Pré-requisitos, StageIntroCard, Lay
     const pdfText = pdfBuffer.toString("latin1");
     const pageMatches = pdfText.match(/\/Type\s*\/Page\b/g) ?? [];
     expect(pageMatches.length).toBe(1);
+
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  });
+});
+
+test.describe("Fluxo E2E — Trilha Frações, Prévia Empilhada, Revisão Calma e Folha A4 (Fase 10)", () => {
+  test("libera Frações no painel, digita fração com prévia empilhada, exibe feedback calmo para não simplificada, resolve número misto e imprime folha A4 em 1 página sem requisições externas", async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://localhost:4173") &&
+        !url.startsWith("http://127.0.0.1:4173") &&
+        !url.startsWith("data:")
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    await page.goto("/");
+    await expect(page.getByTestId("welcome-empty-view")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // 1. Cria aluno e confirma Frações bloqueada na Home
+    await page.getByTestId("welcome-create-student-btn").click();
+    await page.getByLabel("Nome do aluno").fill("Lucas");
+    await page.getByTestId("confirm-create-student-btn").click();
+    await expect(page.getByTestId("track-card-fractions")).toBeVisible();
+    await expect(page.getByTestId("track-card-fractions")).toHaveAttribute(
+      "data-locked",
+      "true",
+    );
+    await expect(page.getByTestId("start-track-fractions")).toBeDisabled();
+
+    // 2. Painel dos Pais: cria PIN, seleciona Lucas e libera Frações manualmente
+    await page.getByTestId("nav-panel-btn").click();
+    await page.getByTestId("setup-pin-input").fill("1357");
+    await page.getByTestId("setup-pin-confirm-input").fill("1357");
+    await page.getByTestId("setup-pin-submit-btn").click();
+    await page.getByTestId("recovery-saved-checkbox").check();
+    await page.getByTestId("recovery-continue-btn").click();
+    await expect(page.getByTestId("panel-dashboard")).toBeVisible();
+
+    const studentSelect = page.getByTestId("panel-student-select");
+    const lucasVal = await studentSelect
+      .locator("option", { hasText: "Lucas" })
+      .getAttribute("value");
+    expect(lucasVal).toBeTruthy();
+    await studentSelect.selectOption(lucasVal!);
+
+    await expect(
+      page.getByTestId("panel-track-access-fractions"),
+    ).toBeVisible();
+    await page.getByTestId("panel-track-toggle-fractions").click();
+    await expect(
+      page.getByTestId("panel-track-status-fractions"),
+    ).toContainText("Liberada manualmente");
+
+    // 3. Posiciona Lucas na etapa fractions.07 (soma/subtração com simplificação) via hook DEV
+    await page.evaluate((sid) => {
+      window.__DEGRAU_MOCK_BACKEND__?.setTrackStage(
+        sid,
+        "fractions",
+        "fractions.07",
+      );
+    }, lucasVal!);
+
+    await page.getByTestId("panel-back-home-btn").click();
+    await expect(page.getByTestId("track-card-fractions")).toHaveAttribute(
+      "data-locked",
+      "false",
+    );
+    await page.getByTestId("start-track-fractions").click();
+
+    // StageIntroCard exibido uma vez com exemplo empilhado
+    await expect(page.getByTestId("stage-intro-card")).toBeVisible();
+    await expect(
+      page
+        .getByTestId("stage-intro-example")
+        .locator('[data-fraction-kind="fraction"]')
+        .first(),
+    ).toBeVisible();
+    await page.getByTestId("stage-intro-continue-btn").click();
+
+    // 4. Em fractions.07: teclado exibe '/' e 'Espaço', prévia empilhada aparece ao digitar,
+    // e responder forma não simplificada ("4/6" para "1/6 + 3/6") gera mensagem calma na revisão!
+    await expect(page.getByTestId("block-exercise-view")).toBeVisible();
+    await expect(page.getByTestId("keypad-slash")).toBeVisible();
+    await expect(page.getByTestId("keypad-space")).toBeVisible();
+    await expect(page.getByTestId("answer-format-label")).toContainText(
+      "Escreva como fração",
+    );
+
+    const input = page.locator("#block-answer-input");
+    // Questão 1 no mock de fractions.07 é "1/6 + 3/6" (esperado "2/3") -> digitamos "4/6" usando teclado + '/'
+    await input.fill("4");
+    await page.getByTestId("keypad-slash").click();
+    await page.keyboard.type("6");
+    await expect(page.getByTestId("fraction-live-preview")).toBeVisible();
+    await expect(
+      page
+        .getByTestId("fraction-live-preview")
+        .locator('[data-fraction-kind="fraction"]'),
+    ).toBeVisible();
+    await page.getByTestId("keypad-confirm").click();
+
+    // Pula as outras 19 questões para abrir rapidamente a revisão do bloco
+    for (let i = 2; i <= 20; i += 1) {
+      await page.getByTestId("block-skip-btn").click();
+    }
+
+    await expect(page.getByTestId("block-result-view")).toBeVisible();
+    await page.getByTestId("toggle-review-btn").click();
+    await expect(page.getByTestId("result-review-list")).toBeVisible();
+    await expect(page.getByTestId("review-reason").first()).toContainText(
+      "O valor está certo. Falta simplificar.",
+    );
+
+    // 5. Posiciona em fractions.08 (número misto): digita "1 3/4" usando 'Espaço' e '/' com prévia mista
+    await page.evaluate((sid) => {
+      window.__DEGRAU_MOCK_BACKEND__?.setTrackStage(
+        sid,
+        "fractions",
+        "fractions.08",
+      );
+    }, lucasVal!);
+    await page.getByTestId("result-back-btn").click();
+    await expect(page.getByTestId("start-track-fractions")).toBeVisible();
+    await page.getByTestId("start-track-fractions").click();
+    await expect(page.getByTestId("stage-intro-card")).toBeVisible();
+    await page.getByTestId("stage-intro-continue-btn").click();
+
+    await expect(page.getByTestId("answer-format-label")).toContainText(
+      "Escreva como número misto ou inteiro",
+    );
+    await page.locator("#block-answer-input").fill("1");
+    await page.getByTestId("keypad-space").click();
+    await page.keyboard.type("3");
+    await page.getByTestId("keypad-slash").click();
+    await page.keyboard.type("4");
+    await expect(
+      page
+        .getByTestId("fraction-live-preview")
+        .locator('[data-fraction-kind="mixed"]'),
+    ).toBeVisible();
+
+    // Sai do bloco e gera folha A4 de fractions.05
+    await page.getByTestId("block-exit-btn").click();
+    await page.getByTestId("confirm-exit-block-btn").click();
+    await expect(
+      page.getByTestId("home-generate-worksheets-btn"),
+    ).toBeVisible();
+    await page.getByTestId("home-generate-worksheets-btn").click();
+
+    await page.getByTestId("generate-track-select").selectOption("fractions");
+    await page
+      .getByTestId("generate-stage-select")
+      .selectOption("fractions.05");
+    await page.getByTestId("generate-and-print-btn").click();
+
+    await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
+    await expect(page.getByTestId("print-example-box")).toBeVisible();
+    await expect(
+      page
+        .getByTestId("print-page")
+        .locator('[data-fraction-kind="fraction"]')
+        .first(),
+    ).toBeVisible();
+
+    // Verifica que a folha A4 de 20 frações empilhadas cabe em EXATAMENTE 1 página
+    await page.emulateMedia({ media: "print" });
+    const pdfBuffer = await page.pdf({
+      format: "A4",
+      printBackground: false,
+    });
+    const pdfText = pdfBuffer.toString("latin1");
+    const pageMatches = pdfText.match(/\/Type\s*\/Page\b/g) ?? [];
+    expect(pageMatches.length).toBe(1);
+    await page.emulateMedia({ media: "screen" });
 
     expect(pageErrors).toEqual([]);
     expect(externalRequests).toEqual([]);

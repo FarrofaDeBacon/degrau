@@ -26,7 +26,8 @@ pub use domain::{
     WorksheetSnapshotItem, WorksheetStatus, WorksheetSummary,
 };
 pub use engine::{
-    check_answer, generate_block, Answer, Question, QuestionLayout, StageId, Track, ENGINE_VERSION,
+    canonical, check_answer, check_answer_detailed, generate_block, Answer, AnswerVerdict,
+    IncorrectReason, Question, QuestionLayout, StageId, Track, ENGINE_VERSION,
 };
 pub use error::{CoreError, Result};
 pub use levels::{

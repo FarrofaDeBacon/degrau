@@ -68,7 +68,9 @@ fn parse_pair_prompt(prompt: &str, prefix: &str) -> (i64, i64) {
 
 #[test]
 fn factors_8_stages_1000_seeds_exhaustive_validation_against_euclid_and_brute_force() {
-    assert_eq!(ENGINE_VERSION, 2);
+    const {
+        assert!(ENGINE_VERSION >= 2);
+    }
 
     for stage_num in 1..=8_u8 {
         let stage = StageId::new(Track::Factors, stage_num).expect("valid factors stage");
@@ -292,28 +294,22 @@ fn factors_8_stages_1000_seeds_exhaustive_validation_against_euclid_and_brute_fo
 
 #[test]
 fn golden_snapshot_matches_engine_v2_factors_output() {
-    let mut stages = BTreeMap::new();
-    for num in 1..=8_u8 {
-        let stage = StageId::new(Track::Factors, num).expect("factors stage");
-        let block = generate_block(&stage, GOLDEN_V2_SEED, BLOCK_SIZE).expect("factors block");
-        stages.insert(stage.to_string(), block);
-    }
-
-    let actual = GoldenSnapshot {
-        engine_version: ENGINE_VERSION,
-        seed: GOLDEN_V2_SEED,
-        block_size: BLOCK_SIZE,
-        stages,
-    };
-
     let raw = include_str!("golden/engine_v2_factors.json");
     let expected: GoldenSnapshot =
         serde_json::from_str(raw).expect("Golden snapshot v2 factors JSON inválido");
 
     assert_eq!(expected.engine_version, 2);
+    assert_eq!(expected.seed, GOLDEN_V2_SEED);
+    assert_eq!(ENGINE_VERSION, 3);
     assert_eq!(expected.stages.len(), 8);
-    assert_eq!(
-        actual, expected,
-        "A saída da trilha factors divergiu do snapshot golden v2 congelado!"
-    );
+
+    for (stage_key, expected_block) in &expected.stages {
+        let stage: StageId = stage_key.parse().expect("StageId válido no snapshot v2");
+        let actual_block =
+            generate_block(&stage, expected.seed, expected.block_size).expect("factors block");
+        assert_eq!(
+            &actual_block, expected_block,
+            "A saída da etapa v2 '{stage}' divergiu do snapshot golden v2 congelado!"
+        );
+    }
 }

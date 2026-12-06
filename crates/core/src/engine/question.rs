@@ -1,4 +1,5 @@
 use crate::engine::stage::StageId;
+use crate::error::{CoreError, Result};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
@@ -6,7 +7,19 @@ use std::fmt;
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
 pub enum Answer {
     Integer(i64),
-    QuotientRemainder { quotient: i64, remainder: i64 },
+    QuotientRemainder {
+        quotient: i64,
+        remainder: i64,
+    },
+    Fraction {
+        numerator: i64,
+        denominator: i64,
+    },
+    Mixed {
+        whole: i64,
+        numerator: i64,
+        denominator: i64,
+    },
 }
 
 impl fmt::Display for Answer {
@@ -17,7 +30,72 @@ impl fmt::Display for Answer {
                 quotient,
                 remainder,
             } => write!(f, "{quotient} r {remainder}"),
+            Answer::Fraction {
+                numerator,
+                denominator,
+            } => write!(f, "{numerator}/{denominator}"),
+            Answer::Mixed {
+                whole,
+                numerator,
+                denominator,
+            } => write!(f, "{whole} {numerator}/{denominator}"),
         }
+    }
+}
+
+/// Motivo detalhado quando uma resposta não coincide com a forma canônica esperada (ADR-0011).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum IncorrectReason {
+    Wrong,
+    NotSimplified,
+    WrongFormat,
+}
+
+/// Resultado detalhado da avaliação de uma resposta digitada.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AnswerVerdict {
+    Correct,
+    Incorrect(IncorrectReason),
+}
+
+fn gcd_i64(mut a: i64, mut b: i64) -> i64 {
+    a = a.abs();
+    b = b.abs();
+    while b != 0 {
+        let r = a % b;
+        a = b;
+        b = r;
+    }
+    a
+}
+
+/// Reduz um valor racional positivo `num/den` à forma canônica oficial do Degrau (ADR-0011):
+/// - valor inteiro → `Answer::Integer(n)`
+/// - valor próprio (`0 < valor < 1`) → `Answer::Fraction` irredutível (`denominator >= 2`)
+/// - valor `> 1` e não inteiro → `Answer::Mixed` com parte fracionária própria irredutível.
+pub fn canonical(num: i64, den: i64) -> Result<Answer> {
+    if num <= 0 || den <= 0 {
+        return Err(CoreError::Validation(format!(
+            "Fração canônica exige numerador e denominador positivos (recebido {num}/{den})."
+        )));
+    }
+    let g = gcd_i64(num, den);
+    let n = num / g;
+    let d = den / g;
+    if d == 1 {
+        Ok(Answer::Integer(n))
+    } else if n < d {
+        Ok(Answer::Fraction {
+            numerator: n,
+            denominator: d,
+        })
+    } else {
+        Ok(Answer::Mixed {
+            whole: n / d,
+            numerator: n % d,
+            denominator: d,
+        })
     }
 }
 
@@ -44,47 +122,238 @@ pub struct Question {
     pub layout: QuestionLayout,
 }
 
-/// Verifica se a resposta digitada (`given`) corresponde à resposta correta da questão.
-///
-/// Regras:
-/// - Normaliza espaços nas extremidades (e ao redor do separador `r`/`R`).
-/// - Para `Answer::Integer`, aceita apenas dígitos inteiros.
-/// - Para `Answer::QuotientRemainder`, aceita `"5 r 2"`, `"5r2"`, `"5 R 2"`, etc.
-/// - Rejeita entrada vazia ou não numérica sem nunca causar panic.
-pub fn check_answer(question: &Question, given: &str) -> bool {
-    let trimmed = given.trim();
-    if trimmed.is_empty() {
-        return false;
-    }
-
-    match &question.answer {
-        Answer::Integer(expected) => parse_unsigned_integer(trimmed) == Some(*expected),
-        Answer::QuotientRemainder {
-            quotient,
-            remainder,
-        } => {
-            let mut parts = trimmed.split(['r', 'R']);
-            let Some(q_raw) = parts.next() else {
-                return false;
-            };
-            let Some(r_raw) = parts.next() else {
-                return false;
-            };
-            if parts.next().is_some() {
-                return false;
-            }
-            let parsed_q = parse_unsigned_integer(q_raw.trim());
-            let parsed_r = parse_unsigned_integer(r_raw.trim());
-            parsed_q == Some(*quotient) && parsed_r == Some(*remainder)
-        }
-    }
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ParsedRational {
+    Integer(i64),
+    Fraction { num: i64, den: i64 },
+    Mixed { whole: i64, num: i64, den: i64 },
 }
+
+const MAX_RATIONAL_COMPONENT_DIGITS: usize = 6;
 
 fn parse_unsigned_integer(raw: &str) -> Option<i64> {
     if raw.is_empty() || !raw.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
     raw.parse::<i64>().ok()
+}
+
+fn parse_rational_component(raw: &str) -> Option<i64> {
+    if raw.is_empty()
+        || raw.len() > MAX_RATIONAL_COMPONENT_DIGITS
+        || !raw.bytes().all(|b| b.is_ascii_digit())
+    {
+        return None;
+    }
+    raw.parse::<i64>().ok()
+}
+
+fn parse_fraction_token(token: &str) -> Option<(i64, i64)> {
+    let (n_raw, d_raw) = token.split_once('/')?;
+    if d_raw.contains('/') {
+        return None;
+    }
+    let num = parse_rational_component(n_raw)?;
+    let den = parse_rational_component(d_raw)?;
+    if den == 0 {
+        return None;
+    }
+    Some((num, den))
+}
+
+fn parse_rational_input(raw: &str) -> Option<ParsedRational> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+
+    // Rejeita qualquer caractere fora de dígitos, '/' e espaços ASCII
+    if !trimmed
+        .bytes()
+        .all(|b| b.is_ascii_digit() || b == b'/' || b.is_ascii_whitespace())
+    {
+        return None;
+    }
+
+    // Rejeita mais de uma barra '/'
+    if trimmed.bytes().filter(|&b| b == b'/').count() > 1 {
+        return None;
+    }
+
+    // Remove espaços imediatamente ao redor da barra '/' e normaliza espaços internos
+    let normalized = if let Some((left, right)) = trimmed.split_once('/') {
+        let left_clean = left.trim_end();
+        let right_clean = right.trim_start();
+        if left_clean.is_empty() || right_clean.is_empty() {
+            return None;
+        }
+        format!("{left_clean}/{right_clean}")
+    } else {
+        trimmed.to_string()
+    };
+
+    let tokens: Vec<&str> = normalized.split_whitespace().collect();
+    match tokens.as_slice() {
+        [single] => {
+            if single.contains('/') {
+                let (num, den) = parse_fraction_token(single)?;
+                Some(ParsedRational::Fraction { num, den })
+            } else {
+                let value = parse_rational_component(single)?;
+                Some(ParsedRational::Integer(value))
+            }
+        }
+        [whole_tok, frac_tok] => {
+            if whole_tok.contains('/') || !frac_tok.contains('/') {
+                return None;
+            }
+            let whole = parse_rational_component(whole_tok)?;
+            let (num, den) = parse_fraction_token(frac_tok)?;
+            Some(ParsedRational::Mixed { whole, num, den })
+        }
+        _ => None,
+    }
+}
+
+/// Avalia a resposta digitada (`given`) retornando o veredito detalhado (`Correct`, `Wrong`,
+/// `NotSimplified` ou `WrongFormat`), sem nunca causar panic (ADR-0011).
+pub fn check_answer_detailed(question: &Question, given: &str) -> AnswerVerdict {
+    let trimmed = given.trim();
+    if trimmed.is_empty() {
+        return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+    }
+
+    match &question.answer {
+        Answer::Integer(expected) => {
+            let Some(parsed) = parse_rational_input(trimmed) else {
+                return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+            };
+            match parsed {
+                ParsedRational::Integer(v) => {
+                    if v == *expected {
+                        AnswerVerdict::Correct
+                    } else {
+                        AnswerVerdict::Incorrect(IncorrectReason::Wrong)
+                    }
+                }
+                ParsedRational::Fraction { num, den } => {
+                    if i128::from(num) == i128::from(*expected) * i128::from(den) {
+                        AnswerVerdict::Incorrect(IncorrectReason::NotSimplified)
+                    } else {
+                        AnswerVerdict::Incorrect(IncorrectReason::Wrong)
+                    }
+                }
+                ParsedRational::Mixed { whole, num, den } => {
+                    let tot = i128::from(whole) * i128::from(den) + i128::from(num);
+                    if tot == i128::from(*expected) * i128::from(den) {
+                        AnswerVerdict::Incorrect(IncorrectReason::NotSimplified)
+                    } else {
+                        AnswerVerdict::Incorrect(IncorrectReason::Wrong)
+                    }
+                }
+            }
+        }
+        Answer::QuotientRemainder {
+            quotient,
+            remainder,
+        } => {
+            let mut parts = trimmed.split(['r', 'R']);
+            let Some(q_raw) = parts.next() else {
+                return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+            };
+            let Some(r_raw) = parts.next() else {
+                return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+            };
+            if parts.next().is_some() {
+                return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+            }
+            let parsed_q = parse_unsigned_integer(q_raw.trim());
+            let parsed_r = parse_unsigned_integer(r_raw.trim());
+            if parsed_q == Some(*quotient) && parsed_r == Some(*remainder) {
+                AnswerVerdict::Correct
+            } else {
+                AnswerVerdict::Incorrect(IncorrectReason::Wrong)
+            }
+        }
+        Answer::Fraction {
+            numerator: exp_n,
+            denominator: exp_d,
+        } => {
+            let Some(parsed) = parse_rational_input(trimmed) else {
+                return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+            };
+            match parsed {
+                ParsedRational::Integer(_) => AnswerVerdict::Incorrect(IncorrectReason::Wrong),
+                ParsedRational::Fraction { num, den } => {
+                    if i128::from(num) * i128::from(*exp_d) != i128::from(*exp_n) * i128::from(den)
+                    {
+                        return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+                    }
+                    if num == *exp_n && den == *exp_d {
+                        AnswerVerdict::Correct
+                    } else {
+                        AnswerVerdict::Incorrect(IncorrectReason::NotSimplified)
+                    }
+                }
+                ParsedRational::Mixed { whole, num, den } => {
+                    let tot = i128::from(whole) * i128::from(den) + i128::from(num);
+                    if tot * i128::from(*exp_d) != i128::from(*exp_n) * i128::from(den) {
+                        return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+                    }
+                    if gcd_i64(num, den) > 1 {
+                        AnswerVerdict::Incorrect(IncorrectReason::NotSimplified)
+                    } else {
+                        AnswerVerdict::Incorrect(IncorrectReason::WrongFormat)
+                    }
+                }
+            }
+        }
+        Answer::Mixed {
+            whole: exp_w,
+            numerator: exp_n,
+            denominator: exp_d,
+        } => {
+            let Some(parsed) = parse_rational_input(trimmed) else {
+                return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+            };
+            let exp_tot = i128::from(*exp_w) * i128::from(*exp_d) + i128::from(*exp_n);
+            match parsed {
+                ParsedRational::Integer(_) => AnswerVerdict::Incorrect(IncorrectReason::Wrong),
+                ParsedRational::Fraction { num, den } => {
+                    if i128::from(num) * i128::from(*exp_d) != exp_tot * i128::from(den) {
+                        return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+                    }
+                    if gcd_i64(num, den) > 1 {
+                        AnswerVerdict::Incorrect(IncorrectReason::NotSimplified)
+                    } else {
+                        AnswerVerdict::Incorrect(IncorrectReason::WrongFormat)
+                    }
+                }
+                ParsedRational::Mixed { whole, num, den } => {
+                    let tot = i128::from(whole) * i128::from(den) + i128::from(num);
+                    if tot * i128::from(*exp_d) != exp_tot * i128::from(den) {
+                        return AnswerVerdict::Incorrect(IncorrectReason::Wrong);
+                    }
+                    if whole == *exp_w && num == *exp_n && den == *exp_d {
+                        AnswerVerdict::Correct
+                    } else if gcd_i64(num, den) > 1 {
+                        AnswerVerdict::Incorrect(IncorrectReason::NotSimplified)
+                    } else {
+                        AnswerVerdict::Incorrect(IncorrectReason::WrongFormat)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Verifica se a resposta digitada (`given`) corresponde exatamente à resposta canônica esperada.
+/// Wrapper sobre `check_answer_detailed`: apenas `AnswerVerdict::Correct` conta como acerto.
+pub fn check_answer(question: &Question, given: &str) -> bool {
+    matches!(
+        check_answer_detailed(question, given),
+        AnswerVerdict::Correct
+    )
 }
 
 #[cfg(test)]

@@ -22,6 +22,7 @@
     type DailyPlan,
     type GradeSubmission,
     type GradedWorksheetResult,
+    type IncorrectReason,
     type PlacementResult,
     type PrintableWorksheet,
     type Student,
@@ -32,6 +33,7 @@
     Badge,
     Button,
     Card,
+    FractionText,
     StateView,
     WorksheetGradeForm,
     toastStore,
@@ -68,6 +70,21 @@
       practiceResult.evaluation.track_completed,
     );
   });
+
+  function reviewReasonKey(
+    reason: IncorrectReason | null | undefined,
+    expectedDisplay: string,
+  ): string | null {
+    if (reason === "not_simplified") {
+      return "result.reviewReasonNotSimplified";
+    }
+    if (reason === "wrong_format") {
+      return expectedDisplay.includes(" ")
+        ? "result.reviewReasonWrongFormatMixed"
+        : "result.reviewReasonWrongFormatFraction";
+    }
+    return null;
+  }
 
   function formatLocalDateBr(iso: string): string {
     const parsed = new Date(iso);
@@ -417,31 +434,41 @@
         >
           <ul class="space-y-3" data-testid="grade-review-list">
             {#each practiceResult.review as item (item.position)}
+              {@const reasonKey = reviewReasonKey(
+                item.reason,
+                item.expected_display,
+              )}
               <li
-                class="flex flex-col gap-1 rounded-lg border border-info/25 bg-info-subtle/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                class="flex flex-col gap-2 rounded-lg border border-info/25 bg-info-subtle/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div class="space-y-0.5">
+                <div class="space-y-1">
                   <p class="tabular-nums text-lg font-bold text-text">
-                    {item.prompt}
+                    <FractionText text={item.prompt} />
                   </p>
                   <p class="text-sm text-text-muted">
                     {#if item.given_answer === null}
                       {$_("grade.reviewNoGivenLabel")}
                     {:else if item.given_answer}
-                      {$_("result.reviewGivenLabel", {
-                        values: { answer: item.given_answer },
-                      })}
+                      {$_("result.reviewGivenPrefix")}
+                      <FractionText text={item.given_answer} />
                     {:else}
                       {$_("result.reviewSkippedLabel")}
                     {/if}
                   </p>
+                  {#if reasonKey}
+                    <p
+                      class="text-sm font-medium text-info"
+                      data-testid="grade-review-reason"
+                    >
+                      {$_(reasonKey)}
+                    </p>
+                  {/if}
                 </div>
 
                 <Badge variant="info" class="self-start sm:self-center">
-                  <span class="tabular-nums">
-                    {$_("result.reviewExpectedLabel", {
-                      values: { answer: item.expected_display },
-                    })}
+                  <span class="tabular-nums inline-flex items-center gap-1.5">
+                    <span>{$_("result.reviewExpectedPrefix")}</span>
+                    <FractionText text={item.expected_display} />
                   </span>
                 </Badge>
               </li>

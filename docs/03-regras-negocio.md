@@ -385,3 +385,40 @@ Motor `ENGINE_VERSION = 2` (as 30 etapas anteriores permanecem com saída idênt
 | `factors.08` | MDC maior | `a, b ∈ 20..100`, `a ≠ b`, `mdc ≥ 4`, nenhum divide o outro | `equation` | `gcd` | 35 s |
 
 Meta apertada (`-20%`, piso `ceil(inicial / 2)`) e Ritmo por aluno (`100%`, `125%`, `150%`, `200%`) aplicam-se pelas mesmas regras existentes.
+
+## 20. Trilha Frações (`fractions`)
+
+Motor `ENGINE_VERSION = 3` (as 38 etapas anteriores das versões 1 e 2 permanecem com saída bit-a-bit idêntica). Pré-requisitos no catálogo: `factors` em etapa atual `>= 06` (ou concluída), `multiplication >= 05` (ou concluída) e `division >= 03` (ou concluída), com liberação manual disponível pelos pais no Painel. Todas as 16 etapas usam blocos de 20 questões, operandos próprios positivos (nunca `0`), notação de prompt `"a/b"` / `"w a/b"` e operadores `+`, `−`, `×`, `÷`:
+
+| Etapa | Conteúdo | Faixas e regras | Formato resposta | Layout | Tags | Meta inicial |
+| :--- | :--- | :--- | :--- | :--- | :--- | ---: |
+| `fractions.01` | Equivalentes (numerador oculto) | `b ∈ 2..6`, `a ∈ 1..b-1` irredutível, `k ∈ 2..5`; prompt `a/b = __/(b·k)` | `integer` (`a·k`) | `blank` | `equiv` | 12 s |
+| `fractions.02` | Equivalentes (numerador ou denominador oculto) | `b ∈ 2..9`, `a` irredutível, `k ∈ 2..6`; `a/b = __/(b·k)` ou `a/b = (a·k)/__` | `integer` | `blank` | `equiv` | 20 s |
+| `fractions.03` | Simplificar (fatores 2 e 3) | `(p·g)/(q·g)`, `p/q` própria irredutível, `q ∈ 2..9`, `g ∈ {2,3}` | `fraction` (`p/q`) | `equation` | `simplify` | 20 s |
+| `fractions.04` | Simplificar (até denominador 60) | `q ∈ 2..12`, `g ∈ 2..10`, `d = q·g ≤ 60`, `p/q` própria irredutível | `fraction` (`p/q`) | `equation` | `simplify` | 20 s |
+| `fractions.05` | Soma, mesmo denominador (sem simplificar) | `d ∈ 3..12`, `a,b ≥ 1`, `a+b ≤ d-1`, `mdc(a+b, d) = 1` | `fraction` | `equation` | `frac_same_den` | 20 s |
+| `fractions.06` | Subtração, mesmo denominador (sem simplificar) | `d ∈ 3..12`, `a > b ≥ 1`, `a ≤ d-1`, `mdc(a−b, d) = 1` | `fraction` | `equation` | `frac_same_den` | 20 s |
+| `fractions.07` | Soma ou subtração, mesmo denominador (exige simplificar) | `d ∈ 4..12`, resultado próprio `0 < r < d` com `mdc(r, d) > 1` e `d ∤ r` | `fraction` (canônica) | `equation` | `frac_same_den`, `simplify` | 20 s |
+| `fractions.08` | Imprópria para número misto | `d ∈ 2..9`, `n > d`, `d ∤ n`, `n ≤ 60`, `(n mod d)/d` irredutível | `mixed` | `equation` | `mixed` | 20 s |
+| `fractions.09` | Número misto para imprópria | `w ∈ 1..9`, `r/d` própria irredutível, `d ∈ 2..9`; `w r/d = __/d` | `integer` (`w·d+r`) | `blank` | `mixed` | 20 s |
+| `fractions.10` | Soma, mesmo denominador (resultado ≥ 1) | `d ∈ 2..12`, `a,b ∈ 1..d-1`, `a+b ≥ d` | canônica (`mixed` ou `integer`) | `equation` | `frac_same_den`, `mixed` | 35 s |
+| `fractions.11` | Soma ou subtração (um denominador múltiplo do outro) | `d1 ∈ 2..6`, `d2 = d1·m` (`m ∈ 2..4`, `d2 ≤ 12`), operandos próprios, resultado `> 0` | canônica | `equation` | `frac_lcm` | 35 s |
+| `fractions.12` | Soma (denominadores diferentes sem divisibilidade) | `d1, d2 ∈ 2..10`, `d1 ≠ d2`, nenhum divide o outro, operandos próprios | canônica | `equation` | `frac_lcm` | 35 s |
+| `fractions.13` | Subtração (denominadores diferentes sem divisibilidade) | Mesmas faixas de `12`, resultado `> 0` | canônica | `equation` | `frac_lcm` | 35 s |
+| `fractions.14` | Multiplicação de duas frações próprias | Denominadores `2..9`, frações próprias | canônica (`< 1`) | `equation` | `frac_mul` | 35 s |
+| `fractions.15` | Inteiro × fração própria | `n ∈ 2..9`, fração própria com denominador `2..9`, ordem aleatória por seed | canônica | `equation` | `frac_mul` | 35 s |
+| `fractions.16` | Divisão de duas frações próprias | Denominadores `2..9`, prompt `a/b ÷ c/d` | canônica | `equation` | `frac_div` | 35 s |
+
+## 21. Formatos de Resposta e Forma Canônica
+
+- **Formatos oficiais (`AnswerKind`):** `integer` (`"2"`), `quotient_remainder` (`"5 r 2"`), `fraction` (`"3/4"`) e `mixed` (`"1 3/4"`).
+- **Forma canônica (`canonical(num, den)`):** todo resultado de operação com frações é reduzido em aritmética inteira exata:
+  - Valor inteiro → `Answer::Integer(v)` (nunca `v/1` nem `0/d`).
+  - Valor próprio (`0 < valor < 1`) → `Answer::Fraction { numerator, denominator }` irredutível (`mdc = 1`, `denominator >= 2`).
+  - Valor maior que 1 e não inteiro → `Answer::Mixed { whole, numerator, denominator }` com `whole >= 1` e parte fracionária própria irredutível.
+- **Verificação detalhada (`check_answer_detailed`):**
+  - Entradas aceitas: `"n"`, `"a/b"`, `"w a/b"` (trim, espaços múltiplos normalizados, espaços ao redor de `"/"` ignorados). Rejeitadas sem pânico: vazio, letras, denominador `0`, `"//"`, sinais, mais de 6 dígitos por número, 3+ componentes.
+  - `Correct`: valor e forma canônica idênticos ao esperado. Apenas `Correct` conta como acerto.
+  - `Incorrect(NotSimplified)`: valor igual ao esperado, mas não simplificado (ex.: `2/4` para `1/2`, `4/4` para `1`, `1 2/4` para `1 1/2`). Acrescenta a etiqueta `not_simplified` em `attempt.error_tag` e exibe mensagem calma na revisão.
+  - `Incorrect(WrongFormat)`: valor igual ao esperado e já irredutível, mas em formato diferente do esperado (ex.: fração imprópria `7/4` quando o esperado é número misto `1 3/4`). Exibe orientação calma na revisão.
+  - `Incorrect(Wrong)`: valor divergente ou entrada malformada.

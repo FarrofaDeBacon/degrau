@@ -24,6 +24,7 @@
     getLocalTzOffsetMinutes,
     isTrackLockedError,
     type DailyPlan,
+    type IncorrectReason,
     type StartedBlock,
     type SubmittedAnswerInput,
     type SubmittedBlock,
@@ -39,6 +40,7 @@
     Button,
     Card,
     Dialog,
+    FractionText,
     NumericInput,
     NumericKeypad,
     ProgressBar,
@@ -87,11 +89,27 @@
   let isRemainderQuestion = $derived(
     currentQuestion?.answer_kind === "quotient_remainder",
   );
+  let isFractionQuestion = $derived(
+    currentQuestion?.answer_kind === "fraction",
+  );
+  let isMixedQuestion = $derived(currentQuestion?.answer_kind === "mixed");
+  let isFractionOrMixed = $derived(isFractionQuestion || isMixedQuestion);
   let isBlankQuestion = $derived(currentQuestion?.layout === "blank");
   let stageExampleText = $derived(getStageExampleText($_, block?.stage_id));
 
-  function splitBlankPrompt(prompt: string): string[] {
-    return prompt.split("__");
+  function reviewReasonKey(
+    reason: IncorrectReason | null | undefined,
+    expectedDisplay: string,
+  ): string | null {
+    if (reason === "not_simplified") {
+      return "result.reviewReasonNotSimplified";
+    }
+    if (reason === "wrong_format") {
+      return expectedDisplay.includes(" ")
+        ? "result.reviewReasonWrongFormatMixed"
+        : "result.reviewReasonWrongFormatFraction";
+    }
+    return null;
   }
 
   async function focusInput() {
@@ -246,7 +264,8 @@
   }
 
   function handleDigit(digit: string) {
-    if (answerValue.length >= 16) return;
+    const maxLen = isFractionOrMixed ? 20 : 16;
+    if (answerValue.length >= maxLen) return;
     answerValue = `${answerValue}${digit}`;
     answerInputRef?.focus();
   }
@@ -255,6 +274,20 @@
     if (!isRemainderQuestion || /[rR]/.test(answerValue)) return;
     const trimmed = answerValue.trimEnd();
     answerValue = trimmed ? `${trimmed} r ` : "r ";
+    answerInputRef?.focus();
+  }
+
+  function handleSlashKey() {
+    if (!isFractionOrMixed || answerValue.includes("/")) return;
+    if (answerValue.length >= 20) return;
+    answerValue = `${answerValue}/`;
+    answerInputRef?.focus();
+  }
+
+  function handleSpaceKey() {
+    if (!isFractionOrMixed || answerValue.includes(" ")) return;
+    if (!answerValue.trim() || answerValue.length >= 20) return;
+    answerValue = `${answerValue} `;
     answerInputRef?.focus();
   }
 
@@ -533,29 +566,39 @@
       >
         <ul class="space-y-3" data-testid="result-review-list">
           {#each submitted.review as item (item.position)}
+            {@const reasonKey = reviewReasonKey(
+              item.reason,
+              item.expected_display,
+            )}
             <li
-              class="flex flex-col gap-1 rounded-lg border border-info/25 bg-info-subtle/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+              class="flex flex-col gap-2 rounded-lg border border-info/25 bg-info-subtle/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div class="space-y-0.5">
+              <div class="space-y-1">
                 <p class="tabular-nums text-lg font-bold text-text">
-                  {item.prompt}
+                  <FractionText text={item.prompt} />
                 </p>
                 <p class="text-sm text-text-muted">
                   {#if item.given_answer}
-                    {$_("result.reviewGivenLabel", {
-                      values: { answer: item.given_answer },
-                    })}
+                    {$_("result.reviewGivenPrefix")}
+                    <FractionText text={item.given_answer} />
                   {:else}
                     {$_("result.reviewSkippedLabel")}
                   {/if}
                 </p>
+                {#if reasonKey}
+                  <p
+                    class="text-sm font-medium text-info"
+                    data-testid="review-reason"
+                  >
+                    {$_(reasonKey)}
+                  </p>
+                {/if}
               </div>
 
               <Badge variant="info" class="self-start sm:self-center">
-                <span class="tabular-nums">
-                  {$_("result.reviewExpectedLabel", {
-                    values: { answer: item.expected_display },
-                  })}
+                <span class="tabular-nums inline-flex items-center gap-1.5">
+                  <span>{$_("result.reviewExpectedPrefix")}</span>
+                  <FractionText text={item.expected_display} />
                 </span>
               </Badge>
             </li>
@@ -657,17 +700,11 @@
             data-testid="question-prompt"
             data-layout="blank"
           >
-            {#each splitBlankPrompt(currentQuestion.prompt) as seg, idx (idx)}
-              <span>{seg}</span>
-              {#if idx < splitBlankPrompt(currentQuestion.prompt).length - 1}
-                <span
-                  class="inline-flex min-w-16 items-center justify-center rounded-md border-2 border-dashed border-primary/60 bg-primary-subtle/40 px-3 py-0.5 text-primary"
-                  data-testid="prompt-blank-box"
-                >
-                  {answerValue.trim() || "?"}
-                </span>
-              {/if}
-            {/each}
+            <FractionText
+              text={currentQuestion.prompt}
+              interactiveBlank={true}
+              blankValue={answerValue.trim() || "?"}
+            />
           </p>
         {:else}
           <p
@@ -675,32 +712,70 @@
             data-testid="question-prompt"
             data-layout="equation"
           >
-            {currentQuestion.prompt}
+            <FractionText text={currentQuestion.prompt} />
           </p>
         {/if}
       </div>
+
+      {#if isFractionOrMixed}
+        <p
+          class="text-center text-sm font-medium text-info"
+          data-testid="answer-format-label"
+        >
+          {isMixedQuestion
+            ? $_("block.answerFormatMixed")
+            : $_("block.answerFormatFraction")}
+        </p>
+      {/if}
 
       <NumericInput
         id="block-answer-input"
         label={$_("block.answerLabel")}
         placeholder={isRemainderQuestion
           ? $_("block.answerPlaceholderRemainder")
-          : $_("block.answerPlaceholderInteger")}
+          : isMixedQuestion
+            ? $_("block.answerPlaceholderMixed")
+            : isFractionQuestion
+              ? $_("block.answerPlaceholderFraction")
+              : $_("block.answerPlaceholderInteger")}
         hint={isRemainderQuestion
           ? $_("block.answerHintRemainder")
-          : isBlankQuestion
-            ? $_("block.blankAnswerHint")
-            : $_("block.answerHintInteger")}
+          : isMixedQuestion
+            ? $_("block.answerHintMixed")
+            : isFractionQuestion
+              ? $_("block.answerHintFraction")
+              : isBlankQuestion
+                ? $_("block.blankAnswerHint")
+                : $_("block.answerHintInteger")}
         allowRemainder={isRemainderQuestion}
+        allowFraction={isFractionOrMixed}
         bind:value={answerValue}
         bind:inputRef={answerInputRef}
         onConfirm={handleConfirm}
       />
 
+      {#if isFractionOrMixed && answerValue.trim()}
+        <div
+          class="flex flex-col items-center gap-1 rounded-lg border border-border bg-surface-subtle/60 px-4 py-2.5"
+          data-testid="fraction-live-preview"
+          aria-live="polite"
+        >
+          <span class="text-xs font-medium text-text-muted">
+            {$_("block.fractionPreviewLabel")}
+          </span>
+          <div class="text-2xl font-bold text-text">
+            <FractionText text={answerValue.trim()} allowIncomplete={true} />
+          </div>
+        </div>
+      {/if}
+
       <NumericKeypad
         allowRemainder={isRemainderQuestion}
+        allowFraction={isFractionOrMixed}
         onDigit={handleDigit}
         onRemainder={handleRemainderKey}
+        onSlash={handleSlashKey}
+        onSpace={handleSpaceKey}
         onBackspace={handleBackspace}
         onClear={handleClear}
         onConfirm={handleConfirm}

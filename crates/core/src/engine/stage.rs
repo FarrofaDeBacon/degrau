@@ -11,15 +11,17 @@ pub enum Track {
     Multiplication,
     Division,
     Factors,
+    Fractions,
 }
 
 impl Track {
-    pub const ALL: [Track; 5] = [
+    pub const ALL: [Track; 6] = [
         Track::Addition,
         Track::Subtraction,
         Track::Multiplication,
         Track::Division,
         Track::Factors,
+        Track::Fractions,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -29,6 +31,7 @@ impl Track {
             Track::Multiplication => "multiplication",
             Track::Division => "division",
             Track::Factors => "factors",
+            Track::Fractions => "fractions",
         }
     }
 
@@ -39,6 +42,7 @@ impl Track {
             Track::Multiplication => 7,
             Track::Division => 5,
             Track::Factors => 8,
+            Track::Fractions => 16,
         }
     }
 }
@@ -59,6 +63,7 @@ impl FromStr for Track {
             "multiplication" => Ok(Track::Multiplication),
             "division" => Ok(Track::Division),
             "factors" => Ok(Track::Factors),
+            "fractions" => Ok(Track::Fractions),
             _ => Err(CoreError::Validation(format!("Trilha desconhecida: '{s}'"))),
         }
     }
@@ -91,9 +96,9 @@ impl StageId {
         Ok(())
     }
 
-    /// Retorna todas as 38 etapas oficiais na ordem canônica do catálogo de trilhas.
+    /// Retorna todas as 54 etapas oficiais na ordem canônica do catálogo de trilhas.
     pub fn all() -> Vec<Self> {
-        let mut stages = Vec::with_capacity(38);
+        let mut stages = Vec::with_capacity(54);
         for track in Track::ALL {
             for number in 1..=track.stage_count() {
                 stages.push(Self { track, number });
@@ -158,9 +163,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn stage_id_catalog_has_exact_38_stages_and_roundtrips() {
+    fn stage_id_catalog_has_exact_54_stages_and_roundtrips() {
         let all = StageId::all();
-        assert_eq!(all.len(), 38);
+        assert_eq!(all.len(), 54);
 
         for stage in &all {
             let formatted = stage.to_string();
@@ -187,7 +192,9 @@ mod tests {
             "division.06",
             "factors.00",
             "factors.09",
-            "fractions.01",
+            "fractions.00",
+            "fractions.17",
+            "decimals.01",
             "addition.ab",
             "addition.01.extra",
         ] {

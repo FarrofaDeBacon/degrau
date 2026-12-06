@@ -5,7 +5,10 @@ use crate::domain::{
     WorksheetSnapshot, WorksheetSnapshotItem, WorksheetStatus, WorksheetSummary,
 };
 use crate::engine::prng::SplitMix64;
-use crate::engine::{check_answer, generate_block, Question, StageId, Track, ENGINE_VERSION};
+use crate::engine::{
+    check_answer_detailed, generate_block, AnswerVerdict, IncorrectReason, Question, StageId,
+    Track, ENGINE_VERSION,
+};
 use crate::error::{CoreError, Result};
 use crate::levels;
 use crate::progress::{
@@ -47,10 +50,26 @@ enum EvaluatedSubmissionItem {
     Answer {
         given_trimmed: String,
         is_correct: bool,
+        reason: Option<IncorrectReason>,
     },
     Mark {
         is_correct: bool,
     },
+}
+
+fn format_worksheet_error_tags(
+    base_tags: &[String],
+    reason: Option<IncorrectReason>,
+) -> Option<String> {
+    let mut tags: Vec<&str> = base_tags.iter().map(String::as_str).collect();
+    if reason == Some(IncorrectReason::NotSimplified) && !tags.contains(&"not_simplified") {
+        tags.push("not_simplified");
+    }
+    if tags.is_empty() {
+        None
+    } else {
+        Some(tags.join(","))
+    }
 }
 
 fn evaluate_submission_against_snapshot(
@@ -97,10 +116,15 @@ fn evaluate_submission_against_snapshot(
                     CoreError::Validation(format!("Resposta ausente para a posição {}.", idx + 1))
                 })?;
                 let question = snapshot_item_to_question(snap_item);
-                let is_correct = check_answer(&question, raw_given);
+                let verdict = check_answer_detailed(&question, raw_given);
+                let (is_correct, reason) = match verdict {
+                    AnswerVerdict::Correct => (true, None),
+                    AnswerVerdict::Incorrect(r) => (false, Some(r)),
+                };
                 out.push(EvaluatedSubmissionItem::Answer {
                     given_trimmed: raw_given.trim().to_string(),
                     is_correct,
+                    reason,
                 });
             }
             Ok(out)
@@ -641,12 +665,21 @@ impl CoreServices {
 
         for (snap_item, eval_item) in snapshot.items.iter().zip(evaluated) {
             let expected_display = snap_item.answer.to_engine_answer().to_string();
-            let (is_correct, given_answer) = match eval_item {
+            let (is_correct, given_answer, reason) = match eval_item {
                 EvaluatedSubmissionItem::Answer {
                     given_trimmed,
                     is_correct,
-                } => (is_correct, Some(given_trimmed)),
-                EvaluatedSubmissionItem::Mark { is_correct } => (is_correct, None),
+                    reason,
+                } => (is_correct, Some(given_trimmed), reason),
+                EvaluatedSubmissionItem::Mark { is_correct } => (
+                    is_correct,
+                    None,
+                    if is_correct {
+                        None
+                    } else {
+                        Some(IncorrectReason::Wrong)
+                    },
+                ),
             };
 
             if is_correct {
@@ -657,13 +690,14 @@ impl CoreServices {
                     prompt: snap_item.prompt.clone(),
                     expected_display: expected_display.clone(),
                     given_answer: given_answer.clone(),
+                    reason,
                 });
             }
 
-            let error_tag = if is_correct || snap_item.error_tags.is_empty() {
+            let error_tag = if is_correct {
                 None
             } else {
-                Some(snap_item.error_tags.join(","))
+                format_worksheet_error_tags(&snap_item.error_tags, reason)
             };
 
             attempts.push(AttemptRecord {

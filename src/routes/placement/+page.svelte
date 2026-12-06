@@ -25,6 +25,7 @@
     Button,
     Card,
     Dialog,
+    FractionText,
     NumericInput,
     NumericKeypad,
     StateView,
@@ -61,6 +62,11 @@
   let isRemainderQuestion = $derived(
     inProgress?.question.answer_kind === "quotient_remainder",
   );
+  let isFractionQuestion = $derived(
+    inProgress?.question.answer_kind === "fraction",
+  );
+  let isMixedQuestion = $derived(inProgress?.question.answer_kind === "mixed");
+  let isFractionOrMixed = $derived(isFractionQuestion || isMixedQuestion);
   let isBlankQuestion = $derived(inProgress?.question.layout === "blank");
   let currentSequenceIndex = $derived(
     activeTrack ? sequenceTracks.indexOf(activeTrack) : -1,
@@ -72,10 +78,6 @@
       ? sequenceTracks[currentSequenceIndex + 1]
       : null,
   );
-
-  function splitBlankPrompt(prompt: string): string[] {
-    return prompt.split("__");
-  }
 
   async function focusInput() {
     await tick();
@@ -142,7 +144,8 @@
   }
 
   function handleDigit(digit: string) {
-    if (answerValue.length >= 16) return;
+    const maxLen = isFractionOrMixed ? 20 : 16;
+    if (answerValue.length >= maxLen) return;
     answerValue = `${answerValue}${digit}`;
     answerInputRef?.focus();
   }
@@ -151,6 +154,20 @@
     if (!isRemainderQuestion || /[rR]/.test(answerValue)) return;
     const trimmed = answerValue.trimEnd();
     answerValue = trimmed ? `${trimmed} r ` : "r ";
+    answerInputRef?.focus();
+  }
+
+  function handleSlashKey() {
+    if (!isFractionOrMixed || answerValue.includes("/")) return;
+    if (answerValue.length >= 20) return;
+    answerValue = `${answerValue}/`;
+    answerInputRef?.focus();
+  }
+
+  function handleSpaceKey() {
+    if (!isFractionOrMixed || answerValue.includes(" ")) return;
+    if (!answerValue.trim() || answerValue.length >= 20) return;
+    answerValue = `${answerValue} `;
     answerInputRef?.focus();
   }
 
@@ -370,16 +387,11 @@
             data-testid="placement-question-prompt"
             data-layout="blank"
           >
-            {#each splitBlankPrompt(inProgress.question.prompt) as seg, idx (idx)}
-              <span>{seg}</span>
-              {#if idx < splitBlankPrompt(inProgress.question.prompt).length - 1}
-                <span
-                  class="inline-flex min-w-16 items-center justify-center rounded-md border-2 border-dashed border-primary/60 bg-primary-subtle/40 px-3 py-0.5 text-primary"
-                >
-                  {answerValue.trim() || "?"}
-                </span>
-              {/if}
-            {/each}
+            <FractionText
+              text={inProgress.question.prompt}
+              interactiveBlank={true}
+              blankValue={answerValue.trim() || "?"}
+            />
           </p>
         {:else}
           <p
@@ -387,32 +399,70 @@
             data-testid="placement-question-prompt"
             data-layout="equation"
           >
-            {inProgress.question.prompt}
+            <FractionText text={inProgress.question.prompt} />
           </p>
         {/if}
       </div>
+
+      {#if isFractionOrMixed}
+        <p
+          class="text-center text-sm font-medium text-info"
+          data-testid="answer-format-label"
+        >
+          {isMixedQuestion
+            ? $_("block.answerFormatMixed")
+            : $_("block.answerFormatFraction")}
+        </p>
+      {/if}
 
       <NumericInput
         id="placement-answer-input"
         label={$_("block.answerLabel")}
         placeholder={isRemainderQuestion
           ? $_("block.answerPlaceholderRemainder")
-          : $_("block.answerPlaceholderInteger")}
+          : isMixedQuestion
+            ? $_("block.answerPlaceholderMixed")
+            : isFractionQuestion
+              ? $_("block.answerPlaceholderFraction")
+              : $_("block.answerPlaceholderInteger")}
         hint={isRemainderQuestion
           ? $_("block.answerHintRemainder")
-          : $_("block.answerHintInteger")}
+          : isMixedQuestion
+            ? $_("block.answerHintMixed")
+            : isFractionQuestion
+              ? $_("block.answerHintFraction")
+              : $_("block.answerHintInteger")}
         allowRemainder={isRemainderQuestion}
+        allowFraction={isFractionOrMixed}
         disabled={submitting}
         bind:value={answerValue}
         bind:inputRef={answerInputRef}
         onConfirm={handleConfirm}
       />
 
+      {#if isFractionOrMixed && answerValue.trim()}
+        <div
+          class="flex flex-col items-center gap-1 rounded-lg border border-border bg-surface-subtle/60 px-4 py-2.5"
+          data-testid="fraction-live-preview"
+          aria-live="polite"
+        >
+          <span class="text-xs font-medium text-text-muted">
+            {$_("block.fractionPreviewLabel")}
+          </span>
+          <div class="text-2xl font-bold text-text">
+            <FractionText text={answerValue.trim()} allowIncomplete={true} />
+          </div>
+        </div>
+      {/if}
+
       <NumericKeypad
         allowRemainder={isRemainderQuestion}
+        allowFraction={isFractionOrMixed}
         disabled={submitting}
         onDigit={handleDigit}
         onRemainder={handleRemainderKey}
+        onSlash={handleSlashKey}
+        onSpace={handleSpaceKey}
         onBackspace={handleBackspace}
         onClear={handleClear}
         onConfirm={handleConfirm}

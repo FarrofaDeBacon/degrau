@@ -5,9 +5,12 @@
 
   interface Props {
     allowRemainder?: boolean;
+    allowFraction?: boolean;
     disabled?: boolean;
     onDigit: (digit: string) => void;
     onRemainder?: () => void;
+    onSlash?: () => void;
+    onSpace?: () => void;
     onBackspace: () => void;
     onClear?: () => void;
     onConfirm: () => void;
@@ -16,9 +19,12 @@
 
   let {
     allowRemainder = false,
+    allowFraction = false,
     disabled = false,
     onDigit,
     onRemainder,
+    onSlash,
+    onSpace,
     onBackspace,
     onClear,
     onConfirm,
@@ -94,6 +100,31 @@
   >
     <Delete class="h-5 w-5" aria-hidden="true" />
   </button>
+
+  {#if allowFraction}
+    <div class="col-span-3 grid grid-cols-2 gap-2.5">
+      <button
+        type="button"
+        {disabled}
+        onclick={() => onSlash?.()}
+        aria-label={$_("keypad.slashLabel")}
+        data-testid="keypad-slash"
+        class="flex h-12 items-center justify-center rounded-lg border border-info/30 bg-info-subtle text-xl font-bold text-info hover:opacity-90 active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
+      >
+        {$_("keypad.slashKey")}
+      </button>
+      <button
+        type="button"
+        {disabled}
+        onclick={() => onSpace?.()}
+        aria-label={$_("keypad.spaceLabel")}
+        data-testid="keypad-space"
+        class="flex h-12 items-center justify-center rounded-lg border border-info/30 bg-info-subtle text-sm font-semibold text-info hover:opacity-90 active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
+      >
+        {$_("keypad.spaceKey")}
+      </button>
+    </div>
+  {/if}
 
   <button
     type="button"

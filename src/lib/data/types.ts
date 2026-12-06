@@ -1,5 +1,10 @@
 export type Track =
-  "addition" | "subtraction" | "multiplication" | "division" | "factors";
+  | "addition"
+  | "subtraction"
+  | "multiplication"
+  | "division"
+  | "factors"
+  | "fractions";
 
 export type QuestionLayout = "equation" | "blank";
 
@@ -30,6 +35,7 @@ export const ALL_TRACKS: Track[] = [
   "multiplication",
   "division",
   "factors",
+  "fractions",
 ];
 
 export const TRACK_STAGE_COUNTS: Record<Track, number> = {
@@ -38,6 +44,7 @@ export const TRACK_STAGE_COUNTS: Record<Track, number> = {
   multiplication: 7,
   division: 5,
   factors: 8,
+  fractions: 16,
 };
 
 export function stagesForTrack(track: Track, stageCount?: number): string[] {
@@ -113,11 +120,14 @@ export type GradeSubmission =
   | { mode: "answers"; answers: GradeAnswerItem[] }
   | { mode: "marks"; marks: GradeMarkItem[] };
 
+export type IncorrectReason = "wrong" | "not_simplified" | "wrong_format";
+
 export interface WorksheetReviewItem {
   position: number;
   prompt: string;
   expected_display: string;
   given_answer: string | null;
+  reason?: IncorrectReason | null;
 }
 
 export interface GradedWorksheetResult {
@@ -131,7 +141,8 @@ export type Outcome = "advance" | "repeat" | "regress";
 
 export type BlockOrigin = "screen" | "paper";
 
-export type AnswerKind = "integer" | "quotient_remainder";
+export type AnswerKind =
+  "integer" | "quotient_remainder" | "fraction" | "mixed";
 
 export interface AppStatus {
   app_version: string;
@@ -256,6 +267,7 @@ export interface ReviewItem {
   prompt: string;
   expected_display: string;
   given_answer: string;
+  reason?: IncorrectReason | null;
 }
 
 export interface SubmittedBlock {

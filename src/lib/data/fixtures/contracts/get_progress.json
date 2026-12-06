@@ -76,6 +76,17 @@
         "unlocked": false,
         "stage_intro_seen": false,
         "last_block": null
+      },
+      {
+        "track": "fractions",
+        "current_stage": "fractions.01",
+        "consecutive_approvals": 0,
+        "time_goal_tightened": false,
+        "placed_by_placement": false,
+        "track_completed": false,
+        "unlocked": false,
+        "stage_intro_seen": false,
+        "last_block": null
       }
     ]
   },

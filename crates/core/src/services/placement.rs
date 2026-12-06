@@ -60,6 +60,8 @@ fn answer_kind_of(answer: &Answer) -> AnswerKind {
     match answer {
         Answer::Integer(_) => AnswerKind::Integer,
         Answer::QuotientRemainder { .. } => AnswerKind::QuotientRemainder,
+        Answer::Fraction { .. } => AnswerKind::Fraction,
+        Answer::Mixed { .. } => AnswerKind::Mixed,
     }
 }
 
