@@ -1,4 +1,5 @@
 use crate::domain::BackupValidationReason;
+use crate::engine::Track;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -76,6 +77,26 @@ impl CoreError {
             return None;
         };
         let rest = msg.strip_prefix("[panel:locked:")?;
+        let end = rest.find(']')?;
+        rest[..end].parse().ok()
+    }
+
+    pub fn track_locked(track: Track) -> Self {
+        Self::Validation(format!(
+            "[track:locked:{}] Esta trilha ainda está bloqueada pelos pré-requisitos.",
+            track.as_str()
+        ))
+    }
+
+    pub fn is_track_locked(&self) -> bool {
+        matches!(self, Self::Validation(msg) if msg.starts_with("[track:locked:"))
+    }
+
+    pub fn track_locked_id(&self) -> Option<Track> {
+        let Self::Validation(msg) = self else {
+            return None;
+        };
+        let rest = msg.strip_prefix("[track:locked:")?;
         let end = rest.find(']')?;
         rest[..end].parse().ok()
     }

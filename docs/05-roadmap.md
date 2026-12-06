@@ -49,10 +49,19 @@ Fases oficiais definidas pela Direção do Projeto. Cada fase = uma branch = um 
 - Acesso por PIN (Argon2id + bloqueio progressivo); progresso por trilha, tempo por dia, streak, erros mais comuns, histórico por origem; relatório imprimível.
 - Aceite: dados vêm dos attempts; nada sai do computador; e2e.
 
-### Fase 8 — Teste Real e Ajustes
-- Uso diário por 2 semanas com o aluno real; ajuste de metas de tempo, dificuldade e layout da folha; correção de bugs.
+### Fase 8 — Preparação para o Uso Real (Concluída — `0.9.0`)
+- Proteção de ações destrutivas por PIN, ritmo por aluno (`100%`, `125%`, `150%`, `200%`), diagnóstico para suporte sem dados pessoais e pacote de teste real de 14 dias.
+
+### Fase 9 — Fundação para Novas Trilhas + Múltiplos e Divisores (em andamento — `0.10.0`)
+- Catálogo único de trilhas (`levels::track_catalog()`), migração `0004_open_track_catalog.sql` com cópia automática pré-migração, pré-requisitos e liberação manual pelos pais, layout `equation | blank`, cartão de exemplo resolvido (`StageIntroCard` e caixa P&B na folha A4) e nova trilha `factors` (8 etapas de múltiplos, MMC e MDC).
+
+### Fases Planejadas (pós-Fase 9)
+- **Fase 10**: Frações (equivalentes, simplificação, soma/subtração, multiplicação/divisão, números mistos).
+- **Fase 11**: Decimais.
+- **Fase 12**: Porcentagem, potências e raízes.
+- **Futuro**: Inteiros negativos, expressões numéricas, equações simples e problemas com texto.
 
 ---
 
-### Fora do MVP
-Frações e decimais, sincronização entre aparelhos, versão celular, novos temas de matemática.
+### Fora do Escopo Atual
+Sincronização entre aparelhos e versão celular.

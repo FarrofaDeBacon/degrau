@@ -10,6 +10,7 @@ export { default as PrintableReportDoc } from "./PrintableReportDoc.svelte";
 export { default as PrintableWorksheetDoc } from "./PrintableWorksheetDoc.svelte";
 export { default as ProgressBar } from "./ProgressBar.svelte";
 export { default as SessionCard } from "./SessionCard.svelte";
+export { default as StageIntroCard } from "./StageIntroCard.svelte";
 export { default as StateView } from "./StateView.svelte";
 export { default as StudentSelectorBar } from "./StudentSelectorBar.svelte";
 export { default as ToastContainer } from "./ToastContainer.svelte";

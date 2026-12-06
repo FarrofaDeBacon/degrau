@@ -664,7 +664,7 @@ async fn reports_aggregation_timezones_paper_detail_archived_and_auth_guards() {
         .get_student_overview(&token, &bia.id, 30, TZ_SP)
         .await
         .expect("bia ov");
-    assert_eq!(bia_ov.tracks.len(), 4);
+    assert_eq!(bia_ov.tracks.len(), 5);
     assert!(bia_ov
         .tracks
         .iter()
@@ -963,7 +963,7 @@ async fn performance_5000_blocks_100000_attempts_under_500ms() {
         .await
         .expect("overview 5k");
     let ms_ov = t_ov.elapsed().as_millis();
-    assert_eq!(ov.tracks.len(), 4);
+    assert_eq!(ov.tracks.len(), 5);
 
     let t_daily = Instant::now();
     let daily = services

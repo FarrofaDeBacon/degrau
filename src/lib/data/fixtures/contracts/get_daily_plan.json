@@ -14,25 +14,36 @@
         "track": "addition",
         "current_stage": "addition.02",
         "has_progress": true,
-        "track_completed": false
+        "track_completed": false,
+        "unlocked": true
       },
       {
         "track": "subtraction",
         "current_stage": "subtraction.01",
         "has_progress": true,
-        "track_completed": false
+        "track_completed": false,
+        "unlocked": true
       },
       {
         "track": "multiplication",
         "current_stage": "multiplication.01",
         "has_progress": false,
-        "track_completed": false
+        "track_completed": false,
+        "unlocked": true
       },
       {
         "track": "division",
         "current_stage": "division.01",
         "has_progress": false,
-        "track_completed": false
+        "track_completed": false,
+        "unlocked": true
+      },
+      {
+        "track": "factors",
+        "current_stage": "factors.01",
+        "has_progress": false,
+        "track_completed": false,
+        "unlocked": false
       }
     ]
   },

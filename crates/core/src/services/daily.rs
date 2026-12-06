@@ -15,13 +15,8 @@ use uuid::Uuid;
 pub const SETTING_DAILY_BLOCK_COUNT: &str = "daily_block_count";
 pub const DEFAULT_DAILY_BLOCK_COUNT: u32 = 3;
 
-fn track_fixed_order(track: Track) -> u8 {
-    match track {
-        Track::Addition => 0,
-        Track::Subtraction => 1,
-        Track::Multiplication => 2,
-        Track::Division => 3,
-    }
+fn track_fixed_order(track: Track) -> usize {
+    levels::track_catalog_order(track)
 }
 
 /// Obtém ou cria a sessão diária de `(student_id, dia_local)` dentro da transação de fechamento.
@@ -120,9 +115,16 @@ impl CoreServices {
         let local_day = local_day_from_unix(now_unix, tz_offset_minutes)?;
         let planned_blocks = self.get_daily_block_count().await?;
 
+        let catalog = levels::track_catalog();
+        let track_statuses = self.get_track_status(student_id).await?;
+        let unlocked_by_track: HashMap<Track, bool> = track_statuses
+            .into_iter()
+            .map(|s| (s.track, s.unlocked))
+            .collect();
+
         let stored_progress = self.stores.progress.list_by_student(student_id).await?;
         let mut progress_by_track: HashMap<Track, StudentProgressRecord> =
-            HashMap::with_capacity(4);
+            HashMap::with_capacity(catalog.len());
         for rec in stored_progress {
             progress_by_track.insert(rec.track, rec);
         }
@@ -134,7 +136,7 @@ impl CoreServices {
         let mut days_with_blocks: HashSet<i64> = HashSet::new();
         let mut last_track_today: Option<Track> = None;
         let mut latest_block_by_track: HashMap<Track, &BlockResultRecord> =
-            HashMap::with_capacity(4);
+            HashMap::with_capacity(catalog.len());
 
         for block in &all_blocks {
             let block_day = local_day_from_rfc3339(&block.created_at, tz_offset_minutes)?;
@@ -152,8 +154,9 @@ impl CoreServices {
         let session_completed = completed_blocks >= planned_blocks;
         let streak_days = calculate_streak_days(&days_with_blocks, local_day);
 
-        let mut tracks: Vec<DailyPlanTrack> = Vec::with_capacity(4);
-        for track in Track::ALL {
+        let mut tracks: Vec<DailyPlanTrack> = Vec::with_capacity(catalog.len());
+        for info in catalog {
+            let track = info.track;
             let progress = progress_by_track.get(&track);
             let has_progress = progress.is_some();
             let current_stage = progress
@@ -164,19 +167,21 @@ impl CoreServices {
                 && current_stage == levels::last_stage(track)
                 && last_block
                     .is_some_and(|b| b.stage_id == current_stage && b.outcome == Outcome::Advance);
+            let unlocked = unlocked_by_track.get(&track).copied().unwrap_or(false);
 
             tracks.push(DailyPlanTrack {
                 track,
                 current_stage,
                 has_progress,
                 track_completed,
+                unlocked,
             });
         }
 
-        // Trilhas elegíveis: com progresso registrado e não concluídas.
+        // Trilhas elegíveis: liberadas, com progresso registrado e não concluídas.
         let eligible: Vec<&DailyPlanTrack> = tracks
             .iter()
-            .filter(|t| t.has_progress && !t.track_completed)
+            .filter(|t| t.unlocked && t.has_progress && !t.track_completed)
             .collect();
 
         let next_track = if eligible.is_empty() {
@@ -203,7 +208,7 @@ impl CoreServices {
             struct TrackRank<'a> {
                 stage_index: u8,
                 last_practice: Option<(i64, &'a str)>,
-                fixed_order: u8,
+                fixed_order: usize,
                 track: Track,
             }
 

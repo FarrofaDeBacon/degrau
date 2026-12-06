@@ -10,14 +10,16 @@ pub enum Track {
     Subtraction,
     Multiplication,
     Division,
+    Factors,
 }
 
 impl Track {
-    pub const ALL: [Track; 4] = [
+    pub const ALL: [Track; 5] = [
         Track::Addition,
         Track::Subtraction,
         Track::Multiplication,
         Track::Division,
+        Track::Factors,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -26,6 +28,7 @@ impl Track {
             Track::Subtraction => "subtraction",
             Track::Multiplication => "multiplication",
             Track::Division => "division",
+            Track::Factors => "factors",
         }
     }
 
@@ -35,6 +38,7 @@ impl Track {
             Track::Subtraction => 9,
             Track::Multiplication => 7,
             Track::Division => 5,
+            Track::Factors => 8,
         }
     }
 }
@@ -54,6 +58,7 @@ impl FromStr for Track {
             "subtraction" => Ok(Track::Subtraction),
             "multiplication" => Ok(Track::Multiplication),
             "division" => Ok(Track::Division),
+            "factors" => Ok(Track::Factors),
             _ => Err(CoreError::Validation(format!("Trilha desconhecida: '{s}'"))),
         }
     }
@@ -86,9 +91,9 @@ impl StageId {
         Ok(())
     }
 
-    /// Retorna todas as 30 etapas oficiais na ordem canônica das trilhas A a D.
+    /// Retorna todas as 38 etapas oficiais na ordem canônica do catálogo de trilhas.
     pub fn all() -> Vec<Self> {
-        let mut stages = Vec::with_capacity(30);
+        let mut stages = Vec::with_capacity(38);
         for track in Track::ALL {
             for number in 1..=track.stage_count() {
                 stages.push(Self { track, number });
@@ -153,9 +158,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn stage_id_catalog_has_exact_30_stages_and_roundtrips() {
+    fn stage_id_catalog_has_exact_38_stages_and_roundtrips() {
         let all = StageId::all();
-        assert_eq!(all.len(), 30);
+        assert_eq!(all.len(), 38);
 
         for stage in &all {
             let formatted = stage.to_string();
@@ -180,6 +185,8 @@ mod tests {
             "subtraction.10",
             "multiplication.08",
             "division.06",
+            "factors.00",
+            "factors.09",
             "fractions.01",
             "addition.ab",
             "addition.01.extra",

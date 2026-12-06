@@ -60,6 +60,8 @@ Chave-valor local (PIN dos pais com hash Argon2id, preferências). Exceção doc
 - `parent_pin_failures`: contador inteiro de falhas consecutivas de PIN ou código de recuperação (persistido entre reinícios).
 - `parent_pin_locked_until`: timestamp UTC ISO-8601 do término do bloqueio progressivo, ou vazio quando desbloqueado.
 - `student_pace_percent:<student_id>`: ritmo de tempo do aluno em percentual inteiro (`"100"`, `"125"`, `"150"` ou `"200"`, padrão implícito `100` quando ausente).
+- `track_unlock:<student_id>:<track>`: liberação manual de trilha pelos pais (`"1"` quando liberada manualmente; ausente quando segue apenas os pré-requisitos automáticos).
+- `intro_seen:<student_id>:<stage_id>`: marca de que o aluno já visualizou o cartão de exemplo resolvido (`StageIntroCard`) daquela etapa (`"1"`).
 
 ### `audit_log`
 `action`, `entity`, `entity_id`, `created_at`. Nunca persiste PIN, hash ou dado de resposta da criança além do necessário.
@@ -68,5 +70,6 @@ Chave-valor local (PIN dos pais com hash Argon2id, preferências). Exceção doc
 - `0001_init.sql` (student, setting, audit_log)
 - `0002_progress_and_blocks.sql` (student_progress, session, block_result, attempt)
 - `0003_worksheets.sql` (worksheet)
+- `0004_open_track_catalog.sql` (remove restrição fixa de 4 trilhas em `student_progress.track`, `block_result.track` e `worksheet.track` para `CHECK (length(trim(track)) > 0)`; ver ADR-0009)
 
 Seguem as Regras 13 a 16 do `AGENTS.md`.

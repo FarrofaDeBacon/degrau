@@ -21,12 +21,27 @@ impl fmt::Display for Answer {
     }
 }
 
+/// Formato visual de apresentação de uma questão (tela e papel A4).
+///
+/// Campo aditivo (ADR-0008): snapshots v1 sem este campo desserializam como `Equation`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum QuestionLayout {
+    /// Equação/expressão tradicional seguida de `= ____` (ou campo de resposta após `=`).
+    #[default]
+    Equation,
+    /// Lacuna inline indicada por `__` no prompt; não deve receber `= ____` ao final.
+    Blank,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Question {
     pub stage_id: StageId,
     pub prompt: String,
     pub answer: Answer,
     pub error_tags: Vec<String>,
+    #[serde(default)]
+    pub layout: QuestionLayout,
 }
 
 /// Verifica se a resposta digitada (`given`) corresponde à resposta correta da questão.
@@ -86,6 +101,7 @@ mod tests {
             prompt: "2 + 3".to_string(),
             answer: Answer::Integer(expected),
             error_tags: vec![],
+            layout: QuestionLayout::Equation,
         }
     }
 
@@ -101,6 +117,7 @@ mod tests {
                 remainder,
             },
             error_tags: vec!["remainder".to_string()],
+            layout: QuestionLayout::Equation,
         }
     }
 

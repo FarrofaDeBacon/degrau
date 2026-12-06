@@ -19,12 +19,12 @@ use uuid::Uuid;
 
 pub use backup::{
     apply_pending_restore, backup_temp_path, export_sqlite_backup, inspect_sqlite_backup,
-    pre_restore_path, query_schema_version, restore_pending_path, shm_path, stage_pending_restore,
-    wal_path,
+    inspect_sqlite_backup_with_max_version, pre_migration_path, pre_restore_path,
+    query_schema_version, restore_pending_path, shm_path, stage_pending_restore, wal_path,
 };
 pub use sqlx;
 pub type DbPool = Pool<Sqlite>;
-pub const CURRENT_MAX_MIGRATION: i64 = 3;
+pub const CURRENT_MAX_MIGRATION: i64 = 4;
 pub static EMBEDDED_MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!("./migrations");
 
 pub(crate) fn map_sqlx_err(err: sqlx::Error) -> CoreError {
@@ -75,8 +75,81 @@ pub(crate) fn map_sqlx_err(err: sqlx::Error) -> CoreError {
     }
 }
 
+/// Consulta a maior versão de migração já aplicada com sucesso, ou `0` se ainda não houver tabela `_sqlx_migrations`.
+async fn detect_applied_migration_version(pool: &DbPool) -> Result<i64> {
+    let has_table: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '_sqlx_migrations'",
+    )
+    .fetch_one(pool)
+    .await
+    .map_err(map_sqlx_err)?;
+
+    if has_table == 0 {
+        return Ok(0);
+    }
+
+    let max_version: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(MAX(version), 0) FROM _sqlx_migrations WHERE success = 1",
+    )
+    .fetch_one(pool)
+    .await
+    .map_err(map_sqlx_err)?;
+
+    Ok(max_version)
+}
+
+/// Se o banco já existir em disco com versão inferior à embutida, cria uma cópia consistente
+/// em `<db>.pre-migration-v<N>` (mantendo apenas a mais recente por versão de origem) antes de migrar.
+async fn create_pre_migration_backup_if_needed(pool: &DbPool, db_path: &Path) -> Result<()> {
+    let applied = detect_applied_migration_version(pool).await?;
+    if applied <= 0 || applied >= CURRENT_MAX_MIGRATION {
+        return Ok(());
+    }
+
+    let dest = pre_migration_path(db_path, applied);
+    tracing::info!(
+        source_version = applied,
+        target_version = CURRENT_MAX_MIGRATION,
+        "Criando cópia automática de segurança antes de migrar o banco local"
+    );
+
+    if let Err(err) = sqlx::query("PRAGMA wal_checkpoint(TRUNCATE);")
+        .execute(pool)
+        .await
+    {
+        tracing::error!(
+            source_version = applied,
+            error = %err,
+            "Falha no checkpoint do WAL antes da cópia pré-migração"
+        );
+        return Err(CoreError::Migration(
+            "Não foi possível preparar a cópia de segurança automática antes de atualizar o banco de dados."
+                .to_string(),
+        ));
+    }
+
+    if let Err(err) = export_sqlite_backup(pool, &dest).await {
+        tracing::error!(
+            source_version = applied,
+            error = %err,
+            "Falha ao gravar cópia automática pré-migração"
+        );
+        return Err(CoreError::Migration(
+            "Não foi possível gravar a cópia de segurança automática antes de atualizar o banco de dados."
+                .to_string(),
+        ));
+    }
+
+    Ok(())
+}
+
 /// Inicializa o banco de dados SQLite em arquivo com WAL e `foreign_keys = ON`.
 pub async fn init_db(db_path: &Path) -> Result<DbPool> {
+    let existed_before = db_path.exists()
+        && std::fs::metadata(db_path)
+            .map(|m| m.len() > 0)
+            .unwrap_or(false);
+
     let connection_options = SqliteConnectOptions::new()
         .filename(db_path)
         .create_if_missing(true)
@@ -90,6 +163,10 @@ pub async fn init_db(db_path: &Path) -> Result<DbPool> {
         .connect_with(connection_options)
         .await
         .map_err(map_sqlx_err)?;
+
+    if existed_before {
+        create_pre_migration_backup_if_needed(&pool, db_path).await?;
+    }
 
     run_migrations(&pool).await?;
 
@@ -115,10 +192,38 @@ pub async fn init_memory_db() -> Result<DbPool> {
 }
 
 pub async fn run_migrations(pool: &DbPool) -> Result<()> {
-    EMBEDDED_MIGRATOR
-        .run(pool)
+    // No sqlx-sqlite 0.8.6, `Migrate::apply` sempre envolve cada migração em `BEGIN ... COMMIT`
+    // (ignorando `-- no-transaction`), e no SQLite `PRAGMA foreign_keys` não tem efeito dentro
+    // de uma transação. Por isso alternamos `foreign_keys` fora da transação na mesma conexão
+    // dedicada ao migrador e validamos `PRAGMA foreign_key_check` imediatamente após restaurar ON
+    // (ver ADR-0009).
+    let mut conn = pool.acquire().await.map_err(map_sqlx_err)?;
+
+    sqlx::query("PRAGMA foreign_keys = OFF;")
+        .execute(&mut *conn)
         .await
         .map_err(|e| CoreError::Migration(e.to_string()))?;
+
+    let mig_result = EMBEDDED_MIGRATOR.run_direct(&mut *conn).await;
+
+    let restore_fk_result = sqlx::query("PRAGMA foreign_keys = ON;")
+        .execute(&mut *conn)
+        .await;
+
+    mig_result.map_err(|e| CoreError::Migration(e.to_string()))?;
+    restore_fk_result.map_err(|e| CoreError::Migration(e.to_string()))?;
+
+    let fk_violations = sqlx::query("PRAGMA foreign_key_check;")
+        .fetch_all(&mut *conn)
+        .await
+        .map_err(|e| CoreError::Migration(e.to_string()))?;
+    if !fk_violations.is_empty() {
+        return Err(CoreError::Migration(format!(
+            "Verificação de integridade referencial falhou após migração ({} violação(ões)).",
+            fk_violations.len()
+        )));
+    }
+
     Ok(())
 }
 

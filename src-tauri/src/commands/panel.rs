@@ -1,5 +1,7 @@
 use crate::{map_core_err, AppState};
-use degrau_core::{PanelStatus, PanelUnlockResult, PinResetResult, PinSetupResult};
+use degrau_core::{
+    PanelStatus, PanelUnlockResult, PinResetResult, PinSetupResult, Track, TrackStatusItem,
+};
 use serde::Deserialize;
 use tauri::State;
 
@@ -43,6 +45,14 @@ pub struct SetStudentPacePayload {
     pub token: String,
     pub student_id: String,
     pub percent: u32,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SetTrackUnlockedPayload {
+    pub token: String,
+    pub student_id: String,
+    pub track: Track,
+    pub unlocked: bool,
 }
 
 #[tauri::command]
@@ -134,6 +144,23 @@ pub async fn set_student_pace(
     state
         .services
         .set_student_pace(&payload.token, &payload.student_id, payload.percent)
+        .await
+        .map_err(map_core_err)
+}
+
+#[tauri::command]
+pub async fn set_track_unlocked(
+    state: State<'_, AppState>,
+    payload: SetTrackUnlockedPayload,
+) -> Result<TrackStatusItem, String> {
+    state
+        .services
+        .set_track_unlocked(
+            &payload.token,
+            &payload.student_id,
+            payload.track,
+            payload.unlocked,
+        )
         .await
         .map_err(map_core_err)
 }

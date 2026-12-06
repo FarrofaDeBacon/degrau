@@ -1,5 +1,6 @@
 pub mod backup;
 pub mod blocks;
+pub mod catalog;
 pub mod daily;
 pub mod panel;
 pub mod placement;

@@ -1,4 +1,5 @@
 import type { PanelRepository } from "./panel-repository";
+import { mockSetTrackUnlocked } from "./mock-backend";
 import {
   PanelLockedError,
   PanelSessionExpiredError,
@@ -8,6 +9,8 @@ import {
   type PinResetResult,
   type PinSetupResult,
   type StudentPacePercent,
+  type Track,
+  type TrackStatusItem,
 } from "./types";
 
 const IDLE_TIMEOUT_SECONDS = 600;
@@ -361,5 +364,15 @@ export class MockPanelRepository implements PanelRepository {
     }
     state.studentPaces.set(studentId, percent);
     return percent;
+  }
+
+  async setTrackUnlocked(
+    token: string,
+    studentId: string,
+    track: Track,
+    unlocked: boolean,
+  ): Promise<TrackStatusItem> {
+    validateMockPanelToken(token);
+    return mockSetTrackUnlocked(studentId, track, unlocked);
   }
 }

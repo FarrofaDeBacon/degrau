@@ -7,6 +7,8 @@
     Compass,
     Divide,
     FileText,
+    Layers,
+    Lock,
     Minus,
     Play,
     Plus,
@@ -20,6 +22,7 @@
   import { _ } from "$lib/i18n";
   import {
     getBackupRepository,
+    getCatalogRepository,
     getDailyRepository,
     getLocalTzOffsetMinutes,
     getProgressRepository,
@@ -28,10 +31,13 @@
     isParentAuthError,
     type BackupStatus,
     type DailyPlan,
+    type Prerequisite,
     type RestoreNotice,
     type Student,
     type StudentProgressOverview,
     type Track,
+    type TrackInfo,
+    type TrackStatusItem,
   } from "$lib/data";
   import {
     Badge,
@@ -50,6 +56,8 @@
   let currentStudent = $state<Student | null>(null);
   let overview = $state<StudentProgressOverview | null>(null);
   let dailyPlan = $state<DailyPlan | null>(null);
+  let trackCatalog = $state<TrackInfo[]>([]);
+  let trackStatuses = $state<TrackStatusItem[]>([]);
   let pendingWorksheetsCount = $state(0);
   let creatingPaperPlacement = $state<Track | null>(null);
   let backupStatus = $state<BackupStatus | null>(null);
@@ -93,15 +101,37 @@
     const progressRepo = getProgressRepository();
     const dailyRepo = getDailyRepository();
     const worksheetRepo = getWorksheetRepository();
+    const catalogRepo = getCatalogRepository();
     const tzOffset = getLocalTzOffsetMinutes();
-    const [prog, plan, pendingWs] = await Promise.all([
+    const [prog, plan, pendingWs, catalog, statuses] = await Promise.all([
       progressRepo.getProgress(studentId),
       dailyRepo.getDailyPlan(studentId, tzOffset),
       worksheetRepo.listWorksheets(studentId, "pending"),
+      catalogRepo.listTrackCatalog(),
+      catalogRepo.getTrackStatus(studentId),
     ]);
     overview = prog;
     dailyPlan = plan;
     pendingWorksheetsCount = pendingWs.length;
+    trackCatalog = catalog;
+    trackStatuses = statuses;
+  }
+
+  function statusForTrack(track: Track): TrackStatusItem | undefined {
+    return trackStatuses.find((s) => s.track === track);
+  }
+
+  function formatMissingRequirements(missing: Prerequisite[]): string {
+    return missing
+      .map((req) =>
+        $_("home.trackRequirementItem", {
+          values: {
+            track: $_(`track.${req.track}`),
+            stage: String(req.min_stage_index).padStart(2, "0"),
+          },
+        }),
+      )
+      .join(" e ");
   }
 
   async function loadInitialData() {
@@ -333,9 +363,13 @@
 
   async function handleStartSequencePlacement() {
     if (!currentStudent) return;
+    const firstUnlocked =
+      trackStatuses.find((s) => s.unlocked)?.track ??
+      trackCatalog[0]?.track ??
+      "addition";
     const params = new URLSearchParams({
       studentId: currentStudent.id,
-      track: "addition",
+      track: firstUnlocked,
       mode: "sequence",
     });
     await goto(`/placement?${params.toString()}`);
@@ -594,9 +628,16 @@
             {@const planTrack = dailyPlan.tracks.find(
               (t) => t.track === item.track,
             )}
+            {@const trackStatus = statusForTrack(item.track)}
+            {@const isUnlocked = trackStatus?.unlocked ?? item.unlocked ?? true}
             <article
               data-testid={`track-card-${item.track}`}
-              class="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface-subtle/50 p-5"
+              data-locked={isUnlocked ? "false" : "true"}
+              class={`flex flex-col justify-between gap-4 rounded-lg border border-border p-5 ${
+                isUnlocked
+                  ? "bg-surface-subtle/50"
+                  : "bg-surface-subtle/25 opacity-90"
+              }`}
             >
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -611,8 +652,10 @@
                         <Minus class="h-5 w-5" />
                       {:else if item.track === "multiplication"}
                         <X class="h-5 w-5" />
-                      {:else}
+                      {:else if item.track === "division"}
                         <Divide class="h-5 w-5" />
+                      {:else}
+                        <Layers class="h-5 w-5" />
                       {/if}
                     </div>
                     <h3 class="text-lg font-bold text-text">
@@ -620,7 +663,14 @@
                     </h3>
                   </div>
 
-                  {#if item.track_completed}
+                  {#if !isUnlocked}
+                    <Badge variant="default">
+                      <Lock class="h-3.5 w-3.5" aria-hidden="true" />
+                      <span data-testid={`track-locked-badge-${item.track}`}>
+                        {$_("home.trackLockedBadge")}
+                      </span>
+                    </Badge>
+                  {:else if item.track_completed}
                     <Badge variant="success">
                       <CheckCircle2 class="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{$_("home.trackCompletedBadge")}</span>
@@ -632,43 +682,66 @@
                   {/if}
                 </div>
 
-                <div class="space-y-1">
-                  <p class="text-xs font-medium text-text-muted">
-                    {$_("home.currentStageLabel")}
-                  </p>
-                  <p
-                    class="text-base font-semibold text-text"
-                    data-testid={`track-stage-${item.track}`}
-                  >
-                    {$_(`stage.${item.current_stage}`)}
-                  </p>
-                  <p class="text-xs text-text-muted">
-                    {#if item.last_block}
-                      {$_("home.lastBlockSummary", {
+                {#if !isUnlocked}
+                  <div class="space-y-1">
+                    <p
+                      class="text-sm text-text-muted"
+                      data-testid={`track-locked-hint-${item.track}`}
+                    >
+                      {$_("home.trackLockedHint", {
                         values: {
-                          percent: Math.floor(
-                            (item.last_block.correct_count * 100) /
-                              item.last_block.question_count,
+                          requirements: formatMissingRequirements(
+                            trackStatus?.missing ?? [],
                           ),
                         },
                       })}
-                    {:else if planTrack?.has_progress}
-                      {$_("home.noBlocksYet")}
-                    {:else}
-                      {$_("home.noProgressYet")}
-                    {/if}
-                  </p>
-                </div>
+                    </p>
+                  </div>
+                {:else}
+                  <div class="space-y-1">
+                    <p class="text-xs font-medium text-text-muted">
+                      {$_("home.currentStageLabel")}
+                    </p>
+                    <p
+                      class="text-base font-semibold text-text"
+                      data-testid={`track-stage-${item.track}`}
+                    >
+                      {$_(`stage.${item.current_stage}`)}
+                    </p>
+                    <p class="text-xs text-text-muted">
+                      {#if item.last_block}
+                        {$_("home.lastBlockSummary", {
+                          values: {
+                            percent: Math.floor(
+                              (item.last_block.correct_count * 100) /
+                                item.last_block.question_count,
+                            ),
+                          },
+                        })}
+                      {:else if planTrack?.has_progress}
+                        {$_("home.noBlocksYet")}
+                      {:else}
+                        {$_("home.noProgressYet")}
+                      {/if}
+                    </p>
+                  </div>
+                {/if}
               </div>
 
               <Button
-                variant="primary"
+                variant={isUnlocked ? "primary" : "secondary"}
                 class="w-full"
+                disabled={!isUnlocked}
                 data-testid={`start-track-${item.track}`}
                 onclick={() => handleStartFreeTrack(item.track)}
               >
-                <Play class="h-4 w-4" aria-hidden="true" />
-                <span>{$_("home.startBlockButton")}</span>
+                {#if isUnlocked}
+                  <Play class="h-4 w-4" aria-hidden="true" />
+                  <span>{$_("home.startBlockButton")}</span>
+                {:else}
+                  <Lock class="h-4 w-4" aria-hidden="true" />
+                  <span>{$_("home.trackLockedBadge")}</span>
+                {/if}
               </Button>
             </article>
           {/each}
@@ -679,18 +752,30 @@
         title={$_("home.startingPointTitle")}
         subtitle={$_("home.startingPointSubtitle")}
       >
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {#each dailyPlan.tracks as pt (pt.track)}
+            {@const ptStatus = statusForTrack(pt.track)}
+            {@const ptUnlocked = ptStatus?.unlocked ?? pt.unlocked ?? true}
             <div
               class="flex flex-col justify-between gap-3 rounded-lg border border-border bg-surface-subtle/40 p-4"
               data-testid={`placement-track-card-${pt.track}`}
             >
               <div class="space-y-1">
-                <p class="text-sm font-bold text-text">
-                  {$_(`track.${pt.track}`)}
-                </p>
+                <div class="flex items-center justify-between gap-1.5">
+                  <p class="text-sm font-bold text-text">
+                    {$_(`track.${pt.track}`)}
+                  </p>
+                  {#if !ptUnlocked}
+                    <Lock
+                      class="h-3.5 w-3.5 text-text-muted"
+                      aria-hidden="true"
+                    />
+                  {/if}
+                </div>
                 <p class="text-xs text-text-muted">
-                  {#if pt.has_progress}
+                  {#if !ptUnlocked}
+                    {$_("home.trackLockedBadge")}
+                  {:else if pt.has_progress}
                     {$_(`stage.${pt.current_stage}`)}
                   {:else}
                     {$_("home.noProgressYet")}
@@ -703,6 +788,7 @@
                   variant="secondary"
                   size="sm"
                   class="w-full"
+                  disabled={!ptUnlocked}
                   data-testid={`placement-action-${pt.track}`}
                   onclick={() =>
                     handlePlacementClick(pt.track, pt.has_progress)}
@@ -720,6 +806,7 @@
                   variant="ghost"
                   size="sm"
                   class="w-full"
+                  disabled={!ptUnlocked}
                   loading={creatingPaperPlacement === pt.track}
                   data-testid={`placement-paper-${pt.track}`}
                   onclick={() => handleCreatePaperPlacement(pt.track)}

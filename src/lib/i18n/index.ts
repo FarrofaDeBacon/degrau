@@ -17,3 +17,22 @@ setupI18n();
 
 export { waitLocale };
 export { _, t, locale, locales } from "svelte-i18n";
+
+type MessageFormatter = (id: string, options?: { default?: string }) => string;
+
+/**
+ * Retorna o texto do exemplo resolvido da etapa (`stage.<track>.<nn>.example`)
+ * ou `null` quando a etapa não possui cartão de exemplo cadastrado.
+ */
+export function getStageExampleText(
+  formatFn: MessageFormatter,
+  stageId: string | null | undefined,
+): string | null {
+  if (!stageId) return null;
+  const key = `stage.${stageId}.example`;
+  const text = formatFn(key, { default: "" }).trim();
+  if (!text || text === key) {
+    return null;
+  }
+  return text;
+}

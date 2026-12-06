@@ -285,6 +285,8 @@ Usada igualmente pelo Modo Tela e pelo Modo Papel. Rejeita `question_count == 0`
   - Se `<db>.restore-pending` não existir: operação no-op (`NothingPending`).
   - Se existir e for válido: o banco atual é movido para `<db>.pre-restore` (substituindo eventual cópia anterior), os arquivos `-wal` e `-shm` são removidos, o pending ocupa o lugar do banco, o pool abre aplicando eventuais migrações pendentes, `last_restore_at` é gravado e `restore_outcome_pending_notice` sinaliza o sucesso à interface.
   - Se existir e for inválido: o pending é descartado, o banco atual permanece intacto, o ocorrido é registrado no log e `restore_outcome_pending_notice` sinaliza o descarte com motivo tipado à interface.
+- **Cópia automática pré-migração (ADR-0009)**: no boot, sempre que o banco local já existir e a versão aplicada em `_sqlx_migrations` for menor que a versão embutida (`CURRENT_MAX_MIGRATION = 4`), o Degrau executa `PRAGMA wal_checkpoint(TRUNCATE)` e gera uma cópia consistente `<db>.pre-migration-v<N>` (mantendo apenas a mais recente por versão de origem) **antes** de aplicar migrações. Em caso de falha na cópia, o boot é abortado com diálogo calmo e log sem dados da criança.
+- Backups do esquema `3` (ex.: gerados pela `0.9.0`) são restaurados normalmente pela `0.10.0` e migrados automaticamente para o esquema `4` no boot; backups do esquema `4` são recusados por versões com máximo `3` com motivo `newer_than_app`.
 - Após exibir o aviso pós-restauração uma única vez na Home, o frontend chama `ack_restore_notice()` para limpá-lo.
 - Se `current_student_id` após restaurar apontar para aluno inexistente ou excluído, `get_current_student` limpa a chave e devolve `None`.
 
@@ -351,3 +353,35 @@ Autorizado explicitamente na Fase 8 para adaptar o tempo-limite por questão sem
 - **Aplicação**: `evaluate_block` (tanto no Modo Tela quanto na correção de folhas do Modo Papel) lê o ritmo do aluno internamente e usa `meta_efetiva` na verificação `total_seconds <= meta_efetiva × question_count`. `BlockEvaluation.goal_seconds` devolve a meta efetiva aplicada.
 - **Não retroatividade**: blocos e folhas já gravados nunca são reavaliados quando o ritmo muda.
 - **Controle parental e backup**: `get_student_pace(token, student_id)` e `set_student_pace(token, student_id, percent)` exigem token válido do Painel dos Pais. Como o ritmo vive em `setting`, é preservado automaticamente em exportações e restaurações de backup.
+
+## 18. Catálogo de Trilhas, Pré-requisitos, Layout e Exemplo Resolvido
+
+- **Catálogo único (`levels::track_catalog()`)**: ordem oficial `addition` (9), `subtraction` (9), `multiplication` (7), `division` (5), `factors` (8). Toda enumeração no backend e frontend (via `list_track_catalog()`) parte exclusivamente desse catálogo.
+- **Pré-requisitos e liberação**:
+  - `addition`, `subtraction`, `multiplication` e `division` são sempre liberadas.
+  - `factors` exige `multiplication` em etapa atual `>= 05` (ou trilha concluída) **e** `division` em etapa atual `>= 02` (ou trilha concluída).
+  - Uma trilha também conta como liberada quando o aluno já possui `student_progress` nela (`has_progress`) ou quando os pais a liberaram manualmente em `setting` (`track_unlock:<student_id>:<track> = "1"`, motivo `parent_unlocked`, via `set_track_unlocked` autenticado pelo token do painel).
+  - Quando bloqueada (`locked`), a trilha não entra no plano diário (`next_track`) e é recusada com erro tipado `track_locked` em `start_block`, `start_placement`, `create_worksheets` e `create_placement_worksheet`.
+- **Layout de questão (`equation` | `blank`)**:
+  - `equation` (padrão): enunciado seguido de `= ____` na folha impressa.
+  - `blank`: o enunciado já contém a lacuna `"__"` (a folha substitui `"__"` por espaço de escrita sem acrescentar `= ____`; na tela, a lacuna aparece integrada ao enunciado). Snapshots antigos (`engine_version = 1`) sem `layout` assumem `equation`.
+- **Cartão de exemplo resolvido (`StageIntroCard`)**:
+  - Etapas com chave i18n `stage.<track>.<nn>.example` exibem o cartão introdutório antes do 1º bloco da etapa por aluno (`intro_seen:<student_id>:<stage_id> = "1"`, via `mark_stage_intro_seen`), ficando acessível depois pelo botão `"Ver exemplo"` antes de iniciar o bloco (nunca durante).
+  - No Modo Papel, folhas de treino dessas etapas imprimem a caixa P&B `"Exemplo"` (12 pt) logo abaixo do cabeçalho mantendo exatamente 20 questões em 1 página A4 (2 colunas × 10 linhas). Folhas de nivelamento nunca imprimem exemplo.
+
+## 19. Trilha Múltiplos e Divisores (`factors`)
+
+Motor `ENGINE_VERSION = 2` (as 30 etapas anteriores permanecem com saída idêntica ao v1). Todas as 8 etapas de `factors` têm resposta inteira, blocos de 20 questões, operandos nunca `0` nem `1`, e ordem aleatória por seed dos operandos nos prompts de MMC/MDC:
+
+| Etapa | Conteúdo | Faixas e regras | Layout | Tag | Meta inicial |
+| :--- | :--- | :--- | :--- | :--- | ---: |
+| `factors.01` | Sequência de múltiplos (4º oculto) | Passo `s ∈ 2..9`, `k ∈ 1..4`, mostra `k·s, (k+1)·s, (k+2)·s, __`, resposta `(k+3)·s` | `blank` | `multiples` | 12 s |
+| `factors.02` | Sequência de múltiplos (lacuna livre) | Passo `s ∈ 2..12`, `k ∈ 1..4`, 1 dos 4 termos oculto em qualquer posição | `blank` | `multiples` | 12 s |
+| `factors.03` | MMC (um múltiplo do outro) | `a ∈ 2..10`, `b = a·m` (`m ∈ 2..4`), prompt `MMC(x, y)`, resposta `b` | `equation` | `lcm` | 12 s |
+| `factors.04` | MMC sem relação de múltiplo | `a, b ∈ 2..10`, `a ≠ b`, nenhum divide o outro, `mmc ≤ 90` | `equation` | `lcm` | 20 s |
+| `factors.05` | MDC (um múltiplo do outro) | `b ∈ 2..10`, `a = b·m` (`m ∈ 2..6`), prompt `MDC(x, y)`, resposta `b` | `equation` | `gcd` | 12 s |
+| `factors.06` | MDC geral | `a, b ∈ 6..30`, `a ≠ b`, `mdc ≥ 2`, nenhum divide o outro | `equation` | `gcd` | 20 s |
+| `factors.07` | MMC maior | `a, b ∈ 11..20`, `a ≠ b` (inclui coprimos), `mmc ≤ 380` | `equation` | `lcm` | 35 s |
+| `factors.08` | MDC maior | `a, b ∈ 20..100`, `a ≠ b`, `mdc ≥ 4`, nenhum divide o outro | `equation` | `gcd` | 35 s |
+
+Meta apertada (`-20%`, piso `ceil(inicial / 2)`) e Ritmo por aluno (`100%`, `125%`, `150%`, `200%`) aplicam-se pelas mesmas regras existentes.

@@ -185,8 +185,10 @@ impl CoreServices {
             }
         }
 
-        let mut tracks = Vec::with_capacity(4);
-        for track in Track::ALL {
+        let catalog = levels::track_catalog();
+        let mut tracks = Vec::with_capacity(catalog.len());
+        for info in catalog {
+            let track = info.track;
             let progress = progress_by_track.get(&track);
             let has_progress = progress.is_some();
             let current_stage = progress

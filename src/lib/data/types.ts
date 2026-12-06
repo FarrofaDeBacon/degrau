@@ -1,10 +1,35 @@
-export type Track = "addition" | "subtraction" | "multiplication" | "division";
+export type Track =
+  "addition" | "subtraction" | "multiplication" | "division" | "factors";
+
+export type QuestionLayout = "equation" | "blank";
+
+export interface Prerequisite {
+  track: Track;
+  min_stage_index: number;
+}
+
+export interface TrackInfo {
+  track: Track;
+  stage_count: number;
+  prerequisites: Prerequisite[];
+}
+
+export type TrackUnlockReason =
+  "prerequisite_met" | "has_progress" | "parent_unlocked" | "locked";
+
+export interface TrackStatusItem {
+  track: Track;
+  unlocked: boolean;
+  reason: TrackUnlockReason;
+  missing: Prerequisite[];
+}
 
 export const ALL_TRACKS: Track[] = [
   "addition",
   "subtraction",
   "multiplication",
   "division",
+  "factors",
 ];
 
 export const TRACK_STAGE_COUNTS: Record<Track, number> = {
@@ -12,10 +37,11 @@ export const TRACK_STAGE_COUNTS: Record<Track, number> = {
   subtraction: 9,
   multiplication: 7,
   division: 5,
+  factors: 8,
 };
 
-export function stagesForTrack(track: Track): string[] {
-  const count = TRACK_STAGE_COUNTS[track];
+export function stagesForTrack(track: Track, stageCount?: number): string[] {
+  const count = stageCount ?? TRACK_STAGE_COUNTS[track];
   return Array.from(
     { length: count },
     (_, i) => `${track}.${String(i + 1).padStart(2, "0")}`,
@@ -44,6 +70,7 @@ export interface PrintableQuestion {
   position: number;
   prompt: string;
   answer_kind: AnswerKind;
+  layout?: QuestionLayout;
 }
 
 export interface PrintableWorksheet {
@@ -174,6 +201,8 @@ export interface TrackProgressSummary {
   time_goal_tightened: boolean;
   placed_by_placement: boolean;
   track_completed: boolean;
+  unlocked?: boolean;
+  stage_intro_seen?: boolean;
   last_block: BlockResultRecord | null;
 }
 
@@ -186,6 +215,7 @@ export interface StartedQuestion {
   position: number;
   prompt: string;
   answer_kind: AnswerKind;
+  layout?: QuestionLayout;
 }
 
 export interface StartedBlock {
@@ -193,6 +223,7 @@ export interface StartedBlock {
   stage_id: string;
   question_count: number;
   answer_formats: AnswerKind[];
+  stage_intro_seen?: boolean;
   questions: StartedQuestion[];
 }
 
@@ -235,6 +266,7 @@ export interface SubmittedBlock {
 export interface PlacementQuestion {
   prompt: string;
   answer_kind: AnswerKind;
+  layout?: QuestionLayout;
 }
 
 export interface PlacementResult {
@@ -261,6 +293,7 @@ export interface DailyPlanTrack {
   current_stage: string;
   has_progress: boolean;
   track_completed: boolean;
+  unlocked?: boolean;
 }
 
 export interface DailyPlan {
@@ -548,6 +581,39 @@ export function extractBackupValidationReason(
     if (VALID_BACKUP_REASONS.includes(candidate)) {
       return candidate;
     }
+  }
+  return null;
+}
+
+export class TrackLockedError extends Error {
+  readonly track: Track;
+
+  constructor(track: Track, message?: string) {
+    super(
+      message ??
+        `[track:locked:${track}] Esta trilha ainda está bloqueada pelos pré-requisitos.`,
+    );
+    this.name = "TrackLockedError";
+    this.track = track;
+  }
+}
+
+export function isTrackLockedError(err: unknown): boolean {
+  if (err instanceof TrackLockedError) {
+    return true;
+  }
+  const text = err instanceof Error ? err.message : String(err);
+  return text.includes("[track:locked:");
+}
+
+export function extractLockedTrackId(err: unknown): Track | null {
+  if (err instanceof TrackLockedError) {
+    return err.track;
+  }
+  const text = err instanceof Error ? err.message : String(err);
+  const match = text.match(/\[track:locked:([a-z_]+)\]/);
+  if (match && ALL_TRACKS.includes(match[1] as Track)) {
+    return match[1] as Track;
   }
   return null;
 }

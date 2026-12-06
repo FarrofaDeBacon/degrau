@@ -214,6 +214,29 @@ body {
   font-size: 11pt;
 }
 
+.print-example-box {
+  border: 0.75pt solid currentColor;
+  padding: 2.5mm 3.5mm;
+  margin-bottom: 4.5mm;
+  font-size: 12pt;
+  line-height: 1.35;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.print-page-has-example .print-header {
+  margin-bottom: 4mm;
+  padding-bottom: 3mm;
+}
+
+.print-page-has-example .print-column {
+  gap: 4mm;
+}
+
+.print-page-has-example .print-question {
+  min-height: 10.5mm;
+}
+
 .print-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -254,6 +277,19 @@ body {
   min-width: 40mm;
   border-bottom: 1pt solid currentColor;
   height: 1em;
+}
+
+.print-question-blank {
+  white-space: nowrap;
+}
+
+.print-inline-blank {
+  display: inline-block;
+  min-width: 14mm;
+  border-bottom: 1pt solid currentColor;
+  height: 0.9em;
+  margin-inline: 1mm;
+  vertical-align: baseline;
 }
 
 .print-answer-remainder {

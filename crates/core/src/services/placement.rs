@@ -67,6 +67,7 @@ fn to_placement_question(q: &Question) -> PlacementQuestion {
     PlacementQuestion {
         prompt: q.prompt.clone(),
         answer_kind: answer_kind_of(&q.answer),
+        layout: q.layout,
     }
 }
 
@@ -99,6 +100,7 @@ impl CoreServices {
     /// Nunca expõe etapa, gabarito nem tags no DTO retornado.
     pub async fn start_placement(&self, student_id: &str, track: Track) -> Result<PlacementStep> {
         self.require_valid_placement_student(student_id).await?;
+        self.require_track_unlocked(student_id, track).await?;
 
         let machine = AdaptivePlacement::new(track);
         let seed = self.seed_source.next_seed();

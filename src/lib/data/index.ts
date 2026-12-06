@@ -1,8 +1,10 @@
 import type { BackupRepository } from "./backup-repository";
 import type { BlockRepository } from "./block-repository";
+import type { CatalogRepository } from "./catalog-repository";
 import type { DailyRepository } from "./daily-repository";
 import { MockBackupRepository } from "./mock-backup-repository";
 import { MockBlockRepository } from "./mock-block-repository";
+import { MockCatalogRepository } from "./mock-catalog-repository";
 import { MockDailyRepository } from "./mock-daily-repository";
 import { MockPanelRepository } from "./mock-panel-repository";
 import { MockPlacementRepository } from "./mock-placement-repository";
@@ -20,6 +22,7 @@ import type { SystemRepository } from "./system-repository";
 import type { WorksheetRepository } from "./worksheet-repository";
 import { TauriBackupRepository } from "./tauri-backup-repository";
 import { TauriBlockRepository } from "./tauri-block-repository";
+import { TauriCatalogRepository } from "./tauri-catalog-repository";
 import { TauriDailyRepository } from "./tauri-daily-repository";
 import { TauriPanelRepository } from "./tauri-panel-repository";
 import { TauriPlacementRepository } from "./tauri-placement-repository";
@@ -31,6 +34,7 @@ import { TauriWorksheetRepository } from "./tauri-worksheet-repository";
 
 export * from "./backup-repository";
 export * from "./block-repository";
+export * from "./catalog-repository";
 export * from "./daily-repository";
 export * from "./panel-repository";
 export * from "./placement-repository";
@@ -40,6 +44,7 @@ export * from "./student-repository";
 export * from "./system-repository";
 export * from "./tauri-backup-repository";
 export * from "./tauri-block-repository";
+export * from "./tauri-catalog-repository";
 export * from "./tauri-daily-repository";
 export * from "./tauri-panel-repository";
 export * from "./tauri-placement-repository";
@@ -61,6 +66,7 @@ let cachedWorksheetRepository: WorksheetRepository | null = null;
 let cachedBackupRepository: BackupRepository | null = null;
 let cachedPanelRepository: PanelRepository | null = null;
 let cachedReportRepository: ReportRepository | null = null;
+let cachedCatalogRepository: CatalogRepository | null = null;
 
 export function isTauriRuntime(): boolean {
   return (
@@ -265,4 +271,23 @@ export function getReportRepository(): ReportRepository {
 
 export function setReportRepository(repo: ReportRepository | null): void {
   cachedReportRepository = repo;
+}
+
+export function getCatalogRepository(): CatalogRepository {
+  if (cachedCatalogRepository) {
+    return cachedCatalogRepository;
+  }
+  if (isTauriRuntime()) {
+    cachedCatalogRepository = new TauriCatalogRepository();
+    return cachedCatalogRepository;
+  }
+  if (import.meta.env.DEV) {
+    cachedCatalogRepository = new MockCatalogRepository();
+    return cachedCatalogRepository;
+  }
+  throw desktopOnlyError();
+}
+
+export function setCatalogRepository(repo: CatalogRepository | null): void {
+  cachedCatalogRepository = repo;
 }

@@ -1,6 +1,6 @@
 use crate::engine::generators::{sample_unique, select_from_pool, RawQuestion, MINUS_SIGN};
 use crate::engine::prng::SplitMix64;
-use crate::engine::question::Answer;
+use crate::engine::question::{Answer, QuestionLayout};
 use crate::error::{CoreError, Result};
 
 fn make_subtraction(a: i64, b: i64, tags: &[&str]) -> RawQuestion {
@@ -10,6 +10,7 @@ fn make_subtraction(a: i64, b: i64, tags: &[&str]) -> RawQuestion {
         prompt: format!("{a} {MINUS_SIGN} {b}"),
         answer: Answer::Integer(a - b),
         error_tags: tags.iter().map(|t| (*t).to_string()).collect(),
+        layout: QuestionLayout::Equation,
     }
 }
 

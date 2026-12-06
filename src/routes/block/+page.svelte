@@ -5,6 +5,7 @@
   import {
     ArrowLeft,
     Award,
+    BookOpen,
     ChevronDown,
     ChevronUp,
     Flame,
@@ -14,12 +15,14 @@
     SkipForward,
     Sparkles,
   } from "lucide-svelte";
-  import { _ } from "$lib/i18n";
+  import { _, getStageExampleText } from "$lib/i18n";
   import {
     ALL_TRACKS,
     getBlockRepository,
+    getCatalogRepository,
     getDailyRepository,
     getLocalTzOffsetMinutes,
+    isTrackLockedError,
     type DailyPlan,
     type StartedBlock,
     type SubmittedAnswerInput,
@@ -39,6 +42,7 @@
     NumericInput,
     NumericKeypad,
     ProgressBar,
+    StageIntroCard,
     StateView,
   } from "$lib/ui";
 
@@ -62,6 +66,9 @@
 
   let loading = $state(true);
   let loadError = $state(false);
+  let trackLocked = $state(false);
+  let blockPhase = $state<"intro" | "ready" | "playing">("playing");
+  let readyExampleOpen = $state(false);
   let submitting = $state(false);
   let submitError = $state(false);
   let submitted = $state<SubmittedBlock | null>(null);
@@ -80,10 +87,38 @@
   let isRemainderQuestion = $derived(
     currentQuestion?.answer_kind === "quotient_remainder",
   );
+  let isBlankQuestion = $derived(currentQuestion?.layout === "blank");
+  let stageExampleText = $derived(getStageExampleText($_, block?.stage_id));
+
+  function splitBlankPrompt(prompt: string): string[] {
+    return prompt.split("__");
+  }
 
   async function focusInput() {
     await tick();
     answerInputRef?.focus();
+  }
+
+  async function beginPlayingPhase() {
+    readyExampleOpen = false;
+    blockPhase = "playing";
+    questionStartedAt = performance.now();
+    await focusInput();
+  }
+
+  async function handleContinueFromIntro() {
+    if (block && studentId) {
+      try {
+        await getCatalogRepository().markStageIntroSeen(
+          studentId,
+          block.stage_id,
+        );
+      } catch {
+        // Não bloqueia o início do treino se a persistência da flag falhar
+      }
+      block = { ...block, stage_intro_seen: true };
+    }
+    await beginPlayingPhase();
   }
 
   async function startFreshBlock(targetTrack?: Track) {
@@ -96,6 +131,9 @@
     activeTrack = resolvedTrack;
     loading = true;
     loadError = false;
+    trackLocked = false;
+    readyExampleOpen = false;
+    blockPhase = "playing";
     submitError = false;
     submitted = null;
     postBlockPlan = null;
@@ -108,19 +146,34 @@
 
     try {
       const repo = getBlockRepository();
-      block = await repo.startBlock(
+      const started = await repo.startBlock(
         studentId,
         resolvedTrack,
         getLocalTzOffsetMinutes(),
       );
-      questionStartedAt = performance.now();
-    } catch {
-      loadError = true;
+      block = started;
+      const example = getStageExampleText($_, started.stage_id);
+      if (example && !started.stage_intro_seen) {
+        blockPhase = "intro";
+      } else if (example && started.stage_intro_seen) {
+        blockPhase = "ready";
+      } else {
+        blockPhase = "playing";
+        questionStartedAt = performance.now();
+      }
+    } catch (err) {
+      if (isTrackLockedError(err)) {
+        trackLocked = true;
+      } else {
+        loadError = true;
+      }
     } finally {
       loading = false;
     }
 
-    await focusInput();
+    if (blockPhase === "playing" && block) {
+      await focusInput();
+    }
   }
 
   async function submitCollected(answers: SubmittedAnswerInput[]) {
@@ -289,6 +342,14 @@
   />
 {:else if loading}
   <StateView kind="loading" title={$_("block.loadingTitle")} />
+{:else if trackLocked}
+  <StateView
+    kind="empty"
+    title={$_("block.trackLockedTitle")}
+    description={$_("block.trackLockedDescription")}
+    actionLabel={$_("block.backHomeButton")}
+    onAction={() => goto("/")}
+  />
 {:else if loadError}
   <StateView
     kind="error"
@@ -503,6 +564,59 @@
       </Card>
     {/if}
   </div>
+{:else if block && blockPhase === "intro" && stageExampleText}
+  <StageIntroCard
+    track={activeTrack}
+    stageId={block.stage_id}
+    exampleText={stageExampleText}
+    onContinue={handleContinueFromIntro}
+  />
+{:else if block && blockPhase === "ready" && stageExampleText}
+  {#if readyExampleOpen}
+    <StageIntroCard
+      track={activeTrack}
+      stageId={block.stage_id}
+      exampleText={stageExampleText}
+      onContinue={beginPlayingPhase}
+    />
+  {:else}
+    <div class="mx-auto max-w-xl space-y-6" data-testid="block-ready-view">
+      <Card class="space-y-6 p-8 text-center">
+        <div class="flex flex-wrap justify-center gap-2">
+          <Badge variant="primary">{$_(`track.${activeTrack}`)}</Badge>
+          <Badge variant="default">{$_(`stage.${block.stage_id}`)}</Badge>
+        </div>
+
+        <h1 class="text-2xl font-bold tracking-tight text-text">
+          {$_(`stage.${block.stage_id}`)}
+        </h1>
+
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <Button
+            variant="primary"
+            size="lg"
+            data-testid="block-ready-start-btn"
+            onclick={beginPlayingPhase}
+          >
+            <Play class="h-4 w-4" aria-hidden="true" />
+            <span>{$_("home.startBlockButton")}</span>
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="lg"
+            data-testid="block-view-example-btn"
+            onclick={() => {
+              readyExampleOpen = true;
+            }}
+          >
+            <BookOpen class="h-4 w-4" aria-hidden="true" />
+            <span>{$_("block.viewExampleButton")}</span>
+          </Button>
+        </div>
+      </Card>
+    </div>
+  {/if}
 {:else if block && currentQuestion}
   <div class="mx-auto max-w-xl space-y-6" data-testid="block-exercise-view">
     <div class="flex items-center justify-between gap-4">
@@ -537,12 +651,33 @@
 
     <Card class="space-y-6 p-8">
       <div class="py-4 text-center">
-        <p
-          class="tabular-nums text-5xl font-bold tracking-wide text-text sm:text-6xl"
-          data-testid="question-prompt"
-        >
-          {currentQuestion.prompt}
-        </p>
+        {#if isBlankQuestion}
+          <p
+            class="tabular-nums flex flex-wrap items-center justify-center gap-2 text-4xl font-bold tracking-wide text-text sm:text-5xl"
+            data-testid="question-prompt"
+            data-layout="blank"
+          >
+            {#each splitBlankPrompt(currentQuestion.prompt) as seg, idx (idx)}
+              <span>{seg}</span>
+              {#if idx < splitBlankPrompt(currentQuestion.prompt).length - 1}
+                <span
+                  class="inline-flex min-w-16 items-center justify-center rounded-md border-2 border-dashed border-primary/60 bg-primary-subtle/40 px-3 py-0.5 text-primary"
+                  data-testid="prompt-blank-box"
+                >
+                  {answerValue.trim() || "?"}
+                </span>
+              {/if}
+            {/each}
+          </p>
+        {:else}
+          <p
+            class="tabular-nums text-5xl font-bold tracking-wide text-text sm:text-6xl"
+            data-testid="question-prompt"
+            data-layout="equation"
+          >
+            {currentQuestion.prompt}
+          </p>
+        {/if}
       </div>
 
       <NumericInput
@@ -553,7 +688,9 @@
           : $_("block.answerPlaceholderInteger")}
         hint={isRemainderQuestion
           ? $_("block.answerHintRemainder")
-          : $_("block.answerHintInteger")}
+          : isBlankQuestion
+            ? $_("block.blankAnswerHint")
+            : $_("block.answerHintInteger")}
         allowRemainder={isRemainderQuestion}
         bind:value={answerValue}
         bind:inputRef={answerInputRef}

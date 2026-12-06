@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { _ } from "$lib/i18n";
+  import { _, getStageExampleText } from "$lib/i18n";
   import type { PrintableQuestion, PrintableWorksheet } from "$lib/data";
 
   interface Props {
@@ -26,6 +26,10 @@
     const mm = String(parsed.getMonth() + 1).padStart(2, "0");
     const yyyy = parsed.getFullYear();
     return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function splitBlankSegments(prompt: string): string[] {
+    return prompt.split("__");
   }
 
   let pages = $derived.by<SheetPage[]>(() => {
@@ -55,8 +59,12 @@
 
 <div class="print-sheet-stack" data-testid="printable-worksheet-doc">
   {#each pages as page (`${page.worksheet.worksheet_id}-${page.pageNumber}`)}
+    {@const exampleText =
+      page.pageNumber === 1 && page.worksheet.kind === "practice"
+        ? getStageExampleText($_, page.worksheet.stage_id)
+        : null}
     <article
-      class="print-page"
+      class={exampleText ? "print-page print-page-has-example" : "print-page"}
       data-testid="print-page"
       data-worksheet-code={page.worksheet.short_code}
       data-page-number={page.pageNumber}
@@ -102,6 +110,13 @@
             <span>{$_("worksheets.printTimeTotal")}</span>
           </div>
         </div>
+
+        {#if exampleText}
+          <div class="print-example-box" data-testid="print-example-box">
+            <strong>{$_("worksheets.printExampleLabel")}:</strong>
+            {exampleText}
+          </div>
+        {/if}
       {:else}
         <div class="print-header-compact" data-testid="print-header-compact">
           <span>
@@ -123,12 +138,23 @@
           {#each page.leftColumn as q (q.position)}
             <div class="print-question" data-testid={`print-q-${q.position}`}>
               <span class="print-question-num">{q.position}.</span>
-              <span class="print-question-prompt">{q.prompt}</span>
-              {#if q.answer_kind === "quotient_remainder"}
-                <span class="print-answer-remainder">= ____ r ____</span>
+              {#if q.layout === "blank"}
+                <span class="print-question-prompt print-question-blank">
+                  {#each splitBlankSegments(q.prompt) as seg, segIdx (segIdx)}
+                    {seg}{#if segIdx < splitBlankSegments(q.prompt).length - 1}<span
+                        class="print-inline-blank"
+                        aria-hidden="true"
+                      ></span>{/if}
+                  {/each}
+                </span>
               {:else}
-                <span class="print-question-prompt">=</span>
-                <span class="print-answer-line" aria-hidden="true"></span>
+                <span class="print-question-prompt">{q.prompt}</span>
+                {#if q.answer_kind === "quotient_remainder"}
+                  <span class="print-answer-remainder">= ____ r ____</span>
+                {:else}
+                  <span class="print-question-prompt">=</span>
+                  <span class="print-answer-line" aria-hidden="true"></span>
+                {/if}
               {/if}
             </div>
           {/each}
@@ -138,12 +164,23 @@
           {#each page.rightColumn as q (q.position)}
             <div class="print-question" data-testid={`print-q-${q.position}`}>
               <span class="print-question-num">{q.position}.</span>
-              <span class="print-question-prompt">{q.prompt}</span>
-              {#if q.answer_kind === "quotient_remainder"}
-                <span class="print-answer-remainder">= ____ r ____</span>
+              {#if q.layout === "blank"}
+                <span class="print-question-prompt print-question-blank">
+                  {#each splitBlankSegments(q.prompt) as seg, segIdx (segIdx)}
+                    {seg}{#if segIdx < splitBlankSegments(q.prompt).length - 1}<span
+                        class="print-inline-blank"
+                        aria-hidden="true"
+                      ></span>{/if}
+                  {/each}
+                </span>
               {:else}
-                <span class="print-question-prompt">=</span>
-                <span class="print-answer-line" aria-hidden="true"></span>
+                <span class="print-question-prompt">{q.prompt}</span>
+                {#if q.answer_kind === "quotient_remainder"}
+                  <span class="print-answer-remainder">= ____ r ____</span>
+                {:else}
+                  <span class="print-question-prompt">=</span>
+                  <span class="print-answer-line" aria-hidden="true"></span>
+                {/if}
               {/if}
             </div>
           {/each}

@@ -1,5 +1,6 @@
 pub mod backup;
 pub mod block;
+pub mod catalog;
 pub mod clock;
 pub mod daily;
 pub mod panel;

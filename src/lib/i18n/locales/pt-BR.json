@@ -23,7 +23,8 @@
     "addition": "Soma",
     "subtraction": "Subtração",
     "multiplication": "Multiplicação",
-    "division": "Divisão"
+    "division": "Divisão",
+    "factors": "Múltiplos e divisores"
   },
   "stage": {
     "addition": {
@@ -63,8 +64,26 @@
       "03": "Divisão com resto por 1 dígito",
       "04": "Divisão exata por 2 dígitos",
       "05": "Divisão com resto por 2 dígitos"
+    },
+    "factors": {
+      "01": "Sequência de múltiplos",
+      "02": "Termo faltante em múltiplos",
+      "03": "MMC (um é múltiplo do outro)",
+      "04": "MMC entre números até 10",
+      "05": "MDC (um divide o outro)",
+      "06": "MDC até 30",
+      "07": "MMC entre 11 e 20",
+      "08": "MDC até 100"
     }
   },
+  "stage.factors.01.example": "Múltiplos de um número são os resultados da tabuada dele. Exemplo: 6, 12, 18, __ → 24.",
+  "stage.factors.02.example": "Descubra o passo da sequência. Exemplo: 5, __, 15, 20 → 10.",
+  "stage.factors.03.example": "MMC é o menor número que aparece na tabuada dos dois. Exemplo: MMC(3, 6) = 6.",
+  "stage.factors.04.example": "Exemplo: MMC(4, 6). Múltiplos de 4: 4, 8, 12… Múltiplos de 6: 6, 12… O primeiro igual é 12.",
+  "stage.factors.05.example": "MDC é o maior número que divide os dois. Exemplo: MDC(12, 4) = 4.",
+  "stage.factors.06.example": "Exemplo: MDC(12, 18). Divisores de 12: 1, 2, 3, 4, 6, 12. Divisores de 18: 1, 2, 3, 6, 9, 18. O maior igual é 6.",
+  "stage.factors.07.example": "Exemplo: MMC(12, 18) = 36. Dica: MMC × MDC = produto dos dois (36 × 6 = 12 × 18).",
+  "stage.factors.08.example": "Exemplo: MDC(48, 36) = 12.",
   "home": {
     "welcomeBadge": "Seus dados ficam só neste computador. O Degrau não usa internet.",
     "welcomeTitle": "Bem-vindo ao Degrau",
@@ -115,6 +134,9 @@
     "currentStageLabel": "Etapa atual",
     "noProgressYet": "Ainda não iniciada",
     "startBlockButton": "Iniciar bloco",
+    "trackLockedBadge": "Bloqueada",
+    "trackLockedHint": "Libera ao avançar em {requirements} ou pelo Painel dos pais.",
+    "trackRequirementItem": "{track} (etapa {stage})",
     "trackCompletedBadge": "Trilha concluída",
     "tightenedGoalBadge": "Meta mais rápida",
     "lastBlockSummary": "Último bloco: {percent}% de acerto",
@@ -193,6 +215,14 @@
     "exitDialogContinue": "Continuar bloco",
     "exitDialogLeave": "Sair sem salvar",
     "loadErrorTitle": "Não foi possível iniciar o bloco",
+    "trackLockedTitle": "Esta trilha ainda está bloqueada",
+    "trackLockedDescription": "Ela é liberada automaticamente ao avançar nos pré-requisitos ou pode ser liberada antes no Painel dos pais.",
+    "introTitle": "Como funciona esta etapa",
+    "introBadge": "Exemplo resolvido",
+    "introStartButton": "Entendi, começar",
+    "viewExampleButton": "Ver exemplo",
+    "closeExampleButton": "Fechar exemplo",
+    "blankAnswerHint": "Digite o número que completa o espaço em branco e pressione Enter.",
     "submitErrorTitle": "Não foi possível salvar o bloco",
     "submitErrorDescription": "Tente enviar novamente ou volte ao início.",
     "retrySubmitButton": "Tentar salvar novamente"
@@ -277,6 +307,8 @@
     "printTimeEnd": "Fim ___:___",
     "printTimeTotal": "Tempo total ___ min",
     "printPageOf": "página {current}/{total}",
+    "printExampleLabel": "Exemplo",
+    "lockedTrackOptionSuffix": " (bloqueada)",
     "answerKeyHeading": "Degrau — Gabarito",
     "answerKeyNotice": "Documento separado para conferência. Não entregue junto com a folha do aluno."
   },
@@ -432,6 +464,18 @@
       "label": "Valor posicional (dezenas e centenas)",
       "explanation": "Contas com números de dois dígitos que exigem organizar unidades, dezenas e centenas."
     },
+    "multiples": {
+      "label": "Sequências de múltiplos",
+      "explanation": "Identificar o passo e completar termos que faltam em sequências de múltiplos."
+    },
+    "lcm": {
+      "label": "Mínimo múltiplo comum (MMC)",
+      "explanation": "Encontrar o menor múltiplo comum diferente de zero entre dois números."
+    },
+    "gcd": {
+      "label": "Máximo divisor comum (MDC)",
+      "explanation": "Encontrar o maior divisor comum entre dois números."
+    },
     "other": {
       "label": "Outras contas",
       "explanation": "Questões variadas que não pertencem a um grupo específico para treinar mais."
@@ -493,6 +537,18 @@
       "description": "100% = metas padrão; 150% = 50% mais tempo por questão. Vale apenas para novos blocos e folhas.",
       "optionLabel": "{percent}%",
       "savedToast": "Ritmo de tempo ajustado para {percent}%."
+    },
+    "trackAccess": {
+      "sectionTitle": "Trilhas liberadas",
+      "sectionSubtitle": "Controle a liberação manual de trilhas com pré-requisitos para este aluno.",
+      "statusPrerequisiteMet": "Liberada por pré-requisito",
+      "statusHasProgress": "Liberada (já em andamento)",
+      "statusParentUnlocked": "Liberada manualmente",
+      "statusLocked": "Bloqueada — falta {requirements}",
+      "unlockButton": "Liberar",
+      "lockButton": "Bloquear",
+      "unlockedToast": "Trilha {track} liberada para este aluno.",
+      "lockedToast": "Liberação manual removida da trilha {track}."
     },
     "pinDialog": {
       "archiveTitle": "Confirmar PIN dos pais",

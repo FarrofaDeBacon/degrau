@@ -8,6 +8,67 @@ use crate::error::{CoreError, Result};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Prerequisite {
+    pub track: Track,
+    pub min_stage_index: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TrackInfo {
+    pub track: Track,
+    pub stage_count: u8,
+    pub prerequisites: Vec<Prerequisite>,
+}
+
+/// Catálogo unificado e ordenado de trilhas do Degrau (fonte única de verdade — ADR-0008).
+pub fn track_catalog() -> Vec<TrackInfo> {
+    vec![
+        TrackInfo {
+            track: Track::Addition,
+            stage_count: Track::Addition.stage_count(),
+            prerequisites: Vec::new(),
+        },
+        TrackInfo {
+            track: Track::Subtraction,
+            stage_count: Track::Subtraction.stage_count(),
+            prerequisites: Vec::new(),
+        },
+        TrackInfo {
+            track: Track::Multiplication,
+            stage_count: Track::Multiplication.stage_count(),
+            prerequisites: Vec::new(),
+        },
+        TrackInfo {
+            track: Track::Division,
+            stage_count: Track::Division.stage_count(),
+            prerequisites: Vec::new(),
+        },
+        TrackInfo {
+            track: Track::Factors,
+            stage_count: Track::Factors.stage_count(),
+            prerequisites: vec![
+                Prerequisite {
+                    track: Track::Multiplication,
+                    min_stage_index: 5,
+                },
+                Prerequisite {
+                    track: Track::Division,
+                    min_stage_index: 2,
+                },
+            ],
+        },
+    ]
+}
+
+/// Retorna a posição canônica de uma trilha no catálogo unificado.
+pub fn track_catalog_order(track: Track) -> usize {
+    track_catalog()
+        .iter()
+        .position(|info| info.track == track)
+        .unwrap_or(usize::MAX)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StageInfo {
     pub id: StageId,
     pub index: u8,
@@ -76,6 +137,11 @@ fn initial_goal_for_valid_stage(stage: &StageId) -> Result<u32> {
         (Track::Division, 1) => 12,
         (Track::Division, 2..=3) => 20,
         (Track::Division, 4..=5) => 35,
+        (Track::Factors, 1..=3) => 12,
+        (Track::Factors, 4) => 20,
+        (Track::Factors, 5) => 12,
+        (Track::Factors, 6) => 20,
+        (Track::Factors, 7..=8) => 35,
         _ => {
             return Err(CoreError::Validation(format!(
                 "Etapa sem meta definida: {stage}"

@@ -374,7 +374,7 @@ test.describe("Fluxo E2E — Configurações, Backup, Restauração e Zero Rede 
     await expect(page.getByTestId("backup-export-btn")).toBeVisible();
     await expect(page.getByTestId("storage-info-card")).toBeVisible();
     await expect(page.getByTestId("about-card")).toBeVisible();
-    await expect(page.getByTestId("about-version")).toContainText("0.9.0");
+    await expect(page.getByTestId("about-version")).toContainText("0.10.0");
 
     // 1. Exportar backup
     await page.getByTestId("backup-export-btn").click();
@@ -655,6 +655,129 @@ test.describe("Fluxo E2E — Preparação para Uso Real (Fase 8)", () => {
     await page.keyboard.type("2468");
     await page.getByTestId("keypad-confirm").click();
     await expect(page.getByTestId("welcome-empty-view")).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  });
+});
+
+test.describe("Fluxo E2E — Novas Trilhas, Pré-requisitos, StageIntroCard, Layout Blank e Folha A4 com Exemplo (Fase 9)", () => {
+  test("exibe 5 trilhas com factors bloqueada, libera no painel com PIN, mostra StageIntroCard uma vez, usa layout blank e imprime folha A4 em 1 página com caixa Exemplo sem '= ____'", async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://localhost:4173") &&
+        !url.startsWith("http://127.0.0.1:4173") &&
+        !url.startsWith("data:")
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    await page.goto("/");
+    await expect(page.getByTestId("welcome-empty-view")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // 1. Cria aluno e confirma as 5 trilhas com Múltiplos e divisores bloqueada
+    await page.getByTestId("welcome-create-student-btn").click();
+    await page.getByLabel("Nome do aluno").fill("Lucas");
+    await page.getByTestId("confirm-create-student-btn").click();
+    await expect(page.getByTestId("track-card-factors")).toBeVisible();
+    await expect(page.getByTestId("track-card-factors")).toHaveAttribute(
+      "data-locked",
+      "true",
+    );
+    await expect(page.getByTestId("start-track-factors")).toBeDisabled();
+
+    // 2. Abre Painel dos Pais, cria PIN (1357), seleciona Lucas e libera factors manualmente
+    await page.getByTestId("nav-panel-btn").click();
+    await expect(page.getByTestId("pin-setup-form")).toBeVisible();
+    await page.getByTestId("setup-pin-input").fill("1357");
+    await page.getByTestId("setup-pin-confirm-input").fill("1357");
+    await page.getByTestId("setup-pin-submit-btn").click();
+
+    await page.getByTestId("recovery-saved-checkbox").check();
+    await page.getByTestId("recovery-continue-btn").click();
+    await expect(page.getByTestId("panel-dashboard")).toBeVisible();
+
+    const studentSelect = page.getByTestId("panel-student-select");
+    const lucasVal = await studentSelect
+      .locator("option", { hasText: "Lucas" })
+      .getAttribute("value");
+    expect(lucasVal).toBeTruthy();
+    await studentSelect.selectOption(lucasVal!);
+
+    await expect(page.getByTestId("panel-track-access-factors")).toBeVisible();
+    await page.getByTestId("panel-track-toggle-factors").click();
+    await expect(page.getByTestId("panel-track-status-factors")).toContainText(
+      "Liberada manualmente",
+    );
+
+    // 3. Volta à Home e inicia factors.01 -> StageIntroCard aparece na 1ª vez
+    await page.getByTestId("panel-back-home-btn").click();
+    await expect(page.getByTestId("track-card-factors")).toHaveAttribute(
+      "data-locked",
+      "false",
+    );
+    await page.getByTestId("start-track-factors").click();
+
+    await expect(page.getByTestId("stage-intro-card")).toBeVisible();
+    await expect(page.getByTestId("stage-intro-example")).toContainText(
+      "6, 12, 18, __ → 24",
+    );
+    await page.getByTestId("stage-intro-continue-btn").click();
+
+    // 4. Exercício em andamento: layout blank e SEM botão "Ver exemplo" durante as questões
+    await expect(page.getByTestId("block-exercise-view")).toBeVisible();
+    await expect(page.getByTestId("question-prompt")).toHaveAttribute(
+      "data-layout",
+      "blank",
+    );
+    await expect(page.getByTestId("prompt-blank-box")).toBeVisible();
+    await expect(page.getByTestId("block-view-example-btn")).toHaveCount(0);
+
+    // Sai do bloco e reabre factors.01 -> agora vai para tela pronta com "Ver exemplo" (intro já vista)
+    await page.getByTestId("block-exit-btn").click();
+    await page.getByTestId("confirm-exit-block-btn").click();
+    await expect(page.getByTestId("start-track-factors")).toBeVisible();
+    await page.getByTestId("start-track-factors").click();
+    await expect(page.getByTestId("block-ready-view")).toBeVisible();
+    await expect(page.getByTestId("block-view-example-btn")).toBeVisible();
+
+    // Sai da tela pronta de volta à Home -> vai em Folhas via botão da Home (preservando estado DEV em memória)
+    await page.getByRole("link", { name: "Ir para a tela inicial" }).click();
+    await expect(
+      page.getByTestId("home-generate-worksheets-btn"),
+    ).toBeVisible();
+    await page.getByTestId("home-generate-worksheets-btn").click();
+    await expect(page.getByTestId("generate-track-select")).toBeVisible();
+    await page.getByTestId("generate-track-select").selectOption("factors");
+    await page.getByTestId("generate-stage-select").selectOption("factors.01");
+    await page.getByTestId("generate-and-print-btn").click();
+
+    await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
+    await expect(page.getByTestId("print-example-box")).toContainText(
+      "6, 12, 18, __ → 24",
+    );
+    const firstQuestionText = await page.getByTestId("print-q-1").innerText();
+    expect(firstQuestionText).not.toContain("=");
+
+    await page.emulateMedia({ media: "print" });
+    const pdfBuffer = await page.pdf({
+      format: "A4",
+      printBackground: false,
+    });
+    const pdfText = pdfBuffer.toString("latin1");
+    const pageMatches = pdfText.match(/\/Type\s*\/Page\b/g) ?? [];
+    expect(pageMatches.length).toBe(1);
 
     expect(pageErrors).toEqual([]);
     expect(externalRequests).toEqual([]);

@@ -196,6 +196,22 @@ pub const COMMAND_REGISTRY: &[CommandDef] = &[
         name: "get_support_info",
         has_return_value: true,
     },
+    CommandDef {
+        name: "list_track_catalog",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "get_track_status",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "set_track_unlocked",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "mark_stage_intro_seen",
+        has_return_value: false,
+    },
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -215,7 +231,7 @@ mod tests {
         PanelStatus, PanelStudent, PanelUnlockResult, PinResetResult, PinSetupResult,
         PlacementResult, PlacementStep, PrintableWorksheet, RestoreStaged, Setting, StartedBlock,
         StorageInfo, StreakSummary, Student, StudentOverviewReport, StudentProgressOverview,
-        SubmittedBlock, SupportInfo, WorksheetSummary,
+        SubmittedBlock, SupportInfo, TrackInfo, TrackStatusItem, WorksheetSummary,
     };
     use std::collections::HashSet;
     use std::path::PathBuf;
@@ -294,8 +310,11 @@ mod tests {
                         .expect("sample_output de get_current_student deve desserializar em Option<Student>");
                     assert!(parsed.is_some());
                 }
-                "archive_student" | "abort_placement" | "ack_restore_notice"
-                | "lock_parent_panel" => {
+                "archive_student"
+                | "abort_placement"
+                | "ack_restore_notice"
+                | "lock_parent_panel"
+                | "mark_stage_intro_seen" => {
                     assert!(fixture.sample_output.is_null());
                 }
                 "get_progress" => {
@@ -303,7 +322,7 @@ mod tests {
                         serde_json::from_value(fixture.sample_output).expect(
                             "sample_output de get_progress deve desserializar em StudentProgressOverview",
                         );
-                    assert_eq!(parsed.tracks.len(), 4);
+                    assert_eq!(parsed.tracks.len(), 5);
                 }
                 "start_block" => {
                     let raw_output =
@@ -348,7 +367,7 @@ mod tests {
                 "get_daily_plan" => {
                     let parsed: DailyPlan = serde_json::from_value(fixture.sample_output)
                         .expect("sample_output de get_daily_plan deve desserializar em DailyPlan");
-                    assert_eq!(parsed.tracks.len(), 4);
+                    assert_eq!(parsed.tracks.len(), 5);
                 }
                 "set_daily_block_count" => {
                     let parsed: u32 = serde_json::from_value(fixture.sample_output)
@@ -489,7 +508,7 @@ mod tests {
                 "get_student_overview" => {
                     let parsed: StudentOverviewReport = serde_json::from_value(fixture.sample_output)
                         .expect("sample_output de get_student_overview deve desserializar em StudentOverviewReport");
-                    assert_eq!(parsed.tracks.len(), 4);
+                    assert_eq!(parsed.tracks.len(), 5);
                 }
                 "get_daily_activity" => {
                     let parsed: Vec<DailyActivityDay> = serde_json::from_value(fixture.sample_output)
@@ -535,6 +554,27 @@ mod tests {
                     );
                     assert!(!parsed.app_version.is_empty());
                     assert!(!parsed.formatted_text.is_empty());
+                }
+                "list_track_catalog" => {
+                    let parsed: Vec<TrackInfo> = serde_json::from_value(fixture.sample_output)
+                        .expect(
+                        "sample_output de list_track_catalog deve desserializar em Vec<TrackInfo>",
+                    );
+                    assert_eq!(parsed.len(), 5);
+                }
+                "get_track_status" => {
+                    let parsed: Vec<TrackStatusItem> = serde_json::from_value(fixture.sample_output)
+                        .expect(
+                            "sample_output de get_track_status deve desserializar em Vec<TrackStatusItem>",
+                        );
+                    assert_eq!(parsed.len(), 5);
+                }
+                "set_track_unlocked" => {
+                    let parsed: TrackStatusItem = serde_json::from_value(fixture.sample_output)
+                        .expect(
+                        "sample_output de set_track_unlocked deve desserializar em TrackStatusItem",
+                    );
+                    assert!(parsed.unlocked);
                 }
                 other => panic!("Validação de schema ausente para comando {other}"),
             }

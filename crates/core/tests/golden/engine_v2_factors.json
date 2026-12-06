@@ -1,0 +1,1943 @@
+{
+  "engine_version": 2,
+  "seed": 20261205,
+  "block_size": 20,
+  "stages": {
+    "factors.01": [
+      {
+        "stage_id": "factors.01",
+        "prompt": "18, 24, 30, __",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "32, 40, 48, __",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "6, 8, 10, __",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "16, 20, 24, __",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "12, 15, 18, __",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "7, 14, 21, __",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "8, 16, 24, __",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "5, 10, 15, __",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "2, 4, 6, __",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "9, 12, 15, __",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "21, 28, 35, __",
+        "answer": {
+          "kind": "integer",
+          "value": 42
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "10, 15, 20, __",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "28, 35, 42, __",
+        "answer": {
+          "kind": "integer",
+          "value": 49
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "16, 24, 32, __",
+        "answer": {
+          "kind": "integer",
+          "value": 40
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "4, 6, 8, __",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "18, 27, 36, __",
+        "answer": {
+          "kind": "integer",
+          "value": 45
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "15, 20, 25, __",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "12, 16, 20, __",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "8, 12, 16, __",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.01",
+        "prompt": "24, 32, 40, __",
+        "answer": {
+          "kind": "integer",
+          "value": 48
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      }
+    ],
+    "factors.02": [
+      {
+        "stage_id": "factors.02",
+        "prompt": "7, 14, 21, __",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "8, 12, __, 20",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "2, __, 6, 8",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "32, 40, 48, __",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "6, 8, 10, __",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "40, 50, 60, __",
+        "answer": {
+          "kind": "integer",
+          "value": 70
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "15, 20, __, 30",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "24, 36, __, 60",
+        "answer": {
+          "kind": "integer",
+          "value": 48
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "24, 30, __, 42",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "9, __, 27, 36",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "22, __, 44, 55",
+        "answer": {
+          "kind": "integer",
+          "value": 33
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "10, 15, 20, __",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "16, 24, __, 40",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "12, __, 24, 30",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "12, __, 36, 48",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "__, 35, 42, 49",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "__, 36, 48, 60",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "40, __, 60, 70",
+        "answer": {
+          "kind": "integer",
+          "value": 50
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "__, 6, 8, 10",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "factors.02",
+        "prompt": "12, __, 20, 24",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "multiples"
+        ],
+        "layout": "blank"
+      }
+    ],
+    "factors.03": [
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(8, 32)",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(6, 24)",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(20, 5)",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(8, 2)",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(2, 6)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(6, 18)",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(15, 5)",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(16, 8)",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(6, 12)",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(12, 3)",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(9, 3)",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(9, 18)",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(7, 28)",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(24, 8)",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(10, 20)",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(36, 9)",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(27, 9)",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(14, 7)",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(7, 21)",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.03",
+        "prompt": "MMC(6, 3)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "factors.04": [
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(8, 10)",
+        "answer": {
+          "kind": "integer",
+          "value": 40
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(7, 3)",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(10, 6)",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(4, 9)",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(5, 2)",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(6, 4)",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(9, 2)",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(7, 4)",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(8, 7)",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(2, 7)",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(3, 2)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(10, 7)",
+        "answer": {
+          "kind": "integer",
+          "value": 70
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(8, 5)",
+        "answer": {
+          "kind": "integer",
+          "value": 40
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(7, 9)",
+        "answer": {
+          "kind": "integer",
+          "value": 63
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(3, 5)",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(10, 3)",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(6, 8)",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(7, 6)",
+        "answer": {
+          "kind": "integer",
+          "value": 42
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(9, 10)",
+        "answer": {
+          "kind": "integer",
+          "value": 90
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.04",
+        "prompt": "MMC(5, 6)",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "factors.05": [
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(9, 3)",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(6, 24)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(4, 16)",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(8, 16)",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(8, 32)",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(21, 7)",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(6, 36)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(8, 4)",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(10, 50)",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(40, 10)",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(5, 30)",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(6, 12)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(40, 8)",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(6, 3)",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(4, 24)",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(12, 3)",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(2, 8)",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(10, 2)",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(5, 10)",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.05",
+        "prompt": "MDC(9, 36)",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "factors.06": [
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(30, 22)",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(9, 6)",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(15, 12)",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(6, 16)",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(15, 18)",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(18, 12)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(14, 18)",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(8, 6)",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(24, 15)",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(25, 30)",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(28, 20)",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(25, 20)",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(24, 16)",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(9, 30)",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(21, 28)",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(30, 16)",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(18, 30)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(12, 16)",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(6, 22)",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.06",
+        "prompt": "MDC(21, 30)",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "factors.07": [
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(14, 17)",
+        "answer": {
+          "kind": "integer",
+          "value": 238
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(13, 16)",
+        "answer": {
+          "kind": "integer",
+          "value": 208
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(14, 11)",
+        "answer": {
+          "kind": "integer",
+          "value": 154
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(16, 17)",
+        "answer": {
+          "kind": "integer",
+          "value": 272
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(13, 11)",
+        "answer": {
+          "kind": "integer",
+          "value": 143
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(14, 19)",
+        "answer": {
+          "kind": "integer",
+          "value": 266
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(18, 17)",
+        "answer": {
+          "kind": "integer",
+          "value": 306
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(18, 12)",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(18, 20)",
+        "answer": {
+          "kind": "integer",
+          "value": 180
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(18, 15)",
+        "answer": {
+          "kind": "integer",
+          "value": 90
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(15, 20)",
+        "answer": {
+          "kind": "integer",
+          "value": 60
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(20, 11)",
+        "answer": {
+          "kind": "integer",
+          "value": 220
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(11, 17)",
+        "answer": {
+          "kind": "integer",
+          "value": 187
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(16, 12)",
+        "answer": {
+          "kind": "integer",
+          "value": 48
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(12, 20)",
+        "answer": {
+          "kind": "integer",
+          "value": 60
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(18, 13)",
+        "answer": {
+          "kind": "integer",
+          "value": 234
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(17, 19)",
+        "answer": {
+          "kind": "integer",
+          "value": 323
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(19, 11)",
+        "answer": {
+          "kind": "integer",
+          "value": 209
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(19, 12)",
+        "answer": {
+          "kind": "integer",
+          "value": 228
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.07",
+        "prompt": "MMC(15, 17)",
+        "answer": {
+          "kind": "integer",
+          "value": 255
+        },
+        "error_tags": [
+          "lcm"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "factors.08": [
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(60, 75)",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(40, 72)",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(55, 70)",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(42, 66)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(90, 84)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(60, 54)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(44, 84)",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(28, 92)",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(84, 91)",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(60, 64)",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(25, 40)",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(50, 85)",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(44, 36)",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(100, 75)",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(42, 90)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(36, 64)",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(84, 30)",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(64, 56)",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(60, 84)",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "factors.08",
+        "prompt": "MDC(30, 95)",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "gcd"
+        ],
+        "layout": "equation"
+      }
+    ]
+  }
+}

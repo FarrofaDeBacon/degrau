@@ -156,7 +156,7 @@ export class MockBackupRepository implements BackupRepository {
     return {
       token,
       info: {
-        schema_version: 3,
+        schema_version: 4,
         students_count: state.candidateStudentsCount,
         blocks_count: state.candidateBlocksCount,
         worksheets_count: state.candidateWorksheetsCount,
@@ -199,8 +199,8 @@ export class MockBackupRepository implements BackupRepository {
         "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop\\degrau.db",
       log_dir: "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop\\logs",
       db_size_bytes: 65536,
-      schema_version: 3,
-      app_version: "0.9.0-dev",
+      schema_version: 4,
+      app_version: "0.10.0-dev",
     };
   }
 
@@ -209,8 +209,8 @@ export class MockBackupRepository implements BackupRepository {
     const logDir = "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop\\logs";
     const lines = [
       "Degrau — Informações para suporte",
-      "Versão do app: 0.9.0-dev",
-      "Versão do esquema: 3",
+      "Versão do app: 0.10.0-dev",
+      "Versão do esquema: 4",
       "Sistema operacional: Windows (x86_64)",
       "WebView2: 131.0.2903.112",
       "Alunos ativos: 2",
@@ -220,8 +220,8 @@ export class MockBackupRepository implements BackupRepository {
       `Pasta de logs: ${logDir}`,
     ];
     return {
-      app_version: "0.9.0-dev",
-      schema_version: 3,
+      app_version: "0.10.0-dev",
+      schema_version: 4,
       os_info: "Windows (x86_64)",
       webview_version: "131.0.2903.112",
       active_students_count: 2,

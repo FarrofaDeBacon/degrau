@@ -1,0 +1,14 @@
+{
+  "command": "set_track_unlocked",
+  "has_return_value": true,
+  "sample_output": {
+    "track": "factors",
+    "unlocked": true,
+    "reason": "parent_unlocked",
+    "missing": []
+  },
+  "sample_errors": {
+    "SessionRequired": "Erro de validação: [panel:parent_session_required] Digite o PIN do Painel dos Pais para continuar.",
+    "NotFound": "Registro não encontrado: Aluno não encontrado."
+  }
+}

@@ -13,7 +13,9 @@
   import { _ } from "$lib/i18n";
   import {
     ALL_TRACKS,
+    getCatalogRepository,
     getPlacementRepository,
+    isTrackLockedError,
     type PlacementResult,
     type PlacementStep,
     type Track,
@@ -40,10 +42,12 @@
   let isSequence = $derived(page.url.searchParams.get("mode") === "sequence");
 
   let activeTrack = $state<Track | null>(null);
+  let sequenceTracks = $state<Track[]>(ALL_TRACKS);
   let step = $state<PlacementStep | null>(null);
   let answerValue = $state("");
   let loading = $state(true);
   let loadError = $state(false);
+  let trackLocked = $state(false);
   let submitting = $state(false);
   let exitDialogOpen = $state(false);
   let answerInputRef = $state<HTMLInputElement | null>(null);
@@ -57,16 +61,21 @@
   let isRemainderQuestion = $derived(
     inProgress?.question.answer_kind === "quotient_remainder",
   );
+  let isBlankQuestion = $derived(inProgress?.question.layout === "blank");
   let currentSequenceIndex = $derived(
-    activeTrack ? ALL_TRACKS.indexOf(activeTrack) : -1,
+    activeTrack ? sequenceTracks.indexOf(activeTrack) : -1,
   );
   let nextSequenceTrack = $derived<Track | null>(
     isSequence &&
       currentSequenceIndex >= 0 &&
-      currentSequenceIndex + 1 < ALL_TRACKS.length
-      ? ALL_TRACKS[currentSequenceIndex + 1]
+      currentSequenceIndex + 1 < sequenceTracks.length
+      ? sequenceTracks[currentSequenceIndex + 1]
       : null,
   );
+
+  function splitBlankPrompt(prompt: string): string[] {
+    return prompt.split("__");
+  }
 
   async function focusInput() {
     await tick();
@@ -82,14 +91,19 @@
     activeTrack = targetTrack;
     loading = true;
     loadError = false;
+    trackLocked = false;
     step = null;
     answerValue = "";
 
     try {
       const repo = getPlacementRepository();
       step = await repo.startPlacement(studentId, targetTrack);
-    } catch {
-      loadError = true;
+    } catch (err) {
+      if (isTrackLockedError(err)) {
+        trackLocked = true;
+      } else {
+        loadError = true;
+      }
     } finally {
       loading = false;
     }
@@ -189,12 +203,27 @@
     await beginTrack(target);
   }
 
-  onMount(() => {
+  async function initializePlacement() {
+    if (studentId) {
+      try {
+        const statuses = await getCatalogRepository().getTrackStatus(studentId);
+        const unlocked = statuses.filter((s) => s.unlocked).map((s) => s.track);
+        if (unlocked.length > 0) {
+          sequenceTracks = unlocked;
+        }
+      } catch {
+        // Mantém fallback padrão
+      }
+    }
     if (initialTrack) {
-      void beginTrack(initialTrack);
+      await beginTrack(initialTrack);
     } else {
       loading = false;
     }
+  }
+
+  onMount(() => {
+    void initializePlacement();
   });
 </script>
 
@@ -210,6 +239,14 @@
   />
 {:else if loading}
   <StateView kind="loading" title={$_("placement.loadingTitle")} />
+{:else if trackLocked}
+  <StateView
+    kind="empty"
+    title={$_("block.trackLockedTitle")}
+    description={$_("block.trackLockedDescription")}
+    actionLabel={$_("placement.backHomeButton")}
+    onAction={() => goto("/")}
+  />
 {:else if loadError}
   <StateView
     kind="error"
@@ -298,7 +335,7 @@
             {$_("placement.sequenceProgress", {
               values: {
                 current: currentSequenceIndex + 1,
-                total: ALL_TRACKS.length,
+                total: sequenceTracks.length,
                 track: $_(`track.${activeTrack}`),
               },
             })}
@@ -327,12 +364,32 @@
       </p>
 
       <div class="py-4 text-center">
-        <p
-          class="tabular-nums text-5xl font-bold tracking-wide text-text sm:text-6xl"
-          data-testid="placement-question-prompt"
-        >
-          {inProgress.question.prompt}
-        </p>
+        {#if isBlankQuestion}
+          <p
+            class="tabular-nums flex flex-wrap items-center justify-center gap-2 text-4xl font-bold tracking-wide text-text sm:text-5xl"
+            data-testid="placement-question-prompt"
+            data-layout="blank"
+          >
+            {#each splitBlankPrompt(inProgress.question.prompt) as seg, idx (idx)}
+              <span>{seg}</span>
+              {#if idx < splitBlankPrompt(inProgress.question.prompt).length - 1}
+                <span
+                  class="inline-flex min-w-16 items-center justify-center rounded-md border-2 border-dashed border-primary/60 bg-primary-subtle/40 px-3 py-0.5 text-primary"
+                >
+                  {answerValue.trim() || "?"}
+                </span>
+              {/if}
+            {/each}
+          </p>
+        {:else}
+          <p
+            class="tabular-nums text-5xl font-bold tracking-wide text-text sm:text-6xl"
+            data-testid="placement-question-prompt"
+            data-layout="equation"
+          >
+            {inProgress.question.prompt}
+          </p>
+        {/if}
       </div>
 
       <NumericInput

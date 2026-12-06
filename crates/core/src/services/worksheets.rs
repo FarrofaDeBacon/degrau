@@ -39,6 +39,7 @@ fn snapshot_item_to_question(item: &WorksheetSnapshotItem) -> Question {
         prompt: item.prompt.clone(),
         answer: item.answer.to_engine_answer(),
         error_tags: item.error_tags.clone(),
+        layout: item.layout,
     }
 }
 
@@ -183,6 +184,7 @@ impl CoreServices {
         let student = self
             .require_active_student_for_worksheet(student_id)
             .await?;
+        self.require_track_unlocked(&student.id, track).await?;
 
         let target_stage = match stage_id {
             Some(stage) => {
@@ -221,6 +223,7 @@ impl CoreServices {
                     prompt: q.prompt,
                     answer: SnapshotAnswer::from_engine_answer(&q.answer),
                     error_tags: q.error_tags,
+                    layout: q.layout,
                 })
                 .collect();
             let snapshot = WorksheetSnapshot {
@@ -335,6 +338,7 @@ impl CoreServices {
         let student = self
             .require_active_student_for_worksheet(student_id)
             .await?;
+        self.require_track_unlocked(&student.id, track).await?;
         let base_seed = self.seed_source.next_seed();
         let mut rng = SplitMix64::new(base_seed);
 
@@ -354,6 +358,7 @@ impl CoreServices {
                     prompt: q.prompt,
                     answer: SnapshotAnswer::from_engine_answer(&q.answer),
                     error_tags: q.error_tags,
+                    layout: q.layout,
                 });
                 position = position.saturating_add(1);
             }
@@ -495,6 +500,7 @@ impl CoreServices {
                 position: item.position,
                 prompt: item.prompt,
                 answer_kind: item.answer.answer_kind(),
+                layout: item.layout,
             })
             .collect();
 

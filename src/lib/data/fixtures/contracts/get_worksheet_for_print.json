@@ -11,8 +11,18 @@
     "created_at": "2026-12-03T12:00:00Z",
     "question_count": 20,
     "questions": [
-      { "position": 1, "prompt": "2 + 1", "answer_kind": "integer" },
-      { "position": 2, "prompt": "3 + 2", "answer_kind": "integer" }
+      {
+        "position": 1,
+        "prompt": "2 + 1",
+        "answer_kind": "integer",
+        "layout": "equation"
+      },
+      {
+        "position": 2,
+        "prompt": "3 + 2",
+        "answer_kind": "integer",
+        "layout": "equation"
+      }
     ]
   },
   "sample_errors": {

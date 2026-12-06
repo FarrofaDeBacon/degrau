@@ -1,5 +1,6 @@
 import {
   ALL_TRACKS,
+  TrackLockedError,
   type AnswerKey,
   type AnswerKind,
   type BlockResultRecord,
@@ -11,8 +12,10 @@ import {
   type Outcome,
   type PlacementResult,
   type PlacementStep,
+  type Prerequisite,
   type PrintableWorksheet,
   type ProgressState,
+  type QuestionLayout,
   type ReviewItem,
   type StartedBlock,
   type StartedQuestion,
@@ -21,7 +24,9 @@ import {
   type SubmittedAnswerInput,
   type SubmittedBlock,
   type Track,
+  type TrackInfo,
   type TrackProgressSummary,
+  type TrackStatusItem,
   type UpdateStudentInput,
   type WorksheetKind,
   type WorksheetReviewItem,
@@ -29,11 +34,27 @@ import {
   type WorksheetSummary,
 } from "./types";
 
+const MOCK_TRACK_CATALOG: TrackInfo[] = [
+  { track: "addition", stage_count: 9, prerequisites: [] },
+  { track: "subtraction", stage_count: 9, prerequisites: [] },
+  { track: "multiplication", stage_count: 7, prerequisites: [] },
+  { track: "division", stage_count: 5, prerequisites: [] },
+  {
+    track: "factors",
+    stage_count: 8,
+    prerequisites: [
+      { track: "multiplication", min_stage_index: 5 },
+      { track: "division", min_stage_index: 2 },
+    ],
+  },
+];
+
 const TRACK_MAX_STAGE: Record<Track, number> = {
   addition: 9,
   subtraction: 9,
   multiplication: 7,
   division: 5,
+  factors: 8,
 };
 
 const TRACK_FIXED_ORDER: Record<Track, number> = {
@@ -41,12 +62,14 @@ const TRACK_FIXED_ORDER: Record<Track, number> = {
   subtraction: 1,
   multiplication: 2,
   division: 3,
+  factors: 4,
 };
 
 interface MockQuestionInternal {
   position: number;
   prompt: string;
   answerKind: AnswerKind;
+  layout: QuestionLayout;
   expectedDisplay: string;
   check: (given: string) => boolean;
 }
@@ -98,6 +121,8 @@ const blocksHistory: BlockResultRecord[] = [];
 const pendingBlocks = new Map<string, MockPendingBlock>();
 const pendingPlacements = new Map<string, MockPendingPlacement>();
 const worksheets: MockWorksheetRecord[] = [];
+const manualTrackUnlocks = new Set<string>();
+const seenStageIntros = new Set<string>();
 let nextWorksheetShortNumber = 1;
 let currentStudentId: string | null = null;
 let dailyBlockCount: 2 | 3 = 3;
@@ -115,6 +140,8 @@ export function resetMockBackendState(): void {
   pendingBlocks.clear();
   pendingPlacements.clear();
   worksheets.length = 0;
+  manualTrackUnlocks.clear();
+  seenStageIntros.clear();
   nextWorksheetShortNumber = 1;
   currentStudentId = null;
   dailyBlockCount = 3;
@@ -212,8 +239,117 @@ function goalSecondsFor(track: Track, num: number, tightened: boolean): number {
     initial = 20;
   } else if (track === "division" && (num === 4 || num === 5)) {
     initial = 35;
+  } else if (track === "factors" && (num === 4 || num === 6)) {
+    initial = 20;
+  } else if (track === "factors" && (num === 7 || num === 8)) {
+    initial = 35;
   }
   return tightened ? Math.floor((initial * 8 + 5) / 10) : initial;
+}
+
+function mockGcd(a: number, b: number): number {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    const r = x % y;
+    x = y;
+    y = r;
+  }
+  return x;
+}
+
+function mockLcm(a: number, b: number): number {
+  return Math.floor(a / mockGcd(a, b)) * b;
+}
+
+export function mockListTrackCatalog(): TrackInfo[] {
+  return MOCK_TRACK_CATALOG.map((info) => ({
+    ...info,
+    prerequisites: info.prerequisites.map((p) => ({ ...p })),
+  }));
+}
+
+export function mockGetTrackStatus(studentId: string): TrackStatusItem[] {
+  return MOCK_TRACK_CATALOG.map((info) => {
+    const missing: Prerequisite[] = [];
+    for (const req of info.prerequisites) {
+      const prog = progressMap.get(progressKey(studentId, req.track));
+      const stageNum = prog ? parseStageNumber(prog.current_stage) : 0;
+      if (!prog || stageNum < req.min_stage_index) {
+        missing.push({ ...req });
+      }
+    }
+    if (missing.length === 0) {
+      return {
+        track: info.track,
+        unlocked: true,
+        reason: "prerequisite_met",
+        missing: [],
+      };
+    }
+    if (progressMap.has(progressKey(studentId, info.track))) {
+      return {
+        track: info.track,
+        unlocked: true,
+        reason: "has_progress",
+        missing: [],
+      };
+    }
+    if (manualTrackUnlocks.has(`${studentId}:${info.track}`)) {
+      return {
+        track: info.track,
+        unlocked: true,
+        reason: "parent_unlocked",
+        missing: [],
+      };
+    }
+    return {
+      track: info.track,
+      unlocked: false,
+      reason: "locked",
+      missing,
+    };
+  });
+}
+
+function requireMockTrackUnlocked(studentId: string, track: Track): void {
+  const status = mockGetTrackStatus(studentId).find((s) => s.track === track);
+  if (!status?.unlocked) {
+    throw new TrackLockedError(track);
+  }
+}
+
+export function mockSetTrackUnlocked(
+  studentId: string,
+  track: Track,
+  unlocked: boolean,
+): TrackStatusItem {
+  const key = `${studentId}:${track}`;
+  if (unlocked) {
+    manualTrackUnlocks.add(key);
+  } else {
+    manualTrackUnlocks.delete(key);
+  }
+  const found = mockGetTrackStatus(studentId).find((s) => s.track === track);
+  if (!found) {
+    throw new Error(`Trilha desconhecida: ${track}`);
+  }
+  return found;
+}
+
+export function mockMarkStageIntroSeen(
+  studentId: string,
+  stageId: string,
+): void {
+  requireActiveStudent(studentId);
+  seenStageIntros.add(`${studentId}:${stageId}`);
+}
+
+export function mockIsStageIntroSeen(
+  studentId: string,
+  stageId: string,
+): boolean {
+  return seenStageIntros.has(`${studentId}:${stageId}`);
 }
 
 function checkIntAnswer(expected: number, given: string): boolean {
@@ -251,6 +387,7 @@ function generateMockQuestions(
         position: pos,
         prompt: `${a} + ${b}`,
         answerKind: "integer",
+        layout: "equation",
         expectedDisplay: String(ans),
         check: (g) => checkIntAnswer(ans, g),
       });
@@ -262,6 +399,7 @@ function generateMockQuestions(
         position: pos,
         prompt: `${a} \u2212 ${b}`,
         answerKind: "integer",
+        layout: "equation",
         expectedDisplay: String(ans),
         check: (g) => checkIntAnswer(ans, g),
       });
@@ -273,9 +411,66 @@ function generateMockQuestions(
         position: pos,
         prompt: `${table} \u00D7 ${other}`,
         answerKind: "integer",
+        layout: "equation",
         expectedDisplay: String(ans),
         check: (g) => checkIntAnswer(ans, g),
       });
+    } else if (track === "factors") {
+      if (stageNum === 1) {
+        const s = 2 + (i % 8);
+        const k = 1 + (Math.floor(i / 8) % 4);
+        const ans = (k + 3) * s;
+        out.push({
+          position: pos,
+          prompt: `${k * s}, ${(k + 1) * s}, ${(k + 2) * s}, __`,
+          answerKind: "integer",
+          layout: "blank",
+          expectedDisplay: String(ans),
+          check: (g) => checkIntAnswer(ans, g),
+        });
+      } else if (stageNum === 2) {
+        const s = 2 + (i % 11);
+        const k = 1 + (Math.floor(i / 11) % 4);
+        const terms = [k * s, (k + 1) * s, (k + 2) * s, (k + 3) * s];
+        const hiddenPos = i % 4;
+        const ans = terms[hiddenPos];
+        const prompt = terms
+          .map((t, idx) => (idx === hiddenPos ? "__" : String(t)))
+          .join(", ");
+        out.push({
+          position: pos,
+          prompt,
+          answerKind: "integer",
+          layout: "blank",
+          expectedDisplay: String(ans),
+          check: (g) => checkIntAnswer(ans, g),
+        });
+      } else if (stageNum === 3 || stageNum === 4 || stageNum === 7) {
+        const a = stageNum === 7 ? 12 : 2 + (i % 5);
+        const b =
+          stageNum === 7 ? 18 : stageNum === 3 ? a * (2 + (i % 3)) : a + 3;
+        const ans = mockLcm(a, b);
+        out.push({
+          position: pos,
+          prompt: `MMC(${a}, ${b})`,
+          answerKind: "integer",
+          layout: "equation",
+          expectedDisplay: String(ans),
+          check: (g) => checkIntAnswer(ans, g),
+        });
+      } else {
+        const a = stageNum === 8 ? 48 : 12;
+        const b = stageNum === 8 ? 36 : stageNum === 5 ? 4 : 18;
+        const ans = mockGcd(a, b);
+        out.push({
+          position: pos,
+          prompt: `MDC(${a}, ${b})`,
+          answerKind: "integer",
+          layout: "equation",
+          expectedDisplay: String(ans),
+          check: (g) => checkIntAnswer(ans, g),
+        });
+      }
     } else if (stageNum === 3 || stageNum === 5) {
       const divisor = stageNum === 3 ? 2 + (i % 7) : 11 + (i % 9);
       const quotient = 2 + (i % 5);
@@ -285,6 +480,7 @@ function generateMockQuestions(
         position: pos,
         prompt: `${dividend} \u00F7 ${divisor}`,
         answerKind: "quotient_remainder",
+        layout: "equation",
         expectedDisplay: `${quotient} r ${remainder}`,
         check: (g) => checkRemainderAnswer(quotient, remainder, g),
       });
@@ -296,6 +492,7 @@ function generateMockQuestions(
         position: pos,
         prompt: `${dividend} \u00F7 ${divisor}`,
         answerKind: "integer",
+        layout: "equation",
         expectedDisplay: String(quotient),
         check: (g) => checkIntAnswer(quotient, g),
       });
@@ -414,6 +611,9 @@ function latestBlockFor(
 
 export function mockGetProgress(studentId: string): StudentProgressOverview {
   requireActiveStudent(studentId);
+  const statusMap = new Map(
+    mockGetTrackStatus(studentId).map((s) => [s.track, s.unlocked]),
+  );
 
   const tracks: TrackProgressSummary[] = ALL_TRACKS.map((track) => {
     const state = getOrInitialState(studentId, track);
@@ -433,6 +633,8 @@ export function mockGetProgress(studentId: string): StudentProgressOverview {
       time_goal_tightened: state.time_goal_tightened,
       placed_by_placement: state.placed_by_placement,
       track_completed: trackCompleted,
+      unlocked: statusMap.get(track) ?? false,
+      stage_intro_seen: mockIsStageIntroSeen(studentId, state.current_stage),
       last_block: lastBlock,
     };
   });
@@ -447,6 +649,7 @@ export function mockStartBlock(
 ): StartedBlock {
   validateTzOffset(tzOffsetMinutes);
   requireActiveStudent(studentId);
+  requireMockTrackUnlocked(studentId, track);
 
   const initialState = getOrInitialState(studentId, track);
   const stageNum = parseStageNumber(initialState.current_stage);
@@ -462,6 +665,7 @@ export function mockStartBlock(
       position: q.position,
       prompt: q.prompt,
       answer_kind: q.answerKind,
+      layout: q.layout,
     };
   });
 
@@ -479,6 +683,10 @@ export function mockStartBlock(
     stage_id: initialState.current_stage,
     question_count: 20,
     answer_formats: answerFormats,
+    stage_intro_seen: mockIsStageIntroSeen(
+      studentId,
+      initialState.current_stage,
+    ),
     questions,
   };
 }
@@ -607,7 +815,7 @@ export function mockSubmitBlock(
     total_seconds: totalSeconds,
     avg_seconds_per_question: Math.floor(totalSeconds / 20),
     outcome,
-    engine_version: 1,
+    engine_version: 2,
     created_at: now,
     updated_at: now,
     deleted_at: null,
@@ -632,6 +840,7 @@ export function mockStartPlacement(
   track: Track,
 ): PlacementStep {
   requireActiveStudent(studentId);
+  requireMockTrackUnlocked(studentId, track);
   const placementId = nextMockUuid();
   const stageQuestions = generateMockQuestions(track, 1, 15);
   const pending: MockPendingPlacement = {
@@ -656,6 +865,7 @@ export function mockStartPlacement(
     question: {
       prompt: stageQuestions[0].prompt,
       answer_kind: stageQuestions[0].answerKind,
+      layout: stageQuestions[0].layout,
     },
     question_number: 1,
   };
@@ -754,6 +964,7 @@ export function mockPlacementAnswer(
     question: {
       prompt: nextQ.prompt,
       answer_kind: nextQ.answerKind,
+      layout: nextQ.layout,
     },
     question_number: pending.questionNumber,
   };
@@ -818,6 +1029,10 @@ export function mockGetDailyPlan(
     cursor -= 1;
   }
 
+  const statusMap = new Map(
+    mockGetTrackStatus(studentId).map((s) => [s.track, s.unlocked]),
+  );
+
   const tracks: DailyPlanTrack[] = ALL_TRACKS.map((track) => {
     const prog = progressMap.get(progressKey(studentId, track));
     const hasProgress = Boolean(prog);
@@ -835,10 +1050,13 @@ export function mockGetDailyPlan(
       current_stage: currentStage,
       has_progress: hasProgress,
       track_completed: trackCompleted,
+      unlocked: statusMap.get(track) ?? false,
     };
   });
 
-  const eligible = tracks.filter((t) => t.has_progress && !t.track_completed);
+  const eligible = tracks.filter(
+    (t) => t.unlocked && t.has_progress && !t.track_completed,
+  );
   let nextTrack: Track | null = null;
   if (eligible.length > 0) {
     let candidates =
@@ -909,6 +1127,7 @@ export function mockCreateWorksheets(
     throw new Error("A quantidade de folhas deve estar entre 1 e 5.");
   }
   requireActiveStudent(studentId);
+  requireMockTrackUnlocked(studentId, track);
   const resolvedStage =
     stageId ?? getOrInitialState(studentId, track).current_stage;
   const stageNum = parseStageNumber(resolvedStage);
@@ -952,6 +1171,7 @@ export function mockCreatePlacementWorksheet(
   track: Track,
 ): WorksheetSummary {
   requireActiveStudent(studentId);
+  requireMockTrackUnlocked(studentId, track);
   const maxStage = TRACK_MAX_STAGE[track];
   const items: Array<MockQuestionInternal & { stageId: string }> = [];
   let pos = 1;
@@ -1017,6 +1237,7 @@ export function mockGetWorksheetForPrint(
       position: item.position,
       prompt: item.prompt,
       answer_kind: item.answerKind,
+      layout: item.layout,
     })),
   };
 }
@@ -1182,7 +1403,7 @@ export function mockGradeWorksheet(
     total_seconds: totalSeconds,
     avg_seconds_per_question: Math.floor(totalSeconds / 20),
     outcome,
-    engine_version: 1,
+    engine_version: 2,
     created_at: now,
     updated_at: now,
     deleted_at: null,
