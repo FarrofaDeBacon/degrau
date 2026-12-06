@@ -1,0 +1,35 @@
+{
+  "command": "list_track_catalog",
+  "has_return_value": true,
+  "sample_output": [
+    {
+      "track": "addition",
+      "stage_count": 9,
+      "prerequisites": []
+    },
+    {
+      "track": "subtraction",
+      "stage_count": 9,
+      "prerequisites": []
+    },
+    {
+      "track": "multiplication",
+      "stage_count": 7,
+      "prerequisites": []
+    },
+    {
+      "track": "division",
+      "stage_count": 5,
+      "prerequisites": []
+    },
+    {
+      "track": "factors",
+      "stage_count": 8,
+      "prerequisites": [
+        { "track": "multiplication", "min_stage_index": 5 },
+        { "track": "division", "min_stage_index": 2 }
+      ]
+    }
+  ],
+  "sample_errors": {}
+}

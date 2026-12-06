@@ -6,11 +6,13 @@
     "placement_id": "01950000-0000-7000-8000-000000000401",
     "question": {
       "prompt": "2 + 1",
-      "answer_kind": "integer"
+      "answer_kind": "integer",
+      "layout": "equation"
     },
     "question_number": 1
   },
   "sample_errors": {
+    "TrackLocked": "Erro de validação: [track:locked:factors] Esta trilha ainda está bloqueada pelos pré-requisitos.",
     "Validation": "Erro de validação: Aluno inválido ou não encontrado."
   }
 }

@@ -13,6 +13,7 @@
   import { _ } from "$lib/i18n";
   import {
     ALL_TRACKS,
+    getCatalogRepository,
     getProgressRepository,
     getStudentRepository,
     getWorksheetRepository,
@@ -22,6 +23,8 @@
     type Student,
     type StudentProgressOverview,
     type Track,
+    type TrackInfo,
+    type TrackStatusItem,
     type WorksheetSummary,
   } from "$lib/data";
   import {
@@ -38,6 +41,8 @@
 
   let currentStudent = $state<Student | null>(null);
   let overview = $state<StudentProgressOverview | null>(null);
+  let trackCatalog = $state<TrackInfo[]>([]);
+  let trackStatuses = $state<TrackStatusItem[]>([]);
   let worksheets = $state<WorksheetSummary[]>([]);
 
   let loading = $state(true);
@@ -53,7 +58,15 @@
   let printSheets = $state<PrintableWorksheet[]>([]);
   let printAnswerKey = $state<AnswerKey | null>(null);
 
-  let availableStages = $derived(stagesForTrack(selectedTrack));
+  let availableStages = $derived.by(() => {
+    const entry = trackCatalog.find((c) => c.track === selectedTrack);
+    return stagesForTrack(selectedTrack, entry?.stage_count);
+  });
+
+  function isTrackUnlocked(track: Track): boolean {
+    const status = trackStatuses.find((s) => s.track === track);
+    return status ? status.unlocked : true;
+  }
   let isPreviewing = $derived(
     printSheets.length > 0 || printAnswerKey !== null,
   );
@@ -183,11 +196,22 @@
       }
 
       const progressRepo = getProgressRepository();
-      const [prog] = await Promise.all([
+      const catalogRepo = getCatalogRepository();
+      const [prog, , catalog, statuses] = await Promise.all([
         progressRepo.getProgress(active.id),
         refreshList(active.id),
+        catalogRepo.listTrackCatalog(),
+        catalogRepo.getTrackStatus(active.id),
       ]);
       overview = prog;
+      trackCatalog = catalog;
+      trackStatuses = statuses;
+      if (!isTrackUnlocked(selectedTrack)) {
+        const firstUnlocked = statuses.find((s) => s.unlocked)?.track;
+        if (firstUnlocked) {
+          selectedTrack = firstUnlocked;
+        }
+      }
       selectedStage = defaultStageForTrack(selectedTrack);
 
       const tabParam = page.url.searchParams.get("tab");
@@ -382,8 +406,13 @@
                     handleTrackChange(e.currentTarget.value as Track)}
                   class="h-11 w-full rounded-md border border-input bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  {#each ALL_TRACKS as track (track)}
-                    <option value={track}>{$_(`track.${track}`)}</option>
+                  {#each trackCatalog.length > 0 ? trackCatalog.map((c) => c.track) : ALL_TRACKS as track (track)}
+                    {@const unlocked = isTrackUnlocked(track)}
+                    <option value={track} disabled={!unlocked}>
+                      {$_(`track.${track}`)}{unlocked
+                        ? ""
+                        : $_("worksheets.lockedTrackOptionSuffix")}
+                    </option>
                   {/each}
                 </select>
               </div>

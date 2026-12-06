@@ -1,0 +1,9 @@
+{
+  "command": "mark_stage_intro_seen",
+  "has_return_value": false,
+  "sample_output": null,
+  "sample_errors": {
+    "NotFound": "Registro não encontrado: Aluno não encontrado.",
+    "Validation": "Erro de validação: Etapa inexistente: 'factors.09' (válido para factors: 01..=08)"
+  }
+}

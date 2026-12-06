@@ -1,9 +1,31 @@
-use crate::engine::{Answer, StageId, Track};
+use crate::engine::{Answer, QuestionLayout, StageId, Track};
 use crate::error::{CoreError, Result};
+use crate::levels::Prerequisite;
 use crate::progress::{BlockEvaluation, Outcome, PlacementResult, ProgressState};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::str::FromStr;
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TrackUnlockReason {
+    PrerequisiteMet,
+    HasProgress,
+    ParentUnlocked,
+    Locked,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct TrackStatusItem {
+    pub track: Track,
+    pub unlocked: bool,
+    pub reason: TrackUnlockReason,
+    pub missing: Vec<Prerequisite>,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Student {
@@ -180,6 +202,8 @@ pub struct StartedQuestion {
     pub position: u32,
     pub prompt: String,
     pub answer_kind: AnswerKind,
+    #[serde(default)]
+    pub layout: QuestionLayout,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -188,6 +212,8 @@ pub struct StartedBlock {
     pub stage_id: StageId,
     pub question_count: u32,
     pub answer_formats: Vec<AnswerKind>,
+    #[serde(default)]
+    pub stage_intro_seen: bool,
     pub questions: Vec<StartedQuestion>,
 }
 
@@ -220,6 +246,10 @@ pub struct TrackProgressSummary {
     pub time_goal_tightened: bool,
     pub placed_by_placement: bool,
     pub track_completed: bool,
+    #[serde(default = "default_true")]
+    pub unlocked: bool,
+    #[serde(default)]
+    pub stage_intro_seen: bool,
     pub last_block: Option<BlockResultRecord>,
 }
 
@@ -286,6 +316,8 @@ pub struct SessionRecord {
 pub struct PlacementQuestion {
     pub prompt: String,
     pub answer_kind: AnswerKind,
+    #[serde(default)]
+    pub layout: QuestionLayout,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -307,6 +339,8 @@ pub struct DailyPlanTrack {
     pub current_stage: StageId,
     pub has_progress: bool,
     pub track_completed: bool,
+    #[serde(default = "default_true")]
+    pub unlocked: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -443,6 +477,8 @@ pub struct WorksheetSnapshotItem {
     pub prompt: String,
     pub answer: SnapshotAnswer,
     pub error_tags: Vec<String>,
+    #[serde(default)]
+    pub layout: QuestionLayout,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -498,6 +534,8 @@ pub struct PrintableQuestion {
     pub position: u32,
     pub prompt: String,
     pub answer_kind: AnswerKind,
+    #[serde(default)]
+    pub layout: QuestionLayout,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

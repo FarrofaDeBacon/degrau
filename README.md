@@ -69,7 +69,7 @@ pnpm test:e2e
 
 ## Instalação para Usuário Final (Windows)
 
-1. Baixe o instalador principal **`Degrau_0.9.0_x64-setup.exe`** (ou o alternativo **`Degrau_0.9.0_x64_pt-BR.msi`**).
+1. Baixe o instalador principal **`Degrau_0.10.0_x64-setup.exe`** (ou o alternativo **`Degrau_0.10.0_x64_pt-BR.msi`**).
 2. Execute o instalador e siga as telas em português. O instalador `.exe` (NSIS) instala apenas para o usuário atual (`%LOCALAPPDATA%\Degrau`), **sem exigir privilégios de administrador**, criando atalho no Menu Iniciar e opção de atalho na Área de Trabalho.
 3. No Windows 10/11 atualizado, o Microsoft Edge WebView2 já vem instalado e nenhuma conexão com a internet é necessária. Em máquinas antigas sem WebView2, o bootstrapper embutido fará o download do runtime durante a instalação (veja [`ADR-0005`](docs/decisions/0005-backup-e-restauracao-por-arquivo.md) para gerar uma variante `offlineInstaller` sem rede durante a instalação).
 4. **Atualizações e desinstalação**: instalar uma versão mais nova por cima preserva todos os alunos, histórico e folhas automaticamente. A desinstalação padrão **não apaga** seus dados em `%APPDATA%\com.degrau.desktop\`.
@@ -92,7 +92,7 @@ Todos os dados do Degrau ficam salvos localmente em `%APPDATA%\com.degrau.deskto
 3. Confira o resumo e clique em **Restaurar** na janela de confirmação. Os dados atuais serão substituídos, mas uma cópia de segurança automática (`degrau.db.pre-restore`) será mantida na pasta de dados.
 4. O Degrau exibirá uma mensagem e será fechado automaticamente. **Abra o Degrau novamente** para concluir a restauração e ver a confirmação na tela inicial.
 
-> **Atenção sobre o PIN em backups:** o hash do PIN do Painel dos Pais fica armazenado no banco (`setting`). Ao exportar um backup, o PIN vai junto; ao restaurar um backup, o PIN atual é substituído pelo PIN salvo naquele arquivo.
+> **Atenção sobre o PIN em backups e migrações:** o hash do PIN do Painel dos Pais, o ritmo por aluno e as trilhas liberadas ficam armazenados no banco (`setting`). Ao exportar um backup, essas preferências vão junto; ao restaurar um backup, os valores atuais são substituídos pelos do arquivo. Backups da versão `0.9.0` (esquema 3) são restaurados e migrados automaticamente para o esquema 4 no boot (com cópia de segurança automática `<db>.pre-migration-v3` antes de migrar); versões anteriores (`0.9.0`) recusam backups de esquema mais novo (`newer_than_app`).
 
 ## Painel dos Pais
 
@@ -111,7 +111,7 @@ O **Painel dos Pais** (acessível pelo botão discreto na tela inicial) concentr
 pnpm tauri build
 ```
 
-Os instaladores Windows (`Degrau_0.9.0_x64-setup.exe` e `Degrau_0.9.0_x64_pt-BR.msi`) são gerados em `target/release/bundle/`.
+Os instaladores Windows (`Degrau_0.10.0_x64-setup.exe` e `Degrau_0.10.0_x64_pt-BR.msi`) são gerados em `target/release/bundle/`.
 
 Em execução local no Windows, o banco SQLite (`degrau.db`) e os logs diários (`logs/degrau.log.YYYY-MM-DD`) ficam salvos em `%APPDATA%\com.degrau.desktop\`.
 

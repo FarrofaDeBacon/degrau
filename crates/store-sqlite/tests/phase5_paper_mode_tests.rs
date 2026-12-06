@@ -187,6 +187,7 @@ async fn creation_validation_short_code_snapshot_immutability_and_dto_safety() {
             prompt: pq.prompt.clone(),
             answer: parse_expected_to_answer(&ki.expected_display),
             error_tags: vec![],
+            layout: pq.layout,
         };
         assert!(check_answer(&q, &ki.expected_display));
         assert!(check_answer(&q, &solve_prompt(&pq.prompt)));

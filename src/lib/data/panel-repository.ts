@@ -4,6 +4,8 @@ import type {
   PinResetResult,
   PinSetupResult,
   StudentPacePercent,
+  Track,
+  TrackStatusItem,
 } from "./types";
 
 export interface PanelRepository {
@@ -23,4 +25,10 @@ export interface PanelRepository {
     studentId: string,
     percent: StudentPacePercent,
   ): Promise<StudentPacePercent>;
+  setTrackUnlocked(
+    token: string,
+    studentId: string,
+    track: Track,
+    unlocked: boolean,
+  ): Promise<TrackStatusItem>;
 }

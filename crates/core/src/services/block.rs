@@ -108,6 +108,7 @@ impl CoreServices {
     ) -> Result<StartedBlock> {
         validate_tz_offset(tz_offset_minutes)?;
         self.require_active_student(student_id).await?;
+        self.require_track_unlocked(student_id, track).await?;
 
         let initial_state = match self
             .stores
@@ -134,11 +135,13 @@ impl CoreServices {
                 position: (idx + 1) as u32,
                 prompt: q.prompt.clone(),
                 answer_kind: kind,
+                layout: q.layout,
             });
         }
 
         let block_id = Uuid::now_v7().to_string();
         let stage_id = initial_state.current_stage.clone();
+        let stage_intro_seen = self.is_stage_intro_seen(student_id, &stage_id).await?;
         let pending = PendingBlock {
             block_id: block_id.clone(),
             student_id: student_id.to_string(),
@@ -161,6 +164,7 @@ impl CoreServices {
             stage_id,
             question_count: SCREEN_BLOCK_SIZE as u32,
             answer_formats,
+            stage_intro_seen,
             questions: started_questions,
         })
     }
@@ -403,18 +407,27 @@ impl CoreServices {
         Ok(SubmittedBlock { evaluation, review })
     }
 
-    /// Retorna o progresso atual nas 4 trilhas (estado inicial se ainda sem registro) e o último bloco por trilha.
+    /// Retorna o progresso atual em todas as trilhas do catálogo (estado inicial se ainda sem registro) e o último bloco por trilha.
     pub async fn get_progress(&self, student_id: &str) -> Result<StudentProgressOverview> {
         self.require_active_student(student_id).await?;
 
+        let catalog = levels::track_catalog();
+        let track_statuses = self.get_track_status(student_id).await?;
+        let unlocked_by_track: HashMap<Track, bool> = track_statuses
+            .into_iter()
+            .map(|s| (s.track, s.unlocked))
+            .collect();
+
         let stored = self.stores.progress.list_by_student(student_id).await?;
-        let mut by_track: HashMap<Track, StudentProgressRecord> = HashMap::with_capacity(4);
+        let mut by_track: HashMap<Track, StudentProgressRecord> =
+            HashMap::with_capacity(catalog.len());
         for rec in stored {
             by_track.insert(rec.track, rec);
         }
 
-        let mut tracks = Vec::with_capacity(4);
-        for track in Track::ALL {
+        let mut tracks = Vec::with_capacity(catalog.len());
+        for info in catalog {
+            let track = info.track;
             let state = match by_track.get(&track) {
                 Some(rec) => rec.to_progress_state(),
                 None => ProgressState::initial(track),
@@ -429,6 +442,10 @@ impl CoreServices {
                 && last_block.as_ref().is_some_and(|b| {
                     b.stage_id == state.current_stage && b.outcome == Outcome::Advance
                 });
+            let unlocked = unlocked_by_track.get(&track).copied().unwrap_or(false);
+            let stage_intro_seen = self
+                .is_stage_intro_seen(student_id, &state.current_stage)
+                .await?;
 
             tracks.push(TrackProgressSummary {
                 track,
@@ -437,6 +454,8 @@ impl CoreServices {
                 time_goal_tightened: state.time_goal_tightened,
                 placed_by_placement: state.placed_by_placement,
                 track_completed,
+                unlocked,
+                stage_intro_seen,
                 last_block,
             });
         }

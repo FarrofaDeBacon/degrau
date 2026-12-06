@@ -11,6 +11,7 @@
     History,
     KeyRound,
     Lock,
+    LockOpen,
     Printer,
     ShieldCheck,
     Table2,
@@ -19,6 +20,7 @@
   import { _ } from "$lib/i18n";
   import {
     extractPanelLockedSeconds,
+    getCatalogRepository,
     getLocalTzOffsetMinutes,
     getPanelRepository,
     getReportRepository,
@@ -28,10 +30,14 @@
     type CommonErrorsReport,
     type DailyActivityDay,
     type PanelStudent,
+    type Prerequisite,
     type ReportRangeDays,
     type StreakSummary,
     type StudentOverviewReport,
     type StudentPacePercent,
+    type Track,
+    type TrackInfo,
+    type TrackStatusItem,
   } from "$lib/data";
   import {
     formatAvgSecondsFromMillis,
@@ -104,6 +110,9 @@
   let loadingMoreHistory = $state(false);
   let studentPace = $state<StudentPacePercent>(100);
   let updatingPace = $state(false);
+  let trackCatalog = $state<TrackInfo[]>([]);
+  let trackStatuses = $state<TrackStatusItem[]>([]);
+  let updatingTrackAccess = $state<Track | null>(null);
 
   // Chart UI
   let chartMetric = $state<"blocks" | "minutes">("blocks");
@@ -221,14 +230,18 @@
     try {
       const reportRepo = getReportRepository();
       const panelRepo = getPanelRepository();
-      const [ov, daily, st, errors, history, pace] = await Promise.all([
-        reportRepo.getStudentOverview(token, studentId, range, tzOffset),
-        reportRepo.getDailyActivity(token, studentId, range, tzOffset),
-        reportRepo.getStreaks(token, studentId, tzOffset),
-        reportRepo.getCommonErrors(token, studentId, range, tzOffset),
-        reportRepo.getBlockHistory(token, studentId, PAGE_SIZE, 0, tzOffset),
-        panelRepo.getStudentPace(token, studentId),
-      ]);
+      const catalogRepo = getCatalogRepository();
+      const [ov, daily, st, errors, history, pace, catalog, statuses] =
+        await Promise.all([
+          reportRepo.getStudentOverview(token, studentId, range, tzOffset),
+          reportRepo.getDailyActivity(token, studentId, range, tzOffset),
+          reportRepo.getStreaks(token, studentId, tzOffset),
+          reportRepo.getCommonErrors(token, studentId, range, tzOffset),
+          reportRepo.getBlockHistory(token, studentId, PAGE_SIZE, 0, tzOffset),
+          panelRepo.getStudentPace(token, studentId),
+          catalogRepo.listTrackCatalog(),
+          catalogRepo.getTrackStatus(studentId),
+        ]);
 
       overview = ov;
       dailyActivity = daily;
@@ -237,6 +250,8 @@
       historyItems = history.items;
       historyTotal = history.total;
       studentPace = pace;
+      trackCatalog = catalog;
+      trackStatuses = statuses;
       panelSession.selectedStudentId = studentId;
       panelSession.selectedRangeDays = range;
       panelSession.touch();
@@ -531,6 +546,67 @@
       }
     } finally {
       updatingPace = false;
+    }
+  }
+
+  let gatedTrackStatuses = $derived.by(() => {
+    const gatedTracks = new Set(
+      trackCatalog
+        .filter((c) => c.prerequisites.length > 0)
+        .map((c) => c.track),
+    );
+    return trackStatuses.filter((s) => gatedTracks.has(s.track));
+  });
+
+  function formatTrackRequirements(missing: Prerequisite[]): string {
+    return missing
+      .map((req) =>
+        $_("home.trackRequirementItem", {
+          values: {
+            track: $_(`track.${req.track}`),
+            stage: String(req.min_stage_index).padStart(2, "0"),
+          },
+        }),
+      )
+      .join(" e ");
+  }
+
+  async function handleToggleTrackUnlock(track: Track, nextUnlocked: boolean) {
+    if (!selectedStudentId || !panelSession.token || updatingTrackAccess) {
+      return;
+    }
+    updatingTrackAccess = track;
+    try {
+      const updated = await getPanelRepository().setTrackUnlocked(
+        panelSession.token,
+        selectedStudentId,
+        track,
+        nextUnlocked,
+      );
+      trackStatuses = trackStatuses.map((s) =>
+        s.track === track ? updated : s,
+      );
+      panelSession.touch();
+      toastStore.push(
+        $_(
+          nextUnlocked
+            ? "panel.trackAccess.unlockedToast"
+            : "panel.trackAccess.lockedToast",
+          { values: { track: $_(`track.${track}`) } },
+        ),
+        "success",
+      );
+    } catch (err) {
+      if (isPanelSessionExpiredError(err)) {
+        handleSessionExpired();
+      } else {
+        toastStore.push(
+          err instanceof Error ? err.message : String(err),
+          "gentle",
+        );
+      }
+    } finally {
+      updatingTrackAccess = null;
     }
   }
 
@@ -1207,6 +1283,94 @@
                   >
                     {$_("panel.pace.optionLabel", { values: { percent: pct } })}
                   </button>
+                {/each}
+              </div>
+            </div>
+          {/if}
+
+          {#if selectedStudentId && gatedTrackStatuses.length > 0}
+            <div
+              class="mt-4 space-y-3 border-t border-border pt-4"
+              data-testid="panel-track-access-card"
+            >
+              <div class="space-y-0.5">
+                <p
+                  class="text-xs font-semibold uppercase tracking-wide text-text-muted"
+                >
+                  {$_("panel.trackAccess.sectionTitle")}
+                </p>
+                <p class="text-xs text-text-muted">
+                  {$_("panel.trackAccess.sectionSubtitle")}
+                </p>
+              </div>
+
+              <div class="space-y-2">
+                {#each gatedTrackStatuses as status (status.track)}
+                  <div
+                    class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-subtle/40 px-4 py-3"
+                    data-testid={`panel-track-access-${status.track}`}
+                  >
+                    <div class="space-y-0.5">
+                      <p class="text-sm font-bold text-text">
+                        {$_(`track.${status.track}`)}
+                      </p>
+                      <p
+                        class="text-xs text-text-muted"
+                        data-testid={`panel-track-status-${status.track}`}
+                      >
+                        {#if status.reason === "prerequisite_met"}
+                          {$_("panel.trackAccess.statusPrerequisiteMet")}
+                        {:else if status.reason === "has_progress"}
+                          {$_("panel.trackAccess.statusHasProgress")}
+                        {:else if status.reason === "parent_unlocked"}
+                          {$_("panel.trackAccess.statusParentUnlocked")}
+                        {:else}
+                          {$_("panel.trackAccess.statusLocked", {
+                            values: {
+                              requirements: formatTrackRequirements(
+                                status.missing,
+                              ),
+                            },
+                          })}
+                        {/if}
+                      </p>
+                    </div>
+
+                    {#if status.reason === "locked"}
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        loading={updatingTrackAccess === status.track}
+                        data-testid={`panel-track-toggle-${status.track}`}
+                        onclick={() =>
+                          handleToggleTrackUnlock(status.track, true)}
+                      >
+                        <LockOpen class="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{$_("panel.trackAccess.unlockButton")}</span>
+                      </Button>
+                    {:else if status.reason === "parent_unlocked"}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        loading={updatingTrackAccess === status.track}
+                        data-testid={`panel-track-toggle-${status.track}`}
+                        onclick={() =>
+                          handleToggleTrackUnlock(status.track, false)}
+                      >
+                        <Lock class="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{$_("panel.trackAccess.lockButton")}</span>
+                      </Button>
+                    {:else}
+                      <Badge variant="success">
+                        <CheckCircle2 class="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {status.reason === "has_progress"
+                            ? $_("panel.trackAccess.statusHasProgress")
+                            : $_("panel.trackAccess.statusPrerequisiteMet")}
+                        </span>
+                      </Badge>
+                    {/if}
+                  </div>
                 {/each}
               </div>
             </div>

@@ -6,13 +6,25 @@
     "stage_id": "addition.01",
     "question_count": 20,
     "answer_formats": ["integer"],
+    "stage_intro_seen": false,
     "questions": [
-      { "position": 1, "prompt": "2 + 1", "answer_kind": "integer" },
-      { "position": 2, "prompt": "1 + 3", "answer_kind": "integer" }
+      {
+        "position": 1,
+        "prompt": "2 + 1",
+        "answer_kind": "integer",
+        "layout": "equation"
+      },
+      {
+        "position": 2,
+        "prompt": "1 + 3",
+        "answer_kind": "integer",
+        "layout": "equation"
+      }
     ]
   },
   "sample_errors": {
     "NotFound": "Registro não encontrado: Aluno não encontrado.",
+    "TrackLocked": "Erro de validação: [track:locked:factors] Esta trilha ainda está bloqueada pelos pré-requisitos.",
     "Validation": "Erro de validação: Deslocamento de fuso horário inválido: 900 (esperado entre -840 e 840 minutos)."
   }
 }

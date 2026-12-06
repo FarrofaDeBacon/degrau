@@ -1,6 +1,6 @@
 use crate::engine::generators::{sample_unique, select_from_pool, RawQuestion, MULTIPLY_SIGN};
 use crate::engine::prng::SplitMix64;
-use crate::engine::question::Answer;
+use crate::engine::question::{Answer, QuestionLayout};
 use crate::error::{CoreError, Result};
 use std::collections::BTreeSet;
 
@@ -11,6 +11,7 @@ fn make_multiplication(left: i64, right: i64, error_tags: Vec<String>) -> RawQue
         prompt: format!("{left} {MULTIPLY_SIGN} {right}"),
         answer: Answer::Integer(left * right),
         error_tags,
+        layout: QuestionLayout::Equation,
     }
 }
 

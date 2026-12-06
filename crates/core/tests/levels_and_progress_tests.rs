@@ -42,6 +42,14 @@ fn all_30_stages_match_official_levels_table_and_navigation() {
         ("division.03", 3, false, false, 20, 16, 10),
         ("division.04", 4, false, false, 35, 28, 18),
         ("division.05", 5, false, true, 35, 28, 18),
+        ("factors.01", 1, true, false, 12, 10, 6),
+        ("factors.02", 2, false, false, 12, 10, 6),
+        ("factors.03", 3, false, false, 12, 10, 6),
+        ("factors.04", 4, false, false, 20, 16, 10),
+        ("factors.05", 5, false, false, 12, 10, 6),
+        ("factors.06", 6, false, false, 20, 16, 10),
+        ("factors.07", 7, false, false, 35, 28, 18),
+        ("factors.08", 8, false, true, 35, 28, 18),
     ];
 
     assert_eq!(expected.len(), StageId::all().len());

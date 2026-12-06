@@ -11,6 +11,9 @@ const KNOWN_ERROR_TAGS = new Set<string>([
   "times_table_9",
   "remainder",
   "place_value",
+  "multiples",
+  "lcm",
+  "gcd",
   "other",
 ]);
 

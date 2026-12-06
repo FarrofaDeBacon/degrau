@@ -1,10 +1,11 @@
 pub mod addition;
 pub mod division;
+pub mod factors;
 pub mod multiplication;
 pub mod subtraction;
 
 use crate::engine::prng::SplitMix64;
-use crate::engine::question::{Answer, Question};
+use crate::engine::question::{Answer, Question, QuestionLayout};
 use crate::engine::stage::StageId;
 use std::collections::HashSet;
 
@@ -19,6 +20,7 @@ pub(crate) struct RawQuestion {
     pub prompt: String,
     pub answer: Answer,
     pub error_tags: Vec<String>,
+    pub layout: QuestionLayout,
 }
 
 impl RawQuestion {
@@ -28,6 +30,7 @@ impl RawQuestion {
             prompt: self.prompt,
             answer: self.answer,
             error_tags: self.error_tags,
+            layout: self.layout,
         }
     }
 }

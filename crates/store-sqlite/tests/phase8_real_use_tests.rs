@@ -249,7 +249,7 @@ async fn destructive_actions_require_pin_when_configured_and_stay_free_without_p
 #[test]
 fn scaled_goal_seconds_exhaustive_table_matches_independent_reference() {
     let all_stages = StageId::all();
-    assert_eq!(all_stages.len(), 30);
+    assert_eq!(all_stages.len(), 38);
 
     for stage in &all_stages {
         for tightened in [false, true] {
@@ -672,7 +672,10 @@ async fn support_info_contains_only_aggregate_diagnostics_and_never_leaks_pii_or
         .expect("get_support_info");
 
     assert_eq!(info.app_version, "0.9.0");
-    assert_eq!(info.schema_version, 3);
+    assert_eq!(
+        info.schema_version,
+        degrau_store_sqlite::CURRENT_MAX_MIGRATION
+    );
     assert_eq!(info.os_info, "Windows (x86_64)");
     assert_eq!(info.webview_version.as_deref(), Some("131.0.2903.112"));
     assert_eq!(info.active_students_count, 2);

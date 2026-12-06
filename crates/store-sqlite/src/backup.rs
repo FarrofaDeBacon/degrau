@@ -32,6 +32,10 @@ pub fn pre_restore_path(db_path: &Path) -> PathBuf {
     append_suffix(db_path, ".pre-restore")
 }
 
+pub fn pre_migration_path(db_path: &Path, from_version: i64) -> PathBuf {
+    append_suffix(db_path, &format!(".pre-migration-v{from_version}"))
+}
+
 pub fn wal_path(db_path: &Path) -> PathBuf {
     append_suffix(db_path, "-wal")
 }
@@ -144,6 +148,13 @@ pub async fn export_sqlite_backup(pool: &DbPool, dest: &Path) -> Result<u64> {
 /// Valida um arquivo candidato de backup em modo estritamente somente leitura.
 /// Retorna `BackupInfo` ou `CoreError::Validation` com motivo tipado (`BackupValidationReason`).
 pub async fn inspect_sqlite_backup(path: &Path) -> Result<BackupInfo> {
+    inspect_sqlite_backup_with_max_version(path, CURRENT_MAX_MIGRATION).await
+}
+
+pub async fn inspect_sqlite_backup_with_max_version(
+    path: &Path,
+    max_supported_migration: i64,
+) -> Result<BackupInfo> {
     let meta = std::fs::metadata(path)
         .map_err(|_| CoreError::backup_validation(BackupValidationReason::NotSqlite))?;
     if !meta.is_file() {
@@ -201,12 +212,16 @@ pub async fn inspect_sqlite_backup(path: &Path) -> Result<BackupInfo> {
         .await
         .map_err(|_| CoreError::backup_validation(BackupValidationReason::Corrupt))?;
 
-    let result = inspect_open_pool(&pool, file_size_bytes).await;
+    let result = inspect_open_pool(&pool, file_size_bytes, max_supported_migration).await;
     pool.close().await;
     result
 }
 
-async fn inspect_open_pool(pool: &DbPool, file_size_bytes: u64) -> Result<BackupInfo> {
+async fn inspect_open_pool(
+    pool: &DbPool,
+    file_size_bytes: u64,
+    max_supported_migration: i64,
+) -> Result<BackupInfo> {
     // 1. PRAGMA integrity_check = "ok"
     let integrity_rows = sqlx::query("PRAGMA integrity_check;")
         .fetch_all(pool)
@@ -291,7 +306,7 @@ async fn inspect_open_pool(pool: &DbPool, file_size_bytes: u64) -> Result<Backup
         applied.push((version, checksum));
     }
 
-    if max_version > CURRENT_MAX_MIGRATION {
+    if max_version > max_supported_migration {
         return Err(CoreError::backup_validation(
             BackupValidationReason::NewerThanApp,
         ));

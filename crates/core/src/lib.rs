@@ -21,15 +21,18 @@ pub use domain::{
     ReviewItem, SessionOrigin, SessionRecord, Setting, SnapshotAnswer, StartedBlock,
     StartedQuestion, StorageInfo, StreakSummary, Student, StudentOverviewReport,
     StudentProgressOverview, StudentProgressRecord, SubmittedAnswerInput, SubmittedBlock,
-    SupportInfo, TrackOverviewItem, TrackProgressSummary, UpdateStudentInput, WorksheetKind,
-    WorksheetRecord, WorksheetReviewItem, WorksheetSnapshot, WorksheetSnapshotItem,
-    WorksheetStatus, WorksheetSummary,
+    SupportInfo, TrackOverviewItem, TrackProgressSummary, TrackStatusItem, TrackUnlockReason,
+    UpdateStudentInput, WorksheetKind, WorksheetRecord, WorksheetReviewItem, WorksheetSnapshot,
+    WorksheetSnapshotItem, WorksheetStatus, WorksheetSummary,
 };
-pub use engine::{check_answer, generate_block, Answer, Question, StageId, Track, ENGINE_VERSION};
+pub use engine::{
+    check_answer, generate_block, Answer, Question, QuestionLayout, StageId, Track, ENGINE_VERSION,
+};
 pub use error::{CoreError, Result};
 pub use levels::{
     first_stage, goal_seconds, last_stage, next_stage, previous_stage, scaled_goal_seconds,
-    stage_info, validate_pace_percent, StageInfo, ALLOWED_PACE_PERCENTS, DEFAULT_PACE_PERCENT,
+    stage_info, track_catalog, track_catalog_order, validate_pace_percent, Prerequisite, StageInfo,
+    TrackInfo, ALLOWED_PACE_PERCENTS, DEFAULT_PACE_PERCENT,
 };
 pub use progress::{
     evaluate_block, evaluate_block_with_pace, evaluate_fixed_placement, AdaptivePlacement,
@@ -41,6 +44,10 @@ pub use services::backup::{
 };
 pub use services::block::{
     rounded_total_seconds_from_ms, MAX_PENDING_BLOCKS, MAX_QUESTION_ELAPSED_MS, SCREEN_BLOCK_SIZE,
+};
+pub use services::catalog::{
+    intro_seen_setting_key, track_unlock_setting_key, SETTING_INTRO_SEEN_PREFIX,
+    SETTING_TRACK_UNLOCK_PREFIX,
 };
 pub use services::clock::{
     format_utc_rfc3339, local_day_from_rfc3339, local_day_from_unix, validate_tz_offset, Clock,

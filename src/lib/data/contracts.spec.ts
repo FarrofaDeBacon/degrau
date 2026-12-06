@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   getBackupRepository,
   getBlockRepository,
+  getCatalogRepository,
   getDailyRepository,
   getPanelRepository,
   getPlacementRepository,
@@ -14,6 +15,7 @@ import {
   ParentSessionRequiredError,
   setBackupRepository,
   setBlockRepository,
+  setCatalogRepository,
   setDailyRepository,
   setPanelRepository,
   setPlacementRepository,
@@ -22,6 +24,7 @@ import {
   setStudentRepository,
   setSystemRepository,
   setWorksheetRepository,
+  TrackLockedError,
 } from "./index";
 import { resetMockBackendState } from "./mock-backend";
 import { resetMockBackupState } from "./mock-backup-repository";
@@ -40,7 +43,7 @@ const fixtureModules = import.meta.glob<ContractFixture>(
   { eager: true, import: "default" },
 );
 
-describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5, 6, 7 e 8)", () => {
+describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 9)", () => {
   beforeEach(() => {
     setSystemRepository(null);
     setStudentRepository(null);
@@ -52,15 +55,16 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5, 6, 7 e 8)", () =>
     setBackupRepository(null);
     setPanelRepository(null);
     setReportRepository(null);
+    setCatalogRepository(null);
     resetMockSystemState();
     resetMockBackendState();
     resetMockBackupState();
     resetMockPanelState();
   });
 
-  it("contém todas as 47 fixtures dos comandos registrados", () => {
+  it("contém todas as 51 fixtures dos comandos registrados", () => {
     const keys = Object.keys(fixtureModules);
-    expect(keys.length).toBe(47);
+    expect(keys.length).toBe(51);
   });
 
   it("cada fixture segue a estrutura canônica e start_block/start_placement/get_worksheet_for_print não vazam gabarito", () => {
@@ -256,18 +260,18 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5, 6, 7 e 8)", () =>
 
     const candidate = await backupRepo.pickBackupToRestore();
     expect(candidate).not.toBeNull();
-    expect(candidate?.info.schema_version).toBe(3);
+    expect(candidate?.info.schema_version).toBe(4);
 
     const staged = await backupRepo.restoreBackup(candidate!.token);
     expect(staged.staged).toBe(true);
     expect(staged.requires_reopen).toBe(true);
 
     const storage = await backupRepo.getStorageInfo();
-    expect(storage.schema_version).toBe(3);
-    expect(storage.app_version).toContain("0.9.0");
+    expect(storage.schema_version).toBe(4);
+    expect(storage.app_version).toContain("0.10.0");
 
     const support = await backupRepo.getSupportInfo();
-    expect(support.app_version).toContain("0.9.0");
+    expect(support.app_version).toContain("0.10.0");
     expect(support.formatted_text).toContain("Degrau");
   });
 
@@ -315,7 +319,7 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5, 6, 7 e 8)", () =>
       30,
       -180,
     );
-    expect(overview.tracks.length).toBe(4);
+    expect(overview.tracks.length).toBe(5);
 
     const daily = await reportRepo.getDailyActivity(
       unlocked.token,
@@ -361,5 +365,50 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0, 3, 4, 5, 6, 7 e 8)", () =>
     await expect(
       reportRepo.listPanelStudents(unlocked.token),
     ).rejects.toBeInstanceOf(PanelSessionExpiredError);
+  });
+
+  it("CatalogRepository cumpre catálogo de 5 trilhas, bloqueio de factors, liberação manual e intro_seen", async () => {
+    const catalogRepo = getCatalogRepository();
+    const studentRepo = getStudentRepository();
+    const blockRepo = getBlockRepository();
+    const panelRepo = getPanelRepository();
+
+    const catalog = await catalogRepo.listTrackCatalog();
+    expect(catalog.map((c) => c.track)).toEqual([
+      "addition",
+      "subtraction",
+      "multiplication",
+      "division",
+      "factors",
+    ]);
+
+    const student = await studentRepo.createStudent({ name: "Nina" });
+    const statuses = await catalogRepo.getTrackStatus(student.id);
+    const factors = statuses.find((s) => s.track === "factors");
+    expect(factors?.unlocked).toBe(false);
+    expect(factors?.reason).toBe("locked");
+
+    await expect(
+      blockRepo.startBlock(student.id, "factors", -180),
+    ).rejects.toBeInstanceOf(TrackLockedError);
+
+    await panelRepo.setupParentPin("4321", "4321");
+    const { token } = await panelRepo.unlockParentPanel("4321");
+    const unlocked = await panelRepo.setTrackUnlocked(
+      token,
+      student.id,
+      "factors",
+      true,
+    );
+    expect(unlocked.unlocked).toBe(true);
+    expect(unlocked.reason).toBe("parent_unlocked");
+
+    const started = await blockRepo.startBlock(student.id, "factors", -180);
+    expect(started.stage_intro_seen).toBe(false);
+    expect(started.questions[0]?.layout).toBe("blank");
+
+    await catalogRepo.markStageIntroSeen(student.id, "factors.01");
+    const started2 = await blockRepo.startBlock(student.id, "factors", -180);
+    expect(started2.stage_intro_seen).toBe(true);
   });
 });

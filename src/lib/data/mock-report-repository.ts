@@ -1,3 +1,4 @@
+import { mockListStudents } from "./mock-backend";
 import { validateMockPanelToken } from "./mock-panel-repository";
 import type { ReportRepository } from "./report-repository";
 import type {
@@ -208,7 +209,15 @@ function buildPedroHistory(): BlockHistoryItem[] {
 export class MockReportRepository implements ReportRepository {
   async listPanelStudents(token: string): Promise<PanelStudent[]> {
     validateMockPanelToken(token);
-    return MOCK_PANEL_STUDENTS.map((s) => ({ ...s }));
+    const created = mockListStudents().map((s) => ({
+      id: s.id,
+      name: s.name,
+      birth_year: s.birth_year,
+      archived: !s.active || s.deleted_at !== null,
+    }));
+    const existingIds = new Set(MOCK_PANEL_STUDENTS.map((s) => s.id));
+    const extras = created.filter((s) => !existingIds.has(s.id));
+    return [...MOCK_PANEL_STUDENTS.map((s) => ({ ...s })), ...extras];
   }
 
   async getStudentOverview(
@@ -278,6 +287,19 @@ export class MockReportRepository implements ReportRepository {
             regress_count: 0,
             last_activity_day: null,
           },
+          {
+            track: "factors",
+            current_stage: "factors.01",
+            stage_index: 1,
+            total_stages: 8,
+            track_completed: false,
+            blocks_in_range: 0,
+            accuracy_percent: null,
+            advance_count: 0,
+            repeat_count: 0,
+            regress_count: 0,
+            last_activity_day: null,
+          },
         ],
       };
     }
@@ -337,6 +359,19 @@ export class MockReportRepository implements ReportRepository {
           repeat_count: 1,
           regress_count: 0,
           last_activity_day: today,
+        },
+        {
+          track: "factors",
+          current_stage: "factors.01",
+          stage_index: 1,
+          total_stages: 8,
+          track_completed: false,
+          blocks_in_range: 0,
+          accuracy_percent: null,
+          advance_count: 0,
+          repeat_count: 0,
+          regress_count: 0,
+          last_activity_day: null,
         },
       ],
     };

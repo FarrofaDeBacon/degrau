@@ -1,11 +1,10 @@
 use degrau_core::engine::{
-    check_answer, generate_block, Answer, Question, StageId, Track, ENGINE_VERSION,
+    check_answer, generate_block, Answer, Question, QuestionLayout, StageId, Track, ENGINE_VERSION,
 };
 use degrau_core::CoreError;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 
-const GOLDEN_SEED: u64 = 2026_1202;
 const BLOCK_SIZE: usize = 20;
 
 const MINUS_SIGN: &str = "\u{2212}";
@@ -307,6 +306,102 @@ fn validate_question_constraints(stage: &StageId, q: &Question) {
                 n => panic!("Etapa de divisão inesperada: {n}"),
             }
         }
+        Track::Factors => {
+            fn ref_gcd(mut a: i64, mut b: i64) -> i64 {
+                while b != 0 {
+                    let r = a % b;
+                    a = b;
+                    b = r;
+                }
+                a.abs()
+            }
+            fn ref_lcm(a: i64, b: i64) -> i64 {
+                (a / ref_gcd(a, b)) * b
+            }
+
+            let Answer::Integer(ans) = q.answer else {
+                panic!("Trilha factors sempre tem resposta inteira: {:?}", q.answer);
+            };
+            assert!(ans > 1, "Resposta em factors nunca pode ser 0 ou 1: {ans}");
+
+            match stage.number {
+                1 | 2 => {
+                    assert_eq!(q.layout, QuestionLayout::Blank);
+                    assert_eq!(q.error_tags, vec!["multiples"]);
+                    let parts: Vec<&str> = q.prompt.split(", ").collect();
+                    assert_eq!(
+                        parts.len(),
+                        4,
+                        "Sequência deve ter 4 termos: '{}'",
+                        q.prompt
+                    );
+                    let blank_count = parts.iter().filter(|&&p| p == "__").count();
+                    assert_eq!(
+                        blank_count, 1,
+                        "Deve haver exatamente 1 lacuna: '{}'",
+                        q.prompt
+                    );
+                    if stage.number == 1 {
+                        assert_eq!(parts[3], "__");
+                    }
+                    let mut values: [i64; 4] = [0; 4];
+                    for (i, part) in parts.iter().enumerate() {
+                        values[i] = if *part == "__" {
+                            ans
+                        } else {
+                            part.parse::<i64>().expect("termo inteiro")
+                        };
+                        assert!(values[i] >= 2);
+                    }
+                    let step = values[1] - values[0];
+                    assert_eq!(values[2] - values[1], step);
+                    assert_eq!(values[3] - values[2], step);
+                    if stage.number == 1 {
+                        assert!((2..=9).contains(&step));
+                    } else {
+                        assert!((2..=12).contains(&step));
+                    }
+                    assert_eq!(values[0] % step, 0);
+                    let k = values[0] / step;
+                    assert!((1..=4).contains(&k));
+                }
+                3 | 4 | 7 => {
+                    assert_eq!(q.layout, QuestionLayout::Equation);
+                    assert_eq!(q.error_tags, vec!["lcm"]);
+                    let inner = q
+                        .prompt
+                        .strip_prefix("MMC(")
+                        .and_then(|s| s.strip_suffix(')'))
+                        .unwrap_or_else(|| panic!("Formato MMC inválido: '{}'", q.prompt));
+                    let nums: Vec<i64> = inner
+                        .split(", ")
+                        .map(|s| s.parse::<i64>().expect("operando MMC"))
+                        .collect();
+                    assert_eq!(nums.len(), 2);
+                    let (x, y) = (nums[0], nums[1]);
+                    assert!(x >= 2 && y >= 2 && x != y);
+                    assert_eq!(ans, ref_lcm(x, y));
+                }
+                5 | 6 | 8 => {
+                    assert_eq!(q.layout, QuestionLayout::Equation);
+                    assert_eq!(q.error_tags, vec!["gcd"]);
+                    let inner = q
+                        .prompt
+                        .strip_prefix("MDC(")
+                        .and_then(|s| s.strip_suffix(')'))
+                        .unwrap_or_else(|| panic!("Formato MDC inválido: '{}'", q.prompt));
+                    let nums: Vec<i64> = inner
+                        .split(", ")
+                        .map(|s| s.parse::<i64>().expect("operando MDC"))
+                        .collect();
+                    assert_eq!(nums.len(), 2);
+                    let (x, y) = (nums[0], nums[1]);
+                    assert!(x >= 2 && y >= 2 && x != y);
+                    assert_eq!(ans, ref_gcd(x, y));
+                }
+                n => panic!("Etapa de factors inesperada: {n}"),
+            }
+        }
     }
 }
 
@@ -318,9 +413,9 @@ fn stage_has_space_below_20(stage: &StageId) -> bool {
 }
 
 #[test]
-fn all_30_stages_satisfy_constraints_across_1000_seeds() {
+fn all_38_stages_satisfy_constraints_across_1000_seeds() {
     let all_stages = StageId::all();
-    assert_eq!(all_stages.len(), 30);
+    assert_eq!(all_stages.len(), 38);
 
     for stage in &all_stages {
         for seed in 0..1000_u64 {
@@ -472,29 +567,31 @@ fn edge_cases_zero_count_and_invalid_stage() {
 
 #[test]
 fn golden_snapshot_matches_frozen_engine_v1_output() {
-    let mut stages = BTreeMap::new();
-    for stage in StageId::all() {
-        let block = generate_block(&stage, GOLDEN_SEED, BLOCK_SIZE).expect("golden block");
-        stages.insert(stage.to_string(), block);
-    }
-
-    let actual = GoldenSnapshot {
-        engine_version: ENGINE_VERSION,
-        seed: GOLDEN_SEED,
-        block_size: BLOCK_SIZE,
-        stages,
-    };
-
     let raw = include_str!("golden/engine_v1_blocks.json");
     let expected: GoldenSnapshot =
         serde_json::from_str(raw).expect("Golden snapshot JSON inválido");
 
     assert_eq!(
-        actual.engine_version, expected.engine_version,
-        "ENGINE_VERSION divergiu do snapshot golden"
+        expected.engine_version, 1,
+        "Snapshot v1 congelado deve permanecer em v1"
     );
     assert_eq!(
-        actual, expected,
-        "A saída de um gerador divergiu do snapshot golden! Qualquer mudança exige incrementar ENGINE_VERSION e registrar ADR."
+        ENGINE_VERSION, 2,
+        "ENGINE_VERSION atual deve ser 2 (ADR-0008)"
     );
+    assert_eq!(
+        expected.stages.len(),
+        30,
+        "Snapshot v1 congelado deve ter 30 etapas"
+    );
+
+    for (stage_key, expected_block) in &expected.stages {
+        let stage: StageId = stage_key.parse().expect("StageId válido no snapshot v1");
+        let actual_block =
+            generate_block(&stage, expected.seed, expected.block_size).expect("golden block");
+        assert_eq!(
+            &actual_block, expected_block,
+            "A saída da etapa v1 '{stage}' divergiu do snapshot golden congelado! Etapas v1 devem permanecer bit-a-bit idênticas."
+        );
+    }
 }

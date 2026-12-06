@@ -1,0 +1,42 @@
+{
+  "command": "get_track_status",
+  "has_return_value": true,
+  "sample_output": [
+    {
+      "track": "addition",
+      "unlocked": true,
+      "reason": "prerequisite_met",
+      "missing": []
+    },
+    {
+      "track": "subtraction",
+      "unlocked": true,
+      "reason": "prerequisite_met",
+      "missing": []
+    },
+    {
+      "track": "multiplication",
+      "unlocked": true,
+      "reason": "prerequisite_met",
+      "missing": []
+    },
+    {
+      "track": "division",
+      "unlocked": true,
+      "reason": "prerequisite_met",
+      "missing": []
+    },
+    {
+      "track": "factors",
+      "unlocked": false,
+      "reason": "locked",
+      "missing": [
+        { "track": "multiplication", "min_stage_index": 5 },
+        { "track": "division", "min_stage_index": 2 }
+      ]
+    }
+  ],
+  "sample_errors": {
+    "NotFound": "Registro não encontrado: Aluno não encontrado."
+  }
+}

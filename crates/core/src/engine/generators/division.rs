@@ -1,6 +1,6 @@
 use crate::engine::generators::{sample_unique, select_from_pool, RawQuestion, DIVIDE_SIGN};
 use crate::engine::prng::SplitMix64;
-use crate::engine::question::Answer;
+use crate::engine::question::{Answer, QuestionLayout};
 use crate::error::{CoreError, Result};
 
 fn make_exact_division(dividend: i64, divisor: i64, error_tags: Vec<String>) -> RawQuestion {
@@ -10,6 +10,7 @@ fn make_exact_division(dividend: i64, divisor: i64, error_tags: Vec<String>) -> 
         prompt: format!("{dividend} {DIVIDE_SIGN} {divisor}"),
         answer: Answer::Integer(dividend / divisor),
         error_tags,
+        layout: QuestionLayout::Equation,
     }
 }
 
@@ -23,6 +24,7 @@ fn make_remainder_division(dividend: i64, divisor: i64) -> RawQuestion {
             remainder: dividend % divisor,
         },
         error_tags: vec!["remainder".to_string()],
+        layout: QuestionLayout::Equation,
     }
 }
 
