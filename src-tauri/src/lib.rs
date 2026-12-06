@@ -5,7 +5,7 @@ pub mod seed;
 use degrau_core::{CoreError, CoreServices};
 use degrau_store_sqlite::{apply_pending_restore, init_db, DbPool, SqliteStore};
 use seed::SystemSeedSource;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
@@ -57,6 +57,133 @@ fn init_logging(log_dir: &Path) {
         .try_init();
 }
 
+pub const ENV_DEGRAU_DATA_DIR: &str = "DEGRAU_DATA_DIR";
+
+fn strip_windows_verbatim_prefix(path: &Path) -> PathBuf {
+    #[cfg(windows)]
+    {
+        let raw = path.to_string_lossy();
+        if let Some(stripped) = raw.strip_prefix(r"\\?\") {
+            return PathBuf::from(stripped);
+        }
+    }
+    path.to_path_buf()
+}
+
+fn normalize_lexical(path: &Path) -> PathBuf {
+    let cleaned = strip_windows_verbatim_prefix(path);
+    let mut normalized = PathBuf::new();
+    for comp in cleaned.components() {
+        match comp {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                normalized.pop();
+            }
+            Component::Prefix(p) => normalized.push(p.as_os_str()),
+            Component::RootDir => normalized.push(comp.as_os_str()),
+            Component::Normal(part) => normalized.push(part),
+        }
+    }
+    normalized
+}
+
+fn normalized_components_for_compare(path: &Path) -> Vec<String> {
+    let norm = normalize_lexical(path);
+    norm.components()
+        .map(|c| {
+            let text = c.as_os_str().to_string_lossy().to_string();
+            if cfg!(windows) {
+                text.to_lowercase()
+            } else {
+                text
+            }
+        })
+        .collect()
+}
+
+fn is_same_or_inside_dir(candidate: &Path, forbidden_dir: &Path) -> bool {
+    let cand_parts = normalized_components_for_compare(candidate);
+    let forb_parts = normalized_components_for_compare(forbidden_dir);
+    if !forb_parts.is_empty()
+        && cand_parts.len() >= forb_parts.len()
+        && cand_parts[..forb_parts.len()] == forb_parts[..]
+    {
+        return true;
+    }
+
+    if let (Ok(canon_cand), Ok(canon_forb)) = (
+        std::fs::canonicalize(candidate),
+        std::fs::canonicalize(forbidden_dir),
+    ) {
+        let cc = normalized_components_for_compare(&canon_cand);
+        let cf = normalized_components_for_compare(&canon_forb);
+        if !cf.is_empty() && cc.len() >= cf.len() && cc[..cf.len()] == cf[..] {
+            return true;
+        }
+    }
+
+    false
+}
+
+/// Deriva o diretório padrão isolado de desenvolvimento (`<parent>/<name>.dev`) a partir do diretório real.
+pub fn dev_default_data_dir(real_app_dir: &Path) -> PathBuf {
+    if let (Some(parent), Some(name)) = (real_app_dir.parent(), real_app_dir.file_name()) {
+        return parent.join(format!("{}.dev", name.to_string_lossy()));
+    }
+    real_app_dir.with_extension("dev")
+}
+
+/// Resolve e valida o diretório de dados/logs do aplicativo (ADR-0010).
+///
+/// Regras:
+/// - Quando `env_override` (`DEGRAU_DATA_DIR`) está presente (em debug ou release):
+///   exige caminho não vazio, absoluto, diferente (e fora) de `real_app_dir`, e que não seja um arquivo existente.
+/// - Sem `env_override`:
+///   - `is_debug == true`: usa o diretório separado `<parent>/com.degrau.desktop.dev` (nunca o real).
+///   - `is_debug == false`: usa `real_app_dir`.
+pub fn resolve_app_data_dir(
+    real_app_dir: &Path,
+    env_override: Option<&str>,
+    is_debug: bool,
+) -> Result<PathBuf, String> {
+    if let Some(raw) = env_override {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            return Err(format!(
+                "A variável de ambiente {ENV_DEGRAU_DATA_DIR} está vazia. Informe um caminho absoluto isolado."
+            ));
+        }
+
+        let candidate = PathBuf::from(trimmed);
+        if !candidate.is_absolute() {
+            return Err(format!(
+                "A variável de ambiente {ENV_DEGRAU_DATA_DIR} deve ser um caminho absoluto: '{trimmed}'."
+            ));
+        }
+
+        if is_same_or_inside_dir(&candidate, real_app_dir) {
+            return Err(format!(
+                "A variável de ambiente {ENV_DEGRAU_DATA_DIR} não pode apontar para o diretório de dados real do aplicativo instalado."
+            ));
+        }
+
+        if candidate.exists() && !candidate.is_dir() {
+            return Err(format!(
+                "A variável de ambiente {ENV_DEGRAU_DATA_DIR} aponta para um arquivo existente e não para um diretório: '{}'.",
+                candidate.display()
+            ));
+        }
+
+        return Ok(candidate);
+    }
+
+    if is_debug {
+        Ok(dev_default_data_dir(real_app_dir))
+    } else {
+        Ok(real_app_dir.to_path_buf())
+    }
+}
+
 /// Resolve o caminho do banco SQLite local.
 /// O gancho `DEGRAU_FORCE_DB_PATH` existe apenas em debug para testes de inicialização.
 pub fn resolve_db_path(app_dir: &Path) -> PathBuf {
@@ -71,12 +198,20 @@ pub fn resolve_db_path(app_dir: &Path) -> PathBuf {
 }
 
 async fn initialize_app(app_handle: &AppHandle) -> Result<AppState, (String, String)> {
-    let app_dir = app_handle.path().app_data_dir().map_err(|e| {
+    let real_app_dir = app_handle.path().app_data_dir().map_err(|e| {
         (
             format!("Falha ao localizar diretório de dados do aplicativo: {e}"),
             String::from("indisponível"),
         )
     })?;
+
+    let env_override = std::env::var(ENV_DEGRAU_DATA_DIR).ok();
+    let app_dir = resolve_app_data_dir(
+        &real_app_dir,
+        env_override.as_deref(),
+        cfg!(debug_assertions),
+    )
+    .map_err(|msg| (msg, String::from("indisponível")))?;
 
     let log_dir = app_dir.join("logs");
     let log_dir_display = log_dir.display().to_string();
@@ -272,5 +407,91 @@ mod tests {
     fn map_core_err_hides_transient_details() {
         let msg = map_core_err(CoreError::TransientConflict("SQLITE_BUSY".to_string()));
         assert!(!msg.contains("SQLITE_BUSY"));
+    }
+
+    #[test]
+    fn resolve_app_data_dir_isolates_debug_and_validates_env_override() {
+        let base =
+            std::env::temp_dir().join(format!("degrau_data_dir_test_{}", std::process::id()));
+        let real_dir = base.join("com.degrau.desktop");
+        let custom_dir = base.join("custom-isolated-dir");
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).expect("criar diretório base temporário");
+
+        // 1. Release sem DEGRAU_DATA_DIR usa o diretório real
+        let rel_default = resolve_app_data_dir(&real_dir, None, false).expect("release default");
+        assert_eq!(rel_default, real_dir);
+
+        // 2. Debug sem DEGRAU_DATA_DIR usa com.degrau.desktop.dev (nunca o real)
+        let dbg_default = resolve_app_data_dir(&real_dir, None, true).expect("debug default");
+        assert_eq!(dbg_default, base.join("com.degrau.desktop.dev"));
+        assert_ne!(dbg_default, real_dir);
+
+        // 3. DEGRAU_DATA_DIR absoluto válido substitui em debug e em release
+        let custom_str = custom_dir.to_string_lossy().to_string();
+        assert_eq!(
+            resolve_app_data_dir(&real_dir, Some(&custom_str), true).expect("debug override"),
+            custom_dir
+        );
+        assert_eq!(
+            resolve_app_data_dir(&real_dir, Some(&custom_str), false).expect("release override"),
+            custom_dir
+        );
+
+        // 4. Caminho relativo ou vazio é recusado em debug e em release
+        for is_debug in [true, false] {
+            assert!(
+                resolve_app_data_dir(&real_dir, Some("relative/path"), is_debug).is_err(),
+                "Caminho relativo deve ser recusado"
+            );
+            assert!(
+                resolve_app_data_dir(&real_dir, Some("   "), is_debug).is_err(),
+                "DEGRAU_DATA_DIR vazio deve ser recusado"
+            );
+        }
+
+        // 5. Caminho igual ao diretório real (direto, com '..' ou subdiretório) é recusado
+        let real_str = real_dir.to_string_lossy().to_string();
+        let dotdot_real = base
+            .join("other")
+            .join("..")
+            .join("com.degrau.desktop")
+            .to_string_lossy()
+            .to_string();
+        let sub_real = real_dir.join("sub").to_string_lossy().to_string();
+        for is_debug in [true, false] {
+            assert!(
+                resolve_app_data_dir(&real_dir, Some(&real_str), is_debug).is_err(),
+                "Caminho igual ao real deve ser recusado"
+            );
+            assert!(
+                resolve_app_data_dir(&real_dir, Some(&dotdot_real), is_debug).is_err(),
+                "Caminho equivalente via '..' ao real deve ser recusado"
+            );
+            assert!(
+                resolve_app_data_dir(&real_dir, Some(&sub_real), is_debug).is_err(),
+                "Subdiretório dentro do real deve ser recusado"
+            );
+        }
+
+        #[cfg(windows)]
+        {
+            let upper_real = real_str.to_uppercase();
+            assert!(
+                resolve_app_data_dir(&real_dir, Some(&upper_real), true).is_err(),
+                "Comparação no Windows deve ser insensível a maiúsculas/minúsculas"
+            );
+        }
+
+        // 6. Caminho apontando para arquivo existente (não diretório) é recusado
+        let file_path = base.join("not-a-dir.txt");
+        std::fs::write(&file_path, b"x").expect("criar arquivo temporário");
+        let file_str = file_path.to_string_lossy().to_string();
+        assert!(
+            resolve_app_data_dir(&real_dir, Some(&file_str), true).is_err(),
+            "Arquivo existente não pode ser usado como DEGRAU_DATA_DIR"
+        );
+
+        let _ = std::fs::remove_dir_all(&base);
     }
 }
