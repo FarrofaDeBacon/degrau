@@ -87,6 +87,8 @@ Este documento estabelece as diretrizes arquiteturais, de qualidade de código, 
     - Repositórios mock (`mock-*.ts`) executam apenas em `import.meta.env.DEV`. O build de produção não pode conter mocks.
 20. **Idioma**:
     - Código-fonte, identificadores, arquivos e banco em **inglês**; documentação de engenharia e negócio em **português**; interface em **pt-BR**.
+21. **Isolamento de Dados de Desenvolvimento**:
+    - Validações em ambiente de desenvolvimento usam sempre `DEGRAU_DATA_DIR` apontando para diretório temporário; é proibido tocar em `%APPDATA%\com.degrau.desktop`.
 
 ---
 

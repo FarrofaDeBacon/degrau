@@ -27,8 +27,13 @@ pnpm install
 
 ## Desenvolvimento
 
+- **Isolamento obrigatório de dados (`DEGRAU_DATA_DIR` — [`ADR-0010`](docs/decisions/0010-isolamento-dados-dev-e-instancia-unica.md)):**
+  - Qualquer validação local com binário desktop (debug ou release) **deve** definir `DEGRAU_DATA_DIR` apontando para um diretório temporário absoluto (nunca `%APPDATA%\com.degrau.desktop`).
+  - Em builds de debug (`pnpm tauri dev`), se `DEGRAU_DATA_DIR` não for definida, o app usa automaticamente o diretório separado `com.degrau.desktop.dev`.
+  - Se o Degrau instalado estiver aberto, o plugin de instância única impede abrir uma segunda instância simultânea; feche o app instalado apenas quando a validação desktop for imprescindível e nunca apague ou altere `%APPDATA%\com.degrau.desktop`.
 - **Aplicativo desktop completo (Tauri + SvelteKit):**
-  ```bash
+  ```powershell
+  $env:DEGRAU_DATA_DIR = "$env:TEMP\degrau-dev"
   pnpm tauri dev
   ```
 - **Somente interface web em modo DEV (com mocks em memória):**
