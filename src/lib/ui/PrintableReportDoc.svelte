@@ -14,6 +14,7 @@
     formatMinutesFromSeconds,
     resolveErrorTagKey,
   } from "$lib/panel/format";
+  import FractionText from "./FractionText.svelte";
 
   interface Props {
     student: PanelStudent;
@@ -219,7 +220,7 @@
             <ul class="space-y-1 text-xs tabular-nums">
               {#each commonErrors.top_missed_prompts as promptItem (promptItem.prompt)}
                 <li>
-                  <strong>{promptItem.prompt}</strong>:
+                  <strong><FractionText text={promptItem.prompt} /></strong>:
                   {$_("panel.attention.promptStats", {
                     values: {
                       wrong: promptItem.wrong_count,

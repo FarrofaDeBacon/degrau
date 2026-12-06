@@ -149,6 +149,77 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Frações empilhadas (tela e impressão P&B — ADR-0011) */
+.fraction-text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16em;
+  vertical-align: middle;
+}
+
+.fraction-mixed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14em;
+  vertical-align: middle;
+}
+
+.fraction-whole {
+  line-height: 1;
+}
+
+.fraction-stacked {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1.05;
+  margin-inline: 0.08em;
+}
+
+.fraction-num {
+  display: block;
+  font-size: 0.78em;
+  padding-inline: 0.22em;
+  padding-bottom: 0.08em;
+  border-bottom: 0.08em solid currentColor;
+  text-align: center;
+  min-width: 1.15em;
+}
+
+.fraction-den {
+  display: block;
+  font-size: 0.78em;
+  padding-inline: 0.22em;
+  padding-top: 0.08em;
+  text-align: center;
+  min-width: 1.15em;
+}
+
+.fraction-blank-box {
+  display: inline-flex;
+  min-width: 1.45em;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 2px dashed var(--primary);
+  background-color: var(--primary-subtle);
+  color: var(--primary);
+  padding: 0.04em 0.22em;
+  line-height: 1.1;
+}
+
+.fraction-blank-static {
+  display: inline-block;
+  min-width: 1.1em;
+}
+
+.fraction-pending-den {
+  opacity: 0.5;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -235,6 +306,52 @@ body {
 
 .print-page-has-example .print-question {
   min-height: 10.5mm;
+}
+
+.print-page-fractions .print-header {
+  margin-bottom: 3.5mm;
+  padding-bottom: 2.5mm;
+}
+
+.print-page-fractions .print-example-box {
+  margin-bottom: 3.5mm;
+  padding: 2mm 3mm;
+  font-size: 11pt;
+  line-height: 1.3;
+}
+
+.print-page-fractions .print-columns {
+  column-gap: 8mm;
+}
+
+.print-page-fractions .print-column {
+  gap: 3.2mm;
+}
+
+.print-page-fractions .print-question {
+  align-items: center;
+  min-height: 13.5mm;
+  gap: 2mm;
+}
+
+.print-page-fractions .print-question-prompt {
+  font-size: 13.5pt;
+}
+
+.print-page-fractions .fraction-text {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+
+.print-page-fractions .fraction-num {
+  border-bottom-width: 0.85pt;
+}
+
+.print-fraction-blank {
+  display: inline-block;
+  min-width: 8mm;
+  height: 0.85em;
+  border-bottom: 0.85pt solid currentColor;
 }
 
 .print-columns {

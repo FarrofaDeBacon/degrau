@@ -3,7 +3,10 @@ use crate::domain::{
     StartedBlock, StartedQuestion, StudentProgressOverview, StudentProgressRecord,
     SubmittedAnswerInput, SubmittedBlock, TrackProgressSummary,
 };
-use crate::engine::{check_answer, generate_block, Answer, Question, Track, ENGINE_VERSION};
+use crate::engine::{
+    check_answer_detailed, generate_block, Answer, AnswerVerdict, IncorrectReason, Question, Track,
+    ENGINE_VERSION,
+};
 use crate::error::{CoreError, Result};
 use crate::levels;
 use crate::progress::{evaluate_block_with_pace, BlockInput, Outcome, ProgressState};
@@ -66,6 +69,23 @@ fn answer_kind_of(answer: &Answer) -> AnswerKind {
     match answer {
         Answer::Integer(_) => AnswerKind::Integer,
         Answer::QuotientRemainder { .. } => AnswerKind::QuotientRemainder,
+        Answer::Fraction { .. } => AnswerKind::Fraction,
+        Answer::Mixed { .. } => AnswerKind::Mixed,
+    }
+}
+
+fn format_attempt_error_tags(
+    base_tags: &[String],
+    reason: Option<IncorrectReason>,
+) -> Option<String> {
+    let mut tags: Vec<&str> = base_tags.iter().map(String::as_str).collect();
+    if reason == Some(IncorrectReason::NotSimplified) && !tags.contains(&"not_simplified") {
+        tags.push("not_simplified");
+    }
+    if tags.is_empty() {
+        None
+    } else {
+        Some(tags.join(","))
     }
 }
 
@@ -251,7 +271,12 @@ impl CoreServices {
             let capped_ms = ans.elapsed_ms.min(MAX_QUESTION_ELAPSED_MS);
             total_ms = total_ms.saturating_add(u64::from(capped_ms));
 
-            let is_correct = check_answer(question, &ans.given_answer);
+            let verdict = check_answer_detailed(question, &ans.given_answer);
+            let is_correct = matches!(verdict, AnswerVerdict::Correct);
+            let reason = match verdict {
+                AnswerVerdict::Correct => None,
+                AnswerVerdict::Incorrect(r) => Some(r),
+            };
             let expected_display = question.answer.to_string();
             let trimmed_given = ans.given_answer.trim();
 
@@ -263,13 +288,14 @@ impl CoreServices {
                     prompt: question.prompt.clone(),
                     expected_display: expected_display.clone(),
                     given_answer: trimmed_given.to_string(),
+                    reason,
                 });
             }
 
-            let error_tag = if is_correct || question.error_tags.is_empty() {
+            let error_tag = if is_correct {
                 None
             } else {
-                Some(question.error_tags.join(","))
+                format_attempt_error_tags(&question.error_tags, reason)
             };
 
             attempts.push(AttemptRecord {

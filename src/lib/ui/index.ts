@@ -3,6 +3,13 @@ export { default as Badge } from "./Badge.svelte";
 export { default as Button } from "./Button.svelte";
 export { default as Card } from "./Card.svelte";
 export { default as Dialog } from "./Dialog.svelte";
+export { default as FractionText } from "./FractionText.svelte";
+export {
+  formatFractionAriaLabel,
+  hasFractionTokens,
+  parseFractionTokens,
+  type FractionToken,
+} from "./fraction-parser";
 export { default as NumericInput } from "./NumericInput.svelte";
 export { default as NumericKeypad } from "./NumericKeypad.svelte";
 export { default as PinUnlockDialog } from "./PinUnlockDialog.svelte";

@@ -44,6 +44,13 @@
         "has_progress": false,
         "track_completed": false,
         "unlocked": false
+      },
+      {
+        "track": "fractions",
+        "current_stage": "fractions.01",
+        "has_progress": false,
+        "track_completed": false,
+        "unlocked": false
       }
     ]
   },

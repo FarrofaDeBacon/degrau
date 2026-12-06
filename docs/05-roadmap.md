@@ -52,14 +52,16 @@ Fases oficiais definidas pela Direção do Projeto. Cada fase = uma branch = um 
 ### Fase 8 — Preparação para o Uso Real (Concluída — `0.9.0`)
 - Proteção de ações destrutivas por PIN, ritmo por aluno (`100%`, `125%`, `150%`, `200%`), diagnóstico para suporte sem dados pessoais e pacote de teste real de 14 dias.
 
-### Fase 9 — Fundação para Novas Trilhas + Múltiplos e Divisores (em andamento — `0.10.0`)
-- Catálogo único de trilhas (`levels::track_catalog()`), migração `0004_open_track_catalog.sql` com cópia automática pré-migração, pré-requisitos e liberação manual pelos pais, layout `equation | blank`, cartão de exemplo resolvido (`StageIntroCard` e caixa P&B na folha A4) e nova trilha `factors` (8 etapas de múltiplos, MMC e MDC).
+### Fase 9 — Fundação para Novas Trilhas + Múltiplos e Divisores (Concluída — `0.10.0`)
+- Catálogo único de trilhas (`levels::track_catalog()`), migração `0004_open_track_catalog.sql` com cópia automática pré-migração, pré-requisitos e liberação manual pelos pais, layout `equation | blank`, cartão de exemplo resolvido (`StageIntroCard` e caixa P&B na folha A4), isolamento de dados de desenvolvimento (`DEGRAU_DATA_DIR`, ADR-0010) e nova trilha `factors` (8 etapas de múltiplos, MMC e MDC).
 
-### Fases Planejadas (pós-Fase 9)
-- **Fase 10**: Frações (equivalentes, simplificação, soma/subtração, multiplicação/divisão, números mistos).
+### Fase 10 — Frações (em andamento — `0.11.0`)
+- Novos formatos de resposta (`fraction` e `mixed`), forma canônica (`canonical`), verificação detalhada (`NotSimplified` / `WrongFormat`) com tag `not_simplified`, motor `ENGINE_VERSION = 3`, trilha `fractions` (16 etapas), componente `FractionText` para exibição empilhada em tela e papel A4, entrada com prévia ao vivo e teclas `/` e espaço no teclado na tela.
+
+### Fases Planejadas (pós-Fase 10)
 - **Fase 11**: Decimais.
 - **Fase 12**: Porcentagem, potências e raízes.
-- **Futuro**: Inteiros negativos, expressões numéricas, equações simples e problemas com texto.
+- **Futuro**: Comparação de frações, operações com números mistos, inteiros negativos, expressões numéricas, equações e problemas com texto.
 
 ---
 

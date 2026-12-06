@@ -1,6 +1,7 @@
 <script lang="ts">
   import { _ } from "$lib/i18n";
   import type { AnswerKey, AnswerKeyItem } from "$lib/data";
+  import FractionText from "./FractionText.svelte";
 
   interface Props {
     answerKey: AnswerKey;
@@ -66,7 +67,7 @@
               {#each group.items as item (item.position)}
                 <div data-testid={`ak-item-${item.position}`}>
                   <strong>{item.position}.</strong>
-                  {item.expected_display}
+                  <FractionText text={item.expected_display} />
                 </div>
               {/each}
             </div>
@@ -78,7 +79,7 @@
         {#each answerKey.items as item (item.position)}
           <div data-testid={`ak-item-${item.position}`}>
             <strong>{item.position}.</strong>
-            {item.expected_display}
+            <FractionText text={item.expected_display} />
           </div>
         {/each}
       </div>

@@ -24,7 +24,8 @@
     "subtraction": "Subtração",
     "multiplication": "Multiplicação",
     "division": "Divisão",
-    "factors": "Múltiplos e divisores"
+    "factors": "Múltiplos e divisores",
+    "fractions": "Frações"
   },
   "stage": {
     "addition": {
@@ -74,6 +75,24 @@
       "06": "MDC até 30",
       "07": "MMC entre 11 e 20",
       "08": "MDC até 100"
+    },
+    "fractions": {
+      "01": "Frações equivalentes (descubra o numerador)",
+      "02": "Frações equivalentes (descubra o denominador)",
+      "03": "Simplificar frações (divisão simples)",
+      "04": "Simplificar frações (forma irredutível)",
+      "05": "Soma com mesmo denominador",
+      "06": "Subtração com mesmo denominador",
+      "07": "Soma e subtração com simplificação",
+      "08": "Fração imprópria para número misto",
+      "09": "Número misto para fração imprópria",
+      "10": "Soma com resultado maior que 1",
+      "11": "Soma e subtração (um denominador múltiplo do outro)",
+      "12": "Soma com denominadores diferentes (MMC)",
+      "13": "Subtração com denominadores diferentes (MMC)",
+      "14": "Multiplicação de frações",
+      "15": "Multiplicação de número inteiro por fração",
+      "16": "Divisão de frações"
     }
   },
   "stage.factors.01.example": "Múltiplos de um número são os resultados da tabuada dele. Exemplo: 6, 12, 18, __ → 24.",
@@ -84,6 +103,22 @@
   "stage.factors.06.example": "Exemplo: MDC(12, 18). Divisores de 12: 1, 2, 3, 4, 6, 12. Divisores de 18: 1, 2, 3, 6, 9, 18. O maior igual é 6.",
   "stage.factors.07.example": "Exemplo: MMC(12, 18) = 36. Dica: MMC × MDC = produto dos dois (36 × 6 = 12 × 18).",
   "stage.factors.08.example": "Exemplo: MDC(48, 36) = 12.",
+  "stage.fractions.01.example": "Frações equivalentes valem o mesmo. Multiplique em cima e embaixo pelo mesmo número. Exemplo: 1/2 = __/4 → 2/4. Resposta: 2.",
+  "stage.fractions.02.example": "Descubra por quanto multiplicar. Exemplo: 2/3 = 8/__ → 12.",
+  "stage.fractions.03.example": "Simplificar é dividir em cima e embaixo pelo mesmo número. Exemplo: 4/6 = 2/3.",
+  "stage.fractions.04.example": "Divida pelo maior número possível. Exemplo: 12/18 = 2/3 (dividindo por 6).",
+  "stage.fractions.05.example": "Mesmo denominador: some só os de cima. Exemplo: 2/7 + 3/7 = 5/7.",
+  "stage.fractions.06.example": "Mesmo denominador: subtraia só os de cima. Exemplo: 5/7 − 2/7 = 3/7.",
+  "stage.fractions.07.example": "Faça a conta e depois simplifique. Exemplo: 1/6 + 3/6 = 4/6 = 2/3.",
+  "stage.fractions.08.example": "Divida o de cima pelo de baixo. Exemplo: 7/4 = 1 3/4 (7 ÷ 4 = 1, sobra 3).",
+  "stage.fractions.09.example": "Multiplique o inteiro pelo de baixo e some o de cima. Exemplo: 2 1/3 = __/3 → 7.",
+  "stage.fractions.10.example": "Some e escreva como número misto. Exemplo: 3/4 + 3/4 = 6/4 = 1 1/2.",
+  "stage.fractions.11.example": "Iguale os denominadores. Exemplo: 1/2 + 1/4 = 2/4 + 1/4 = 3/4.",
+  "stage.fractions.12.example": "Use o MMC dos denominadores. Exemplo: 1/3 + 1/4 = 4/12 + 3/12 = 7/12.",
+  "stage.fractions.13.example": "Use o MMC dos denominadores. Exemplo: 3/4 − 1/3 = 9/12 − 4/12 = 5/12.",
+  "stage.fractions.14.example": "Multiplique em cima e embaixo e simplifique. Exemplo: 2/3 × 3/4 = 6/12 = 1/2.",
+  "stage.fractions.15.example": "Multiplique o inteiro pelo de cima. Exemplo: 3 × 2/5 = 6/5 = 1 1/5.",
+  "stage.fractions.16.example": "Multiplique pela inversa da segunda. Exemplo: 3/4 ÷ 3/8 = 3/4 × 8/3 = 2.",
   "home": {
     "welcomeBadge": "Seus dados ficam só neste computador. O Degrau não usa internet.",
     "welcomeTitle": "Bem-vindo ao Degrau",
@@ -205,8 +240,15 @@
     "answerLabel": "Sua resposta",
     "answerPlaceholderInteger": "Digite a resposta",
     "answerPlaceholderRemainder": "Ex.: 5 r 2",
+    "answerPlaceholderFraction": "Ex.: 3/4",
+    "answerPlaceholderMixed": "Ex.: 1 3/4",
+    "answerFormatFraction": "Escreva como fração",
+    "answerFormatMixed": "Escreva como número misto ou inteiro",
     "answerHintInteger": "Digite no teclado ou toque nos números abaixo e pressione Enter.",
     "answerHintRemainder": "Para divisão com resto, escreva quociente, r e resto (ex.: 5 r 2).",
+    "answerHintFraction": "Use / para separar numerador e denominador (ex.: 3/4) e pressione Enter.",
+    "answerHintMixed": "Use espaço entre o inteiro e a fração (ex.: 1 3/4) e pressione Enter.",
+    "fractionPreviewLabel": "Como fica sua resposta",
     "confirmButton": "Confirmar",
     "skipButton": "Pular",
     "submittingTitle": "Salvando seu resultado...",
@@ -247,14 +289,23 @@
     "reviewSectionTitle": "Questões para revisar",
     "reviewSectionSubtitle": "Veja com calma como cada conta fica resolvida.",
     "reviewGivenLabel": "Você respondeu: {answer}",
+    "reviewGivenPrefix": "Você respondeu:",
     "reviewSkippedLabel": "Questão pulada",
-    "reviewExpectedLabel": "Resposta certa: {answer}"
+    "reviewExpectedLabel": "Resposta certa: {answer}",
+    "reviewExpectedPrefix": "Resposta certa:",
+    "reviewReasonNotSimplified": "O valor está certo. Falta simplificar.",
+    "reviewReasonWrongFormatMixed": "O valor está certo. Escreva como número misto.",
+    "reviewReasonWrongFormatFraction": "O valor está certo. Escreva como fração."
   },
   "keypad": {
     "groupLabel": "Teclado numérico na tela",
     "digitLabel": "Número {digit}",
     "remainderKey": "r",
     "remainderLabel": "Inserir separador de resto r",
+    "slashKey": "/",
+    "slashLabel": "Inserir barra de fração",
+    "spaceKey": "Espaço",
+    "spaceLabel": "Inserir espaço para número misto",
     "backspaceLabel": "Apagar último caractere",
     "clearLabel": "Limpar resposta",
     "clearText": "Limpar",
@@ -475,6 +526,38 @@
     "gcd": {
       "label": "Máximo divisor comum (MDC)",
       "explanation": "Encontrar o maior divisor comum entre dois números."
+    },
+    "equiv": {
+      "label": "Frações equivalentes",
+      "explanation": "Encontrar o termo que mantém duas frações com o mesmo valor."
+    },
+    "simplify": {
+      "label": "Simplificação de frações",
+      "explanation": "Dividir numerador e denominador pelo mesmo número até a forma irredutível."
+    },
+    "frac_same_den": {
+      "label": "Soma e subtração com mesmo denominador",
+      "explanation": "Somar ou subtrair frações que já têm o mesmo denominador."
+    },
+    "mixed": {
+      "label": "Números mistos",
+      "explanation": "Converter entre frações impróprias e números mistos com parte inteira e fração."
+    },
+    "frac_lcm": {
+      "label": "Frações com denominadores diferentes",
+      "explanation": "Igualar denominadores usando múltiplos ou MMC antes de somar ou subtrair."
+    },
+    "frac_mul": {
+      "label": "Multiplicação com frações",
+      "explanation": "Multiplicar frações ou inteiro por fração e simplificar o resultado."
+    },
+    "frac_div": {
+      "label": "Divisão de frações",
+      "explanation": "Dividir frações multiplicando a primeira pela inversa da segunda."
+    },
+    "not_simplified": {
+      "label": "Faltou simplificar",
+      "explanation": "O valor da resposta estava certo, mas a fração ainda podia ser simplificada."
     },
     "other": {
       "label": "Outras contas",

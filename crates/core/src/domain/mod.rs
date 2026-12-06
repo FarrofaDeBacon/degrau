@@ -1,4 +1,4 @@
-use crate::engine::{Answer, QuestionLayout, StageId, Track};
+use crate::engine::{Answer, IncorrectReason, QuestionLayout, StageId, Track};
 use crate::error::{CoreError, Result};
 use crate::levels::Prerequisite;
 use crate::progress::{BlockEvaluation, Outcome, PlacementResult, ProgressState};
@@ -193,6 +193,8 @@ pub struct AttemptRecord {
 pub enum AnswerKind {
     Integer,
     QuotientRemainder,
+    Fraction,
+    Mixed,
 }
 
 /// Questão enviada à UI no início do bloco.
@@ -230,6 +232,8 @@ pub struct ReviewItem {
     pub prompt: String,
     pub expected_display: String,
     pub given_answer: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<IncorrectReason>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -427,12 +431,26 @@ impl FromStr for WorksheetStatus {
     }
 }
 
-/// Formato canônico de resposta dentro do snapshot `items_json` (docs/02-modelo-dados.md).
+/// Formato canônico de resposta dentro do snapshot `items_json` (docs/02-modelo-dados.md / ADR-0011).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum SnapshotAnswer {
-    Integer { value: i64 },
-    QuotientRemainder { quotient: i64, remainder: i64 },
+    Integer {
+        value: i64,
+    },
+    QuotientRemainder {
+        quotient: i64,
+        remainder: i64,
+    },
+    Fraction {
+        numerator: i64,
+        denominator: i64,
+    },
+    Mixed {
+        whole: i64,
+        numerator: i64,
+        denominator: i64,
+    },
 }
 
 impl SnapshotAnswer {
@@ -445,6 +463,22 @@ impl SnapshotAnswer {
             } => Self::QuotientRemainder {
                 quotient: *quotient,
                 remainder: *remainder,
+            },
+            Answer::Fraction {
+                numerator,
+                denominator,
+            } => Self::Fraction {
+                numerator: *numerator,
+                denominator: *denominator,
+            },
+            Answer::Mixed {
+                whole,
+                numerator,
+                denominator,
+            } => Self::Mixed {
+                whole: *whole,
+                numerator: *numerator,
+                denominator: *denominator,
             },
         }
     }
@@ -459,6 +493,22 @@ impl SnapshotAnswer {
                 quotient: *quotient,
                 remainder: *remainder,
             },
+            Self::Fraction {
+                numerator,
+                denominator,
+            } => Answer::Fraction {
+                numerator: *numerator,
+                denominator: *denominator,
+            },
+            Self::Mixed {
+                whole,
+                numerator,
+                denominator,
+            } => Answer::Mixed {
+                whole: *whole,
+                numerator: *numerator,
+                denominator: *denominator,
+            },
         }
     }
 
@@ -466,6 +516,8 @@ impl SnapshotAnswer {
         match self {
             Self::Integer { .. } => AnswerKind::Integer,
             Self::QuotientRemainder { .. } => AnswerKind::QuotientRemainder,
+            Self::Fraction { .. } => AnswerKind::Fraction,
+            Self::Mixed { .. } => AnswerKind::Mixed,
         }
     }
 }
@@ -607,6 +659,8 @@ pub struct WorksheetReviewItem {
     pub prompt: String,
     pub expected_display: String,
     pub given_answer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<IncorrectReason>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

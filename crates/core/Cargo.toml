@@ -1,6 +1,6 @@
 [package]
 name = "degrau-core"
-version = "0.10.0"
+version = "0.11.0"
 edition = "2021"
 authors = ["Degrau Team"]
 description = "Database-agnostic core domain, business rules, services and store traits for Degrau"

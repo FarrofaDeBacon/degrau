@@ -9,6 +9,7 @@ import {
   type DailyPlanTrack,
   type GradeSubmission,
   type GradedWorksheetResult,
+  type IncorrectReason,
   type Outcome,
   type PlacementResult,
   type PlacementStep,
@@ -47,6 +48,15 @@ const MOCK_TRACK_CATALOG: TrackInfo[] = [
       { track: "division", min_stage_index: 2 },
     ],
   },
+  {
+    track: "fractions",
+    stage_count: 16,
+    prerequisites: [
+      { track: "factors", min_stage_index: 6 },
+      { track: "multiplication", min_stage_index: 5 },
+      { track: "division", min_stage_index: 3 },
+    ],
+  },
 ];
 
 const TRACK_MAX_STAGE: Record<Track, number> = {
@@ -55,6 +65,7 @@ const TRACK_MAX_STAGE: Record<Track, number> = {
   multiplication: 7,
   division: 5,
   factors: 8,
+  fractions: 16,
 };
 
 const TRACK_FIXED_ORDER: Record<Track, number> = {
@@ -63,7 +74,11 @@ const TRACK_FIXED_ORDER: Record<Track, number> = {
   multiplication: 2,
   division: 3,
   factors: 4,
+  fractions: 5,
 };
+
+type MockVerdict =
+  { kind: "correct" } | { kind: "incorrect"; reason: IncorrectReason };
 
 interface MockQuestionInternal {
   position: number;
@@ -72,6 +87,7 @@ interface MockQuestionInternal {
   layout: QuestionLayout;
   expectedDisplay: string;
   check: (given: string) => boolean;
+  checkDetailed?: (given: string) => MockVerdict;
 }
 
 interface MockPendingBlock {
@@ -243,8 +259,156 @@ function goalSecondsFor(track: Track, num: number, tightened: boolean): number {
     initial = 20;
   } else if (track === "factors" && (num === 7 || num === 8)) {
     initial = 35;
+  } else if (track === "fractions" && num >= 2 && num <= 9) {
+    initial = 20;
+  } else if (track === "fractions" && num >= 10) {
+    initial = 35;
   }
   return tightened ? Math.floor((initial * 8 + 5) / 10) : initial;
+}
+
+function parseMockRational(
+  raw: string,
+):
+  | { kind: "int"; value: number }
+  | { kind: "frac"; num: number; den: number }
+  | { kind: "mixed"; whole: number; num: number; den: number }
+  | null {
+  const trimmed = raw.trim();
+  if (!trimmed || !/^[\d/\s]+$/.test(trimmed)) return null;
+  const slashes = trimmed.match(/\//g);
+  if (slashes && slashes.length > 1) return null;
+  const normalized = trimmed.replace(/\s*\/\s*/, "/");
+  const tokens = normalized.split(/\s+/).filter(Boolean);
+  const parsePart = (s: string): number | null => {
+    if (!/^\d{1,6}$/.test(s)) return null;
+    return Number.parseInt(s, 10);
+  };
+  if (tokens.length === 1) {
+    if (tokens[0].includes("/")) {
+      const [a, b] = tokens[0].split("/");
+      const num = parsePart(a);
+      const den = parsePart(b);
+      if (num === null || den === null || den === 0) return null;
+      return { kind: "frac", num, den };
+    }
+    const v = parsePart(tokens[0]);
+    return v === null ? null : { kind: "int", value: v };
+  }
+  if (
+    tokens.length === 2 &&
+    !tokens[0].includes("/") &&
+    tokens[1].includes("/")
+  ) {
+    const whole = parsePart(tokens[0]);
+    const [a, b] = tokens[1].split("/");
+    const num = parsePart(a);
+    const den = parsePart(b);
+    if (whole === null || num === null || den === null || den === 0)
+      return null;
+    return { kind: "mixed", whole, num, den };
+  }
+  return null;
+}
+
+function evaluateMockRational(
+  expected:
+    | { kind: "int"; value: number }
+    | { kind: "frac"; num: number; den: number }
+    | { kind: "mixed"; whole: number; num: number; den: number },
+  raw: string,
+): MockVerdict {
+  const parsed = parseMockRational(raw);
+  if (!parsed) return { kind: "incorrect", reason: "wrong" };
+
+  if (expected.kind === "int") {
+    if (parsed.kind === "int") {
+      return parsed.value === expected.value
+        ? { kind: "correct" }
+        : { kind: "incorrect", reason: "wrong" };
+    }
+    const num =
+      parsed.kind === "frac"
+        ? parsed.num
+        : parsed.whole * parsed.den + parsed.num;
+    return num === expected.value * parsed.den
+      ? { kind: "incorrect", reason: "not_simplified" }
+      : { kind: "incorrect", reason: "wrong" };
+  }
+
+  if (expected.kind === "frac") {
+    if (parsed.kind === "int") return { kind: "incorrect", reason: "wrong" };
+    if (parsed.kind === "frac") {
+      if (parsed.num * expected.den !== expected.num * parsed.den) {
+        return { kind: "incorrect", reason: "wrong" };
+      }
+      return parsed.num === expected.num && parsed.den === expected.den
+        ? { kind: "correct" }
+        : { kind: "incorrect", reason: "not_simplified" };
+    }
+    const tot = parsed.whole * parsed.den + parsed.num;
+    if (tot * expected.den !== expected.num * parsed.den) {
+      return { kind: "incorrect", reason: "wrong" };
+    }
+    return mockGcd(parsed.num, parsed.den) > 1
+      ? { kind: "incorrect", reason: "not_simplified" }
+      : { kind: "incorrect", reason: "wrong_format" };
+  }
+
+  const expTot = expected.whole * expected.den + expected.num;
+  if (parsed.kind === "int") return { kind: "incorrect", reason: "wrong" };
+  if (parsed.kind === "frac") {
+    if (parsed.num * expected.den !== expTot * parsed.den) {
+      return { kind: "incorrect", reason: "wrong" };
+    }
+    return mockGcd(parsed.num, parsed.den) > 1
+      ? { kind: "incorrect", reason: "not_simplified" }
+      : { kind: "incorrect", reason: "wrong_format" };
+  }
+  const tot = parsed.whole * parsed.den + parsed.num;
+  if (tot * expected.den !== expTot * parsed.den) {
+    return { kind: "incorrect", reason: "wrong" };
+  }
+  if (
+    parsed.whole === expected.whole &&
+    parsed.num === expected.num &&
+    parsed.den === expected.den
+  ) {
+    return { kind: "correct" };
+  }
+  return mockGcd(parsed.num, parsed.den) > 1
+    ? { kind: "incorrect", reason: "not_simplified" }
+    : { kind: "incorrect", reason: "wrong_format" };
+}
+
+export function mockSetStudentStageForDev(
+  studentId: string,
+  track: Track,
+  stageId: string,
+): void {
+  progressMap.set(progressKey(studentId, track), {
+    track,
+    current_stage: stageId,
+    consecutive_approvals: 0,
+    time_goal_tightened: false,
+    placed_by_placement: false,
+  });
+}
+
+if (typeof window !== "undefined" && import.meta.env.DEV) {
+  (
+    window as unknown as {
+      __DEGRAU_MOCK_BACKEND__?: {
+        setTrackStage: (
+          studentId: string,
+          track: Track,
+          stageId: string,
+        ) => void;
+      };
+    }
+  ).__DEGRAU_MOCK_BACKEND__ = {
+    setTrackStage: mockSetStudentStageForDev,
+  };
 }
 
 function mockGcd(a: number, b: number): number {
@@ -469,6 +633,138 @@ function generateMockQuestions(
           layout: "equation",
           expectedDisplay: String(ans),
           check: (g) => checkIntAnswer(ans, g),
+        });
+      }
+    } else if (track === "fractions") {
+      if (stageNum === 1 || stageNum === 2) {
+        const k = 2 + (i % 4);
+        const hideDen = stageNum === 2 && i % 2 === 1;
+        const ans = hideDen ? 3 * k : 1 * k;
+        const prompt = hideDen ? `1/3 = ${k}/__` : `1/2 = __/${2 * k}`;
+        const expVal = hideDen ? ans : k;
+        const detailed = (g: string) =>
+          evaluateMockRational({ kind: "int", value: expVal }, g);
+        out.push({
+          position: pos,
+          prompt,
+          answerKind: "integer",
+          layout: "blank",
+          expectedDisplay: String(expVal),
+          check: (g) => detailed(g).kind === "correct",
+          checkDetailed: detailed,
+        });
+      } else if (stageNum === 3 || stageNum === 4) {
+        const gMul = stageNum === 3 ? 2 + (i % 2) : 2 + (i % 5);
+        const detailed = (g: string) =>
+          evaluateMockRational({ kind: "frac", num: 1, den: 2 }, g);
+        out.push({
+          position: pos,
+          prompt: `${gMul}/${2 * gMul}`,
+          answerKind: "fraction",
+          layout: "equation",
+          expectedDisplay: "1/2",
+          check: (g) => detailed(g).kind === "correct",
+          checkDetailed: detailed,
+        });
+      } else if (stageNum === 5) {
+        const a = i === 0 ? 1 : 1 + (i % 2);
+        const b = i === 0 ? 1 : 1 + ((i + 1) % 3);
+        const d = 7;
+        const sum = a + b;
+        const detailed = (g: string) =>
+          evaluateMockRational({ kind: "frac", num: sum, den: d }, g);
+        out.push({
+          position: pos,
+          prompt: `${a}/${d} + ${b}/${d}`,
+          answerKind: "fraction",
+          layout: "equation",
+          expectedDisplay: `${sum}/${d}`,
+          check: (g) => detailed(g).kind === "correct",
+          checkDetailed: detailed,
+        });
+      } else if (stageNum === 6) {
+        const detailed = (g: string) =>
+          evaluateMockRational({ kind: "frac", num: 3, den: 7 }, g);
+        out.push({
+          position: pos,
+          prompt: `5/7 \u2212 2/7`,
+          answerKind: "fraction",
+          layout: "equation",
+          expectedDisplay: "3/7",
+          check: (g) => detailed(g).kind === "correct",
+          checkDetailed: detailed,
+        });
+      } else if (stageNum === 7) {
+        const detailed = (g: string) =>
+          evaluateMockRational({ kind: "frac", num: 2, den: 3 }, g);
+        out.push({
+          position: pos,
+          prompt: `1/6 + 3/6`,
+          answerKind: "fraction",
+          layout: "equation",
+          expectedDisplay: "2/3",
+          check: (g) => detailed(g).kind === "correct",
+          checkDetailed: detailed,
+        });
+      } else if (stageNum === 8) {
+        const detailed = (g: string) =>
+          evaluateMockRational({ kind: "mixed", whole: 1, num: 3, den: 4 }, g);
+        out.push({
+          position: pos,
+          prompt: "7/4",
+          answerKind: "mixed",
+          layout: "equation",
+          expectedDisplay: "1 3/4",
+          check: (g) => detailed(g).kind === "correct",
+          checkDetailed: detailed,
+        });
+      } else if (stageNum === 9) {
+        const detailed = (g: string) =>
+          evaluateMockRational({ kind: "int", value: 7 }, g);
+        out.push({
+          position: pos,
+          prompt: "2 1/3 = __/3",
+          answerKind: "integer",
+          layout: "blank",
+          expectedDisplay: "7",
+          check: (g) => detailed(g).kind === "correct",
+          checkDetailed: detailed,
+        });
+      } else if (stageNum === 10) {
+        const detailed = (g: string) =>
+          evaluateMockRational({ kind: "mixed", whole: 1, num: 1, den: 2 }, g);
+        out.push({
+          position: pos,
+          prompt: "3/4 + 3/4",
+          answerKind: "mixed",
+          layout: "equation",
+          expectedDisplay: "1 1/2",
+          check: (g) => detailed(g).kind === "correct",
+          checkDetailed: detailed,
+        });
+      } else if (stageNum === 16) {
+        const detailed = (g: string) =>
+          evaluateMockRational({ kind: "int", value: 2 }, g);
+        out.push({
+          position: pos,
+          prompt: `3/4 \u00F7 3/8`,
+          answerKind: "integer",
+          layout: "equation",
+          expectedDisplay: "2",
+          check: (g) => detailed(g).kind === "correct",
+          checkDetailed: detailed,
+        });
+      } else {
+        const detailed = (g: string) =>
+          evaluateMockRational({ kind: "frac", num: 3, den: 4 }, g);
+        out.push({
+          position: pos,
+          prompt: "1/2 + 1/4",
+          answerKind: "fraction",
+          layout: "equation",
+          expectedDisplay: "3/4",
+          check: (g) => detailed(g).kind === "correct",
+          checkDetailed: detailed,
         });
       }
     } else if (stageNum === 3 || stageNum === 5) {
@@ -728,7 +1024,13 @@ export function mockSubmitBlock(
     const cappedMs = Math.min(Math.max(0, ans?.elapsed_ms ?? 0), 120_000);
     totalMs += cappedMs;
 
-    if (q.check(given)) {
+    const verdict: MockVerdict = q.checkDetailed
+      ? q.checkDetailed(given)
+      : q.check(given)
+        ? { kind: "correct" }
+        : { kind: "incorrect", reason: "wrong" };
+
+    if (verdict.kind === "correct") {
       correctCount += 1;
     } else {
       review.push({
@@ -736,6 +1038,7 @@ export function mockSubmitBlock(
         prompt: q.prompt,
         expected_display: q.expectedDisplay,
         given_answer: given.trim(),
+        reason: verdict.reason,
       });
     }
   }
@@ -815,7 +1118,7 @@ export function mockSubmitBlock(
     total_seconds: totalSeconds,
     avg_seconds_per_question: Math.floor(totalSeconds / 20),
     outcome,
-    engine_version: 2,
+    engine_version: 3,
     created_at: now,
     updated_at: now,
     deleted_at: null,
@@ -1301,7 +1604,12 @@ export function mockGradeWorksheet(
     const byPos = new Map(submission.answers.map((a) => [a.position, a]));
     for (const item of ws.items) {
       const raw = byPos.get(item.position)?.given_answer ?? "";
-      if (item.check(raw)) {
+      const verdict: MockVerdict = item.checkDetailed
+        ? item.checkDetailed(raw)
+        : item.check(raw)
+          ? { kind: "correct" }
+          : { kind: "incorrect", reason: "wrong" };
+      if (verdict.kind === "correct") {
         correctCount += 1;
       } else {
         review.push({
@@ -1309,6 +1617,7 @@ export function mockGradeWorksheet(
           prompt: item.prompt,
           expected_display: item.expectedDisplay,
           given_answer: raw.trim(),
+          reason: verdict.reason,
         });
       }
     }
@@ -1327,6 +1636,7 @@ export function mockGradeWorksheet(
           prompt: item.prompt,
           expected_display: item.expectedDisplay,
           given_answer: null,
+          reason: "wrong",
         });
       }
     }
@@ -1403,7 +1713,7 @@ export function mockGradeWorksheet(
     total_seconds: totalSeconds,
     avg_seconds_per_question: Math.floor(totalSeconds / 20),
     outcome,
-    engine_version: 2,
+    engine_version: 3,
     created_at: now,
     updated_at: now,
     deleted_at: null,

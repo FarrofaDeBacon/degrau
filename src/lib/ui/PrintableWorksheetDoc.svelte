@@ -1,6 +1,7 @@
 <script lang="ts">
   import { _, getStageExampleText } from "$lib/i18n";
   import type { PrintableQuestion, PrintableWorksheet } from "$lib/data";
+  import FractionText from "./FractionText.svelte";
 
   interface Props {
     worksheets: PrintableWorksheet[];
@@ -28,8 +29,16 @@
     return `${dd}/${mm}/${yyyy}`;
   }
 
-  function splitBlankSegments(prompt: string): string[] {
-    return prompt.split("__");
+  function hasFractions(ws: PrintableWorksheet): boolean {
+    return (
+      ws.track === "fractions" ||
+      ws.questions.some(
+        (q) =>
+          q.answer_kind === "fraction" ||
+          q.answer_kind === "mixed" ||
+          q.prompt.includes("/"),
+      )
+    );
   }
 
   let pages = $derived.by<SheetPage[]>(() => {
@@ -63,8 +72,15 @@
       page.pageNumber === 1 && page.worksheet.kind === "practice"
         ? getStageExampleText($_, page.worksheet.stage_id)
         : null}
+    {@const isFractionsPage = hasFractions(page.worksheet)}
     <article
-      class={exampleText ? "print-page print-page-has-example" : "print-page"}
+      class={[
+        "print-page",
+        exampleText ? "print-page-has-example" : "",
+        isFractionsPage ? "print-page-fractions" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       data-testid="print-page"
       data-worksheet-code={page.worksheet.short_code}
       data-page-number={page.pageNumber}
@@ -114,7 +130,7 @@
         {#if exampleText}
           <div class="print-example-box" data-testid="print-example-box">
             <strong>{$_("worksheets.printExampleLabel")}:</strong>
-            {exampleText}
+            <FractionText text={exampleText} />
           </div>
         {/if}
       {:else}
@@ -140,15 +156,12 @@
               <span class="print-question-num">{q.position}.</span>
               {#if q.layout === "blank"}
                 <span class="print-question-prompt print-question-blank">
-                  {#each splitBlankSegments(q.prompt) as seg, segIdx (segIdx)}
-                    {seg}{#if segIdx < splitBlankSegments(q.prompt).length - 1}<span
-                        class="print-inline-blank"
-                        aria-hidden="true"
-                      ></span>{/if}
-                  {/each}
+                  <FractionText text={q.prompt} printBlank={true} />
                 </span>
               {:else}
-                <span class="print-question-prompt">{q.prompt}</span>
+                <span class="print-question-prompt">
+                  <FractionText text={q.prompt} />
+                </span>
                 {#if q.answer_kind === "quotient_remainder"}
                   <span class="print-answer-remainder">= ____ r ____</span>
                 {:else}
@@ -166,15 +179,12 @@
               <span class="print-question-num">{q.position}.</span>
               {#if q.layout === "blank"}
                 <span class="print-question-prompt print-question-blank">
-                  {#each splitBlankSegments(q.prompt) as seg, segIdx (segIdx)}
-                    {seg}{#if segIdx < splitBlankSegments(q.prompt).length - 1}<span
-                        class="print-inline-blank"
-                        aria-hidden="true"
-                      ></span>{/if}
-                  {/each}
+                  <FractionText text={q.prompt} printBlank={true} />
                 </span>
               {:else}
-                <span class="print-question-prompt">{q.prompt}</span>
+                <span class="print-question-prompt">
+                  <FractionText text={q.prompt} />
+                </span>
                 {#if q.answer_kind === "quotient_remainder"}
                   <span class="print-answer-remainder">= ____ r ____</span>
                 {:else}

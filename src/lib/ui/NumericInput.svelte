@@ -10,6 +10,7 @@
     disabled?: boolean;
     maxLength?: number;
     allowRemainder?: boolean;
+    allowFraction?: boolean;
     inputRef?: HTMLInputElement | null;
     onConfirm?: (value: string) => void;
     class?: string;
@@ -24,6 +25,7 @@
     disabled = false,
     maxLength = 16,
     allowRemainder = false,
+    allowFraction = false,
     inputRef = $bindable(null),
     onConfirm,
     class: className = "",
@@ -31,7 +33,33 @@
 
   let hintId = $derived(`${id}-hint`);
 
+  let effectiveMaxLength = $derived(
+    allowFraction ? Math.max(maxLength, 20) : maxLength,
+  );
+
+  function sanitizeFraction(raw: string): string {
+    let out = "";
+    let hasSlash = false;
+    let hasSpace = false;
+    for (const ch of raw) {
+      if (ch >= "0" && ch <= "9") {
+        out += ch;
+      } else if (ch === "/" && !hasSlash) {
+        out += "/";
+        hasSlash = true;
+      } else if (ch === " " && !hasSpace) {
+        out += " ";
+        hasSpace = true;
+      }
+      if (out.length >= effectiveMaxLength) break;
+    }
+    return out;
+  }
+
   function sanitize(raw: string): string {
+    if (allowFraction) {
+      return sanitizeFraction(raw);
+    }
     if (allowRemainder) {
       return raw
         .replace(/[^0-9rR ]/g, "")
@@ -66,14 +94,14 @@
     bind:this={inputRef}
     {id}
     type="text"
-    inputmode={allowRemainder ? "text" : "numeric"}
-    pattern={allowRemainder ? undefined : "[0-9]*"}
+    inputmode={allowRemainder || allowFraction ? "text" : "numeric"}
+    pattern={allowRemainder || allowFraction ? undefined : "[0-9]*"}
     autocomplete="off"
     spellcheck="false"
     {disabled}
     {placeholder}
     {value}
-    maxlength={maxLength}
+    maxlength={effectiveMaxLength}
     aria-describedby={hint ? hintId : undefined}
     oninput={handleInput}
     onkeydown={handleKeydown}

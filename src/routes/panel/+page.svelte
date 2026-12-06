@@ -54,6 +54,7 @@
     Button,
     Card,
     Dialog,
+    FractionText,
     NumericKeypad,
     StateView,
     toastStore,
@@ -1753,7 +1754,7 @@
                           class="flex items-center justify-between rounded-lg border border-border bg-surface-subtle/40 px-3.5 py-2.5 text-sm tabular-nums"
                         >
                           <span class="font-semibold text-text">
-                            {promptItem.prompt}
+                            <FractionText text={promptItem.prompt} />
                           </span>
                           <span class="text-text-muted">
                             {$_("panel.attention.promptStats", {
@@ -1926,10 +1927,18 @@
           {#each detailAttempts as att (att.position)}
             <tr>
               <td class="px-2 py-1.5 text-text-muted">{att.position}</td>
-              <td class="px-2 py-1.5 font-medium text-text">{att.prompt}</td>
-              <td class="px-2 py-1.5">{att.expected_display}</td>
+              <td class="px-2 py-1.5 font-medium text-text">
+                <FractionText text={att.prompt} />
+              </td>
+              <td class="px-2 py-1.5">
+                <FractionText text={att.expected_display} />
+              </td>
               <td class="px-2 py-1.5 text-text-muted">
-                {att.given_answer ?? $_("panel.history.detailMarkedWrong")}
+                {#if att.given_answer !== null}
+                  <FractionText text={att.given_answer} />
+                {:else}
+                  {$_("panel.history.detailMarkedWrong")}
+                {/if}
               </td>
               <td class="px-2 py-1.5">
                 <Badge variant={att.is_correct ? "success" : "gentle"}>

@@ -402,6 +402,13 @@ fn validate_question_constraints(stage: &StageId, q: &Question) {
                 n => panic!("Etapa de factors inesperada: {n}"),
             }
         }
+        Track::Fractions => {
+            // Validação matemática completa das 16 etapas de Frações está em
+            // `crates/core/tests/phase10_fractions_engine_tests.rs`.
+            assert!((1..=16).contains(&stage.number));
+            assert!(!q.prompt.trim().is_empty());
+            assert!(!q.error_tags.is_empty());
+        }
     }
 }
 
@@ -413,9 +420,9 @@ fn stage_has_space_below_20(stage: &StageId) -> bool {
 }
 
 #[test]
-fn all_38_stages_satisfy_constraints_across_1000_seeds() {
+fn all_54_stages_satisfy_constraints_across_1000_seeds() {
     let all_stages = StageId::all();
-    assert_eq!(all_stages.len(), 38);
+    assert_eq!(all_stages.len(), 54);
 
     for stage in &all_stages {
         for seed in 0..1000_u64 {
@@ -556,6 +563,14 @@ fn edge_cases_zero_count_and_invalid_stage() {
             track: Track::Division,
             number: 6,
         },
+        StageId {
+            track: Track::Factors,
+            number: 9,
+        },
+        StageId {
+            track: Track::Fractions,
+            number: 17,
+        },
     ] {
         let err = generate_block(&invalid, 1, 20);
         assert!(
@@ -576,8 +591,8 @@ fn golden_snapshot_matches_frozen_engine_v1_output() {
         "Snapshot v1 congelado deve permanecer em v1"
     );
     assert_eq!(
-        ENGINE_VERSION, 2,
-        "ENGINE_VERSION atual deve ser 2 (ADR-0008)"
+        ENGINE_VERSION, 3,
+        "ENGINE_VERSION atual deve ser 3 (ADR-0011)"
     );
     assert_eq!(
         expected.stages.len(),

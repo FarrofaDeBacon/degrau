@@ -5,6 +5,7 @@
   import Badge from "./Badge.svelte";
   import Button from "./Button.svelte";
   import Card from "./Card.svelte";
+  import FractionText from "./FractionText.svelte";
 
   interface Props {
     track: Track;
@@ -42,7 +43,7 @@
       data-testid="stage-intro-example"
     >
       <p class="text-lg font-medium leading-relaxed text-text">
-        {exampleText}
+        <FractionText text={exampleText} />
       </p>
     </div>
 

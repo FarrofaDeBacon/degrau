@@ -14,6 +14,14 @@ const KNOWN_ERROR_TAGS = new Set<string>([
   "multiples",
   "lcm",
   "gcd",
+  "equiv",
+  "simplify",
+  "frac_same_den",
+  "mixed",
+  "frac_lcm",
+  "frac_mul",
+  "frac_div",
+  "not_simplified",
   "other",
 ]);
 

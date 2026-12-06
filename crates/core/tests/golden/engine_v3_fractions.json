@@ -1,0 +1,4756 @@
+{
+  "engine_version": 3,
+  "seed": 20261206,
+  "block_size": 20,
+  "stages": {
+    "fractions.01": [
+      {
+        "stage_id": "fractions.01",
+        "prompt": "5/6 = __/30",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "2/3 = __/15",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "3/4 = __/8",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "1/2 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "1/2 = __/4",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "3/5 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "5/6 = __/18",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "2/5 = __/25",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "4/5 = __/10",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "1/4 = __/12",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "1/6 = __/18",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "1/5 = __/20",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "1/3 = __/15",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "1/5 = __/25",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "3/4 = __/20",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "1/3 = __/6",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "2/5 = __/20",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "5/6 = __/12",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "3/5 = __/25",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.01",
+        "prompt": "1/6 = __/30",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      }
+    ],
+    "fractions.02": [
+      {
+        "stage_id": "fractions.02",
+        "prompt": "1/3 = __/18",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "5/8 = __/32",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "1/9 = 4/__",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "6/7 = 36/__",
+        "answer": {
+          "kind": "integer",
+          "value": 42
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "3/4 = 18/__",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "1/8 = 3/__",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "7/9 = __/27",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "1/9 = __/27",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "1/6 = __/24",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "1/6 = 4/__",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "7/8 = __/32",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "4/5 = __/30",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "5/9 = __/45",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "4/7 = 12/__",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "2/9 = __/18",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "7/8 = 14/__",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "3/4 = __/24",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "3/5 = 12/__",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "7/8 = __/40",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.02",
+        "prompt": "2/9 = 12/__",
+        "answer": {
+          "kind": "integer",
+          "value": 54
+        },
+        "error_tags": [
+          "equiv"
+        ],
+        "layout": "blank"
+      }
+    ],
+    "fractions.03": [
+      {
+        "stage_id": "fractions.03",
+        "prompt": "2/4",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "4/14",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "3/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "16/18",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 8,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "9/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "3/24",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "10/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "2/18",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "3/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "3/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 3
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "24/27",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 8,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "6/27",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "6/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 3
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "2/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "10/14",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "18/21",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 6,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "12/15",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "3/18",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "10/18",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.03",
+        "prompt": "6/15",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.04": [
+      {
+        "stage_id": "fractions.04",
+        "prompt": "20/22",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 10,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "40/45",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 8,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "55/60",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 11,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "14/16",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "4/22",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "6/20",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "9/15",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "6/36",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "15/20",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "50/55",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 10,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "3/15",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "24/44",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 6,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "10/20",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "8/22",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "25/55",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "12/21",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "21/27",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "18/20",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 9,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "35/55",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.04",
+        "prompt": "9/27",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 3
+          }
+        },
+        "error_tags": [
+          "simplify"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.05": [
+      {
+        "stage_id": "fractions.05",
+        "prompt": "6/11 + 4/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 10,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "8/10 + 1/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 9,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "6/9 + 2/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 8,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "3/5 + 1/5",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "1/8 + 6/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "3/11 + 1/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "1/10 + 6/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "1/11 + 8/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 9,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "1/11 + 1/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "2/11 + 1/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "3/11 + 3/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 6,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "3/7 + 2/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "3/12 + 8/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 11,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "5/11 + 5/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 10,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "4/12 + 7/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 11,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "2/11 + 2/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "4/12 + 1/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "3/9 + 5/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 8,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "2/7 + 4/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 6,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.05",
+        "prompt": "1/11 + 6/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.06": [
+      {
+        "stage_id": "fractions.06",
+        "prompt": "7/11 − 6/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "7/12 − 6/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "6/11 − 3/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "3/12 − 2/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "9/11 − 4/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "5/12 − 4/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "6/11 − 1/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "7/9 − 5/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "6/9 − 4/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "8/10 − 7/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "9/10 − 8/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "10/11 − 5/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "4/11 − 3/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "10/11 − 8/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "5/7 − 4/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "3/9 − 1/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "8/9 − 6/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "8/9 − 7/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "9/11 − 3/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 6,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.06",
+        "prompt": "8/11 − 2/11",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 6,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.07": [
+      {
+        "stage_id": "fractions.07",
+        "prompt": "2/9 + 1/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 3
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "9/10 − 4/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "4/8 + 2/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "2/12 + 2/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 3
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "2/8 + 4/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "1/4 + 1/4",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "7/10 − 5/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "7/12 − 1/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "10/12 − 4/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "5/8 + 1/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "1/10 + 3/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "4/10 + 4/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "2/12 + 1/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "6/8 − 4/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "8/10 − 3/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "3/12 + 3/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "7/12 + 3/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "9/12 − 7/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "7/10 − 2/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.07",
+        "prompt": "1/9 + 2/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 3
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "simplify"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.08": [
+      {
+        "stage_id": "fractions.08",
+        "prompt": "27/4",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 6,
+            "numerator": 3,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "35/8",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 4,
+            "numerator": 3,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "39/8",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 4,
+            "numerator": 7,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "27/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 3,
+            "numerator": 6,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "19/5",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 3,
+            "numerator": 4,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "22/5",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 4,
+            "numerator": 2,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "9/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 2,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "8/5",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 3,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "41/2",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 20,
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "55/8",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 6,
+            "numerator": 7,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "7/5",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 2,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "19/9",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 2,
+            "numerator": 1,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "34/3",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 11,
+            "numerator": 1,
+            "denominator": 3
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "52/9",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 5,
+            "numerator": 7,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "19/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 2,
+            "numerator": 5,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "38/5",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 7,
+            "numerator": 3,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "47/2",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 23,
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "7/3",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 2,
+            "numerator": 1,
+            "denominator": 3
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "52/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 7,
+            "numerator": 3,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.08",
+        "prompt": "37/6",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 6,
+            "numerator": 1,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.09": [
+      {
+        "stage_id": "fractions.09",
+        "prompt": "2 8/9 = __/9",
+        "answer": {
+          "kind": "integer",
+          "value": 26
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "1 2/5 = __/5",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "2 5/7 = __/7",
+        "answer": {
+          "kind": "integer",
+          "value": 19
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "4 1/9 = __/9",
+        "answer": {
+          "kind": "integer",
+          "value": 37
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "1 8/9 = __/9",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "7 1/8 = __/8",
+        "answer": {
+          "kind": "integer",
+          "value": 57
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "6 5/8 = __/8",
+        "answer": {
+          "kind": "integer",
+          "value": 53
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "1 5/7 = __/7",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "3 1/9 = __/9",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "8 4/7 = __/7",
+        "answer": {
+          "kind": "integer",
+          "value": 60
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "3 3/5 = __/5",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "1 6/7 = __/7",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "5 4/7 = __/7",
+        "answer": {
+          "kind": "integer",
+          "value": 39
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "1 3/8 = __/8",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "7 4/5 = __/5",
+        "answer": {
+          "kind": "integer",
+          "value": 39
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "1 1/9 = __/9",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "6 1/5 = __/5",
+        "answer": {
+          "kind": "integer",
+          "value": 31
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "5 5/8 = __/8",
+        "answer": {
+          "kind": "integer",
+          "value": 45
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "5 2/3 = __/3",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "fractions.09",
+        "prompt": "6 4/5 = __/5",
+        "answer": {
+          "kind": "integer",
+          "value": 34
+        },
+        "error_tags": [
+          "mixed"
+        ],
+        "layout": "blank"
+      }
+    ],
+    "fractions.10": [
+      {
+        "stage_id": "fractions.10",
+        "prompt": "7/12 + 7/12",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "10/12 + 11/12",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 3,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "11/12 + 3/12",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "10/12 + 3/12",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "3/10 + 7/10",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "4/10 + 9/10",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 3,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "4/5 + 3/5",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 2,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "9/12 + 10/12",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 7,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "3/11 + 10/11",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 2,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "7/9 + 2/9",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "9/10 + 7/10",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 3,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "7/10 + 6/10",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 3,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "10/11 + 7/11",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 6,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "2/11 + 9/11",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "7/11 + 8/11",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 4,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "5/11 + 7/11",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "11/12 + 2/12",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "3/8 + 7/8",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "6/7 + 3/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 2,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.10",
+        "prompt": "8/11 + 4/11",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 11
+          }
+        },
+        "error_tags": [
+          "frac_same_den",
+          "mixed"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.11": [
+      {
+        "stage_id": "fractions.11",
+        "prompt": "2/3 + 1/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "7/10 − 1/5",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "2/5 − 3/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "7/8 − 1/4",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "5/12 + 2/3",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "5/6 + 11/12",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 3,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "11/12 − 1/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "1/4 + 5/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "5/6 + 5/12",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "3/4 − 5/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "11/12 − 1/3",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "3/8 − 1/4",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "2/9 + 1/3",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "1/4 + 7/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "7/12 + 1/4",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "4/9 + 2/3",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "7/8 + 1/4",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "2/5 + 7/10",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "2/3 − 7/12",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 12
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.11",
+        "prompt": "7/8 − 1/2",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.12": [
+      {
+        "stage_id": "fractions.12",
+        "prompt": "1/9 + 4/5",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 41,
+            "denominator": 45
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "8/9 + 3/4",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 23,
+            "denominator": 36
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "7/9 + 2/5",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 8,
+            "denominator": 45
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "1/3 + 9/10",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 7,
+            "denominator": 30
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "5/9 + 1/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 13,
+            "denominator": 18
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "2/9 + 1/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 18
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "6/7 + 3/4",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 17,
+            "denominator": 28
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "4/7 + 7/9",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 22,
+            "denominator": 63
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "4/9 + 5/8",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 5,
+            "denominator": 72
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "2/3 + 2/5",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 15
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "3/4 + 5/9",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 11,
+            "denominator": 36
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "1/4 + 1/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 11,
+            "denominator": 28
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "5/6 + 5/9",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 7,
+            "denominator": 18
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "9/10 + 3/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 23,
+            "denominator": 70
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "3/7 + 8/9",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 20,
+            "denominator": 63
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "7/10 + 5/6",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 8,
+            "denominator": 15
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "5/9 + 3/5",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 7,
+            "denominator": 45
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "1/9 + 3/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 34,
+            "denominator": 63
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "1/4 + 2/5",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 13,
+            "denominator": 20
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.12",
+        "prompt": "3/8 + 1/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 13,
+            "denominator": 24
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.13": [
+      {
+        "stage_id": "fractions.13",
+        "prompt": "1/6 − 1/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 42
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "3/4 − 3/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 9,
+            "denominator": 28
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "4/7 − 1/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 17,
+            "denominator": 42
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "3/4 − 7/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 20
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "4/5 − 3/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 17,
+            "denominator": 40
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "1/2 − 1/5",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "4/7 − 1/10",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 33,
+            "denominator": 70
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "3/7 − 1/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 20,
+            "denominator": 63
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "3/4 − 4/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 11,
+            "denominator": 36
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "7/10 − 4/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 9,
+            "denominator": 70
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "3/7 − 1/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 11,
+            "denominator": 42
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "3/7 − 2/5",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 35
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "5/7 − 3/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 19,
+            "denominator": 56
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "4/9 − 1/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 23,
+            "denominator": 72
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "7/9 − 1/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 11,
+            "denominator": 18
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "4/9 − 3/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 72
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "8/9 − 4/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 20,
+            "denominator": 63
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "9/10 − 4/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 41,
+            "denominator": 90
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "3/10 − 1/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 17,
+            "denominator": 90
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.13",
+        "prompt": "7/10 − 1/3",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 11,
+            "denominator": 30
+          }
+        },
+        "error_tags": [
+          "frac_lcm"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.14": [
+      {
+        "stage_id": "fractions.14",
+        "prompt": "1/9 × 4/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 81
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "5/7 × 3/5",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "1/8 × 5/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 72
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "7/8 × 5/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "3/5 × 4/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 15
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "3/7 × 2/5",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 6,
+            "denominator": 35
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "1/7 × 1/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 42
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "8/9 × 3/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 8,
+            "denominator": 21
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "5/8 × 7/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 35,
+            "denominator": 72
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "1/3 × 2/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 21
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "1/5 × 4/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 35
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "2/3 × 1/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "7/9 × 1/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 72
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "1/5 × 1/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 30
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "2/5 × 3/4",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "4/5 × 1/4",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "4/9 × 3/4",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 3
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "4/7 × 8/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 32,
+            "denominator": 63
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "3/4 × 2/5",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.14",
+        "prompt": "3/8 × 6/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 9,
+            "denominator": 28
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.15": [
+      {
+        "stage_id": "fractions.15",
+        "prompt": "5 × 1/2",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 2,
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "4/9 × 4",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 7,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "1/5 × 8",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 3,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "2/7 × 3",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 6,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "5/6 × 7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 5,
+            "numerator": 5,
+            "denominator": 6
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "6 × 1/5",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "7 × 1/8",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "3 × 3/8",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "9 × 3/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 3,
+            "numerator": 6,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "4 × 3/8",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "1/4 × 8",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "8 × 2/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 2,
+            "numerator": 2,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "5/9 × 8",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 4,
+            "numerator": 4,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "8 × 8/9",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 7,
+            "numerator": 1,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "4/7 × 4",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 2,
+            "numerator": 2,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "3 × 5/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 2,
+            "numerator": 1,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "5 × 7/8",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 4,
+            "numerator": 3,
+            "denominator": 8
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "1/2 × 9",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 4,
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "8 × 1/6",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 3
+          }
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.15",
+        "prompt": "1/2 × 4",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "frac_mul"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "fractions.16": [
+      {
+        "stage_id": "fractions.16",
+        "prompt": "1/5 ÷ 5/7",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 7,
+            "denominator": 25
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "6/7 ÷ 3/4",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "6/7 ÷ 3/8",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 2,
+            "numerator": 2,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "5/9 ÷ 5/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 3
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "3/5 ÷ 1/5",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "8/9 ÷ 5/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 11,
+            "denominator": 45
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "8/9 ÷ 2/9",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "8/9 ÷ 2/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 3,
+            "numerator": 1,
+            "denominator": 9
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "4/5 ÷ 4/5",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "1/7 ÷ 1/4",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "5/9 ÷ 7/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 5,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "6/7 ÷ 1/4",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 3,
+            "numerator": 3,
+            "denominator": 7
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "4/7 ÷ 5/6",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 24,
+            "denominator": 35
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "3/4 ÷ 4/5",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 15,
+            "denominator": 16
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "1/4 ÷ 8/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 9,
+            "denominator": 32
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "5/6 ÷ 4/5",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 1,
+            "denominator": 24
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "2/5 ÷ 2/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 2,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "2/9 ÷ 8/9",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "4/5 ÷ 1/6",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 4,
+            "numerator": 4,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "fractions.16",
+        "prompt": "5/9 ÷ 2/7",
+        "answer": {
+          "kind": "mixed",
+          "value": {
+            "whole": 1,
+            "numerator": 17,
+            "denominator": 18
+          }
+        },
+        "error_tags": [
+          "frac_div"
+        ],
+        "layout": "equation"
+      }
+    ]
+  }
+}

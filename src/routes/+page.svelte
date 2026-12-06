@@ -10,6 +10,7 @@
     Layers,
     Lock,
     Minus,
+    PieChart,
     Play,
     Plus,
     Printer,
@@ -654,6 +655,8 @@
                         <X class="h-5 w-5" />
                       {:else if item.track === "division"}
                         <Divide class="h-5 w-5" />
+                      {:else if item.track === "fractions"}
+                        <PieChart class="h-5 w-5" />
                       {:else}
                         <Layers class="h-5 w-5" />
                       {/if}
