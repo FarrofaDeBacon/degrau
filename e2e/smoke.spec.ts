@@ -374,7 +374,7 @@ test.describe("Fluxo E2E — Configurações, Backup, Restauração e Zero Rede 
     await expect(page.getByTestId("backup-export-btn")).toBeVisible();
     await expect(page.getByTestId("storage-info-card")).toBeVisible();
     await expect(page.getByTestId("about-card")).toBeVisible();
-    await expect(page.getByTestId("about-version")).toContainText("0.13.0");
+    await expect(page.getByTestId("about-version")).toContainText("0.14.0");
 
     // 1. Exportar backup
     await page.getByTestId("backup-export-btn").click();
@@ -1271,6 +1271,183 @@ test.describe("Fluxo E2E — Trilha Porcentagem, Entrada Decimal, Fração Empil
 
     await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
     await expect(page.getByTestId("print-example-box")).toContainText("25%");
+
+    await page.emulateMedia({ media: "print" });
+    const pdfBuffer = await page.pdf({
+      format: "A4",
+      printBackground: false,
+    });
+    const pdfText = pdfBuffer.toString("latin1");
+    const pageMatches = pdfText.match(/\/Type\s*\/Page\b/g) ?? [];
+    expect(pageMatches.length).toBe(1);
+    await page.emulateMedia({ media: "screen" });
+
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  });
+});
+
+test.describe("Fluxo E2E — Trilha Potências e Raízes, Expoente <sup>, Glifo √ Embutido e Folha A4 (Fase 13)", () => {
+  test("libera Potências no painel, valida fonte embutida para glifo '√', exibe <sup> em powers.01 e raiz+expoentes em powers.12, mostra StageIntroCard uma vez e imprime folha A4 em 1 página sem requisições externas", async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://localhost:4173") &&
+        !url.startsWith("http://127.0.0.1:4173") &&
+        !url.startsWith("data:")
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    await page.goto("/");
+    await expect(page.getByTestId("welcome-empty-view")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // 0. Valida que o glifo '√' (U+221A) é servido pela fonte embutida local DegrauMath sem fallback
+    const fontAudit = await page.evaluate(async () => {
+      const loadedFaces = await document.fonts.load('16px "DegrauMath"', "√");
+      const checkOk = document.fonts.check('16px "DegrauMath"', "√");
+      const faceStatuses = loadedFaces.map((f) => ({
+        family: f.family.replace(/["']/g, ""),
+        status: f.status,
+      }));
+
+      // Verifica renderização real em canvas isolado usando APENAS "DegrauMath" (sem fallback de sistema)
+      const canvas = document.createElement("canvas");
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext("2d");
+      let inkPixels = 0;
+      if (ctx) {
+        ctx.clearRect(0, 0, 64, 64);
+        ctx.fillStyle = "#000000";
+        ctx.font = '48px "DegrauMath"';
+        ctx.fillText("√", 8, 52);
+        const data = ctx.getImageData(0, 0, 64, 64).data;
+        for (let i = 3; i < data.length; i += 4) {
+          if (data[i] > 0) inkPixels += 1;
+        }
+      }
+      return { checkOk, faceStatuses, inkPixels };
+    });
+    expect(fontAudit.checkOk).toBe(true);
+    expect(
+      fontAudit.faceStatuses.some(
+        (f) => f.family === "DegrauMath" && f.status === "loaded",
+      ),
+    ).toBe(true);
+    expect(fontAudit.inkPixels).toBeGreaterThan(40);
+
+    // 1. Cria aluno e confirma Potências e raízes bloqueada na Home
+    await page.getByTestId("welcome-create-student-btn").click();
+    await page.getByLabel("Nome do aluno").fill("Clara");
+    await page.getByTestId("confirm-create-student-btn").click();
+    await expect(page.getByTestId("track-card-powers")).toBeVisible();
+    await expect(page.getByTestId("track-card-powers")).toHaveAttribute(
+      "data-locked",
+      "true",
+    );
+    await expect(page.getByTestId("start-track-powers")).toBeDisabled();
+
+    // 2. Painel dos Pais: cria PIN, seleciona Clara e libera Potências manualmente
+    await page.getByTestId("nav-panel-btn").click();
+    await page.getByTestId("setup-pin-input").fill("1357");
+    await page.getByTestId("setup-pin-confirm-input").fill("1357");
+    await page.getByTestId("setup-pin-submit-btn").click();
+    await page.getByTestId("recovery-saved-checkbox").check();
+    await page.getByTestId("recovery-continue-btn").click();
+    await expect(page.getByTestId("panel-dashboard")).toBeVisible();
+
+    const studentSelect = page.getByTestId("panel-student-select");
+    const claraVal = await studentSelect
+      .locator("option", { hasText: "Clara" })
+      .getAttribute("value");
+    expect(claraVal).toBeTruthy();
+    await studentSelect.selectOption(claraVal!);
+
+    await expect(page.getByTestId("panel-track-access-powers")).toBeVisible();
+    await page.getByTestId("panel-track-toggle-powers").click();
+    await expect(page.getByTestId("panel-track-status-powers")).toContainText(
+      "Liberada manualmente",
+    );
+
+    // 3. Volta à Home e abre powers.01 -> StageIntroCard aparece uma vez; 6^2 renderiza <sup>2</sup>
+    await page.getByTestId("panel-back-home-btn").click();
+    await expect(page.getByTestId("track-card-powers")).toHaveAttribute(
+      "data-locked",
+      "false",
+    );
+    await page.getByTestId("start-track-powers").click();
+
+    await expect(page.getByTestId("stage-intro-card")).toBeVisible();
+    await expect(
+      page.getByTestId("stage-intro-card").locator("sup.math-exp"),
+    ).toHaveCount(1);
+    await page.getByTestId("stage-intro-continue-btn").click();
+
+    await expect(page.getByTestId("block-exercise-view")).toBeVisible();
+    const promptEl = page.getByTestId("question-prompt");
+    await expect(promptEl.locator("sup.math-exp")).toHaveText("2");
+    await expect(promptEl).not.toContainText("^");
+    await expect(
+      promptEl.locator('[aria-label="6 ao quadrado"]'),
+    ).toBeVisible();
+
+    const input = page.locator("#block-answer-input");
+    await input.fill("36");
+    await page.getByTestId("keypad-confirm").click();
+
+    // Sai e reabre powers.01 -> StageIntroCard não reaparece automaticamente
+    await page.getByTestId("block-exit-btn").click();
+    await page.getByTestId("confirm-exit-block-btn").click();
+    await page.getByTestId("start-track-powers").click();
+    await expect(page.getByTestId("block-ready-view")).toBeVisible();
+    await page.getByRole("link", { name: "Ir para a tela inicial" }).click();
+
+    // 4. Posiciona em powers.12: exibe √(3² + 4²) com 2 expoentes sobrescritos e aria-label completo
+    await page.evaluate((sid) => {
+      window.__DEGRAU_MOCK_BACKEND__?.setTrackStage(sid, "powers", "powers.12");
+    }, claraVal!);
+
+    await page.getByTestId("start-track-powers").click();
+    await expect(page.getByTestId("stage-intro-card")).toBeVisible();
+    await page.getByTestId("stage-intro-continue-btn").click();
+
+    await expect(promptEl.locator("sup.math-exp")).toHaveCount(2);
+    await expect(promptEl).toContainText("√");
+    await expect(promptEl).not.toContainText("^");
+    await expect(
+      promptEl.locator(
+        '[aria-label="raiz quadrada de 3 ao quadrado mais 4 ao quadrado"]',
+      ),
+    ).toBeVisible();
+
+    await input.fill("5");
+    await page.getByTestId("keypad-confirm").click();
+    for (let i = 2; i <= 20; i += 1) {
+      await page.getByTestId("block-skip-btn").click();
+    }
+    await expect(page.getByTestId("block-result-view")).toBeVisible();
+    await expect(page.getByTestId("result-accuracy")).toContainText("5%");
+
+    // 5. Gera folha A4 de powers.12 -> 1 página exata (sup sem inflar altura de linha)
+    await page.getByTestId("result-back-btn").click();
+    await page.getByTestId("home-generate-worksheets-btn").click();
+    await page.getByTestId("generate-track-select").selectOption("powers");
+    await page.getByTestId("generate-stage-select").selectOption("powers.12");
+    await page.getByTestId("generate-and-print-btn").click();
+
+    await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
+    await expect(page.getByTestId("print-example-box")).toContainText("√");
 
     await page.emulateMedia({ media: "print" });
     const pdfBuffer = await page.pdf({

@@ -423,6 +423,13 @@ fn validate_question_constraints(stage: &StageId, q: &Question) {
             assert!(!q.prompt.trim().is_empty());
             assert!(!q.error_tags.is_empty());
         }
+        Track::Powers => {
+            // Validação matemática completa das 12 etapas de Potências e Raízes está em
+            // `crates/core/tests/phase13_powers_engine_tests.rs`.
+            assert!((1..=12).contains(&stage.number));
+            assert!(!q.prompt.trim().is_empty());
+            assert!(!q.error_tags.is_empty());
+        }
     }
 }
 
@@ -430,14 +437,18 @@ fn small_space_size(stage: &StageId) -> Option<usize> {
     match (stage.track, stage.number) {
         (Track::Addition, 1) | (Track::Subtraction, 1) => Some(10),
         (Track::Percent, 3) => Some(12),
+        (Track::Powers, 1) | (Track::Powers, 4) | (Track::Powers, 8) => Some(9),
+        (Track::Powers, 2) | (Track::Powers, 9) => Some(12),
+        (Track::Powers, 3) => Some(6),
+        (Track::Powers, 5) => Some(5),
         _ => None,
     }
 }
 
 #[test]
-fn all_85_stages_satisfy_constraints_across_1000_seeds() {
+fn all_97_stages_satisfy_constraints_across_1000_seeds() {
     let all_stages = StageId::all();
-    assert_eq!(all_stages.len(), 85);
+    assert_eq!(all_stages.len(), 97);
 
     for stage in &all_stages {
         for seed in 0..1000_u64 {
@@ -450,26 +461,18 @@ fn all_85_stages_satisfy_constraints_across_1000_seeds() {
             }
 
             if let Some(space_size) = small_space_size(stage) {
-                // Rodada 1 deve conter todas as questões únicas do espaço; nunca repetir consecutivas
-                let first_round: HashSet<&str> = block[..space_size]
-                    .iter()
-                    .map(|q| q.prompt.as_str())
-                    .collect();
-                assert_eq!(
-                    first_round.len(),
-                    space_size,
-                    "Primeira rodada de {stage} (seed {seed}) deve enumerar todas as {space_size} questões"
-                );
-                let second_round_expected = BLOCK_SIZE - space_size;
-                let second_round: HashSet<&str> = block[space_size..BLOCK_SIZE]
-                    .iter()
-                    .map(|q| q.prompt.as_str())
-                    .collect();
-                assert_eq!(
-                    second_round.len(),
-                    second_round_expected,
-                    "Segunda rodada de {stage} (seed {seed}) deve ter {second_round_expected} questões únicas"
-                );
+                // Cada rodada (bloco de `space_size`) deve conter questões únicas; nunca repetir consecutivas
+                for (round_idx, chunk) in block.chunks(space_size).enumerate() {
+                    let round_unique: HashSet<&str> =
+                        chunk.iter().map(|q| q.prompt.as_str()).collect();
+                    assert_eq!(
+                        round_unique.len(),
+                        chunk.len(),
+                        "Rodada {} de {stage} (seed {seed}) deve ter {} questões únicas",
+                        round_idx + 1,
+                        chunk.len()
+                    );
+                }
                 for pair in block.windows(2) {
                     assert_ne!(
                         pair[0].prompt, pair[1].prompt,
@@ -599,6 +602,10 @@ fn edge_cases_zero_count_and_invalid_stage() {
             track: Track::Percent,
             number: 16,
         },
+        StageId {
+            track: Track::Powers,
+            number: 13,
+        },
     ] {
         let err = generate_block(&invalid, 1, 20);
         assert!(
@@ -619,8 +626,8 @@ fn golden_snapshot_matches_frozen_engine_v1_output() {
         "Snapshot v1 congelado deve permanecer em v1"
     );
     assert_eq!(
-        ENGINE_VERSION, 5,
-        "ENGINE_VERSION atual deve ser 5 (ADR-0013)"
+        ENGINE_VERSION, 6,
+        "ENGINE_VERSION atual deve ser 6 (ADR-0014)"
     );
     assert_eq!(
         expected.stages.len(),

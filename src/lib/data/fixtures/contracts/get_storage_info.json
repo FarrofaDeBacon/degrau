@@ -6,7 +6,7 @@
     "log_dir": "C:\\Users\\Familia\\AppData\\Roaming\\com.degrau.desktop\\logs",
     "db_size_bytes": 65536,
     "schema_version": 4,
-    "app_version": "0.13.0",
+    "app_version": "0.14.0",
     "channel": "test"
   },
   "sample_errors": {

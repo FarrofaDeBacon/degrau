@@ -32,6 +32,10 @@ const KNOWN_ERROR_TAGS = new Set<string>([
   "percent_rate",
   "percent_change",
   "percent_inverse",
+  "power",
+  "root",
+  "order_ops",
+  "pythagoras",
   "other",
 ]);
 

@@ -12,7 +12,7 @@ export class MockSystemRepository implements SystemRepository {
     const theme =
       mockSettings.get("ui.theme_preference")?.setting_value ?? null;
     return {
-      app_version: "0.13.0-dev",
+      app_version: "0.14.0-dev",
       database_ready: true,
       student_count: 0,
       theme_preference: theme,

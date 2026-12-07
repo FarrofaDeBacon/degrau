@@ -25,7 +25,8 @@ pub use stage::{StageId, Track};
 /// - v3 (ADR-0011): adição da trilha `fractions` (16 etapas) e formatos `fraction`/`mixed`; saída das 38 etapas v1+v2 inalterada.
 /// - v4 (ADR-0012): adição da trilha `decimals` (16 etapas) e formato `decimal`; saída das 54 etapas v1+v2+v3 inalterada.
 /// - v5 (ADR-0013): adição da trilha `percent` (15 etapas) reutilizando os formatos existentes; saída das 70 etapas v1+v2+v3+v4 inalterada.
-pub const ENGINE_VERSION: u32 = 5;
+/// - v6 (ADR-0014): adição da trilha `powers` (12 etapas) com resposta inteira; saída das 85 etapas v1+v2+v3+v4+v5 inalterada.
+pub const ENGINE_VERSION: u32 = 6;
 
 fn derive_stage_seed(stage: &StageId, seed: u64) -> u64 {
     let track_bits = match stage.track {
@@ -37,6 +38,7 @@ fn derive_stage_seed(stage: &StageId, seed: u64) -> u64 {
         Track::Fractions => 6_u64,
         Track::Decimals => 7_u64,
         Track::Percent => 8_u64,
+        Track::Powers => 9_u64,
     };
     let stage_key = (track_bits << 8) | u64::from(stage.number);
     seed ^ stage_key.wrapping_mul(0x9E37_79B9_7F4A_7C15)
@@ -63,6 +65,7 @@ pub fn generate_block(stage: &StageId, seed: u64, n: usize) -> Result<Vec<Questi
         Track::Fractions => generators::fractions::generate(stage.number, &mut prng, n)?,
         Track::Decimals => generators::decimals::generate(stage.number, &mut prng, n)?,
         Track::Percent => generators::percent::generate(stage.number, &mut prng, n)?,
+        Track::Powers => generators::powers::generate(stage.number, &mut prng, n)?,
     };
 
     Ok(raw_questions

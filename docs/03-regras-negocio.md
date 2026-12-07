@@ -476,3 +476,22 @@ Motor `ENGINE_VERSION = 5` (as 70 etapas anteriores de v1, v2, v3 e v4 permanece
 
 - **Unicidade e ordenação**: sem repetição em um bloco de 20 quando o espaço de candidatos tiver ao menos 20 itens (todas as etapas exceto `percent.03`, que possui 12 valores de `p` e usa rodadas embaralhadas sem repetição consecutiva).
 - **Verificação**: `percent.03` aplica a regra da ADR-0011 (`25/100` → `Incorrect(NotSimplified)` + etiqueta `not_simplified`); `percent.01`, `percent.10` e `percent.14` aplicam a regra da ADR-0012 (aceitando vírgula, ponto e forma `",35"`, sem `NotSimplified`).
+
+## 25. Trilha Potências e Raízes (`powers`)
+
+Motor `ENGINE_VERSION = 6` (as 85 etapas anteriores de `v1` a `v5` permanecem com saída bit-a-bit idêntica; ADR-0014). Pré-requisitos no catálogo: `multiplication >= 06` e `division >= 03` (ou trilha concluída em cada um), com liberação manual disponível pelos pais no Painel. Prompts 100% simbólicos (`"n^k"` em ASCII, `"√n"`, `"√(expressão)"`, operadores `+`, `−`, `×`; exibidos com expoente sobrescrito `<sup>` sem aumentar altura de linha e com o glifo `√` embutido). Todas as 12 etapas usam resposta inteira positiva (`Answer::Integer`, `AnswerKind::Integer`, `QuestionLayout::Equation`). Bases e radicandos nunca são `0` ou `1` (exceto o expoente `0` ou `1` em `powers.07`). Blocos de 20 questões, sem repetição quando o espaço permite e sem consecutivas quando o espaço é menor que 20:
+
+| Etapa | Conteúdo | Faixas e regras | Tags | Meta inicial |
+| :--- | :--- | :--- | :--- | ---: |
+| `powers.01` | Quadrados | `n ∈ 2..10`; prompt `n^2`; resposta `n²` | `power` | 12 s |
+| `powers.02` | Quadrados maiores | `n ∈ {11..20, 25, 30}`; prompt `n^2`; resposta `n²` | `power` | 12 s |
+| `powers.03` | Cubos | `n ∈ {2, 3, 4, 5, 6, 10}`; prompt `n^3`; resposta `n³` | `power` | 12 s |
+| `powers.04` | Potências de 2 | `2^k`, `k ∈ 2..10` | `power` | 12 s |
+| `powers.05` | Potências de 10 | `10^k`, `k ∈ 2..6` | `power` | 12 s |
+| `powers.06` | Potências diversas | `(base ∈ 2..9, exp ∈ {3, 4})` ou `(base ∈ 2..4, exp ∈ {5, 6})`, resultado `≤ 10000` | `power` | 20 s |
+| `powers.07` | Expoentes 0 e 1 | `n^1` (resposta `n`) e `n^0` (resposta `1`), `n ∈ 2..99`, tipo aleatório por seed | `power` | 12 s |
+| `powers.08` | Raiz quadrada exata | `√n` com `n = m²`, `m ∈ 2..10`; resposta `m` | `root` | 12 s |
+| `powers.09` | Raiz quadrada exata maior | `√n` com `n = m²`, `m ∈ {11..20, 25, 30}`; resposta `m` | `root` | 20 s |
+| `powers.10` | Expressões com potências | Precedência: potência antes de `+`, `−`, `×`; formas `n + a^b`, `n − a^b`, `a^b − n`, `n × a^b`, `a^b + c^d` (`a, c ∈ 2..6`, `b, d ∈ {2, 3}`, `n ∈ 2..30`, `n ∈ 2..9` em `×`), resultado positivo | `power`, `order_ops` | 35 s |
+| `powers.11` | Expressões com raízes | Formas `√a + √b`, `√a − √b` (`a > b`), `n × √a`, `√a × n`, `n + √a`, `n − √a` (resultado positivo), com `a, b = m²` (`m ∈ 2..12`), `n ∈ 2..9` (`n ∈ 2..20` em `+`/`−`) | `root`, `order_ops` | 35 s |
+| `powers.12` | Pitágoras | Triplas `(a, b, c) ∈ {(3,4,5), (6,8,10), (5,12,13), (8,15,17), (9,12,15), (12,16,20), (7,24,25), (15,20,25), (20,21,29)}`; formas `√(a^2 + b^2)` (ordem aleatória de `a` e `b`, resposta `c`) e `√(c^2 − a^2)` (resposta `b`) | `root`, `pythagoras` | 35 s |

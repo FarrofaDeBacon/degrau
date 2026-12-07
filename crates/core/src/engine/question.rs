@@ -245,7 +245,7 @@ fn parse_rational_input(raw: &str) -> Option<ParsedRational> {
                 let (num, den) = parse_fraction_token(single)?;
                 Some(ParsedRational::Fraction { num, den })
             } else {
-                let value = parse_rational_component(single)?;
+                let value = parse_unsigned_integer(single)?;
                 Some(ParsedRational::Integer(value))
             }
         }

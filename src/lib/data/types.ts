@@ -6,7 +6,8 @@ export type Track =
   | "factors"
   | "fractions"
   | "decimals"
-  | "percent";
+  | "percent"
+  | "powers";
 
 export type QuestionLayout = "equation" | "blank";
 
@@ -40,6 +41,7 @@ export const ALL_TRACKS: Track[] = [
   "fractions",
   "decimals",
   "percent",
+  "powers",
 ];
 
 export const TRACK_STAGE_COUNTS: Record<Track, number> = {
@@ -51,6 +53,7 @@ export const TRACK_STAGE_COUNTS: Record<Track, number> = {
   fractions: 16,
   decimals: 16,
   percent: 15,
+  powers: 12,
 };
 
 export function stagesForTrack(track: Track, stageCount?: number): string[] {

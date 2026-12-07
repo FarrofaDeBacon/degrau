@@ -551,7 +551,7 @@ async fn catalog_prerequisites_parent_unlock_intro_seen_and_v1_snapshot_compat()
     // 1. Catálogo unificado na ordem canônica
     let catalog = services.list_track_catalog();
     assert_eq!(catalog, track_catalog());
-    assert_eq!(catalog.len(), 8);
+    assert_eq!(catalog.len(), 9);
     assert_eq!(
         catalog.iter().map(|c| c.track).collect::<Vec<_>>(),
         vec![
@@ -563,6 +563,7 @@ async fn catalog_prerequisites_parent_unlock_intro_seen_and_v1_snapshot_compat()
             Track::Fractions,
             Track::Decimals,
             Track::Percent,
+            Track::Powers,
         ]
     );
     assert_eq!(
@@ -631,7 +632,7 @@ async fn catalog_prerequisites_parent_unlock_intro_seen_and_v1_snapshot_compat()
         .get_daily_plan(&student.id, TZ_SP)
         .await
         .expect("daily plan");
-    assert_eq!(plan.tracks.len(), 8);
+    assert_eq!(plan.tracks.len(), 9);
     let plan_factors = plan
         .tracks
         .iter()

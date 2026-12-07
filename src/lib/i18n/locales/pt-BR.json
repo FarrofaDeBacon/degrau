@@ -27,7 +27,8 @@
     "factors": "Múltiplos e divisores",
     "fractions": "Frações",
     "decimals": "Decimais",
-    "percent": "Porcentagem"
+    "percent": "Porcentagem",
+    "powers": "Potências e raízes"
   },
   "stage": {
     "addition": {
@@ -130,6 +131,20 @@
       "13": "Desconto percentual",
       "14": "Acréscimo ou desconto (geral)",
       "15": "Encontrar o total pela porcentagem"
+    },
+    "powers": {
+      "01": "Quadrados (2 a 10)",
+      "02": "Quadrados maiores",
+      "03": "Cubos",
+      "04": "Potências de 2",
+      "05": "Potências de 10",
+      "06": "Potências diversas",
+      "07": "Expoentes 0 e 1",
+      "08": "Raiz quadrada exata",
+      "09": "Raiz quadrada exata maior",
+      "10": "Expressões com potências",
+      "11": "Expressões com raízes",
+      "12": "Teorema de Pitágoras"
     }
   },
   "stage.factors.01.example": "Múltiplos de um número são os resultados da tabuada dele. Exemplo: 6, 12, 18, __ → 24.",
@@ -187,6 +202,18 @@
   "stage.percent.13.example": "Calcule a porcentagem e subtraia. Exemplo: 80 − 25% = 80 − 20 = 60.",
   "stage.percent.14.example": "Mesmo cálculo; o resultado pode ser decimal. Exemplo: 50 + 15% = 50 + 7,5 = 57,5.",
   "stage.percent.15.example": "Se 25% do total é 20, o total é 4 vezes isso. Exemplo: 25% × __ = 20 → 80.",
+  "stage.powers.01.example": "Elevar ao quadrado é multiplicar o número por ele mesmo. Exemplo: 6^2 = 6 × 6 = 36.",
+  "stage.powers.02.example": "Mesmo cálculo com números maiores. Exemplo: 14^2 = 14 × 14 = 196.",
+  "stage.powers.03.example": "Elevar ao cubo é multiplicar três vezes. Exemplo: 4^3 = 4 × 4 × 4 = 64.",
+  "stage.powers.04.example": "Nas potências de 2, cada passo dobra. Exemplo: 2^5 = 2 × 2 × 2 × 2 × 2 = 32.",
+  "stage.powers.05.example": "Potência de 10: o resultado tem tantos zeros quanto o expoente. Exemplo: 10^4 = 10000.",
+  "stage.powers.06.example": "O expoente diz quantas vezes o número se multiplica. Exemplo: 3^4 = 3 × 3 × 3 × 3 = 81.",
+  "stage.powers.07.example": "Número elevado a 1 é ele mesmo; elevado a 0 dá 1. Exemplo: 7^1 = 7 e 7^0 = 1.",
+  "stage.powers.08.example": "Raiz quadrada é o contrário do quadrado: qual número vezes ele mesmo dá esse? Exemplo: √49 = 7, porque 7 × 7 = 49.",
+  "stage.powers.09.example": "Mesmo cálculo com números maiores. Exemplo: √196 = 14, porque 14 × 14 = 196.",
+  "stage.powers.10.example": "Resolva primeiro as potências, depois some, subtraia ou multiplique. Exemplo: 5 + 3^2 = 5 + 9 = 14.",
+  "stage.powers.11.example": "Resolva as raízes primeiro. Exemplo: √16 + √9 = 4 + 3 = 7.",
+  "stage.powers.12.example": "Faça a conta dentro da raiz e depois ache a raiz. Exemplo: √(3^2 + 4^2) = √25 = 5.",
   "home": {
     "welcomeBadge": "Seus dados ficam só neste computador. O Degrau não usa internet.",
     "welcomeTitle": "Bem-vindo ao Degrau",
@@ -673,6 +700,22 @@
     "percent_inverse": {
       "label": "Encontrar o total pela porcentagem",
       "explanation": "Descobrir o valor total sabendo quanto vale uma porcentagem dele."
+    },
+    "power": {
+      "label": "Potenciação",
+      "explanation": "Calcular quadrados, cubos, potências de 2 e 10, expoentes 0 e 1 e potências diversas."
+    },
+    "root": {
+      "label": "Raiz quadrada exata",
+      "explanation": "Encontrar o número que multiplicado por ele mesmo resulta no radicando."
+    },
+    "order_ops": {
+      "label": "Ordem das operações",
+      "explanation": "Resolver potências e raízes antes de somar, subtrair ou multiplicar."
+    },
+    "pythagoras": {
+      "label": "Expressões pitagóricas",
+      "explanation": "Calcular quadrados dentro da raiz e extrair a raiz quadrada do resultado."
     },
     "other": {
       "label": "Outras contas",

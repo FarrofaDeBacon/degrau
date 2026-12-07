@@ -98,10 +98,12 @@ fn assert_answer_positive_and_canonical(ans: &Answer, ctx: &str) {
 
 #[test]
 fn percent_catalog_prerequisites_and_time_goals_match_spec() {
-    assert_eq!(ENGINE_VERSION, 5);
+    const {
+        assert!(ENGINE_VERSION >= 5);
+    }
 
     let catalog = track_catalog();
-    assert_eq!(catalog.len(), 8);
+    assert_eq!(catalog.len(), 9);
     let pct = catalog
         .iter()
         .find(|info| info.track == Track::Percent)
@@ -678,10 +680,10 @@ fn golden_snapshot_matches_engine_v5_percent_output() {
 
     assert_eq!(expected.engine_version, 5);
     assert_eq!(expected.seed, GOLDEN_V5_SEED);
-    assert_eq!(ENGINE_VERSION, 5);
+    assert_eq!(ENGINE_VERSION, 6);
     assert_eq!(expected.stages.len(), 15);
     assert_eq!(
-        actual, expected,
+        actual.stages, expected.stages,
         "A saída da trilha percent divergiu do snapshot golden v5 congelado!"
     );
 }
