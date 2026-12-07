@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "DegrauMath";
+  src: url("/fonts/degrau-math.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  unicode-range: U+221A;
+  font-display: block;
+}
+
 @layer base {
   :root {
     /* Superfícies e texto (papel calmo e alto contraste WCAG AA) */
@@ -122,8 +131,8 @@
   --radius-xl: var(--radius-xl);
 
   --font-sans:
-    "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Helvetica Neue", Arial, sans-serif;
+    "DegrauMath", "Segoe UI", ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --font-mono:
     "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     monospace;
@@ -218,6 +227,25 @@ body {
 
 .fraction-pending-den {
   opacity: 0.5;
+}
+
+/* Potências e raízes (ADR-0014): expoente sobrescrito sem alterar altura de linha */
+.math-inline-text {
+  display: inline;
+}
+
+.math-power {
+  display: inline;
+  white-space: nowrap;
+}
+
+.math-exp {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: baseline;
+  position: relative;
+  top: -0.44em;
+  font-weight: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {

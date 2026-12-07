@@ -1,0 +1,2971 @@
+{
+  "engine_version": 6,
+  "seed": 20261213,
+  "block_size": 20,
+  "stages": {
+    "powers.01": [
+      {
+        "stage_id": "powers.01",
+        "prompt": "4^2",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "8^2",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "3^2",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "10^2",
+        "answer": {
+          "kind": "integer",
+          "value": 100
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "2^2",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "9^2",
+        "answer": {
+          "kind": "integer",
+          "value": 81
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "5^2",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "7^2",
+        "answer": {
+          "kind": "integer",
+          "value": 49
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "6^2",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "10^2",
+        "answer": {
+          "kind": "integer",
+          "value": 100
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "9^2",
+        "answer": {
+          "kind": "integer",
+          "value": 81
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "7^2",
+        "answer": {
+          "kind": "integer",
+          "value": 49
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "6^2",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "2^2",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "4^2",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "8^2",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "5^2",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "3^2",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "4^2",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.01",
+        "prompt": "8^2",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "powers.02": [
+      {
+        "stage_id": "powers.02",
+        "prompt": "16^2",
+        "answer": {
+          "kind": "integer",
+          "value": 256
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "25^2",
+        "answer": {
+          "kind": "integer",
+          "value": 625
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "15^2",
+        "answer": {
+          "kind": "integer",
+          "value": 225
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "20^2",
+        "answer": {
+          "kind": "integer",
+          "value": 400
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "11^2",
+        "answer": {
+          "kind": "integer",
+          "value": 121
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "30^2",
+        "answer": {
+          "kind": "integer",
+          "value": 900
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "12^2",
+        "answer": {
+          "kind": "integer",
+          "value": 144
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "18^2",
+        "answer": {
+          "kind": "integer",
+          "value": 324
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "19^2",
+        "answer": {
+          "kind": "integer",
+          "value": 361
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "13^2",
+        "answer": {
+          "kind": "integer",
+          "value": 169
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "17^2",
+        "answer": {
+          "kind": "integer",
+          "value": 289
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "14^2",
+        "answer": {
+          "kind": "integer",
+          "value": 196
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "18^2",
+        "answer": {
+          "kind": "integer",
+          "value": 324
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "30^2",
+        "answer": {
+          "kind": "integer",
+          "value": 900
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "13^2",
+        "answer": {
+          "kind": "integer",
+          "value": 169
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "14^2",
+        "answer": {
+          "kind": "integer",
+          "value": 196
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "16^2",
+        "answer": {
+          "kind": "integer",
+          "value": 256
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "25^2",
+        "answer": {
+          "kind": "integer",
+          "value": 625
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "12^2",
+        "answer": {
+          "kind": "integer",
+          "value": 144
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.02",
+        "prompt": "20^2",
+        "answer": {
+          "kind": "integer",
+          "value": 400
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "powers.03": [
+      {
+        "stage_id": "powers.03",
+        "prompt": "2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "5^3",
+        "answer": {
+          "kind": "integer",
+          "value": 125
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "3^3",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "10^3",
+        "answer": {
+          "kind": "integer",
+          "value": 1000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "6^3",
+        "answer": {
+          "kind": "integer",
+          "value": 216
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "4^3",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "6^3",
+        "answer": {
+          "kind": "integer",
+          "value": 216
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "5^3",
+        "answer": {
+          "kind": "integer",
+          "value": 125
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "10^3",
+        "answer": {
+          "kind": "integer",
+          "value": 1000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "3^3",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "4^3",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "6^3",
+        "answer": {
+          "kind": "integer",
+          "value": 216
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "4^3",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "3^3",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "5^3",
+        "answer": {
+          "kind": "integer",
+          "value": 125
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "10^3",
+        "answer": {
+          "kind": "integer",
+          "value": 1000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "4^3",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.03",
+        "prompt": "3^3",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "powers.04": [
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^6",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^4",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^10",
+        "answer": {
+          "kind": "integer",
+          "value": 1024
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^2",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^8",
+        "answer": {
+          "kind": "integer",
+          "value": 256
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^5",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^7",
+        "answer": {
+          "kind": "integer",
+          "value": 128
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^9",
+        "answer": {
+          "kind": "integer",
+          "value": 512
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^10",
+        "answer": {
+          "kind": "integer",
+          "value": 1024
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^4",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^7",
+        "answer": {
+          "kind": "integer",
+          "value": 128
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^5",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^6",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^2",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^8",
+        "answer": {
+          "kind": "integer",
+          "value": 256
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^9",
+        "answer": {
+          "kind": "integer",
+          "value": 512
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.04",
+        "prompt": "2^6",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "powers.05": [
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^6",
+        "answer": {
+          "kind": "integer",
+          "value": 1000000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^3",
+        "answer": {
+          "kind": "integer",
+          "value": 1000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^4",
+        "answer": {
+          "kind": "integer",
+          "value": 10000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^2",
+        "answer": {
+          "kind": "integer",
+          "value": 100
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^5",
+        "answer": {
+          "kind": "integer",
+          "value": 100000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^6",
+        "answer": {
+          "kind": "integer",
+          "value": 1000000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^3",
+        "answer": {
+          "kind": "integer",
+          "value": 1000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^2",
+        "answer": {
+          "kind": "integer",
+          "value": 100
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^5",
+        "answer": {
+          "kind": "integer",
+          "value": 100000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^4",
+        "answer": {
+          "kind": "integer",
+          "value": 10000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^6",
+        "answer": {
+          "kind": "integer",
+          "value": 1000000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^2",
+        "answer": {
+          "kind": "integer",
+          "value": 100
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^5",
+        "answer": {
+          "kind": "integer",
+          "value": 100000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^4",
+        "answer": {
+          "kind": "integer",
+          "value": 10000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^3",
+        "answer": {
+          "kind": "integer",
+          "value": 1000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^6",
+        "answer": {
+          "kind": "integer",
+          "value": 1000000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^5",
+        "answer": {
+          "kind": "integer",
+          "value": 100000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^4",
+        "answer": {
+          "kind": "integer",
+          "value": 10000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^2",
+        "answer": {
+          "kind": "integer",
+          "value": 100
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.05",
+        "prompt": "10^3",
+        "answer": {
+          "kind": "integer",
+          "value": 1000
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "powers.06": [
+      {
+        "stage_id": "powers.06",
+        "prompt": "2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "6^3",
+        "answer": {
+          "kind": "integer",
+          "value": 216
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "9^3",
+        "answer": {
+          "kind": "integer",
+          "value": 729
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "3^3",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "5^3",
+        "answer": {
+          "kind": "integer",
+          "value": 125
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "4^5",
+        "answer": {
+          "kind": "integer",
+          "value": 1024
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "4^3",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "3^5",
+        "answer": {
+          "kind": "integer",
+          "value": 243
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "7^3",
+        "answer": {
+          "kind": "integer",
+          "value": 343
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "8^3",
+        "answer": {
+          "kind": "integer",
+          "value": 512
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "2^6",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "2^5",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "2^4",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "5^4",
+        "answer": {
+          "kind": "integer",
+          "value": 625
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "3^6",
+        "answer": {
+          "kind": "integer",
+          "value": 729
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "4^6",
+        "answer": {
+          "kind": "integer",
+          "value": 4096
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "3^4",
+        "answer": {
+          "kind": "integer",
+          "value": 81
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "7^4",
+        "answer": {
+          "kind": "integer",
+          "value": 2401
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "6^4",
+        "answer": {
+          "kind": "integer",
+          "value": 1296
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.06",
+        "prompt": "8^4",
+        "answer": {
+          "kind": "integer",
+          "value": 4096
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "powers.07": [
+      {
+        "stage_id": "powers.07",
+        "prompt": "57^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "87^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "63^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "14^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "51^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "23^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "92^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "71^1",
+        "answer": {
+          "kind": "integer",
+          "value": 71
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "71^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "27^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "26^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "24^1",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "89^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "41^1",
+        "answer": {
+          "kind": "integer",
+          "value": 41
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "57^1",
+        "answer": {
+          "kind": "integer",
+          "value": 57
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "9^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "8^1",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "47^1",
+        "answer": {
+          "kind": "integer",
+          "value": 47
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "59^1",
+        "answer": {
+          "kind": "integer",
+          "value": 59
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.07",
+        "prompt": "34^0",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "powers.08": [
+      {
+        "stage_id": "powers.08",
+        "prompt": "√64",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√81",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√36",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√16",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√4",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√100",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√49",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√9",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√25",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√100",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√25",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√36",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√4",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√64",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√16",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√81",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√9",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√49",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√100",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.08",
+        "prompt": "√16",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "powers.09": [
+      {
+        "stage_id": "powers.09",
+        "prompt": "√324",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√289",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√400",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√144",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√196",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√625",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√225",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√121",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√169",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√900",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√361",
+        "answer": {
+          "kind": "integer",
+          "value": 19
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√256",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√289",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√225",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√361",
+        "answer": {
+          "kind": "integer",
+          "value": 19
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√256",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√900",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√169",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√625",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.09",
+        "prompt": "√196",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "root"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "powers.10": [
+      {
+        "stage_id": "powers.10",
+        "prompt": "3 × 6^2",
+        "answer": {
+          "kind": "integer",
+          "value": 108
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "6^3 + 5^3",
+        "answer": {
+          "kind": "integer",
+          "value": 341
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "4^3 − 30",
+        "answer": {
+          "kind": "integer",
+          "value": 34
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "3 + 5^2",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "9 × 2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 72
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "5^3 − 27",
+        "answer": {
+          "kind": "integer",
+          "value": 98
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "6^3 + 2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 224
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "4 × 2^2",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "5^3 + 5^3",
+        "answer": {
+          "kind": "integer",
+          "value": 250
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "9 − 2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 1
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "9 × 2^2",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "23 + 6^3",
+        "answer": {
+          "kind": "integer",
+          "value": 239
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "29 − 4^2",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "29 + 2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 37
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "2 × 4^3",
+        "answer": {
+          "kind": "integer",
+          "value": 128
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "7 × 3^3",
+        "answer": {
+          "kind": "integer",
+          "value": 189
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "4^3 − 16",
+        "answer": {
+          "kind": "integer",
+          "value": 48
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "27 − 3^2",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "8 + 6^3",
+        "answer": {
+          "kind": "integer",
+          "value": 224
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.10",
+        "prompt": "15 + 2^3",
+        "answer": {
+          "kind": "integer",
+          "value": 23
+        },
+        "error_tags": [
+          "power",
+          "order_ops"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "powers.11": [
+      {
+        "stage_id": "powers.11",
+        "prompt": "√25 × 2",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "2 × √121",
+        "answer": {
+          "kind": "integer",
+          "value": 22
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "√4 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "√121 × 5",
+        "answer": {
+          "kind": "integer",
+          "value": 55
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "19 − √81",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "8 + √25",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "2 + √9",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "8 × √16",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "20 + √121",
+        "answer": {
+          "kind": "integer",
+          "value": 31
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "√36 − √4",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "√81 + √81",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "5 + √16",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "√121 − √81",
+        "answer": {
+          "kind": "integer",
+          "value": 2
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "17 + √9",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "√9 + √100",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "√144 × 3",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "16 − √144",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "√16 + √64",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "√121 − √64",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.11",
+        "prompt": "√100 − √9",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "root",
+          "order_ops"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "powers.12": [
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(6^2 + 8^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(20^2 + 15^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(15^2 + 8^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(12^2 + 16^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(12^2 + 9^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(24^2 + 7^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(8^2 + 15^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 17
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(4^2 + 3^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 5
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(8^2 + 6^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 10
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(20^2 − 12^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(10^2 − 6^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(29^2 − 20^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(12^2 + 5^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 13
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(21^2 + 20^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 29
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(5^2 − 3^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(25^2 − 7^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(13^2 − 5^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(15^2 + 20^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(9^2 + 12^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "powers.12",
+        "prompt": "√(15^2 − 9^2)",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "root",
+          "pythagoras"
+        ],
+        "layout": "equation"
+      }
+    ]
+  }
+}

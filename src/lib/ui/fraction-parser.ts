@@ -2,21 +2,23 @@ export type FractionToken =
   | { kind: "text"; value: string }
   | { kind: "blank" }
   | { kind: "fraction"; numerator: string; denominator: string }
-  | { kind: "mixed"; whole: string; numerator: string; denominator: string };
+  | { kind: "mixed"; whole: string; numerator: string; denominator: string }
+  | { kind: "power"; base: string; exponent: string };
 
 export interface ParseFractionOptions {
   allowIncomplete?: boolean;
 }
 
 const COMPLETE_TOKEN_RE =
-  /(?<![\d/])(\d+)\s+(\d+|__)\s*\/\s*(\d+|__)(?![\d/])|(?<![\d/])(\d+|__)\s*\/\s*(\d+|__)(?![\d/])|__/g;
+  /(?<![\d/])(\d+)\s+(\d+|__)\s*\/\s*(\d+|__)(?![\d/])|(?<![\d/])(\d+|__)\s*\/\s*(\d+|__)(?![\d/])|(?<![\d^])(\d+)\^(\d+)(?!\d)|__/g;
 
 const INCOMPLETE_MIXED_RE = /^\s*(\d+)\s+(\d+)\s*\/\s*$/;
 const INCOMPLETE_FRAC_RE = /^\s*(\d+)\s*\/\s*$/;
 
 /**
  * Analisa uma string puramente para apresentação visual (frações empilhadas,
- * números mistos e lacunas `__`). Nunca decide correção nem layout.
+ * números mistos, potências `n^k`, raízes `√` e lacunas `__`).
+ * Nunca decide correção nem layout.
  */
 export function parseFractionTokens(
   input: string,
@@ -75,6 +77,12 @@ export function parseFractionTokens(
         numerator: match[4],
         denominator: match[5],
       });
+    } else if (match[6] !== undefined && match[7] !== undefined) {
+      tokens.push({
+        kind: "power",
+        base: match[6],
+        exponent: match[7],
+      });
     } else {
       tokens.push({ kind: "blank" });
     }
@@ -93,6 +101,14 @@ export function hasFractionTokens(tokens: FractionToken[]): boolean {
   return tokens.some((tok) => tok.kind === "fraction" || tok.kind === "mixed");
 }
 
+export function hasPowerOrRootTokens(tokens: FractionToken[]): boolean {
+  return tokens.some(
+    (tok) =>
+      tok.kind === "power" ||
+      (tok.kind === "text" && tok.value.includes("\u221A")),
+  );
+}
+
 function readPart(part: string, blankValue?: string): string {
   if (part === "__") {
     return blankValue && blankValue !== "?" ? blankValue : "espaço";
@@ -101,14 +117,24 @@ function readPart(part: string, blankValue?: string): string {
   return part;
 }
 
+function readPower(base: string, exponent: string): string {
+  if (exponent === "2") return `${base} ao quadrado`;
+  if (exponent === "3") return `${base} ao cubo`;
+  return `${base} elevado a ${exponent}`;
+}
+
 function readTextSegment(raw: string): string {
   return raw
+    .replace(/\u221A\s*\(/g, " raiz quadrada de ")
+    .replace(/\u221A\s*(\d+)/g, " raiz quadrada de $1 ")
+    .replace(/\u221A/g, " raiz quadrada de ")
+    .replace(/[()]/g, " ")
     .replace(/\+/g, " mais ")
-    .replace(/−/g, " menos ")
-    .replace(/×/g, " vezes ")
-    .replace(/÷/g, " dividido por ")
+    .replace(/\u2212/g, " menos ")
+    .replace(/\u00D7/g, " vezes ")
+    .replace(/\u00F7/g, " dividido por ")
     .replace(/=/g, " igual a ")
-    .replace(/→/g, " igual a ")
+    .replace(/\u2192/g, " igual a ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -127,6 +153,8 @@ export function formatFractionAriaLabel(
       parts.push(
         `${readPart(tok.numerator, blankValue)} sobre ${readPart(tok.denominator, blankValue)}`,
       );
+    } else if (tok.kind === "power") {
+      parts.push(readPower(tok.base, tok.exponent));
     } else if (tok.kind === "blank") {
       parts.push(readPart("__", blankValue));
     } else {

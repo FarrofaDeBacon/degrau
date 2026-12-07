@@ -663,6 +663,8 @@
                         <Calculator class="h-5 w-5" />
                       {:else if item.track === "percent"}
                         <Percent class="h-5 w-5" />
+                      {:else if item.track === "powers"}
+                        <Sparkles class="h-5 w-5" />
                       {:else}
                         <Layers class="h-5 w-5" />
                       {/if}

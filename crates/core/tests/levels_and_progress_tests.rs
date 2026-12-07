@@ -97,6 +97,18 @@ fn all_30_stages_match_official_levels_table_and_navigation() {
         ("percent.13", 13, false, false, 35, 28, 18),
         ("percent.14", 14, false, false, 35, 28, 18),
         ("percent.15", 15, false, true, 35, 28, 18),
+        ("powers.01", 1, true, false, 12, 10, 6),
+        ("powers.02", 2, false, false, 12, 10, 6),
+        ("powers.03", 3, false, false, 12, 10, 6),
+        ("powers.04", 4, false, false, 12, 10, 6),
+        ("powers.05", 5, false, false, 12, 10, 6),
+        ("powers.06", 6, false, false, 20, 16, 10),
+        ("powers.07", 7, false, false, 12, 10, 6),
+        ("powers.08", 8, false, false, 12, 10, 6),
+        ("powers.09", 9, false, false, 20, 16, 10),
+        ("powers.10", 10, false, false, 35, 28, 18),
+        ("powers.11", 11, false, false, 35, 28, 18),
+        ("powers.12", 12, false, true, 35, 28, 18),
     ];
 
     assert_eq!(expected.len(), StageId::all().len());

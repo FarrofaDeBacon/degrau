@@ -61,12 +61,14 @@ Fases oficiais definidas pela Direção do Projeto. Cada fase = uma branch = um 
 ### Fase 11 — Decimais (Concluída — `0.12.0`)
 - Novo formato de resposta `decimal` (`Answer::Decimal { units, scale }` em aritmética inteira exata, `canonical_decimal`, notação brasileira com vírgula), motor `ENGINE_VERSION = 4`, trilha `decimals` (16 etapas com pré-requisitos `addition >= 07`, `subtraction >= 07`, `multiplication >= 06`, `division >= 03`), tecla `","` exclusiva para `decimal` no `NumericKeypad`, 16 exemplos resolvidos e 5 etiquetas no Painel dos Pais (`decimal_fraction`, `decimal_add`, `decimal_shift`, `decimal_mul`, `decimal_div`).
 
-### Fase 12 — Porcentagem (em andamento — `0.13.0`)
+### Fase 12 — Porcentagem (Concluída — `0.13.0`)
 - Trilha `percent` (15 etapas, catálogo com 8 trilhas / 85 etapas), motor `ENGINE_VERSION = 5`, notação 100% simbólica (`"35%"`, `"p% × n"`, `"n + p%"`, `"n − p%"`, `"a/b = __%"`, `"p% × __ = r"`), reuso integral dos formatos existentes (`integer`, `decimal`, `fraction`) sem formato novo nem componente novo, pré-requisitos (`decimals >= 03`, `fractions >= 03`, `multiplication >= 06`, `division >= 03`), 15 exemplos resolvidos e 5 etiquetas no Painel dos Pais (`percent_convert`, `percent_of`, `percent_rate`, `percent_change`, `percent_inverse`).
 
-### Fases Planejadas (pós-Fase 12)
-- **Fase 13**: Potências e raízes.
-- **Futuro**: Comparação de frações, operações com números mistos, inteiros negativos, expressões numéricas, equações e problemas com texto.
+### Fase 13 — Potências e Raízes (em andamento — `0.14.0`)
+- Trilha `powers` (12 etapas, catálogo com 9 trilhas / 97 etapas), motor `ENGINE_VERSION = 6`, todas com resposta inteira positiva (`integer`), notação simbólica (`"n^k"`, `"√n"`, `"√(expressão)"`) renderizada com expoente sobrescrito (`<sup>` sem alterar altura de linha na folha A4) e glifo `√` (`U+221A`) embutido localmente (`DegrauMath`), `aria-label` natural em pt-BR, pré-requisitos (`multiplication >= 06`, `division >= 03`), 12 exemplos resolvidos e 4 etiquetas no Painel dos Pais (`power`, `root`, `order_ops`, `pythagoras`).
+
+### Fases Planejadas (pós-Fase 13)
+- Potências de frações e decimais, números inteiros negativos, expressões numéricas gerais, equações simples e problemas com texto.
 
 ---
 

@@ -109,6 +109,17 @@
         "unlocked": false,
         "stage_intro_seen": false,
         "last_block": null
+      },
+      {
+        "track": "powers",
+        "current_stage": "powers.01",
+        "consecutive_approvals": 0,
+        "time_goal_tightened": false,
+        "placed_by_placement": false,
+        "track_completed": false,
+        "unlocked": false,
+        "stage_intro_seen": false,
+        "last_block": null
       }
     ]
   },

@@ -249,7 +249,7 @@ async fn destructive_actions_require_pin_when_configured_and_stay_free_without_p
 #[test]
 fn scaled_goal_seconds_exhaustive_table_matches_independent_reference() {
     let all_stages = StageId::all();
-    assert_eq!(all_stages.len(), 85);
+    assert_eq!(all_stages.len(), 97);
 
     for stage in &all_stages {
         for tightened in [false, true] {

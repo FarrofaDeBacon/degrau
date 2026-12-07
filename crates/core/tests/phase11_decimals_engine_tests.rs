@@ -843,7 +843,7 @@ fn golden_snapshot_matches_engine_v4_decimals_output() {
 
     assert_eq!(expected.engine_version, 4);
     assert_eq!(expected.seed, GOLDEN_V4_SEED);
-    assert_eq!(ENGINE_VERSION, 5);
+    assert_eq!(ENGINE_VERSION, 6);
     assert_eq!(expected.stages.len(), 16);
     assert_eq!(
         actual.stages, expected.stages,

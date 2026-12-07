@@ -77,6 +77,14 @@ const MOCK_TRACK_CATALOG: TrackInfo[] = [
       { track: "division", min_stage_index: 3 },
     ],
   },
+  {
+    track: "powers",
+    stage_count: 12,
+    prerequisites: [
+      { track: "multiplication", min_stage_index: 6 },
+      { track: "division", min_stage_index: 3 },
+    ],
+  },
 ];
 
 const TRACK_MAX_STAGE: Record<Track, number> = {
@@ -88,6 +96,7 @@ const TRACK_MAX_STAGE: Record<Track, number> = {
   fractions: 16,
   decimals: 16,
   percent: 15,
+  powers: 12,
 };
 
 const TRACK_FIXED_ORDER: Record<Track, number> = {
@@ -99,6 +108,7 @@ const TRACK_FIXED_ORDER: Record<Track, number> = {
   fractions: 5,
   decimals: 6,
   percent: 7,
+  powers: 8,
 };
 
 type MockVerdict =
@@ -300,6 +310,10 @@ function goalSecondsFor(track: Track, num: number, tightened: boolean): number {
   ) {
     initial = 20;
   } else if (track === "percent" && num >= 9) {
+    initial = 35;
+  } else if (track === "powers" && (num === 6 || num === 9)) {
+    initial = 20;
+  } else if (track === "powers" && num >= 10) {
     initial = 35;
   }
   return tightened ? Math.floor((initial * 8 + 5) / 10) : initial;
@@ -979,6 +993,57 @@ function generateMockQuestions(
           layout: "equation",
           expectedDisplay: "20",
           check: (g) => g.trim() === "20",
+        });
+      }
+    } else if (track === "powers") {
+      if (stageNum === 1) {
+        // Questão 1 fixa em "6^2" = "36" para validação E2E de expoente sobrescrito
+        const base = i === 0 ? 6 : 2 + (i % 9);
+        const ans = base * base;
+        out.push({
+          position: pos,
+          prompt: `${base}^2`,
+          answerKind: "integer",
+          layout: "equation",
+          expectedDisplay: String(ans),
+          check: (g) => g.trim() === String(ans),
+        });
+      } else if (stageNum === 8) {
+        const root = 2 + (i % 9);
+        out.push({
+          position: pos,
+          prompt: `\u221A${root * root}`,
+          answerKind: "integer",
+          layout: "equation",
+          expectedDisplay: String(root),
+          check: (g) => g.trim() === String(root),
+        });
+      } else if (stageNum === 12) {
+        // Questão 1 fixa em "√(3^2 + 4^2)" = "5" para validação E2E de raiz + expoentes
+        const triples: Array<[number, number, number]> = [
+          [3, 4, 5],
+          [6, 8, 10],
+          [5, 12, 13],
+          [8, 15, 17],
+          [9, 12, 15],
+        ];
+        const [a, b, c] = triples[i % triples.length];
+        out.push({
+          position: pos,
+          prompt: `\u221A(${a}^2 + ${b}^2)`,
+          answerKind: "integer",
+          layout: "equation",
+          expectedDisplay: String(c),
+          check: (g) => g.trim() === String(c),
+        });
+      } else {
+        out.push({
+          position: pos,
+          prompt: "2^5",
+          answerKind: "integer",
+          layout: "equation",
+          expectedDisplay: "32",
+          check: (g) => g.trim() === "32",
         });
       }
     } else if (stageNum === 3 || stageNum === 5) {

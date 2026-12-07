@@ -71,7 +71,7 @@ async fn percent_prerequisites_all_four_guards_and_manual_unlock() {
     let (services, pool, _) = setup_services(guard.path()).await;
 
     let catalog = services.list_track_catalog();
-    assert_eq!(catalog.len(), 8);
+    assert_eq!(catalog.len(), 9);
     let pct_info = catalog
         .iter()
         .find(|t| t.track == Track::Percent)

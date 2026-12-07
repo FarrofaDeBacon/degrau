@@ -65,6 +65,13 @@
         "has_progress": false,
         "track_completed": false,
         "unlocked": false
+      },
+      {
+        "track": "powers",
+        "current_stage": "powers.01",
+        "has_progress": false,
+        "track_completed": false,
+        "unlocked": false
       }
     ]
   },

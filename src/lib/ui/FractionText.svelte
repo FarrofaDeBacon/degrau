@@ -2,6 +2,7 @@
   import {
     formatFractionAriaLabel,
     hasFractionTokens,
+    hasPowerOrRootTokens,
     parseFractionTokens,
   } from "./fraction-parser";
   import { cn } from "./cn";
@@ -26,6 +27,7 @@
 
   let tokens = $derived(parseFractionTokens(text, { allowIncomplete }));
   let hasFractions = $derived(hasFractionTokens(tokens));
+  let hasPowersOrRoots = $derived(hasPowerOrRootTokens(tokens));
   let hasBlanks = $derived(
     tokens.some(
       (tok) =>
@@ -34,9 +36,10 @@
           (tok.numerator === "__" || tok.denominator === "__")),
     ),
   );
-  let needsRichRender = $derived(
+  let usesFractionLayout = $derived(
     hasFractions || ((interactiveBlank || printBlank) && hasBlanks),
   );
+  let needsRichRender = $derived(usesFractionLayout || hasPowersOrRoots);
   let ariaLabel = $derived(
     needsRichRender ? formatFractionAriaLabel(tokens, blankValue) : undefined,
   );
@@ -46,7 +49,12 @@
   <span class={className}>{text}</span>
 {:else}
   <span
-    class={cn("fraction-text tabular-nums", className)}
+    class={cn(
+      usesFractionLayout
+        ? "fraction-text tabular-nums"
+        : "math-inline-text tabular-nums",
+      className,
+    )}
     aria-label={ariaLabel}
   >
     {#each tokens as tok, idx (idx)}
@@ -136,6 +144,10 @@
               {tok.denominator}
             {/if}
           </span>
+        </span>
+      {:else if tok.kind === "power"}
+        <span class="math-power" data-math-kind="power" aria-hidden="true">
+          {tok.base}<sup class="math-exp">{tok.exponent}</sup>
         </span>
       {:else if tok.kind === "blank"}
         {#if interactiveBlank}
