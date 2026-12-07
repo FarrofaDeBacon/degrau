@@ -1,0 +1,3868 @@
+{
+  "engine_version": 5,
+  "seed": 20261212,
+  "block_size": 20,
+  "stages": {
+    "percent.01": [
+      {
+        "stage_id": "percent.01",
+        "prompt": "6%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 6,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "26%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 26,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "44%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 44,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "50%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 5,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "74%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 74,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "66%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 66,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "5%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 5,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "58%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 58,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "52%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 52,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "99%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 99,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "15%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 15,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "78%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 78,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "91%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 91,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "96%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 96,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "28%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 28,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "4%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 4,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "34%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 34,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "3%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 3,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "18%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 18,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.01",
+        "prompt": "79%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 79,
+            "scale": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "percent.02": [
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,74 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 74
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,98 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 98
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,37 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 37
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,84 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 84
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,28 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,16 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,03 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 3
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,9 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 90
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,14 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,44 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 44
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,63 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 63
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,87 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 87
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,38 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 38
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,64 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 64
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,46 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 46
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,8 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 80
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,67 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 67
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,48 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 48
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,68 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 68
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.02",
+        "prompt": "0,3 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      }
+    ],
+    "percent.03": [
+      {
+        "stage_id": "percent.03",
+        "prompt": "50%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "30%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "10%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "80%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 4,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "15%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 20
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "20%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "5%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 20
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "40%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "25%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "90%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 9,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "75%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "60%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "40%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 2,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "75%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "60%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 5
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "50%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 2
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "90%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 9,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "25%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 4
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "10%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 1,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.03",
+        "prompt": "30%",
+        "answer": {
+          "kind": "fraction",
+          "value": {
+            "numerator": 3,
+            "denominator": 10
+          }
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "percent.04": [
+      {
+        "stage_id": "percent.04",
+        "prompt": "3/10 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "9/25 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "49/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 98
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "21/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 42
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "1/4 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "17/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 34
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "2/5 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 40
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "31/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 62
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "33/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 66
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "6/25 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "19/20 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 95
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "11/20 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 55
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "1/25 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "7/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 14
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "9/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "2/25 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "23/25 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 92
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "13/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 26
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "17/20 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 85
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.04",
+        "prompt": "41/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 82
+        },
+        "error_tags": [
+          "percent_convert"
+        ],
+        "layout": "blank"
+      }
+    ],
+    "percent.05": [
+      {
+        "stage_id": "percent.05",
+        "prompt": "50% × 310",
+        "answer": {
+          "kind": "integer",
+          "value": 155
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "50% × 430",
+        "answer": {
+          "kind": "integer",
+          "value": 215
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "50% × 320",
+        "answer": {
+          "kind": "integer",
+          "value": 160
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 220",
+        "answer": {
+          "kind": "integer",
+          "value": 22
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 70",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "50% × 110",
+        "answer": {
+          "kind": "integer",
+          "value": 55
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 80",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 210",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "50% × 280",
+        "answer": {
+          "kind": "integer",
+          "value": 140
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "50% × 30",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 290",
+        "answer": {
+          "kind": "integer",
+          "value": 29
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 440",
+        "answer": {
+          "kind": "integer",
+          "value": 44
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 180",
+        "answer": {
+          "kind": "integer",
+          "value": 18
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 250",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 240",
+        "answer": {
+          "kind": "integer",
+          "value": 24
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 150",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 110",
+        "answer": {
+          "kind": "integer",
+          "value": 11
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 430",
+        "answer": {
+          "kind": "integer",
+          "value": 43
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "50% × 70",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.05",
+        "prompt": "10% × 320",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "percent.06": [
+      {
+        "stage_id": "percent.06",
+        "prompt": "25% × 372",
+        "answer": {
+          "kind": "integer",
+          "value": 93
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "75% × 124",
+        "answer": {
+          "kind": "integer",
+          "value": 93
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "25% × 60",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "25% × 148",
+        "answer": {
+          "kind": "integer",
+          "value": 37
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "75% × 72",
+        "answer": {
+          "kind": "integer",
+          "value": 54
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "75% × 80",
+        "answer": {
+          "kind": "integer",
+          "value": 60
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "75% × 268",
+        "answer": {
+          "kind": "integer",
+          "value": 201
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "25% × 100",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "75% × 240",
+        "answer": {
+          "kind": "integer",
+          "value": 180
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "75% × 148",
+        "answer": {
+          "kind": "integer",
+          "value": 111
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "25% × 88",
+        "answer": {
+          "kind": "integer",
+          "value": 22
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "75% × 112",
+        "answer": {
+          "kind": "integer",
+          "value": 84
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "25% × 232",
+        "answer": {
+          "kind": "integer",
+          "value": 58
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "25% × 140",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "25% × 104",
+        "answer": {
+          "kind": "integer",
+          "value": 26
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "25% × 224",
+        "answer": {
+          "kind": "integer",
+          "value": 56
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "25% × 120",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "25% × 108",
+        "answer": {
+          "kind": "integer",
+          "value": 27
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "75% × 84",
+        "answer": {
+          "kind": "integer",
+          "value": 63
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.06",
+        "prompt": "75% × 380",
+        "answer": {
+          "kind": "integer",
+          "value": 285
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "percent.07": [
+      {
+        "stage_id": "percent.07",
+        "prompt": "30% × 210",
+        "answer": {
+          "kind": "integer",
+          "value": 63
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "90% × 390",
+        "answer": {
+          "kind": "integer",
+          "value": 351
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "90% × 360",
+        "answer": {
+          "kind": "integer",
+          "value": 324
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "90% × 500",
+        "answer": {
+          "kind": "integer",
+          "value": 450
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "20% × 400",
+        "answer": {
+          "kind": "integer",
+          "value": 80
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "60% × 430",
+        "answer": {
+          "kind": "integer",
+          "value": 258
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "60% × 380",
+        "answer": {
+          "kind": "integer",
+          "value": 228
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "70% × 450",
+        "answer": {
+          "kind": "integer",
+          "value": 315
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "80% × 10",
+        "answer": {
+          "kind": "integer",
+          "value": 8
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "80% × 350",
+        "answer": {
+          "kind": "integer",
+          "value": 280
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "90% × 50",
+        "answer": {
+          "kind": "integer",
+          "value": 45
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "20% × 390",
+        "answer": {
+          "kind": "integer",
+          "value": 78
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "30% × 250",
+        "answer": {
+          "kind": "integer",
+          "value": 75
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "90% × 90",
+        "answer": {
+          "kind": "integer",
+          "value": 81
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "90% × 260",
+        "answer": {
+          "kind": "integer",
+          "value": 234
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "20% × 60",
+        "answer": {
+          "kind": "integer",
+          "value": 12
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "70% × 10",
+        "answer": {
+          "kind": "integer",
+          "value": 7
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "70% × 350",
+        "answer": {
+          "kind": "integer",
+          "value": 245
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "80% × 270",
+        "answer": {
+          "kind": "integer",
+          "value": 216
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.07",
+        "prompt": "70% × 500",
+        "answer": {
+          "kind": "integer",
+          "value": 350
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "percent.08": [
+      {
+        "stage_id": "percent.08",
+        "prompt": "95% × 80",
+        "answer": {
+          "kind": "integer",
+          "value": 76
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "35% × 260",
+        "answer": {
+          "kind": "integer",
+          "value": 91
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "5% × 120",
+        "answer": {
+          "kind": "integer",
+          "value": 6
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "45% × 220",
+        "answer": {
+          "kind": "integer",
+          "value": 99
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "65% × 160",
+        "answer": {
+          "kind": "integer",
+          "value": 104
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "5% × 320",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "95% × 280",
+        "answer": {
+          "kind": "integer",
+          "value": 266
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "85% × 340",
+        "answer": {
+          "kind": "integer",
+          "value": 289
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "85% × 280",
+        "answer": {
+          "kind": "integer",
+          "value": 238
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "15% × 60",
+        "answer": {
+          "kind": "integer",
+          "value": 9
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "35% × 80",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "15% × 240",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "45% × 180",
+        "answer": {
+          "kind": "integer",
+          "value": 81
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "45% × 380",
+        "answer": {
+          "kind": "integer",
+          "value": 171
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "45% × 160",
+        "answer": {
+          "kind": "integer",
+          "value": 72
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "35% × 140",
+        "answer": {
+          "kind": "integer",
+          "value": 49
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "95% × 40",
+        "answer": {
+          "kind": "integer",
+          "value": 38
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "95% × 220",
+        "answer": {
+          "kind": "integer",
+          "value": 209
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "35% × 100",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.08",
+        "prompt": "65% × 120",
+        "answer": {
+          "kind": "integer",
+          "value": 78
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "percent.09": [
+      {
+        "stage_id": "percent.09",
+        "prompt": "27% × 1000",
+        "answer": {
+          "kind": "integer",
+          "value": 270
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "70% × 310",
+        "answer": {
+          "kind": "integer",
+          "value": 217
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "33% × 400",
+        "answer": {
+          "kind": "integer",
+          "value": 132
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "87% × 100",
+        "answer": {
+          "kind": "integer",
+          "value": 87
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "91% × 900",
+        "answer": {
+          "kind": "integer",
+          "value": 819
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "43% × 800",
+        "answer": {
+          "kind": "integer",
+          "value": 344
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "55% × 160",
+        "answer": {
+          "kind": "integer",
+          "value": 88
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "2% × 1000",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "71% × 1000",
+        "answer": {
+          "kind": "integer",
+          "value": 710
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "44% × 125",
+        "answer": {
+          "kind": "integer",
+          "value": 55
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "72% × 800",
+        "answer": {
+          "kind": "integer",
+          "value": 576
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "7% × 1000",
+        "answer": {
+          "kind": "integer",
+          "value": 70
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "32% × 950",
+        "answer": {
+          "kind": "integer",
+          "value": 304
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "53% × 300",
+        "answer": {
+          "kind": "integer",
+          "value": 159
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "26% × 600",
+        "answer": {
+          "kind": "integer",
+          "value": 156
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "90% × 920",
+        "answer": {
+          "kind": "integer",
+          "value": 828
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "78% × 900",
+        "answer": {
+          "kind": "integer",
+          "value": 702
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "78% × 550",
+        "answer": {
+          "kind": "integer",
+          "value": 429
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "7% × 300",
+        "answer": {
+          "kind": "integer",
+          "value": 21
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.09",
+        "prompt": "82% × 350",
+        "answer": {
+          "kind": "integer",
+          "value": 287
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "percent.10": [
+      {
+        "stage_id": "percent.10",
+        "prompt": "46% × 310",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1426,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "89% × 440",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 3916,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "84% × 330",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2772,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "45% × 270",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1215,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "64% × 60",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 384,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "32% × 240",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 768,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "13% × 190",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 247,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "44% × 330",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1452,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "77% × 240",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1848,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "33% × 290",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 957,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "8% × 180",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 144,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "8% × 130",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 104,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "64% × 130",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 832,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "6% × 240",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 144,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "19% × 150",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 285,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "23% × 450",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1035,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "65% × 150",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 975,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "67% × 420",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2814,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "97% × 30",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 291,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.10",
+        "prompt": "18% × 360",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 648,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_of"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "percent.11": [
+      {
+        "stage_id": "percent.11",
+        "prompt": "68/100 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 68
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "47/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 94
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "19/25 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 76
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "32/80 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 40
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "24/25 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 96
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "38/40 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 95
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "16/80 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "8/200 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 4
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "146/200 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 73
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "42/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 84
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "118/200 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 59
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "12/40 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "29/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 58
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "4/20 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "18/40 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 45
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "20/40 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 50
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "18/20 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 90
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "8/50 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 16
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "28/80 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 35
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.11",
+        "prompt": "10/40 = __%",
+        "answer": {
+          "kind": "integer",
+          "value": 25
+        },
+        "error_tags": [
+          "percent_rate"
+        ],
+        "layout": "blank"
+      }
+    ],
+    "percent.12": [
+      {
+        "stage_id": "percent.12",
+        "prompt": "390 + 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 468
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "170 + 10%",
+        "answer": {
+          "kind": "integer",
+          "value": 187
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "180 + 10%",
+        "answer": {
+          "kind": "integer",
+          "value": 198
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "356 + 50%",
+        "answer": {
+          "kind": "integer",
+          "value": 534
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "285 + 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 342
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "260 + 10%",
+        "answer": {
+          "kind": "integer",
+          "value": 286
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "125 + 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 150
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "304 + 50%",
+        "answer": {
+          "kind": "integer",
+          "value": 456
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "188 + 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 235
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "354 + 50%",
+        "answer": {
+          "kind": "integer",
+          "value": 531
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "108 + 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 135
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "152 + 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 190
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "60 + 50%",
+        "answer": {
+          "kind": "integer",
+          "value": 90
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "215 + 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 258
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "132 + 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 165
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "148 + 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 185
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "30 + 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 36
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "80 + 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 100
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "380 + 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 475
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.12",
+        "prompt": "336 + 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 420
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "percent.13": [
+      {
+        "stage_id": "percent.13",
+        "prompt": "305 − 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 244
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "274 − 50%",
+        "answer": {
+          "kind": "integer",
+          "value": 137
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "44 − 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 33
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "300 − 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 225
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "60 − 50%",
+        "answer": {
+          "kind": "integer",
+          "value": 30
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "328 − 50%",
+        "answer": {
+          "kind": "integer",
+          "value": 164
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "212 − 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 159
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "35 − 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "212 − 50%",
+        "answer": {
+          "kind": "integer",
+          "value": 106
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "302 − 50%",
+        "answer": {
+          "kind": "integer",
+          "value": 151
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "205 − 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 164
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "168 − 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 126
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "252 − 50%",
+        "answer": {
+          "kind": "integer",
+          "value": 126
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "280 − 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 224
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "20 − 25%",
+        "answer": {
+          "kind": "integer",
+          "value": 15
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "25 − 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 20
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "230 − 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 184
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "234 − 50%",
+        "answer": {
+          "kind": "integer",
+          "value": 117
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "370 − 10%",
+        "answer": {
+          "kind": "integer",
+          "value": 333
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.13",
+        "prompt": "135 − 20%",
+        "answer": {
+          "kind": "integer",
+          "value": 108
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "percent.14": [
+      {
+        "stage_id": "percent.14",
+        "prompt": "30 − 24%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 228,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "160 − 1%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1584,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "420 + 46%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 6132,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "130 + 45%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1885,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "110 − 36%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 704,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "10 + 27%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 127,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "390 + 19%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 4641,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "30 − 4%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 288,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "410 − 39%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2501,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "370 + 27%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 4699,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "120 − 7%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1116,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "10 + 18%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 118,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "30 + 49%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 447,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "330 + 40%",
+        "answer": {
+          "kind": "integer",
+          "value": 462
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "310 − 31%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 2139,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "140 + 6%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 1484,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "200 − 46%",
+        "answer": {
+          "kind": "integer",
+          "value": 108
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "200 − 29%",
+        "answer": {
+          "kind": "integer",
+          "value": 142
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "480 + 8%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 5184,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      },
+      {
+        "stage_id": "percent.14",
+        "prompt": "20 − 16%",
+        "answer": {
+          "kind": "decimal",
+          "value": {
+            "units": 168,
+            "scale": 1
+          }
+        },
+        "error_tags": [
+          "percent_change"
+        ],
+        "layout": "equation"
+      }
+    ],
+    "percent.15": [
+      {
+        "stage_id": "percent.15",
+        "prompt": "50% × __ = 22",
+        "answer": {
+          "kind": "integer",
+          "value": 44
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "75% × __ = 264",
+        "answer": {
+          "kind": "integer",
+          "value": 352
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "10% × __ = 37",
+        "answer": {
+          "kind": "integer",
+          "value": 370
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "20% × __ = 9",
+        "answer": {
+          "kind": "integer",
+          "value": 45
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "25% × __ = 7",
+        "answer": {
+          "kind": "integer",
+          "value": 28
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "50% × __ = 96",
+        "answer": {
+          "kind": "integer",
+          "value": 192
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "25% × __ = 50",
+        "answer": {
+          "kind": "integer",
+          "value": 200
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "10% × __ = 23",
+        "answer": {
+          "kind": "integer",
+          "value": 230
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "20% × __ = 43",
+        "answer": {
+          "kind": "integer",
+          "value": 215
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "25% × __ = 8",
+        "answer": {
+          "kind": "integer",
+          "value": 32
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "75% × __ = 72",
+        "answer": {
+          "kind": "integer",
+          "value": 96
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "50% × __ = 21",
+        "answer": {
+          "kind": "integer",
+          "value": 42
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "75% × __ = 225",
+        "answer": {
+          "kind": "integer",
+          "value": 300
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "50% × __ = 170",
+        "answer": {
+          "kind": "integer",
+          "value": 340
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "25% × __ = 12",
+        "answer": {
+          "kind": "integer",
+          "value": 48
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "25% × __ = 28",
+        "answer": {
+          "kind": "integer",
+          "value": 112
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "75% × __ = 297",
+        "answer": {
+          "kind": "integer",
+          "value": 396
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "75% × __ = 246",
+        "answer": {
+          "kind": "integer",
+          "value": 328
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "75% × __ = 66",
+        "answer": {
+          "kind": "integer",
+          "value": 88
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      },
+      {
+        "stage_id": "percent.15",
+        "prompt": "50% × __ = 72",
+        "answer": {
+          "kind": "integer",
+          "value": 144
+        },
+        "error_tags": [
+          "percent_inverse"
+        ],
+        "layout": "blank"
+      }
+    ]
+  }
+}

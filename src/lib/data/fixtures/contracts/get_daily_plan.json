@@ -58,6 +58,13 @@
         "has_progress": false,
         "track_completed": false,
         "unlocked": false
+      },
+      {
+        "track": "percent",
+        "current_stage": "percent.01",
+        "has_progress": false,
+        "track_completed": false,
+        "unlocked": false
       }
     ]
   },

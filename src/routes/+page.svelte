@@ -11,6 +11,7 @@
     Layers,
     Lock,
     Minus,
+    Percent,
     PieChart,
     Play,
     Plus,
@@ -660,6 +661,8 @@
                         <PieChart class="h-5 w-5" />
                       {:else if item.track === "decimals"}
                         <Calculator class="h-5 w-5" />
+                      {:else if item.track === "percent"}
+                        <Percent class="h-5 w-5" />
                       {:else}
                         <Layers class="h-5 w-5" />
                       {/if}

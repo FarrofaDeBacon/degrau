@@ -451,3 +451,28 @@ Motor `ENGINE_VERSION = 4` (as 54 etapas anteriores de v1, v2 e v3 permanecem co
 - **Tipo no core (`Answer::Decimal { units, scale }`)**: representa `units / 10^scale` em inteiros exatos (`scale >= 1`, `units > 0`, `units % 10 != 0`). Se após remoção de zeros à direita `scale == 0`, `canonical_decimal(units, scale)` retorna `Answer::Integer(units)`.
 - **Exibição e DTO**: `answer_kind = "decimal"`, snapshot `{ "kind": "decimal", "units": n, "scale": s }`, `expected_display` com vírgula (`"3,45"`, `"0,7"`).
 - **Validação (`check_answer` / `check_answer_detailed`)**: aceita inteiros (`"123"`), vírgula (`"1,25"`), ponto (`"1.25"`), forma `",5"` / `".5"` (`= 0,5`), zeros à direita (`"0,50"`, `"2,0"`) e zeros à esquerda (`"00,5"`). Valor numericamente igual ⇒ `Correct` (nunca `NotSimplified`). Rejeita sem pânico: vazio, letras, separador no final (`"5,"`), dois separadores, sinais, espaços internos, frações (`"1/2"` ⇒ `Wrong` para esperado decimal) e mais de 9 dígitos no total.
+
+## 24. Trilha Porcentagem (`percent`)
+
+Motor `ENGINE_VERSION = 5` (as 70 etapas anteriores de v1, v2, v3 e v4 permanecem com saída bit-a-bit idêntica; ADR-0013). Pré-requisitos no catálogo: `decimals >= 03`, `fractions >= 03`, `multiplication >= 06` e `division >= 03` (ou trilha concluída em cada um), com liberação manual disponível pelos pais no Painel. Prompts 100% simbólicos (sem palavras: `"p%"`, `"p% × n"`, `"n + p%"`, `"n − p%"`, `"a/b = __%"`, `"p% × __ = r"`; a forma `"p% de n"` não é usada nos prompts). Blocos de 20 questões, resultados positivos e sempre em forma canônica, reutilizando apenas os formatos `integer`, `decimal` e `fraction` (aritmética inteira exata, sem float):
+
+| Etapa | Conteúdo | Faixas e regras | Formato resposta | Layout | Tag | Meta inicial |
+| :--- | :--- | :--- | :--- | :--- | :--- | ---: |
+| `percent.01` | Porcentagem → decimal | `p ∈ 1..99`; prompt `p%` | `decimal` canônico (`35% = 0,35`; `5% = 0,05`; `50% = 0,5`) | `equation` | `percent_convert` | 12 s |
+| `percent.02` | Decimal → porcentagem | `d = p/100` com `p ∈ 1..99` (ex.: `0,35`, `0,05`, `0,5`); prompt `d = __%` | `integer` (`p`) | `blank` | `percent_convert` | 12 s |
+| `percent.03` | Porcentagem → fração irredutível | `p ∈ {5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 90}`; prompt `p%` | `fraction` canônica (`25% = 1/4`) | `equation` | `percent_convert` | 20 s |
+| `percent.04` | Fração → porcentagem | `n/d = __%`, `d ∈ {2, 4, 5, 10, 20, 25, 50}`, `n ∈ 1..d-1`, `mdc(n, d) = 1` | `integer` (`100·n/d`) | `blank` | `percent_convert` | 20 s |
+| `percent.05` | 10% e 50% de um número | `p ∈ {10, 50}`, `n` múltiplo de 10 em `10..500`; prompt `p% × n` | `integer` | `equation` | `percent_of` | 12 s |
+| `percent.06` | 25% e 75% de um número | `p ∈ {25, 75}`, `n` múltiplo de 4 em `4..400`; prompt `p% × n` | `integer` | `equation` | `percent_of` | 20 s |
+| `percent.07` | Múltiplos de 10% | `p ∈ {20, 30, 40, 60, 70, 80, 90}`, `n` múltiplo de 10 em `10..500`; prompt `p% × n` | `integer` | `equation` | `percent_of` | 20 s |
+| `percent.08` | Múltiplos de 5% | `p ∈ {5, 15, 35, 45, 65, 85, 95}`, `n` múltiplo de 20 em `20..400`; prompt `p% × n` | `integer` | `equation` | `percent_of` | 20 s |
+| `percent.09` | Porcentagem qualquer (inteiro) | `p ∈ 1..99 \ {10, 25, 50, 75}`, `n ∈ 10..1000` com `100 ∣ n·p`; prompt `p% × n` | `integer` | `equation` | `percent_of` | 35 s |
+| `percent.10` | Porcentagem qualquer (decimal) | `p ∈ 1..99 \ {10, 25, 50, 75}`, `n` múltiplo de 10 em `10..500` com `100 ∤ n·p`; prompt `p% × n` | `decimal` canônico (1 casa) | `equation` | `percent_of` | 35 s |
+| `percent.11` | Taxa percentual | `a/b = __%`, `1 ≤ a < b`, `b ∈ {20, 25, 40, 50, 80, 100, 200}`, `b ∣ 100·a`, `mdc(a, b)` qualquer | `integer` (`100·a/b`) | `blank` | `percent_rate` | 35 s |
+| `percent.12` | Acréscimo percentual | `p ∈ {10, 20, 25, 50}`, `n ∈ 20..400` com `100 ∣ n·p`; prompt `n + p%` | `integer` (`n + n·p/100`) | `equation` | `percent_change` | 35 s |
+| `percent.13` | Desconto percentual | `p ∈ {10, 20, 25, 50}`, `n ∈ 20..400` com `100 ∣ n·p`; prompt `n − p%` | `integer` (`n − n·p/100`) | `equation` | `percent_change` | 35 s |
+| `percent.14` | Acréscimo ou desconto (geral) | `+` ou `−` aleatório por seed, `p ∈ 1..50 \ {10, 20, 25, 50}`, `n` múltiplo de 10 em `10..500`; prompt `n + p%` ou `n − p%` | canônica (`integer` ou `decimal` exato) | `equation` | `percent_change` | 35 s |
+| `percent.15` | Inverso (achar o total) | `p ∈ {10, 20, 25, 50, 75}`, total `T ∈ 20..400` com `100 ∣ T·p`, `r = T·p/100`; prompt `p% × __ = r` | `integer` (`T`) | `blank` | `percent_inverse` | 35 s |
+
+- **Unicidade e ordenação**: sem repetição em um bloco de 20 quando o espaço de candidatos tiver ao menos 20 itens (todas as etapas exceto `percent.03`, que possui 12 valores de `p` e usa rodadas embaralhadas sem repetição consecutiva).
+- **Verificação**: `percent.03` aplica a regra da ADR-0011 (`25/100` → `Incorrect(NotSimplified)` + etiqueta `not_simplified`); `percent.01`, `percent.10` e `percent.14` aplicam a regra da ADR-0012 (aceitando vírgula, ponto e forma `",35"`, sem `NotSimplified`).

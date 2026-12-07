@@ -438,7 +438,9 @@ fn check_answer_decimal_full_matrix_and_coherence() {
 
 #[test]
 fn decimals_16_stages_1000_seeds_exhaustive_independent_scaled_integer_validation() {
-    assert_eq!(ENGINE_VERSION, 4);
+    const {
+        assert!(ENGINE_VERSION >= 4);
+    }
 
     for stage_num in 1..=16_u8 {
         let stage = StageId::new(Track::Decimals, stage_num).expect("valid decimals stage");
@@ -841,9 +843,10 @@ fn golden_snapshot_matches_engine_v4_decimals_output() {
 
     assert_eq!(expected.engine_version, 4);
     assert_eq!(expected.seed, GOLDEN_V4_SEED);
+    assert_eq!(ENGINE_VERSION, 5);
     assert_eq!(expected.stages.len(), 16);
     assert_eq!(
-        actual, expected,
+        actual.stages, expected.stages,
         "A saída da trilha decimals divergiu do snapshot golden v4 congelado!"
     );
 }

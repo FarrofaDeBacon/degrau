@@ -26,7 +26,8 @@
     "division": "Divisão",
     "factors": "Múltiplos e divisores",
     "fractions": "Frações",
-    "decimals": "Decimais"
+    "decimals": "Decimais",
+    "percent": "Porcentagem"
   },
   "stage": {
     "addition": {
@@ -112,6 +113,23 @@
       "14": "Decimal ÷ inteiro (exata)",
       "15": "Inteiro ÷ inteiro com decimal exato",
       "16": "Decimal ÷ decimal (exata)"
+    },
+    "percent": {
+      "01": "Porcentagem para decimal",
+      "02": "Decimal para porcentagem",
+      "03": "Porcentagem para fração irredutível",
+      "04": "Fração para porcentagem",
+      "05": "10% e 50% de um número",
+      "06": "25% e 75% de um número",
+      "07": "Múltiplos de 10% de um número",
+      "08": "Múltiplos de 5% de um número",
+      "09": "Porcentagem qualquer (inteiro)",
+      "10": "Porcentagem qualquer (decimal)",
+      "11": "Taxa percentual",
+      "12": "Acréscimo percentual",
+      "13": "Desconto percentual",
+      "14": "Acréscimo ou desconto (geral)",
+      "15": "Encontrar o total pela porcentagem"
     }
   },
   "stage.factors.01.example": "Múltiplos de um número são os resultados da tabuada dele. Exemplo: 6, 12, 18, __ → 24.",
@@ -154,6 +172,21 @@
   "stage.decimals.14.example": "Divida como de costume e ponha a vírgula. Exemplo: 1,2 ÷ 4 = 0,3.",
   "stage.decimals.15.example": "Continue a divisão com zeros. Exemplo: 3 ÷ 4 = 0,75.",
   "stage.decimals.16.example": "Ande a vírgula nos dois números até o divisor virar inteiro. Exemplo: 0,6 ÷ 0,2 = 6 ÷ 2 = 3.",
+  "stage.percent.01.example": "Por cento quer dizer 'por 100'. Para virar decimal, divida por 100. Exemplo: 35% = 0,35 e 5% = 0,05.",
+  "stage.percent.02.example": "Para virar porcentagem, multiplique por 100. Exemplo: 0,35 = 35% e 0,5 = 50%.",
+  "stage.percent.03.example": "p% é p/100; depois simplifique. Exemplo: 25% = 25/100 = 1/4.",
+  "stage.percent.04.example": "Faça uma fração equivalente com 100 embaixo. Exemplo: 1/4 = 25/100 = 25%.",
+  "stage.percent.05.example": "10% é a décima parte e 50% é a metade. Exemplo: 10% × 80 = 8 e 50% × 80 = 40 (lê-se 10% de 80).",
+  "stage.percent.06.example": "25% é a quarta parte e 75% são três quartas. Exemplo: 25% × 36 = 9 e 75% × 36 = 27.",
+  "stage.percent.07.example": "Ache 10% e multiplique. Exemplo: 30% × 50 = 3 × 5 = 15.",
+  "stage.percent.08.example": "Some 10% com 5% (5% é a metade de 10%). Exemplo: 15% × 40 = 4 + 2 = 6.",
+  "stage.percent.09.example": "Porcentagem de um número = número × p ÷ 100. Exemplo: 12% × 50 = 6.",
+  "stage.percent.10.example": "Pode dar decimal. Exemplo: 35% × 50 = 17,5.",
+  "stage.percent.11.example": "Use fração equivalente com 100. Exemplo: 20/80 = 1/4 = 25%.",
+  "stage.percent.12.example": "Calcule a porcentagem e some. Exemplo: 80 + 25% = 80 + 20 = 100.",
+  "stage.percent.13.example": "Calcule a porcentagem e subtraia. Exemplo: 80 − 25% = 80 − 20 = 60.",
+  "stage.percent.14.example": "Mesmo cálculo; o resultado pode ser decimal. Exemplo: 50 + 15% = 50 + 7,5 = 57,5.",
+  "stage.percent.15.example": "Se 25% do total é 20, o total é 4 vezes isso. Exemplo: 25% × __ = 20 → 80.",
   "home": {
     "welcomeBadge": "Seus dados ficam só neste computador. O Degrau não usa internet.",
     "welcomeTitle": "Bem-vindo ao Degrau",
@@ -620,6 +653,26 @@
     "decimal_div": {
       "label": "Divisão com decimais",
       "explanation": "Dividir decimais por inteiros, inteiros com resultado decimal ou decimal por decimal."
+    },
+    "percent_convert": {
+      "label": "Conversão com porcentagem",
+      "explanation": "Converter entre porcentagem, decimal e fração irredutível."
+    },
+    "percent_of": {
+      "label": "Porcentagem de um número",
+      "explanation": "Calcular p% de um número com resultado inteiro ou decimal."
+    },
+    "percent_rate": {
+      "label": "Taxa percentual",
+      "explanation": "Descobrir qual porcentagem uma parte representa de um todo."
+    },
+    "percent_change": {
+      "label": "Acréscimo e desconto",
+      "explanation": "Somar ou subtrair uma porcentagem de um valor inicial."
+    },
+    "percent_inverse": {
+      "label": "Encontrar o total pela porcentagem",
+      "explanation": "Descobrir o valor total sabendo quanto vale uma porcentagem dele."
     },
     "other": {
       "label": "Outras contas",

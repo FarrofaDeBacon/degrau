@@ -58,11 +58,14 @@ Fases oficiais definidas pela Direção do Projeto. Cada fase = uma branch = um 
 ### Fase 10 — Frações (Concluída — `0.11.0`)
 - Novos formatos de resposta (`fraction` e `mixed`), forma canônica (`canonical`), verificação detalhada (`NotSimplified` / `WrongFormat`) com tag `not_simplified`, motor `ENGINE_VERSION = 3`, trilha `fractions` (16 etapas), componente `FractionText` para exibição empilhada em tela e papel A4, entrada com prévia ao vivo e teclas `/` e espaço no teclado na tela.
 
-### Fase 11 — Decimais (em andamento — `0.12.0`)
+### Fase 11 — Decimais (Concluída — `0.12.0`)
 - Novo formato de resposta `decimal` (`Answer::Decimal { units, scale }` em aritmética inteira exata, `canonical_decimal`, notação brasileira com vírgula), motor `ENGINE_VERSION = 4`, trilha `decimals` (16 etapas com pré-requisitos `addition >= 07`, `subtraction >= 07`, `multiplication >= 06`, `division >= 03`), tecla `","` exclusiva para `decimal` no `NumericKeypad`, 16 exemplos resolvidos e 5 etiquetas no Painel dos Pais (`decimal_fraction`, `decimal_add`, `decimal_shift`, `decimal_mul`, `decimal_div`).
 
-### Fases Planejadas (pós-Fase 11)
-- **Fase 12**: Porcentagem, potências e raízes.
+### Fase 12 — Porcentagem (em andamento — `0.13.0`)
+- Trilha `percent` (15 etapas, catálogo com 8 trilhas / 85 etapas), motor `ENGINE_VERSION = 5`, notação 100% simbólica (`"35%"`, `"p% × n"`, `"n + p%"`, `"n − p%"`, `"a/b = __%"`, `"p% × __ = r"`), reuso integral dos formatos existentes (`integer`, `decimal`, `fraction`) sem formato novo nem componente novo, pré-requisitos (`decimals >= 03`, `fractions >= 03`, `multiplication >= 06`, `division >= 03`), 15 exemplos resolvidos e 5 etiquetas no Painel dos Pais (`percent_convert`, `percent_of`, `percent_rate`, `percent_change`, `percent_inverse`).
+
+### Fases Planejadas (pós-Fase 12)
+- **Fase 13**: Potências e raízes.
 - **Futuro**: Comparação de frações, operações com números mistos, inteiros negativos, expressões numéricas, equações e problemas com texto.
 
 ---

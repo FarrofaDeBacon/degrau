@@ -27,6 +27,11 @@ const KNOWN_ERROR_TAGS = new Set<string>([
   "decimal_shift",
   "decimal_mul",
   "decimal_div",
+  "percent_convert",
+  "percent_of",
+  "percent_rate",
+  "percent_change",
+  "percent_inverse",
   "other",
 ]);
 

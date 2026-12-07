@@ -67,6 +67,16 @@ const MOCK_TRACK_CATALOG: TrackInfo[] = [
       { track: "division", min_stage_index: 3 },
     ],
   },
+  {
+    track: "percent",
+    stage_count: 15,
+    prerequisites: [
+      { track: "decimals", min_stage_index: 3 },
+      { track: "fractions", min_stage_index: 3 },
+      { track: "multiplication", min_stage_index: 6 },
+      { track: "division", min_stage_index: 3 },
+    ],
+  },
 ];
 
 const TRACK_MAX_STAGE: Record<Track, number> = {
@@ -77,6 +87,7 @@ const TRACK_MAX_STAGE: Record<Track, number> = {
   factors: 8,
   fractions: 16,
   decimals: 16,
+  percent: 15,
 };
 
 const TRACK_FIXED_ORDER: Record<Track, number> = {
@@ -87,6 +98,7 @@ const TRACK_FIXED_ORDER: Record<Track, number> = {
   factors: 4,
   fractions: 5,
   decimals: 6,
+  percent: 7,
 };
 
 type MockVerdict =
@@ -281,6 +293,13 @@ function goalSecondsFor(track: Track, num: number, tightened: boolean): number {
   ) {
     initial = 20;
   } else if (track === "decimals" && (num === 8 || num === 9 || num >= 13)) {
+    initial = 35;
+  } else if (
+    track === "percent" &&
+    (num === 3 || num === 4 || (num >= 6 && num <= 8))
+  ) {
+    initial = 20;
+  } else if (track === "percent" && num >= 9) {
     initial = 35;
   }
   return tightened ? Math.floor((initial * 8 + 5) / 10) : initial;
@@ -878,6 +897,88 @@ function generateMockQuestions(
           layout: "equation",
           expectedDisplay: "1,75",
           check: (g) => checkMockDecimal(175, 2, g),
+        });
+      }
+    } else if (track === "percent") {
+      if (stageNum === 1) {
+        // Questão 1 fixa em "35%" = "0,35" para validação E2E de "0,35"
+        const p = i === 0 ? 35 : 5 + ((i * 7) % 90);
+        const isOneDec = p % 10 === 0;
+        const disp = isOneDec
+          ? `0,${Math.floor(p / 10)}`
+          : `0,${String(p).padStart(2, "0")}`;
+        out.push({
+          position: pos,
+          prompt: `${p}%`,
+          answerKind: "decimal",
+          layout: "equation",
+          expectedDisplay: disp,
+          check: (g) => checkMockDecimal(p, 2, g),
+        });
+      } else if (stageNum === 2) {
+        const p = i === 0 ? 35 : 5 + ((i * 7) % 90);
+        const disp =
+          p % 10 === 0
+            ? `0,${Math.floor(p / 10)}`
+            : `0,${String(p).padStart(2, "0")}`;
+        out.push({
+          position: pos,
+          prompt: `${disp} = __%`,
+          answerKind: "integer",
+          layout: "blank",
+          expectedDisplay: String(p),
+          check: (g) => g.trim() === String(p),
+        });
+      } else if (stageNum === 3) {
+        const detailed = (g: string) =>
+          evaluateMockRational({ kind: "frac", num: 1, den: 4 }, g);
+        out.push({
+          position: pos,
+          prompt: "25%",
+          answerKind: "fraction",
+          layout: "equation",
+          expectedDisplay: "1/4",
+          check: (g) => detailed(g).kind === "correct",
+          checkDetailed: detailed,
+        });
+      } else if (stageNum === 4) {
+        // Questão 1 fixa em "1/4 = __%" = "25" para validação E2E de fração empilhada + lacuna "__%"
+        const samples: Array<[number, number, number]> = [
+          [1, 4, 25],
+          [1, 2, 50],
+          [3, 4, 75],
+          [1, 5, 20],
+          [3, 5, 60],
+          [7, 10, 70],
+          [9, 20, 45],
+          [3, 25, 12],
+        ];
+        const [num, den, pct] = samples[i % samples.length];
+        out.push({
+          position: pos,
+          prompt: `${num}/${den} = __%`,
+          answerKind: "integer",
+          layout: "blank",
+          expectedDisplay: String(pct),
+          check: (g) => g.trim() === String(pct),
+        });
+      } else if (stageNum === 15) {
+        out.push({
+          position: pos,
+          prompt: "25% \u00D7 __ = 20",
+          answerKind: "integer",
+          layout: "blank",
+          expectedDisplay: "80",
+          check: (g) => g.trim() === "80",
+        });
+      } else {
+        out.push({
+          position: pos,
+          prompt: "25% \u00D7 80",
+          answerKind: "integer",
+          layout: "equation",
+          expectedDisplay: "20",
+          check: (g) => g.trim() === "20",
         });
       }
     } else if (stageNum === 3 || stageNum === 5) {
