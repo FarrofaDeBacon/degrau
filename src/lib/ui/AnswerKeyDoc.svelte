@@ -31,7 +31,7 @@
 
 <div class="print-sheet-stack" data-testid="answer-key-doc">
   <article
-    class="print-page"
+    class="print-page print-page-answerkey"
     data-testid="answer-key-page"
     data-worksheet-code={answerKey.short_code}
   >

@@ -278,7 +278,7 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     expect(onArchiveClick).toHaveBeenCalledOnce();
   });
 
-  it("PrintableWorksheetDoc renderiza 20 questões em 2 colunas, cabeçalho completo, resto '= ____ r ____' e zero respostas no DOM", () => {
+  it("PrintableWorksheetDoc renderiza 20 questões em 2 colunas, cabeçalho completo estilo Kumon, resto '= ____ r ____' e zero respostas no DOM", () => {
     const sampleSheet: PrintableWorksheet = {
       worksheet_id: "ws-1",
       short_code: "F-0042",
@@ -288,6 +288,7 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
       stage_id: "division.03",
       created_at: "2026-12-03T12:00:00Z",
       question_count: 20,
+      target_minutes: 7,
       questions: Array.from({ length: 20 }, (_, i) => ({
         position: i + 1,
         prompt: `${17 + i} \u00F7 3`,
@@ -302,15 +303,19 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     const pages = screen.getAllByTestId("print-page");
     expect(pages.length).toBe(1);
     expect(screen.getByTestId("print-short-code")).toHaveTextContent("F-0042");
-    expect(screen.getByTestId("print-header-first")).toHaveTextContent(
-      "Degrau",
-    );
-    expect(screen.getByTestId("print-header-first")).toHaveTextContent("Lucas");
+    expect(screen.getByTestId("print-header")).toHaveTextContent("Degrau");
+    expect(screen.getByTestId("print-header")).toHaveTextContent("Lucas");
     expect(screen.getByTestId("print-stage-name")).toHaveTextContent(
       "Divisão com resto por 1 dígito",
     );
     expect(screen.getByTestId("print-time-fields")).toHaveTextContent(
-      "Início ___:___",
+      "Início __:__",
+    );
+    expect(screen.getByTestId("print-target-time")).toHaveTextContent(
+      "Tempo-alvo: 7 min",
+    );
+    expect(screen.getByTestId("print-score-box")).toHaveTextContent(
+      "Acertos ___ / 20",
     );
 
     const leftCol = screen.getByTestId("print-column-left");
@@ -322,7 +327,7 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     expect(container.textContent).not.toContain("5 r 2");
   });
 
-  it("PrintableWorksheetDoc pagina folha de nivelamento de 36 questões em 2 páginas sem exibir nomes de etapa", () => {
+  it("PrintableWorksheetDoc pagina folha de nivelamento de 36 questões de forma equilibrada (9/9 + 9/9) com cabeçalho completo em todas as folhas e sem nomes de etapa", () => {
     const placementSheet: PrintableWorksheet = {
       worksheet_id: "ws-pl",
       short_code: "F-0043",
@@ -346,9 +351,27 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     const pages = screen.getAllByTestId("print-page");
     expect(pages.length).toBe(2);
     expect(screen.queryByTestId("print-stage-name")).toBeNull();
-    expect(screen.getByTestId("print-header-compact")).toHaveTextContent(
-      "Bia • F-0043 • página 2/2",
+    expect(screen.queryByTestId("print-target-time")).toBeNull();
+
+    const headers = screen.getAllByTestId("print-header");
+    expect(headers.length).toBe(2);
+    expect(headers[0]).toHaveTextContent("Bia");
+    expect(headers[0]).toHaveTextContent("F-0043");
+    expect(headers[0]).toHaveTextContent("folha 1/2");
+    expect(headers[0]).toHaveTextContent("Acertos ___ / 36");
+    expect(headers[0]).toHaveTextContent(
+      "Pode parar quando ficar muito difícil.",
     );
+    expect(headers[1]).toHaveTextContent("Bia");
+    expect(headers[1]).toHaveTextContent("F-0043");
+    expect(headers[1]).toHaveTextContent("folha 2/2");
+
+    const leftCols = screen.getAllByTestId("print-column-left");
+    const rightCols = screen.getAllByTestId("print-column-right");
+    expect(leftCols[0].querySelectorAll(".print-question").length).toBe(9);
+    expect(rightCols[0].querySelectorAll(".print-question").length).toBe(9);
+    expect(leftCols[1].querySelectorAll(".print-question").length).toBe(9);
+    expect(rightCols[1].querySelectorAll(".print-question").length).toBe(9);
   });
 
   it("AnswerKeyDoc exibe código, etapas agrupadas de 4 em 4 no placement e respostas numeradas", () => {

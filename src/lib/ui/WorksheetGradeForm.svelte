@@ -39,6 +39,7 @@
   let mode = $state<"answers" | "marks">("answers");
   let answerValues = $state<string[]>([]);
   let markValues = $state<Array<boolean | null>>([]);
+  let stoppedAfterIndex = $state<number | null>(null);
   let minutesText = $state("");
   let secondsText = $state("");
   let confirmDialogOpen = $state(false);
@@ -56,6 +57,7 @@
       const n = worksheet.questions.length;
       answerValues = Array.from({ length: n }, () => "");
       markValues = Array.from({ length: n }, () => null);
+      stoppedAfterIndex = null;
       minutesText = "";
       secondsText = "";
       mode = "answers";
@@ -89,9 +91,39 @@
     return total;
   });
 
+  let isPlacement = $derived(worksheet.kind === "placement");
+
+  let effectiveLimit = $derived(
+    isPlacement && stoppedAfterIndex !== null
+      ? Math.min(worksheet.questions.length, stoppedAfterIndex + 1)
+      : worksheet.questions.length,
+  );
+
+  let skippedCount = $derived(
+    isPlacement && stoppedAfterIndex !== null
+      ? Math.max(0, worksheet.questions.length - effectiveLimit)
+      : 0,
+  );
+
+  function isNotDoneIndex(idx: number): boolean {
+    return isPlacement && stoppedAfterIndex !== null && idx > stoppedAfterIndex;
+  }
+
+  function toggleStopHere(idx: number) {
+    if (!isPlacement) return;
+    if (stoppedAfterIndex === idx) {
+      stoppedAfterIndex = null;
+      return;
+    }
+    stoppedAfterIndex = idx;
+    for (let i = idx + 1; i < answerValues.length; i += 1) {
+      answerValues[i] = "";
+    }
+  }
+
   let allMarksComplete = $derived(
     markValues.length === worksheet.questions.length &&
-      markValues.every((v) => v !== null),
+      markValues.slice(0, effectiveLimit).every((v) => v !== null),
   );
 
   let canSubmit = $derived.by(() => {
@@ -163,7 +195,7 @@
   function handleAnswerKeydown(idx: number, event: KeyboardEvent) {
     if (event.key === "Enter") {
       event.preventDefault();
-      if (idx + 1 < answerInputRefs.length) {
+      if (idx + 1 < effectiveLimit) {
         answerInputRefs[idx + 1]?.focus();
       } else if (worksheet.kind === "practice") {
         minutesInputRef?.focus();
@@ -172,15 +204,17 @@
   }
 
   function setMark(idx: number, value: boolean, advanceFocus = false) {
+    if (isNotDoneIndex(idx)) return;
     markValues[idx] = value;
     activeMarkIndex = idx;
-    if (advanceFocus && idx + 1 < markRowRefs.length) {
+    if (advanceFocus && idx + 1 < effectiveLimit) {
       activeMarkIndex = idx + 1;
       markRowRefs[idx + 1]?.focus();
     }
   }
 
   function handleMarkRowKeydown(idx: number, event: KeyboardEvent) {
+    if (isNotDoneIndex(idx)) return;
     const key = event.key.toLowerCase();
     if (key === "c") {
       event.preventDefault();
@@ -201,14 +235,16 @@
             mode: "answers",
             answers: worksheet.questions.map((q, idx) => ({
               position: q.position,
-              given_answer: answerValues[idx] ?? "",
+              given_answer: isNotDoneIndex(idx)
+                ? ""
+                : (answerValues[idx] ?? ""),
             })),
           }
         : {
             mode: "marks",
             marks: worksheet.questions.map((q, idx) => ({
               position: q.position,
-              correct: Boolean(markValues[idx]),
+              correct: isNotDoneIndex(idx) ? false : Boolean(markValues[idx]),
             })),
           };
 
@@ -272,11 +308,49 @@
         </div>
       </div>
 
+      {#if isPlacement && skippedCount > 0}
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-info/30 bg-info-subtle/60 px-4 py-2.5 text-sm text-text"
+          data-testid="grade-stopped-summary"
+        >
+          <div class="space-y-0.5">
+            <p class="font-semibold">
+              {skippedCount === 1
+                ? $_("grade.stoppedSummarySingular")
+                : $_("grade.stoppedSummaryPlural", {
+                    values: { count: skippedCount },
+                  })}
+            </p>
+            <p class="text-xs text-text-muted">
+              {$_("grade.stoppedSummaryHint")}
+            </p>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            data-testid="grade-stop-undo-btn"
+            onclick={() => {
+              stoppedAfterIndex = null;
+            }}
+          >
+            {$_("grade.stopHereUndoButton")}
+          </Button>
+        </div>
+      {/if}
+
       {#if mode === "answers"}
         <div class="grid gap-3 sm:grid-cols-2" data-testid="grade-answers-grid">
           {#each worksheet.questions as q, idx (q.position)}
+            {@const notDone = isNotDoneIndex(idx)}
+            {@const isStopPoint = isPlacement && stoppedAfterIndex === idx}
             <div
-              class="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-subtle/40 px-3.5 py-2.5"
+              data-testid={`grade-ans-row-${q.position}`}
+              data-not-done={notDone ? "true" : "false"}
+              class={`flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3.5 py-2.5 ${
+                notDone
+                  ? "bg-surface-subtle/20 opacity-60"
+                  : "bg-surface-subtle/40"
+              }`}
             >
               <label
                 for={`grade-ans-${q.position}`}
@@ -293,31 +367,55 @@
                 </span>
               </label>
 
-              <input
-                id={`grade-ans-${q.position}`}
-                type="text"
-                inputmode={q.answer_kind === "decimal"
-                  ? "decimal"
-                  : q.answer_kind === "integer"
-                    ? "numeric"
-                    : "text"}
-                autocomplete="off"
-                value={answerValues[idx] ?? ""}
-                bind:this={answerInputRefs[idx]}
-                data-testid={`grade-ans-input-${q.position}`}
-                placeholder={q.answer_kind === "quotient_remainder"
-                  ? "q r resto"
-                  : q.answer_kind === "decimal"
-                    ? "1,25"
-                    : q.answer_kind === "mixed"
-                      ? "1 3/4"
-                      : q.answer_kind === "fraction"
-                        ? "3/4"
-                        : ""}
-                oninput={(e) => handleAnswerInput(idx, q.answer_kind, e)}
-                onkeydown={(e) => handleAnswerKeydown(idx, e)}
-                class="tabular-nums h-10 w-28 rounded-md border border-input bg-surface px-3 text-right text-base font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              />
+              <div class="flex items-center gap-2">
+                {#if notDone}
+                  <Badge variant="default">
+                    <span data-testid={`grade-not-done-${q.position}`}>
+                      {$_("grade.notDoneBadge")}
+                    </span>
+                  </Badge>
+                {:else}
+                  <input
+                    id={`grade-ans-${q.position}`}
+                    type="text"
+                    inputmode={q.answer_kind === "decimal"
+                      ? "decimal"
+                      : q.answer_kind === "integer"
+                        ? "numeric"
+                        : "text"}
+                    autocomplete="off"
+                    value={answerValues[idx] ?? ""}
+                    bind:this={answerInputRefs[idx]}
+                    data-testid={`grade-ans-input-${q.position}`}
+                    placeholder={q.answer_kind === "quotient_remainder"
+                      ? "q r resto"
+                      : q.answer_kind === "decimal"
+                        ? "1,25"
+                        : q.answer_kind === "mixed"
+                          ? "1 3/4"
+                          : q.answer_kind === "fraction"
+                            ? "3/4"
+                            : ""}
+                    oninput={(e) => handleAnswerInput(idx, q.answer_kind, e)}
+                    onkeydown={(e) => handleAnswerKeydown(idx, e)}
+                    class="tabular-nums h-10 w-28 rounded-md border border-input bg-surface px-3 text-right text-base font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  />
+                {/if}
+
+                {#if isPlacement}
+                  <Button
+                    variant={isStopPoint ? "primary" : "ghost"}
+                    size="sm"
+                    aria-pressed={isStopPoint}
+                    data-testid={`grade-stop-here-${q.position}`}
+                    onclick={() => toggleStopHere(idx)}
+                  >
+                    {isStopPoint
+                      ? $_("grade.stopHereActiveButton")
+                      : $_("grade.stopHereButton")}
+                  </Button>
+                {/if}
+              </div>
             </div>
           {/each}
         </div>
@@ -335,19 +433,26 @@
           {#each worksheet.questions as q, idx (q.position)}
             {@const currentMark = markValues[idx]}
             {@const expectedAnswer = answerKeyByPos[q.position]}
+            {@const notDone = isNotDoneIndex(idx)}
+            {@const isStopPoint = isPlacement && stoppedAfterIndex === idx}
             <div
               role="option"
               aria-selected={activeMarkIndex === idx}
-              tabindex="0"
+              tabindex={notDone ? -1 : 0}
               aria-label={`${q.position}. ${q.prompt}`}
               bind:this={markRowRefs[idx]}
               data-testid={`grade-mark-row-${q.position}`}
               data-active={activeMarkIndex === idx ? "true" : "false"}
+              data-not-done={notDone ? "true" : "false"}
               onkeydown={(e) => handleMarkRowKeydown(idx, e)}
               onfocus={() => {
                 activeMarkIndex = idx;
               }}
-              class="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-subtle/40 px-3.5 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              class={`flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3.5 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                notDone
+                  ? "bg-surface-subtle/20 opacity-60"
+                  : "bg-surface-subtle/40"
+              }`}
             >
               <div class="space-y-0.5">
                 <p
@@ -369,26 +474,48 @@
               </div>
 
               <div class="flex items-center gap-1.5">
-                <Button
-                  variant={currentMark === true ? "primary" : "secondary"}
-                  size="sm"
-                  aria-pressed={currentMark === true}
-                  aria-label={`${$_("grade.markCorrectLabel")} ${q.position}`}
-                  data-testid={`grade-mark-ok-${q.position}`}
-                  onclick={() => setMark(idx, true, true)}
-                >
-                  <Check class="h-4 w-4" aria-hidden="true" />
-                </Button>
-                <Button
-                  variant={currentMark === false ? "primary" : "secondary"}
-                  size="sm"
-                  aria-pressed={currentMark === false}
-                  aria-label={`${$_("grade.markWrongLabel")} ${q.position}`}
-                  data-testid={`grade-mark-err-${q.position}`}
-                  onclick={() => setMark(idx, false, true)}
-                >
-                  <X class="h-4 w-4" aria-hidden="true" />
-                </Button>
+                {#if notDone}
+                  <Badge variant="default">
+                    <span data-testid={`grade-not-done-${q.position}`}>
+                      {$_("grade.notDoneBadge")}
+                    </span>
+                  </Badge>
+                {:else}
+                  <Button
+                    variant={currentMark === true ? "primary" : "secondary"}
+                    size="sm"
+                    aria-pressed={currentMark === true}
+                    aria-label={`${$_("grade.markCorrectLabel")} ${q.position}`}
+                    data-testid={`grade-mark-ok-${q.position}`}
+                    onclick={() => setMark(idx, true, true)}
+                  >
+                    <Check class="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    variant={currentMark === false ? "primary" : "secondary"}
+                    size="sm"
+                    aria-pressed={currentMark === false}
+                    aria-label={`${$_("grade.markWrongLabel")} ${q.position}`}
+                    data-testid={`grade-mark-err-${q.position}`}
+                    onclick={() => setMark(idx, false, true)}
+                  >
+                    <X class="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                {/if}
+
+                {#if isPlacement}
+                  <Button
+                    variant={isStopPoint ? "primary" : "ghost"}
+                    size="sm"
+                    aria-pressed={isStopPoint}
+                    data-testid={`grade-stop-here-${q.position}`}
+                    onclick={() => toggleStopHere(idx)}
+                  >
+                    {isStopPoint
+                      ? $_("grade.stopHereActiveButton")
+                      : $_("grade.stopHereButton")}
+                  </Button>
+                {/if}
               </div>
             </div>
           {/each}

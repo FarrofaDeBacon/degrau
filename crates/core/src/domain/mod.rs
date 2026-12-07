@@ -551,6 +551,8 @@ pub struct WorksheetSnapshotItem {
 pub struct WorksheetSnapshot {
     pub engine_version: u32,
     pub stage_id: Option<StageId>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_seconds: Option<u32>,
     pub items: Vec<WorksheetSnapshotItem>,
 }
 
@@ -614,6 +616,8 @@ pub struct PrintableWorksheet {
     pub stage_id: Option<StageId>,
     pub created_at: String,
     pub question_count: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_minutes: Option<u32>,
     pub questions: Vec<PrintableQuestion>,
 }
 

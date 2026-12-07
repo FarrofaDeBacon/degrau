@@ -158,7 +158,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Frações empilhadas (tela e impressão P&B — ADR-0011) */
+/* Frações empilhadas e lacunas (tela e impressão P&B — ADR-0011 / Fase 14) */
 .fraction-text {
   display: inline-flex;
   flex-wrap: wrap;
@@ -171,11 +171,12 @@ body {
 .fraction-mixed {
   display: inline-flex;
   align-items: center;
-  gap: 0.14em;
+  gap: 0.18em;
   vertical-align: middle;
 }
 
 .fraction-whole {
+  font-size: 1em;
   line-height: 1;
 }
 
@@ -183,46 +184,63 @@ body {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   vertical-align: middle;
-  line-height: 1.05;
-  margin-inline: 0.08em;
+  line-height: 0.9;
+  margin-inline: 0.12em;
 }
 
-.fraction-num {
-  display: block;
-  font-size: 0.78em;
-  padding-inline: 0.22em;
-  padding-bottom: 0.08em;
-  border-bottom: 0.08em solid currentColor;
-  text-align: center;
-  min-width: 1.15em;
-}
-
+.fraction-num,
 .fraction-den {
-  display: block;
-  font-size: 0.78em;
-  padding-inline: 0.22em;
-  padding-top: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1em;
+  line-height: 0.85;
+  padding-inline: 0.16em;
   text-align: center;
+  min-width: 1.1em;
+}
+
+.fraction-bar {
+  display: block;
+  width: 100%;
   min-width: 1.15em;
+  height: 0;
+  border-top: 0.3mm solid currentColor;
+  margin-block: 1.5mm;
+}
+
+.math-blank-box {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 12mm;
+  min-height: 8mm;
+  padding: 0 1.5mm;
+  border: 0.4mm solid currentColor;
+  border-radius: 0.8mm;
+  line-height: 1;
+  vertical-align: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.math-blank-box-inline {
+  margin-inline: 1.5mm;
+}
+
+.math-blank-box-fraction {
+  margin-inline: 0;
 }
 
 .fraction-blank-box {
-  display: inline-flex;
-  min-width: 1.45em;
-  align-items: center;
-  justify-content: center;
   border-radius: var(--radius-sm);
   border: 2px dashed var(--primary);
   background-color: var(--primary-subtle);
   color: var(--primary);
-  padding: 0.04em 0.22em;
+  padding: 0.04em 0.25em;
   line-height: 1.1;
-}
-
-.fraction-blank-static {
-  display: inline-block;
-  min-width: 1.1em;
 }
 
 .fraction-pending-den {
@@ -259,188 +277,359 @@ body {
   }
 }
 
-/* Folha A4 (prévia na tela e impressão P&B — Seção 6.1) */
+/* Páginas nomeadas sem margem de navegador (elimina cabeçalho/rodapé nativo — Fase 14) */
+@page {
+  margin: 0;
+}
+
+@page sheet {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@page answerkey {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@page report {
+  size: A4 portrait;
+  margin: 0;
+}
+
+/* Folha A4 (prévia na tela em proporção real e impressão P&B — docs/04 §4.1) */
 .print-sheet-stack {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
 }
 
 .print-page {
   box-sizing: border-box;
-  width: 100%;
-  max-width: 180mm;
-  margin-inline: auto;
   background-color: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 10mm;
+}
+
+.print-page-sheet {
+  --sheet-row-height: 15mm;
+  --sheet-prompt-size: 16pt;
+  width: 297mm;
+  min-width: 297mm;
+  height: 209.5mm;
+  padding: 12mm;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.print-page-sheet.print-page-has-example {
+  --sheet-row-height: 13mm;
+}
+
+.print-page-sheet.print-page-has-fraction-blank {
+  --sheet-row-height: 16.5mm;
+}
+
+.print-page-sheet.print-page-has-example.print-page-has-fraction-blank {
+  --sheet-row-height: 14.8mm;
+  --sheet-prompt-size: 14pt;
+}
+
+.print-page-answerkey {
+  width: 100%;
+  max-width: 210mm;
+  margin-inline: auto;
+  padding: 15mm;
 }
 
 .print-header {
-  border-bottom: 1.5pt solid currentColor;
-  padding-bottom: 4mm;
-  margin-bottom: 6mm;
+  border-bottom: 1.2pt solid currentColor;
+  padding-bottom: 2.5mm;
+  margin-bottom: 4mm;
   font-size: 11pt;
-  line-height: 1.4;
+  line-height: 1.3;
 }
 
-.print-header-compact {
+.print-sheet-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  border-bottom: 1pt solid currentColor;
-  padding-bottom: 2.5mm;
-  margin-bottom: 6mm;
+  align-items: flex-start;
+  gap: 6mm;
+  border-bottom: 1.2pt solid currentColor;
+  padding-bottom: 2mm;
+  margin-bottom: 2.5mm;
   font-size: 11pt;
+  line-height: 1.25;
+  flex-shrink: 0;
 }
 
-.print-code-badge {
-  font-size: 14pt;
+.print-page-has-example .print-sheet-header {
+  padding-bottom: 1.5mm;
+  margin-bottom: 1.8mm;
+}
+
+.print-header-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.print-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1.8mm;
+  font-size: 11pt;
+  margin: 0;
+}
+
+.print-header-brand {
+  font-size: 12pt;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  border: 1.5pt solid currentColor;
-  padding: 1mm 3mm;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.print-header-sep {
+  opacity: 0.7;
+}
+
+.print-header-stage {
+  margin: 0.6mm 0 0;
+  font-size: 11pt;
+  line-height: 1.25;
+}
+
+.print-placement-stop-hint {
+  font-size: 9.5pt;
+  font-weight: 400;
 }
 
 .print-time-row {
-  margin-top: 3mm;
+  margin-top: 1mm;
   display: flex;
   flex-wrap: wrap;
   gap: 5mm;
   font-size: 11pt;
 }
 
-.print-example-box {
-  border: 0.75pt solid currentColor;
-  padding: 2.5mm 3.5mm;
-  margin-bottom: 4.5mm;
+.print-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.5mm;
+  flex-shrink: 0;
+}
+
+.print-header-right-top {
+  display: flex;
+  align-items: center;
+  gap: 2.8mm;
+}
+
+.print-sheet-counter {
+  font-size: 10.5pt;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.print-target-time {
+  font-size: 10.5pt;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.print-code-badge {
   font-size: 12pt;
-  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1.2pt solid currentColor;
+  padding: 0.6mm 2.5mm;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-score-box {
+  font-size: 10.5pt;
+  font-weight: 600;
+  border: 0.85pt solid currentColor;
+  padding: 0.6mm 2.5mm;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-example-box {
+  box-sizing: border-box;
+  width: 100%;
+  height: 14mm;
+  display: flex;
+  align-items: center;
+  border: 0.75pt solid currentColor;
+  padding: 1mm 3mm;
+  margin-bottom: 1.8mm;
+  font-size: 10.5pt;
+  line-height: 1.2;
+  overflow: hidden;
+  flex-shrink: 0;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
-.print-page-has-example .print-header {
-  margin-bottom: 4mm;
-  padding-bottom: 3mm;
-}
-
-.print-page-has-example .print-column {
-  gap: 4mm;
-}
-
-.print-page-has-example .print-question {
-  min-height: 10.5mm;
-}
-
-.print-page-fractions .print-header {
-  margin-bottom: 3.5mm;
-  padding-bottom: 2.5mm;
-}
-
-.print-page-fractions .print-example-box {
-  margin-bottom: 3.5mm;
-  padding: 2mm 3mm;
-  font-size: 11pt;
-  line-height: 1.3;
-}
-
-.print-page-fractions .print-columns {
-  column-gap: 8mm;
-}
-
-.print-page-fractions .print-column {
-  gap: 3.2mm;
-}
-
-.print-page-fractions .print-question {
+.print-example-content {
+  display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  min-height: 13.5mm;
-  gap: 2mm;
+  gap: 1.5mm;
 }
 
-.print-page-fractions .print-question-prompt {
-  font-size: 13.5pt;
-}
-
-.print-page-fractions .fraction-text {
+.print-example-box .fraction-text {
   justify-content: flex-start;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
-.print-page-fractions .fraction-num {
-  border-bottom-width: 0.85pt;
+.print-example-box .fraction-bar {
+  margin-block: 0.6mm;
 }
 
-.print-fraction-blank {
-  display: inline-block;
+.print-example-box .math-blank-box-fraction {
+  min-width: 6.5mm;
+  min-height: 4.5mm;
+}
+
+.print-example-box .math-blank-box-inline {
   min-width: 8mm;
-  height: 0.85em;
-  border-bottom: 0.85pt solid currentColor;
+  min-height: 5.5mm;
 }
 
-.print-columns {
+.print-halves {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: 10mm;
+  flex: 1;
+  min-height: 0;
 }
 
-.print-column {
-  display: flex;
-  flex-direction: column;
-  gap: 5.5mm;
+.print-half {
+  box-sizing: border-box;
+  display: grid;
+  grid-auto-rows: var(--sheet-row-height);
+  align-content: start;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.print-half-left {
+  padding-right: 5mm;
+  border-right: 0.4mm dashed currentColor;
+}
+
+.print-half-right {
+  padding-left: 5mm;
 }
 
 .print-question {
-  display: flex;
-  align-items: baseline;
-  gap: 2.5mm;
+  box-sizing: border-box;
+  height: var(--sheet-row-height);
+  align-items: center;
   break-inside: avoid;
   page-break-inside: avoid;
-  min-height: 12mm;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.print-question-row-equation {
+  display: grid;
+  grid-template-columns: 9mm 56mm 7mm minmax(40mm, 1fr);
+  column-gap: 2mm;
+}
+
+.print-question-row-blank {
+  display: grid;
+  grid-template-columns: 9mm minmax(0, 1fr);
+  column-gap: 2mm;
 }
 
 .print-question-num {
   font-size: 12pt;
   font-weight: 600;
-  min-width: 7mm;
+  line-height: 1.1;
+  text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .print-question-prompt {
-  font-size: 16pt;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  font-size: var(--sheet-prompt-size);
   font-weight: 500;
+  line-height: 1.1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-}
-
-.print-answer-line {
-  display: inline-block;
-  min-width: 40mm;
-  border-bottom: 1pt solid currentColor;
-  height: 1em;
+  overflow: hidden;
+  min-width: 0;
 }
 
 .print-question-blank {
-  white-space: nowrap;
+  justify-content: flex-start;
 }
 
-.print-inline-blank {
-  display: inline-block;
-  min-width: 14mm;
+.print-question-prompt .fraction-text {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+.print-question-blank .fraction-text {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+
+.print-page-sheet .fraction-num,
+.print-page-sheet .fraction-den {
+  font-size: 1em;
+  line-height: 0.78;
+}
+
+.print-page-has-example.print-page-has-fraction-blank .fraction-num,
+.print-page-has-example.print-page-has-fraction-blank .fraction-den {
+  line-height: 0.72;
+}
+
+.print-question-eq {
+  font-size: var(--sheet-prompt-size);
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+  overflow: hidden;
+}
+
+.print-answer-cell {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 40mm;
+  overflow: hidden;
+}
+
+.print-answer-line {
+  display: block;
+  width: 100%;
+  height: 0.85em;
   border-bottom: 1pt solid currentColor;
-  height: 0.9em;
-  margin-inline: 1mm;
-  vertical-align: baseline;
 }
 
 .print-answer-remainder {
-  font-size: 16pt;
+  font-size: var(--sheet-prompt-size);
+  font-weight: 500;
+  line-height: 1.1;
   white-space: nowrap;
-  min-width: 40mm;
   font-variant-numeric: tabular-nums;
 }
 
@@ -456,13 +645,13 @@ body {
 .print-report-page {
   box-sizing: border-box;
   width: 100%;
-  max-width: 180mm;
+  max-width: 210mm;
   margin-inline: auto;
   background-color: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 10mm;
+  padding: 15mm;
   font-size: 10.5pt;
   line-height: 1.4;
 }
@@ -508,11 +697,6 @@ body {
 }
 
 @media print {
-  @page {
-    size: A4 portrait;
-    margin: 15mm;
-  }
-
   html,
   body {
     background: oklch(1 0 0) !important;
@@ -521,8 +705,14 @@ body {
     padding: 0 !important;
   }
 
+  body > div,
+  .min-h-screen {
+    min-height: 0 !important;
+    display: block !important;
+  }
+
   .no-print,
-  header,
+  header:not(.print-sheet-header),
   [data-testid="dev-mock-banner"] {
     display: none !important;
   }
@@ -536,13 +726,12 @@ body {
   .print-sheet-stack {
     display: block;
     gap: 0;
+    overflow: visible;
+    padding-bottom: 0;
   }
 
   .print-page {
-    max-width: none;
-    width: 100%;
     margin: 0;
-    padding: 0;
     border: none;
     border-radius: 0;
     background: oklch(1 0 0) !important;
@@ -557,6 +746,21 @@ body {
     page-break-after: auto;
   }
 
+  .print-page-sheet {
+    page: sheet;
+    width: 297mm;
+    min-width: 297mm;
+    height: 209.5mm;
+    padding: 12mm;
+  }
+
+  .print-page-answerkey {
+    page: answerkey;
+    max-width: none;
+    width: 210mm;
+    padding: 15mm;
+  }
+
   .print-page * {
     color: oklch(0 0 0) !important;
     background: transparent !important;
@@ -565,10 +769,11 @@ body {
   }
 
   .print-report-page {
+    page: report;
     max-width: none;
-    width: 100%;
+    width: 210mm;
     margin: 0;
-    padding: 0;
+    padding: 15mm;
     border: none;
     border-radius: 0;
     background: oklch(1 0 0) !important;

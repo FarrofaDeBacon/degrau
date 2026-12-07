@@ -19,6 +19,7 @@ use crate::services::clock::{format_utc_rfc3339, validate_tz_offset};
 use crate::services::daily::get_or_create_daily_session;
 use crate::services::CoreServices;
 use crate::store::{run_in_tx, TransactionPolicy};
+use std::collections::HashSet;
 use uuid::Uuid;
 
 pub const WORKSHEET_MIN_BATCH_COUNT: u32 = 1;
@@ -26,9 +27,30 @@ pub const WORKSHEET_MAX_BATCH_COUNT: u32 = 5;
 pub const WORKSHEET_PRACTICE_QUESTION_COUNT: usize = 20;
 pub const WORKSHEET_MIN_TOTAL_SECONDS: u32 = 1;
 pub const WORKSHEET_MAX_TOTAL_SECONDS: u32 = 7_200;
+const PLACEMENT_DEDUP_MAX_ATTEMPTS: u64 = 16;
+const PLACEMENT_DEDUP_SEED_STEP: u64 = 0x9E37_79B9_7F4A_7C15;
 
 pub fn format_short_code(number: u64) -> String {
     format!("F-{number:04}")
+}
+
+/// Calcula o tempo-alvo total da folha em segundos inteiros:
+/// `scaled_goal_seconds(stage, tightened, pace_percent) * question_count`.
+pub fn compute_worksheet_target_seconds(
+    stage: &StageId,
+    tightened: bool,
+    pace_percent: u32,
+    question_count: u32,
+) -> Result<u32> {
+    let per_question = levels::scaled_goal_seconds(stage, tightened, pace_percent)?;
+    let total = u64::from(per_question) * u64::from(question_count);
+    u32::try_from(total)
+        .map_err(|_| CoreError::Internal("Overflow ao calcular tempo-alvo da folha.".to_string()))
+}
+
+/// Converte o tempo-alvo em segundos para minutos inteiros arredondados para cima (`ceil(s / 60)`).
+pub const fn target_minutes_from_seconds(target_seconds: u32) -> u32 {
+    target_seconds.div_ceil(60)
 }
 
 fn parse_snapshot(items_json: &str) -> Result<WorksheetSnapshot> {
@@ -210,6 +232,12 @@ impl CoreServices {
             .await?;
         self.require_track_unlocked(&student.id, track).await?;
 
+        let progress_rec = self
+            .stores
+            .progress
+            .get_by_student_and_track(&student.id, track)
+            .await?;
+
         let target_stage = match stage_id {
             Some(stage) => {
                 stage.validate()?;
@@ -221,16 +249,20 @@ impl CoreServices {
                 }
                 stage
             }
-            None => match self
-                .stores
-                .progress
-                .get_by_student_and_track(&student.id, track)
-                .await?
-            {
-                Some(rec) => rec.current_stage_id,
+            None => match &progress_rec {
+                Some(rec) => rec.current_stage_id.clone(),
                 None => levels::first_stage(track),
             },
         };
+
+        let time_goal_tightened = progress_rec.as_ref().is_some_and(|r| r.time_goal_tightened);
+        let pace_percent = self.get_student_pace_internal(&student.id).await?;
+        let target_seconds = compute_worksheet_target_seconds(
+            &target_stage,
+            time_goal_tightened,
+            pace_percent,
+            WORKSHEET_PRACTICE_QUESTION_COUNT as u32,
+        )?;
 
         let now = format_utc_rfc3339(self.clock.now_unix_seconds());
         let mut prepared: Vec<(u64, String)> = Vec::with_capacity(count as usize);
@@ -253,6 +285,7 @@ impl CoreServices {
             let snapshot = WorksheetSnapshot {
                 engine_version: ENGINE_VERSION,
                 stage_id: Some(target_stage.clone()),
+                target_seconds: Some(target_seconds),
                 items,
             };
             let items_json = serde_json::to_string(&snapshot)
@@ -369,13 +402,53 @@ impl CoreServices {
         let stage_count = track.stage_count();
         let total_questions = u32::from(stage_count) * FIXED_QUESTIONS_PER_STAGE;
         let mut items: Vec<WorksheetSnapshotItem> = Vec::with_capacity(total_questions as usize);
+        let mut seen_prompts: HashSet<String> = HashSet::with_capacity(total_questions as usize);
         let mut position: u32 = 1;
+        let needed = FIXED_QUESTIONS_PER_STAGE as usize;
 
         for num in 1..=stage_count {
             let stage = StageId::new(track, num)?;
             let stage_seed = rng.next_u64();
-            let generated = generate_block(&stage, stage_seed, FIXED_QUESTIONS_PER_STAGE as usize)?;
-            for q in generated {
+            let mut chosen: Vec<Question> = Vec::with_capacity(needed);
+            let mut stage_prompts: HashSet<String> = HashSet::with_capacity(needed);
+            let mut first_block: Vec<Question> = Vec::new();
+
+            for attempt in 0..PLACEMENT_DEDUP_MAX_ATTEMPTS {
+                let attempt_seed =
+                    stage_seed.wrapping_add(attempt.wrapping_mul(PLACEMENT_DEDUP_SEED_STEP));
+                let candidate_block =
+                    generate_block(&stage, attempt_seed, WORKSHEET_PRACTICE_QUESTION_COUNT)?;
+                if attempt == 0 {
+                    first_block = candidate_block.clone();
+                }
+                for q in candidate_block {
+                    if chosen.len() >= needed {
+                        break;
+                    }
+                    if !seen_prompts.contains(&q.prompt) && !stage_prompts.contains(&q.prompt) {
+                        stage_prompts.insert(q.prompt.clone());
+                        chosen.push(q);
+                    }
+                }
+                if chosen.len() >= needed {
+                    break;
+                }
+            }
+
+            if chosen.len() < needed {
+                for q in first_block {
+                    if chosen.len() >= needed {
+                        break;
+                    }
+                    if !stage_prompts.contains(&q.prompt) {
+                        stage_prompts.insert(q.prompt.clone());
+                        chosen.push(q);
+                    }
+                }
+            }
+
+            for q in chosen {
+                seen_prompts.insert(q.prompt.clone());
                 items.push(WorksheetSnapshotItem {
                     position,
                     stage_id: q.stage_id,
@@ -391,6 +464,7 @@ impl CoreServices {
         let snapshot = WorksheetSnapshot {
             engine_version: ENGINE_VERSION,
             stage_id: None,
+            target_seconds: None,
             items,
         };
         let items_json = serde_json::to_string(&snapshot)
@@ -517,6 +591,11 @@ impl CoreServices {
             .ok_or_else(|| CoreError::NotFound("Aluno da folha não encontrado.".to_string()))?;
 
         let snapshot = parse_snapshot(&ws.items_json)?;
+        let target_minutes = if ws.kind == WorksheetKind::Practice {
+            snapshot.target_seconds.map(target_minutes_from_seconds)
+        } else {
+            None
+        };
         let questions = snapshot
             .items
             .into_iter()
@@ -537,6 +616,7 @@ impl CoreServices {
             stage_id: ws.stage_id,
             created_at: ws.created_at,
             question_count: ws.question_count,
+            target_minutes,
             questions,
         })
     }

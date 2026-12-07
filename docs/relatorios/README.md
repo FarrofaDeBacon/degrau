@@ -16,4 +16,5 @@ Um relatório por fase, no padrão de `TEMPLATE.md`. Atualizar esta lista a cada
 - [Fase 11 — Trilha Decimais](fase-11.md) (`v0.12.0-fase11`)
 - [Instaladores Oficiais `0.12.0`](instalador-0.12.0.md) (canal `prod` via `pnpm build:installer`, pós-PR #14)
 - [Fase 12 — Trilha Porcentagem](fase-12.md) (`v0.13.0-fase12`)
-- [Fase 13 — Trilha Potências e Raízes](fase-13.md) (`0.14.0`, em revisão no PR #16)
+- [Fase 13 — Trilha Potências e Raízes](fase-13.md) (`v0.14.0-fase13`)
+- [Fase 14 — Correção de Impressão (Paisagem, Cabeçalho Kumon, Lacunas e "Parou aqui")](fase-14-impressao.md) (`0.14.0`, branch `fase-14-impressao`)

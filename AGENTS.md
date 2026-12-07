@@ -77,7 +77,7 @@ Este documento estabelece as diretrizes arquiteturais, de qualidade de código, 
 16. **Proibição de Reconstrução de Tabelas**:
     - Preferir `ALTER TABLE ... ADD COLUMN`. `DROP TABLE` + `CREATE TABLE` só com ADR e teste de migração que prove preservação dos dados.
 17. **Impressão (Modo Papel)**:
-    - A4, preto e branco (não depender de cor), fonte grande e legível, espaço generoso para escrita à mão, margens seguras.
+    - Folhas do aluno em A4 paisagem (`297 × 210 mm`, `@page sheet` com `margin: 0` e padding interno seguro de `12 mm`), duas metades lado a lado com divisória tracejada central, cabeçalho completo estilo Kumon em cada folha física (incluindo tempo-alvo em treino e caixa de acertos), grade fixa sem estouro e paginação equilibrada (`planPrintSheets`). Gabarito e relatório do painel em A4 retrato com páginas nomeadas próprias (`margin: 0`, padding interno `15 mm`). Estritamente preto e branco, fonte `16 pt` (nunca `< 14 pt`), algarismos uniformes em frações e caixas de lacuna `>= 12 mm × 8 mm`. Ver [`docs/04-design-system.md`](docs/04-design-system.md) §4.1.
     - Implementada com CSS `@media print` e `window.print` (permite imprimir ou salvar em PDF). Ver ADR-0003.
     - A folha do aluno **nunca** contém respostas; o gabarito é documento separado.
     - Toda folha tem ID curto (ex.: `F-0042`), salvo no banco com seed, etapa, aluno e status, para correção e reimpressão idêntica.

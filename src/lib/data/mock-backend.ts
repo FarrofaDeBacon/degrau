@@ -157,6 +157,7 @@ interface MockWorksheetRecord {
   kind: WorksheetKind;
   questionCount: number;
   seed: string;
+  targetSeconds: number | null;
   items: Array<MockQuestionInternal & { stageId: string }>;
   status: WorksheetStatus;
   printedCount: number;
@@ -489,6 +490,63 @@ export function mockSetStudentStageForDev(
   });
 }
 
+export interface DevCustomWorksheetInput {
+  studentId: string;
+  track: Track;
+  stageId: string | null;
+  kind: WorksheetKind;
+  targetMinutes?: number | null;
+  questions: Array<{
+    position: number;
+    stageId: string;
+    prompt: string;
+    answerKind: AnswerKind;
+    layout: QuestionLayout;
+    expectedDisplay?: string;
+  }>;
+}
+
+export function mockRegisterCustomWorksheetForDev(
+  input: DevCustomWorksheetInput,
+): WorksheetSummary {
+  requireActiveStudent(input.studentId);
+  const now = new Date().toISOString();
+  const items = input.questions.map((q) => {
+    const expected = q.expectedDisplay ?? "0";
+    return {
+      position: q.position,
+      stageId: q.stageId,
+      prompt: q.prompt,
+      answerKind: q.answerKind,
+      layout: q.layout,
+      expectedDisplay: expected,
+      check: (given: string) => given.trim() === expected.trim(),
+    };
+  });
+  const rec: MockWorksheetRecord = {
+    id: nextMockUuid(),
+    shortCode: formatShortCode(nextWorksheetShortNumber++),
+    studentId: input.studentId,
+    track: input.track,
+    stageId: input.stageId,
+    kind: input.kind,
+    questionCount: items.length,
+    seed: String(nextIdCounter),
+    targetSeconds:
+      input.kind === "practice" && input.targetMinutes != null
+        ? input.targetMinutes * 60
+        : null,
+    items,
+    status: "pending",
+    printedCount: 0,
+    createdAt: now,
+    gradedAt: null,
+    totalSeconds: null,
+  };
+  worksheets.push(rec);
+  return toWorksheetSummary(rec);
+}
+
 if (typeof window !== "undefined" && import.meta.env.DEV) {
   (
     window as unknown as {
@@ -498,10 +556,12 @@ if (typeof window !== "undefined" && import.meta.env.DEV) {
           track: Track,
           stageId: string,
         ) => void;
+        registerWorksheet: (input: DevCustomWorksheetInput) => WorksheetSummary;
       };
     }
   ).__DEGRAU_MOCK_BACKEND__ = {
     setTrackStage: mockSetStudentStageForDev,
+    registerWorksheet: mockRegisterCustomWorksheetForDev,
   };
 }
 
@@ -1718,6 +1778,13 @@ export function mockCreateWorksheets(
   }
 
   const now = new Date().toISOString();
+  const currentState = getOrInitialState(studentId, track);
+  const goalPerQ = goalSecondsFor(
+    track,
+    stageNum,
+    currentState.time_goal_tightened,
+  );
+  const targetSeconds = goalPerQ * 20;
   const created: WorksheetSummary[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -1735,6 +1802,7 @@ export function mockCreateWorksheets(
       kind: "practice",
       questionCount: 20,
       seed: String(seedNum),
+      targetSeconds,
       items: raw,
       status: "pending",
       printedCount: 0,
@@ -1756,11 +1824,26 @@ export function mockCreatePlacementWorksheet(
   requireMockTrackUnlocked(studentId, track);
   const maxStage = TRACK_MAX_STAGE[track];
   const items: Array<MockQuestionInternal & { stageId: string }> = [];
+  const seenPrompts = new Set<string>();
   let pos = 1;
   for (let s = 1; s <= maxStage; s++) {
     const stg = formatStageId(track, s);
-    const qs = generateMockQuestions(track, s, 4);
-    for (const q of qs) {
+    const candidates = generateMockQuestions(track, s, 20);
+    const chosen: MockQuestionInternal[] = [];
+    for (const q of candidates) {
+      if (chosen.length >= 4) break;
+      if (!seenPrompts.has(q.prompt)) {
+        seenPrompts.add(q.prompt);
+        chosen.push(q);
+      }
+    }
+    for (const q of candidates) {
+      if (chosen.length >= 4) break;
+      if (!chosen.includes(q)) {
+        chosen.push(q);
+      }
+    }
+    for (const q of chosen) {
       items.push({ ...q, position: pos++, stageId: stg });
     }
   }
@@ -1774,6 +1857,7 @@ export function mockCreatePlacementWorksheet(
     kind: "placement",
     questionCount: maxStage * 4,
     seed: String(nextIdCounter),
+    targetSeconds: null,
     items,
     status: "pending",
     printedCount: 0,
@@ -1815,6 +1899,9 @@ export function mockGetWorksheetForPrint(
     stage_id: ws.stageId,
     created_at: ws.createdAt,
     question_count: ws.questionCount,
+    ...(ws.kind === "practice" && ws.targetSeconds !== null
+      ? { target_minutes: Math.ceil(ws.targetSeconds / 60) }
+      : {}),
     questions: ws.items.map((item) => ({
       position: item.position,
       prompt: item.prompt,

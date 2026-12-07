@@ -20,7 +20,7 @@
     text,
     interactiveBlank = false,
     printBlank = false,
-    blankValue = "?",
+    blankValue,
     allowIncomplete = false,
     class: className = "",
   }: Props = $props();
@@ -36,14 +36,66 @@
           (tok.numerator === "__" || tok.denominator === "__")),
     ),
   );
-  let usesFractionLayout = $derived(
-    hasFractions || ((interactiveBlank || printBlank) && hasBlanks),
-  );
+  let usesFractionLayout = $derived(hasFractions || hasBlanks);
   let needsRichRender = $derived(usesFractionLayout || hasPowersOrRoots);
   let ariaLabel = $derived(
-    needsRichRender ? formatFractionAriaLabel(tokens, blankValue) : undefined,
+    needsRichRender
+      ? formatFractionAriaLabel(
+          tokens,
+          blankValue ?? (interactiveBlank ? "?" : undefined),
+        )
+      : undefined,
   );
 </script>
+
+{#snippet blankBox(kind: "inline" | "numerator" | "denominator")}
+  {#if interactiveBlank}
+    <span
+      class={cn(
+        "math-blank-box fraction-blank-box",
+        kind === "inline" ? "math-blank-box-inline" : "math-blank-box-fraction",
+      )}
+      data-testid="prompt-blank-box"
+      data-blank-box="true"
+      data-blank-kind={kind}
+      aria-hidden="true"
+    >
+      {blankValue || "?"}
+    </span>
+  {:else if printBlank}
+    <span
+      class={cn(
+        "math-blank-box",
+        kind === "inline"
+          ? "print-inline-blank math-blank-box-inline"
+          : "print-fraction-blank math-blank-box-fraction",
+        blankValue ? "math-blank-box-filled" : "",
+      )}
+      data-blank-box="true"
+      data-blank-kind={kind}
+      aria-hidden="true"
+    >
+      {#if blankValue}{blankValue}{/if}
+    </span>
+  {:else}
+    <span
+      class={cn(
+        "math-blank-box math-blank-box-static",
+        kind === "inline" ? "math-blank-box-inline" : "math-blank-box-fraction",
+        blankValue ? "math-blank-box-filled" : "",
+      )}
+      data-blank-box="true"
+      data-blank-kind={kind}
+      aria-hidden="true"
+    >
+      {#if blankValue}
+        {blankValue}
+      {:else}
+        <span class="sr-only">__</span>
+      {/if}
+    </span>
+  {/if}
+{/snippet}
 
 {#if !needsRichRender}
   <span class={className}>{text}</span>
@@ -68,36 +120,15 @@
           <span class="fraction-stacked" data-fraction-kind="fraction">
             <span class="fraction-num">
               {#if tok.numerator === "__"}
-                {#if interactiveBlank}
-                  <span
-                    class="fraction-blank-box"
-                    data-testid="prompt-blank-box"
-                  >
-                    {blankValue || "?"}
-                  </span>
-                {:else if printBlank}
-                  <span class="print-fraction-blank"></span>
-                {:else}
-                  <span class="fraction-blank-static">__</span>
-                {/if}
+                {@render blankBox("numerator")}
               {:else}
                 {tok.numerator}
               {/if}
             </span>
+            <span class="fraction-bar" aria-hidden="true"></span>
             <span class="fraction-den">
               {#if tok.denominator === "__"}
-                {#if interactiveBlank}
-                  <span
-                    class="fraction-blank-box"
-                    data-testid="prompt-blank-box"
-                  >
-                    {blankValue || "?"}
-                  </span>
-                {:else if printBlank}
-                  <span class="print-fraction-blank"></span>
-                {:else}
-                  <span class="fraction-blank-static">__</span>
-                {/if}
+                {@render blankBox("denominator")}
               {:else if tok.denominator === ""}
                 <span class="fraction-pending-den">_</span>
               {:else}
@@ -114,30 +145,15 @@
         >
           <span class="fraction-num">
             {#if tok.numerator === "__"}
-              {#if interactiveBlank}
-                <span class="fraction-blank-box" data-testid="prompt-blank-box">
-                  {blankValue || "?"}
-                </span>
-              {:else if printBlank}
-                <span class="print-fraction-blank"></span>
-              {:else}
-                <span class="fraction-blank-static">__</span>
-              {/if}
+              {@render blankBox("numerator")}
             {:else}
               {tok.numerator}
             {/if}
           </span>
+          <span class="fraction-bar" aria-hidden="true"></span>
           <span class="fraction-den">
             {#if tok.denominator === "__"}
-              {#if interactiveBlank}
-                <span class="fraction-blank-box" data-testid="prompt-blank-box">
-                  {blankValue || "?"}
-                </span>
-              {:else if printBlank}
-                <span class="print-fraction-blank"></span>
-              {:else}
-                <span class="fraction-blank-static">__</span>
-              {/if}
+              {@render blankBox("denominator")}
             {:else if tok.denominator === ""}
               <span class="fraction-pending-den">_</span>
             {:else}
@@ -150,19 +166,7 @@
           {tok.base}<sup class="math-exp">{tok.exponent}</sup>
         </span>
       {:else if tok.kind === "blank"}
-        {#if interactiveBlank}
-          <span
-            class="inline-flex min-w-16 items-center justify-center rounded-md border-2 border-dashed border-primary/60 bg-primary-subtle/40 px-3 py-0.5 text-primary"
-            data-testid="prompt-blank-box"
-            aria-hidden="true"
-          >
-            {blankValue || "?"}
-          </span>
-        {:else if printBlank}
-          <span class="print-inline-blank" aria-hidden="true"></span>
-        {:else}
-          <span aria-hidden="true">__</span>
-        {/if}
+        {@render blankBox("inline")}
       {:else}
         <span aria-hidden="true">{tok.value}</span>
       {/if}
