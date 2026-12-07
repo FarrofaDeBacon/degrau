@@ -1,5 +1,1 @@
-export {
-  MAX_QUESTIONS_PER_PRINT_SHEET,
-  planPrintSheets,
-  type PlannedPrintSheet,
-} from "./plan-sheets";
+export { MAX_QUESTIONS_PER_A5_PAGE, planPrintPages } from "./plan-pages";

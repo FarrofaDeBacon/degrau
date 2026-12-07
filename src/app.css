@@ -283,7 +283,7 @@ body {
 }
 
 @page sheet {
-  size: A4 landscape;
+  size: 148mm 210mm;
   margin: 0;
 }
 
@@ -297,7 +297,7 @@ body {
   margin: 0;
 }
 
-/* Folha A4 (prévia na tela em proporção real e impressão P&B — docs/04 §4.1) */
+/* Folha A5 retrato (prévia na tela em proporção real e impressão P&B — docs/04 §4.1) */
 .print-sheet-stack {
   display: flex;
   flex-direction: column;
@@ -317,10 +317,10 @@ body {
 .print-page-sheet {
   --sheet-row-height: 15mm;
   --sheet-prompt-size: 16pt;
-  width: 297mm;
-  min-width: 297mm;
+  width: 148mm;
+  min-width: 148mm;
   height: 209.5mm;
-  padding: 12mm;
+  padding: 10mm;
   margin-inline: auto;
   display: flex;
   flex-direction: column;
@@ -335,8 +335,13 @@ body {
   --sheet-row-height: 16.5mm;
 }
 
-.print-page-sheet.print-page-has-example.print-page-has-fraction-blank {
-  --sheet-row-height: 14.8mm;
+.print-page-sheet.print-page-fraction-blank-14pt {
+  --sheet-prompt-size: 14pt;
+  --sheet-row-height: 15mm;
+}
+
+.print-page-sheet.print-page-has-example.print-page-fraction-blank-14pt {
+  --sheet-row-height: 14.5mm;
   --sheet-prompt-size: 14pt;
 }
 
@@ -349,28 +354,46 @@ body {
 
 .print-header {
   border-bottom: 1.2pt solid currentColor;
-  padding-bottom: 2.5mm;
-  margin-bottom: 4mm;
+  padding-bottom: 2mm;
+  margin-bottom: 3mm;
   font-size: 11pt;
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
 .print-sheet-header {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 6mm;
+  flex-direction: column;
+  gap: 1mm;
   border-bottom: 1.2pt solid currentColor;
-  padding-bottom: 2mm;
-  margin-bottom: 2.5mm;
+  padding-bottom: 1.5mm;
+  margin-bottom: 2mm;
   font-size: 11pt;
-  line-height: 1.25;
+  line-height: 1.15;
   flex-shrink: 0;
+  max-height: 30mm;
+  overflow: hidden;
 }
 
-.print-page-has-example .print-sheet-header {
+.print-sheet-header-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 0.9pt solid currentColor;
   padding-bottom: 1.5mm;
-  margin-bottom: 1.8mm;
+  margin-bottom: 2.5mm;
+  font-size: 11pt;
+  line-height: 1.15;
+  flex-shrink: 0;
+  max-height: 10mm;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.print-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 3mm;
 }
 
 .print-header-left {
@@ -382,13 +405,13 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 1.8mm;
-  font-size: 11pt;
+  gap: 1.2mm;
+  font-size: 9.5pt;
   margin: 0;
 }
 
 .print-header-brand {
-  font-size: 12pt;
+  font-size: 11pt;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -397,68 +420,80 @@ body {
   opacity: 0.7;
 }
 
+.print-header-student {
+  margin: 0.5mm 0 0;
+  font-size: 9.5pt;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .print-header-stage {
-  margin: 0.6mm 0 0;
-  font-size: 11pt;
-  line-height: 1.25;
+  margin: 0.5mm 0 0;
+  font-size: 9pt;
+  line-height: 1.15;
 }
 
 .print-placement-stop-hint {
-  font-size: 9.5pt;
+  margin: 0.4mm 0 0;
+  font-size: 8.5pt;
   font-weight: 400;
+  line-height: 1.15;
 }
 
 .print-time-row {
-  margin-top: 1mm;
   display: flex;
-  flex-wrap: wrap;
-  gap: 5mm;
-  font-size: 11pt;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 2mm;
+  font-size: 9pt;
+  white-space: nowrap;
 }
 
 .print-header-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 1.5mm;
+  gap: 0.9mm;
   flex-shrink: 0;
 }
 
 .print-header-right-top {
   display: flex;
   align-items: center;
-  gap: 2.8mm;
+  gap: 1.8mm;
 }
 
-.print-sheet-counter {
-  font-size: 10.5pt;
+.print-page-counter {
+  font-size: 8.5pt;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .print-target-time {
-  font-size: 10.5pt;
+  font-size: 8.5pt;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .print-code-badge {
-  font-size: 12pt;
+  font-size: 10.5pt;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  border: 1.2pt solid currentColor;
-  padding: 0.6mm 2.5mm;
-  line-height: 1.15;
+  letter-spacing: 0.03em;
+  border: 1.1pt solid currentColor;
+  padding: 0.35mm 1.8mm;
+  line-height: 1.1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .print-score-box {
-  font-size: 10.5pt;
+  font-size: 9pt;
   font-weight: 600;
-  border: 0.85pt solid currentColor;
-  padding: 0.6mm 2.5mm;
-  line-height: 1.15;
+  border: 0.8pt solid currentColor;
+  padding: 0.35mm 1.8mm;
+  line-height: 1.1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -470,10 +505,10 @@ body {
   display: flex;
   align-items: center;
   border: 0.75pt solid currentColor;
-  padding: 1mm 3mm;
-  margin-bottom: 1.8mm;
-  font-size: 10.5pt;
-  line-height: 1.2;
+  padding: 0.8mm 2.2mm;
+  margin-bottom: 1.5mm;
+  font-size: 8.5pt;
+  line-height: 1.15;
   overflow: hidden;
   flex-shrink: 0;
   break-inside: avoid;
@@ -484,7 +519,7 @@ body {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.5mm;
+  gap: 1mm;
 }
 
 .print-example-box .fraction-text {
@@ -493,45 +528,39 @@ body {
 }
 
 .print-example-box .fraction-bar {
-  margin-block: 0.6mm;
+  margin-block: 0.5mm;
 }
 
 .print-example-box .math-blank-box-fraction {
+  min-width: 5.5mm;
+  min-height: 4mm;
+}
+
+.print-example-box .math-blank-box-inline {
   min-width: 6.5mm;
   min-height: 4.5mm;
 }
 
-.print-example-box .math-blank-box-inline {
-  min-width: 8mm;
-  min-height: 5.5mm;
-}
-
-.print-halves {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  flex: 1;
-  min-height: 0;
-}
-
-.print-half {
+/* Grade compartilhada por página A5 (largura útil 128mm) */
+.print-questions-grid {
   box-sizing: border-box;
   display: grid;
+  grid-template-columns: max-content minmax(20mm, max-content) 7mm minmax(
+      40mm,
+      1fr
+    );
   grid-auto-rows: var(--sheet-row-height);
   align-content: start;
-  min-width: 0;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
-.print-half-left {
-  padding-right: 5mm;
-  border-right: 0.4mm dashed currentColor;
-}
-
-.print-half-right {
-  padding-left: 5mm;
-}
-
 .print-question {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   box-sizing: border-box;
   height: var(--sheet-row-height);
   align-items: center;
@@ -541,19 +570,9 @@ body {
   overflow: hidden;
 }
 
-.print-question-row-equation {
-  display: grid;
-  grid-template-columns: 9mm 56mm 7mm minmax(40mm, 1fr);
-  column-gap: 2mm;
-}
-
-.print-question-row-blank {
-  display: grid;
-  grid-template-columns: 9mm minmax(0, 1fr);
-  column-gap: 2mm;
-}
-
 .print-question-num {
+  grid-column: 1;
+  margin-right: 3mm;
   font-size: 12pt;
   font-weight: 600;
   line-height: 1.1;
@@ -564,9 +583,11 @@ body {
 }
 
 .print-question-prompt {
+  grid-column: 2;
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  max-width: 70mm;
   height: 100%;
   font-size: var(--sheet-prompt-size);
   font-weight: 500;
@@ -578,6 +599,8 @@ body {
 }
 
 .print-question-blank {
+  grid-column: 2 / -1;
+  max-width: none;
   justify-content: flex-start;
 }
 
@@ -597,12 +620,13 @@ body {
   line-height: 0.78;
 }
 
-.print-page-has-example.print-page-has-fraction-blank .fraction-num,
-.print-page-has-example.print-page-has-fraction-blank .fraction-den {
-  line-height: 0.72;
+.print-page-fraction-blank-14pt .fraction-num,
+.print-page-fraction-blank-14pt .fraction-den {
+  line-height: 0.7;
 }
 
 .print-question-eq {
+  grid-column: 3;
   font-size: var(--sheet-prompt-size);
   font-weight: 500;
   line-height: 1.1;
@@ -611,6 +635,7 @@ body {
 }
 
 .print-answer-cell {
+  grid-column: 4;
   display: flex;
   align-items: center;
   width: 100%;
@@ -712,7 +737,7 @@ body {
   }
 
   .no-print,
-  header:not(.print-sheet-header),
+  header:not(.print-sheet-header):not(.print-sheet-header-compact),
   [data-testid="dev-mock-banner"] {
     display: none !important;
   }
@@ -748,10 +773,10 @@ body {
 
   .print-page-sheet {
     page: sheet;
-    width: 297mm;
-    min-width: 297mm;
+    width: 148mm;
+    min-width: 148mm;
     height: 209.5mm;
-    padding: 12mm;
+    padding: 10mm;
   }
 
   .print-page-answerkey {

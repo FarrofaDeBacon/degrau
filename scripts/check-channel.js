@@ -120,6 +120,29 @@ export function checkChannel(rootDir = process.cwd()) {
     }
   }
 
+  // 6. Garantir que tauri.conf.json e src-tauri/src/ nunca definem porta de depuração remota
+  const debugPortRe =
+    /remote-debugging-port|WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS/i;
+  const tauriConfPath = path.join(rootDir, "src-tauri", "tauri.conf.json");
+  if (fs.existsSync(tauriConfPath)) {
+    const confRaw = fs.readFileSync(tauriConfPath, "utf-8");
+    if (debugPortRe.test(confRaw)) {
+      errors.push(
+        "src-tauri/tauri.conf.json: porta de depuração remota (remote-debugging-port) proibida na configuração.",
+      );
+    }
+  }
+  const tauriSrcDir = path.join(rootDir, "src-tauri", "src");
+  for (const file of listFilesRecursive(tauriSrcDir)) {
+    const content = fs.readFileSync(file, "utf-8");
+    if (debugPortRe.test(content)) {
+      const rel = path.relative(rootDir, file).replace(/\\/g, "/");
+      errors.push(
+        `${rel}: código Rust do aplicativo não pode habilitar remote-debugging-port.`,
+      );
+    }
+  }
+
   return { ok: errors.length === 0, errors };
 }
 

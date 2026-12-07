@@ -434,7 +434,7 @@ describe("Fase 10 — Frações: FractionText, entrada única, NumericKeypad, i1
       props: { worksheets: [sheet] },
     });
 
-    const pageEl = screen.getByTestId("print-page");
+    const pageEl = screen.getAllByTestId("print-page")[0];
     expect(pageEl.className).toContain("print-page-fractions");
     expect(screen.getByTestId("print-example-box")).toBeInTheDocument();
     expect(

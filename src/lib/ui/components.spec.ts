@@ -278,7 +278,7 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     expect(onArchiveClick).toHaveBeenCalledOnce();
   });
 
-  it("PrintableWorksheetDoc renderiza 20 questões em 2 colunas, cabeçalho completo estilo Kumon, resto '= ____ r ____' e zero respostas no DOM", () => {
+  it("PrintableWorksheetDoc renderiza 20 questões em 2 páginas A5 (10 + 10), cabeçalho completo na p.1, compacto na p.2, resto '= ____ r ____' e zero respostas no DOM", () => {
     const sampleSheet: PrintableWorksheet = {
       worksheet_id: "ws-1",
       short_code: "F-0042",
@@ -301,7 +301,7 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     });
 
     const pages = screen.getAllByTestId("print-page");
-    expect(pages.length).toBe(1);
+    expect(pages.length).toBe(2);
     expect(screen.getByTestId("print-short-code")).toHaveTextContent("F-0042");
     expect(screen.getByTestId("print-header")).toHaveTextContent("Degrau");
     expect(screen.getByTestId("print-header")).toHaveTextContent("Lucas");
@@ -317,17 +317,20 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     expect(screen.getByTestId("print-score-box")).toHaveTextContent(
       "Acertos ___ / 20",
     );
+    expect(screen.getByTestId("print-header-compact")).toHaveTextContent(
+      "Lucas • F-0042 • página 2/2",
+    );
 
-    const leftCol = screen.getByTestId("print-column-left");
-    const rightCol = screen.getByTestId("print-column-right");
-    expect(leftCol.querySelectorAll(".print-question").length).toBe(10);
-    expect(rightCol.querySelectorAll(".print-question").length).toBe(10);
+    const grids = screen.getAllByTestId("print-questions-grid");
+    expect(grids.length).toBe(2);
+    expect(grids[0].querySelectorAll(".print-question").length).toBe(10);
+    expect(grids[1].querySelectorAll(".print-question").length).toBe(10);
     expect(container.textContent).toContain("= ____ r ____");
     // Nenhuma resposta real (ex.: "5 r 2") aparece no DOM da folha do aluno
     expect(container.textContent).not.toContain("5 r 2");
   });
 
-  it("PrintableWorksheetDoc pagina folha de nivelamento de 36 questões de forma equilibrada (9/9 + 9/9) com cabeçalho completo em todas as folhas e sem nomes de etapa", () => {
+  it("PrintableWorksheetDoc pagina folha de nivelamento de 36 questões em 4 páginas A5 equilibradas (9 cada) com cabeçalho completo na p.1, compacto nas demais e sem nomes de etapa", () => {
     const placementSheet: PrintableWorksheet = {
       worksheet_id: "ws-pl",
       short_code: "F-0043",
@@ -349,29 +352,30 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     });
 
     const pages = screen.getAllByTestId("print-page");
-    expect(pages.length).toBe(2);
+    expect(pages.length).toBe(4);
     expect(screen.queryByTestId("print-stage-name")).toBeNull();
     expect(screen.queryByTestId("print-target-time")).toBeNull();
 
-    const headers = screen.getAllByTestId("print-header");
-    expect(headers.length).toBe(2);
-    expect(headers[0]).toHaveTextContent("Bia");
-    expect(headers[0]).toHaveTextContent("F-0043");
-    expect(headers[0]).toHaveTextContent("folha 1/2");
-    expect(headers[0]).toHaveTextContent("Acertos ___ / 36");
-    expect(headers[0]).toHaveTextContent(
+    const fullHeader = screen.getByTestId("print-header");
+    expect(fullHeader).toHaveTextContent("Bia");
+    expect(fullHeader).toHaveTextContent("F-0043");
+    expect(fullHeader).toHaveTextContent("página 1/4");
+    expect(fullHeader).toHaveTextContent("Acertos ___ / 36");
+    expect(fullHeader).toHaveTextContent(
       "Pode parar quando ficar muito difícil.",
     );
-    expect(headers[1]).toHaveTextContent("Bia");
-    expect(headers[1]).toHaveTextContent("F-0043");
-    expect(headers[1]).toHaveTextContent("folha 2/2");
 
-    const leftCols = screen.getAllByTestId("print-column-left");
-    const rightCols = screen.getAllByTestId("print-column-right");
-    expect(leftCols[0].querySelectorAll(".print-question").length).toBe(9);
-    expect(rightCols[0].querySelectorAll(".print-question").length).toBe(9);
-    expect(leftCols[1].querySelectorAll(".print-question").length).toBe(9);
-    expect(rightCols[1].querySelectorAll(".print-question").length).toBe(9);
+    const compactHeaders = screen.getAllByTestId("print-header-compact");
+    expect(compactHeaders.length).toBe(3);
+    expect(compactHeaders[0]).toHaveTextContent("Bia • F-0043 • página 2/4");
+    expect(compactHeaders[1]).toHaveTextContent("Bia • F-0043 • página 3/4");
+    expect(compactHeaders[2]).toHaveTextContent("Bia • F-0043 • página 4/4");
+
+    const grids = screen.getAllByTestId("print-questions-grid");
+    expect(grids.length).toBe(4);
+    for (const grid of grids) {
+      expect(grid.querySelectorAll(".print-question").length).toBe(9);
+    }
   });
 
   it("AnswerKeyDoc exibe código, etapas agrupadas de 4 em 4 no placement e respostas numeradas", () => {

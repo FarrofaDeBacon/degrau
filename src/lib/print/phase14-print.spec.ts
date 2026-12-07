@@ -12,61 +12,49 @@ import {
 import FractionText from "$lib/ui/FractionText.svelte";
 import PrintableWorksheetDoc from "$lib/ui/PrintableWorksheetDoc.svelte";
 import WorksheetGradeForm from "$lib/ui/WorksheetGradeForm.svelte";
-import { planPrintSheets } from "./plan-sheets";
+import { planPrintPages } from "./plan-pages";
 
 setupI18n();
 
-describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algarismos e 'Parou aqui'", () => {
+describe("Fase 14 — Impressão A5 retrato, paginação par, caixas de lacuna, algarismos e 'Parou aqui'", () => {
   beforeEach(() => {
     resetMockBackendState();
   });
 
-  it("planPrintSheets cumpre todas as invariantes para N = 1..100 e todos os exemplos obrigatórios", () => {
-    expect(planPrintSheets(0)).toEqual([]);
-    expect(planPrintSheets(-5)).toEqual([]);
+  it("planPrintPages cumpre todas as invariantes para N = 1..130 e todos os exemplos obrigatórios", () => {
+    expect(planPrintPages(0)).toEqual([]);
+    expect(planPrintPages(-5)).toEqual([]);
 
-    // Exemplos obrigatórios da especificação
-    expect(planPrintSheets(20)).toEqual([{ left: 10, right: 10 }]);
-    expect(planPrintSheets(36)).toEqual([
-      { left: 9, right: 9 },
-      { left: 9, right: 9 },
-    ]);
-    expect(planPrintSheets(28)).toEqual([
-      { left: 7, right: 7 },
-      { left: 7, right: 7 },
-    ]);
-    expect(planPrintSheets(32)).toEqual([
-      { left: 8, right: 8 },
-      { left: 8, right: 8 },
-    ]);
-    expect(planPrintSheets(64)).toEqual([
-      { left: 8, right: 8 },
-      { left: 8, right: 8 },
-      { left: 8, right: 8 },
-      { left: 8, right: 8 },
-    ]);
-    expect(planPrintSheets(4)).toEqual([{ left: 2, right: 2 }]);
+    // Exemplos obrigatórios da especificação (pivô A5)
+    expect(planPrintPages(20)).toEqual([10, 10]);
+    expect(planPrintPages(28)).toEqual([7, 7, 7, 7]);
+    expect(planPrintPages(32)).toEqual([8, 8, 8, 8]);
+    expect(planPrintPages(36)).toEqual([9, 9, 9, 9]);
+    expect(planPrintPages(48)).toEqual([8, 8, 8, 8, 8, 8]);
+    expect(planPrintPages(64)).toEqual([8, 8, 8, 8, 8, 8, 8, 8]);
+    expect(planPrintPages(10)).toEqual([5, 5]);
+    expect(planPrintPages(4)).toEqual([2, 2]);
 
-    for (let n = 1; n <= 100; n += 1) {
-      const sheets = planPrintSheets(n);
-      expect(sheets.length).toBe(Math.ceil(n / 20));
-      const totals = sheets.map((s) => s.left + s.right);
-      const sum = totals.reduce((acc, v) => acc + v, 0);
-      expect(sum, `N=${n}`).toBe(n);
+    for (let n = 1; n <= 130; n += 1) {
+      const pages = planPrintPages(n);
+      expect(pages.length, `N=${n}: total par`).toBeGreaterThanOrEqual(2);
+      expect(pages.length % 2, `N=${n}: total par`).toBe(0);
+      const sum = pages.reduce((acc, v) => acc + v, 0);
+      expect(sum, `N=${n}: soma = N`).toBe(n);
 
-      for (const sheet of sheets) {
-        expect(sheet.left, `N=${n}`).toBeGreaterThanOrEqual(sheet.right);
-        expect(sheet.left - sheet.right, `N=${n}`).toBeLessThanOrEqual(1);
-        expect(sheet.left + sheet.right, `N=${n}`).toBeLessThanOrEqual(20);
+      for (const count of pages) {
+        expect(count, `N=${n}: <= 10 por página`).toBeLessThanOrEqual(10);
       }
 
-      const maxPerSheet = Math.max(...totals);
-      const minPerSheet = Math.min(...totals);
-      expect(maxPerSheet - minPerSheet, `N=${n}`).toBeLessThanOrEqual(1);
+      const maxPerPage = Math.max(...pages);
+      const minPerPage = Math.min(...pages);
+      expect(maxPerPage - minPerPage, `N=${n}: diff <= 1`).toBeLessThanOrEqual(
+        1,
+      );
     }
   });
 
-  it("PrintableWorksheetDoc renderiza folha única com Tempo-alvo, omite Tempo-alvo em snapshot antigo, omite '=' em layout blank e nunca expõe respostas", () => {
+  it("PrintableWorksheetDoc renderiza 2 páginas A5 (10 + 10) com Tempo-alvo na p.1, cabeçalho compacto na p.2, omite Tempo-alvo em snapshot antigo, omite '=' em layout blank e nunca expõe respostas", () => {
     const withTarget: PrintableWorksheet = {
       worksheet_id: "ws-t1",
       short_code: "F-0010",
@@ -88,14 +76,19 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
     const { container, unmount } = render(PrintableWorksheetDoc, {
       props: { worksheets: [withTarget] },
     });
-    expect(screen.getAllByTestId("print-page")).toHaveLength(1);
+    expect(screen.getAllByTestId("print-page")).toHaveLength(2);
     expect(screen.getByTestId("print-target-time")).toHaveTextContent(
       "Tempo-alvo: 4 min",
     );
     expect(screen.getByTestId("print-score-box")).toHaveTextContent(
       "Acertos ___ / 20",
     );
-    expect(screen.queryByTestId("print-sheet-counter")).toBeNull();
+    expect(screen.getByTestId("print-page-counter")).toHaveTextContent(
+      "página 1/2",
+    );
+    expect(screen.getByTestId("print-header-compact")).toHaveTextContent(
+      "Lucas • F-0010 • página 2/2",
+    );
     expect(screen.getByTestId("print-example-box")).toBeInTheDocument();
 
     // Layout blank: sem "=" e sem linha de resposta
@@ -118,7 +111,6 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
   });
 
   it("FractionText renderiza caixa de lacuna para numerador, denominador, termo solto, misto e gabarito com resposta dentro", () => {
-    // 1. Numerador
     const { container: cNum, unmount: uNum } = render(FractionText, {
       props: { text: "1/2 = __/4", printBlank: true },
     });
@@ -127,7 +119,6 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
     expect(numBox?.textContent?.trim()).toBe("");
     uNum();
 
-    // 2. Denominador
     const { container: cDen, unmount: uDen } = render(FractionText, {
       props: { text: "3/4 = 9/__", printBlank: true },
     });
@@ -136,7 +127,6 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
     expect(denBox?.textContent?.trim()).toBe("");
     uDen();
 
-    // 3. Termo solto em sequência
     const { container: cSeq, unmount: uSeq } = render(FractionText, {
       props: { text: "28, __, 42, 49", printBlank: true },
     });
@@ -145,7 +135,6 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
     expect(inlineBox?.textContent?.trim()).toBe("");
     uSeq();
 
-    // 4. Número misto com lacuna no numerador
     const { container: cMix, unmount: uMix } = render(FractionText, {
       props: { text: "8 8/9 = __/9", printBlank: true },
     });
@@ -153,7 +142,6 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
     expect(cMix.querySelector('[data-blank-kind="numerator"]')).not.toBeNull();
     uMix();
 
-    // 5. Gabarito: mostra a resposta dentro da caixa
     const { container: cKey, unmount: uKey } = render(FractionText, {
       props: { text: "8 8/9 = __/9", printBlank: true, blankValue: "80" },
     });
@@ -164,14 +152,13 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
     uKey();
   });
 
-  it("CSS efetivo mantém algarismos do mesmo tamanho entre inteiro e fração (1em), barra de 0,3mm com folga 1,5mm e caixa de lacuna >= 12mm x 8mm", async () => {
+  it("CSS efetivo mantém A5 em pé (@page sheet 148mm 210mm margin 0), algarismos do mesmo tamanho (1em), barra de 0,3mm com folga 1,5mm e caixa de lacuna >= 12mm x 8mm", async () => {
     const fsSpec = "node:fs";
     const fsMod = (await import(/* @vite-ignore */ fsSpec)) as {
       readFileSync: (filePath: string, encoding: string) => string;
     };
     const css = fsMod.readFileSync("src/app.css", "utf-8");
 
-    // Nenhuma redução de 0.78em em numerador/denominador
     expect(css).not.toContain("0.78em");
     expect(css).toMatch(/\.fraction-whole\s*\{[^}]*font-size:\s*1em;/);
     expect(css).toMatch(
@@ -184,7 +171,7 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
       /\.math-blank-box\s*\{[^}]*min-width:\s*12mm;[^}]*min-height:\s*8mm;/,
     );
     expect(css).toMatch(
-      /@page\s+sheet\s*\{[^}]*size:\s*A4\s+landscape;[^}]*margin:\s*0;/,
+      /@page\s+sheet\s*\{[^}]*size:\s*148mm\s+210mm;[^}]*margin:\s*0;/,
     );
     expect(css).toMatch(
       /@page\s+answerkey\s*\{[^}]*size:\s*A4\s+portrait;[^}]*margin:\s*0;/,
@@ -193,7 +180,6 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
       /@page\s+report\s*\{[^}]*size:\s*A4\s+portrait;[^}]*margin:\s*0;/,
     );
 
-    // Verifica no CSS computado (jsdom) que inteiro, numerador e denominador têm o mesmo font-size
     const styleEl = document.createElement("style");
     styleEl.textContent = css.replace(/@import[^;]+;/g, "");
     document.head.appendChild(styleEl);
@@ -246,7 +232,6 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
       })),
     };
 
-    // 1. Modo Digitar: clicar "Parou aqui" na questão 4 marca 5..8 como não feitas
     const onSubmitAns = vi.fn();
     const { unmount } = render(WorksheetGradeForm, {
       props: {
@@ -292,7 +277,6 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
     );
     unmount();
 
-    // 2. Modo Marcar: marca 1..4, clica "Parou aqui" na 4 -> habilita salvar e envia false para 5..8
     const onSubmitMarks = vi.fn();
     const { unmount: unmountMarks } = render(WorksheetGradeForm, {
       props: {
@@ -336,7 +320,6 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
     );
     unmountMarks();
 
-    // 3. Folha de treino: não exibe botão "Parou aqui"
     const practiceSheet: PrintableWorksheet = {
       ...placementSheet,
       worksheet_id: "ws-prac-no-stop",
@@ -362,7 +345,7 @@ describe("Fase 14 — Impressão paisagem, equilíbrio, caixas de lacuna, algari
     const key1 = mockGetAnswerKey(ws1.worksheet_id);
     const key2 = mockGetAnswerKey(ws2.worksheet_id);
 
-    const stopAfter = 8; // Etapas 1 e 2 certas, 3..9 não feitas
+    const stopAfter = 8;
     const resBlank = mockGradePlacementWorksheet(s1.id, ws1.worksheet_id, {
       mode: "answers",
       answers: key1.items.map((item, idx) => ({

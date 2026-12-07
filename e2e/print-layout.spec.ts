@@ -37,6 +37,11 @@ const ALL_TRACKS = [
 
 type Track = (typeof ALL_TRACKS)[number];
 
+const A5_WIDTH_PT = 419.53;
+const A5_HEIGHT_PT = 595.28;
+const A4_WIDTH_PT = 595.28;
+const A4_HEIGHT_PT = 841.89;
+
 function loadAllGoldenStages(): Record<string, GoldenQuestion[]> {
   const all: Record<string, GoldenQuestion[]> = {};
   for (const file of GOLDEN_FILES) {
@@ -137,8 +142,8 @@ async function registerGoldenWorksheet(
   }, input);
 }
 
-test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia, Lacunas e PDF", () => {
-  test("(1), (3), (4), (5), (6), (7) valida alinhamento, tipografia, @page margin 0, PDFs paisagem/retrato, lacunas, botão Home e zero requisições externas", async ({
+test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipografia, Lacunas e PDF", () => {
+  test("(1), (3), (4), (5), (6), (7) valida alinhamento e distância número->conta <= 4mm, tipografia, @page margin 0 (A5 148x210mm), PDFs A5/A4, lacunas, dica de impressão, botão Home e zero requisições externas", async ({
     page,
   }) => {
     const externalRequests: string[] = [];
@@ -160,18 +165,16 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
 
     const studentId = await setupStudentForPrint(page);
 
-    // Verifica que o botão "Descobrir ponto de partida" na Home não quebra em 2 linhas
+    // Botão "Descobrir ponto de partida" na Home em uma única linha
     const inviteBtn = page.getByTestId("placement-invite-btn");
     await expect(inviteBtn).toBeVisible();
     const inviteMetrics = await inviteBtn.evaluate((el) => {
       const span = el.querySelector("span");
-      const btnRect = el.getBoundingClientRect();
       const spanRect = span?.getBoundingClientRect();
       const lineHeight = span
         ? Number.parseFloat(getComputedStyle(span).lineHeight) || 20
         : 20;
       return {
-        btnHeight: btnRect.height,
         spanHeight: spanRect?.height ?? 0,
         lineHeight,
       };
@@ -180,7 +183,7 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
       inviteMetrics.lineHeight * 1.45,
     );
 
-    // (5) Verifica @page efetivo com margin 0 nas folhas de estilo carregadas
+    // (5) Verifica @page efetivo com margin 0 e @page sheet em 148mm 210mm (A5 em pé)
     const pageRules = await page.evaluate(() => {
       const found: Array<{ selector: string; margin: string; size: string }> =
         [];
@@ -216,9 +219,10 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
     }
     const sheetRule = pageRules.find((r) => r.selector.includes("sheet"));
     expect(sheetRule).toBeDefined();
-    expect(sheetRule?.size.toLowerCase()).toContain("landscape");
+    expect(sheetRule?.size.toLowerCase()).toContain("148mm");
+    expect(sheetRule?.size.toLowerCase()).toContain("210mm");
 
-    // (1) Alinhamento por getBoundingClientRect nas etapas obrigatórias + powers (10^6 e √(20^2 − 12^2))
+    // (1) Alinhamento por getBoundingClientRect em cada página A5 + distância número->conta <= 4mm
     const alignmentStages: Array<{ stageId: string; track: Track }> = [
       { stageId: "addition.01", track: "addition" },
       { stageId: "addition.09", track: "addition" },
@@ -247,9 +251,21 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
 
     await spaNavigate(page, `/worksheets?printIds=${alignIds.join(",")}`);
     await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
+
+    // Confere dica calma recolhível "Como imprimir duas páginas por folha"
+    await expect(page.getByTestId("print-guide-panel")).toHaveCount(0);
+    await page.getByTestId("print-guide-toggle").click();
+    await expect(page.getByTestId("print-guide-panel")).toContainText(
+      "Páginas por folha 2",
+    );
+    await page.getByTestId("print-guide-toggle").click();
+    await expect(page.getByTestId("print-guide-panel")).toHaveCount(0);
+
     await page.emulateMedia({ media: "print" });
 
     const alignmentReport = await page.evaluate(() => {
+      const MM_TO_PX = 96 / 25.4;
+      const MAX_NUM_GAP_PX = 4 * MM_TO_PX + 0.5;
       const pages = Array.from(
         document.querySelectorAll<HTMLElement>('[data-testid="print-page"]'),
       );
@@ -257,63 +273,67 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
       for (let pIdx = 0; pIdx < pages.length; pIdx += 1) {
         const pageEl = pages[pIdx];
         const code = pageEl.dataset.worksheetCode ?? String(pIdx);
-        for (const halfSel of [
-          '[data-testid="print-column-left"]',
-          '[data-testid="print-column-right"]',
-        ]) {
-          const half = pageEl.querySelector<HTMLElement>(halfSel);
-          if (!half) {
-            issues.push(`${code} ${halfSel}: metade ausente`);
-            continue;
-          }
-          const eqs = Array.from(
-            half.querySelectorAll<HTMLElement>(".print-question-eq"),
+        const pNum = pageEl.dataset.pageNumber ?? "?";
+        const rows = Array.from(
+          pageEl.querySelectorAll<HTMLElement>(".print-question-row-equation"),
+        );
+        if (rows.length !== 10) {
+          issues.push(
+            `${code} p${pNum}: esperado 10 linhas, achou ${rows.length}`,
           );
-          const lines = Array.from(
-            half.querySelectorAll<HTMLElement>(".print-answer-line"),
-          );
-          if (eqs.length !== 10 || lines.length !== 10) {
+          continue;
+        }
+        const eqs = rows.map((r) =>
+          r.querySelector<HTMLElement>(".print-question-eq")!,
+        );
+        const lines = rows.map((r) =>
+          r.querySelector<HTMLElement>(".print-answer-line")!,
+        );
+        const baseEqX = eqs[0].getBoundingClientRect().left;
+        const baseLineRect = lines[0].getBoundingClientRect();
+
+        for (let i = 0; i < rows.length; i += 1) {
+          const numRect = rows[i]
+            .querySelector<HTMLElement>(".print-question-num")!
+            .getBoundingClientRect();
+          const promptRect = rows[i]
+            .querySelector<HTMLElement>(".print-question-prompt")!
+            .getBoundingClientRect();
+          const gapPx = promptRect.left - numRect.right;
+          if (gapPx < 0 || gapPx > MAX_NUM_GAP_PX) {
             issues.push(
-              `${code} ${halfSel}: esperado 10 '=' e 10 linhas, achou ${eqs.length}/${lines.length}`,
-            );
-            continue;
-          }
-          const baseEqX = eqs[0].getBoundingClientRect().left;
-          const baseLineRect = lines[0].getBoundingClientRect();
-          for (let i = 1; i < eqs.length; i += 1) {
-            const eqX = eqs[i].getBoundingClientRect().left;
-            if (Math.abs(eqX - baseEqX) > 0.5) {
-              issues.push(
-                `${code} ${halfSel} linha ${i + 1}: x '=' divergiu (${eqX.toFixed(2)} vs ${baseEqX.toFixed(2)})`,
-              );
-            }
-          }
-          for (let i = 1; i < lines.length; i += 1) {
-            const r = lines[i].getBoundingClientRect();
-            if (Math.abs(r.left - baseLineRect.left) > 0.5) {
-              issues.push(
-                `${code} ${halfSel} linha ${i + 1}: x linha divergiu (${r.left.toFixed(2)} vs ${baseLineRect.left.toFixed(2)})`,
-              );
-            }
-            if (Math.abs(r.width - baseLineRect.width) > 0.5) {
-              issues.push(
-                `${code} ${halfSel} linha ${i + 1}: largura linha divergiu (${r.width.toFixed(2)} vs ${baseLineRect.width.toFixed(2)})`,
-              );
-            }
-          }
-          // Largura mínima de 40mm (~151.18px a 96dpi)
-          if (baseLineRect.width < 150) {
-            issues.push(
-              `${code} ${halfSel}: largura linha ${baseLineRect.width.toFixed(1)}px < 40mm`,
+              `${code} p${pNum} linha ${i + 1}: distância número->conta ${gapPx.toFixed(1)}px fora de [0, 4mm]`,
             );
           }
+          const eqX = eqs[i].getBoundingClientRect().left;
+          if (Math.abs(eqX - baseEqX) > 0.5) {
+            issues.push(
+              `${code} p${pNum} linha ${i + 1}: x '=' divergiu (${eqX.toFixed(2)} vs ${baseEqX.toFixed(2)})`,
+            );
+          }
+          const lr = lines[i].getBoundingClientRect();
+          if (Math.abs(lr.left - baseLineRect.left) > 0.5) {
+            issues.push(
+              `${code} p${pNum} linha ${i + 1}: x linha divergiu (${lr.left.toFixed(2)} vs ${baseLineRect.left.toFixed(2)})`,
+            );
+          }
+          if (Math.abs(lr.width - baseLineRect.width) > 0.5) {
+            issues.push(
+              `${code} p${pNum} linha ${i + 1}: largura linha divergiu (${lr.width.toFixed(2)} vs ${baseLineRect.width.toFixed(2)})`,
+            );
+          }
+        }
+        if (baseLineRect.width < 150) {
+          issues.push(
+            `${code} p${pNum}: largura linha ${baseLineRect.width.toFixed(1)}px < 40mm`,
+          );
         }
       }
       return issues;
     });
     expect(alignmentReport).toEqual([]);
 
-    // (4) PDFs de treino com e sem Exemplo: addition.05 (sem), fractions.05 (com), decimals.01 (com), percent.02 (com)
+    // (4) PDFs de treino (20 questões => EXATAMENTE 2 páginas A5 retrato) com e sem Exemplo
     await page.emulateMedia({ media: "screen" });
     await spaNavigate(page, "/");
     await expect(page.getByTestId("student-selector-bar")).toBeVisible();
@@ -353,16 +373,16 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
         preferCSSPageSize: true,
         printBackground: false,
       });
-      expect(countPdfPages(pdf), `PDF treino ${item.stageId}`).toBe(1);
+      expect(countPdfPages(pdf), `PDF treino ${item.stageId}`).toBe(2);
       const boxes = extractPdfMediaBoxes(pdf);
       expect(boxes.length).toBeGreaterThanOrEqual(1);
       expect(
-        Math.abs(boxes[0].width - 841.89),
-        `MediaBox width ${item.stageId}`,
+        Math.abs(boxes[0].width - A5_WIDTH_PT),
+        `MediaBox A5 width ${item.stageId}`,
       ).toBeLessThanOrEqual(1);
       expect(
-        Math.abs(boxes[0].height - 595.28),
-        `MediaBox height ${item.stageId}`,
+        Math.abs(boxes[0].height - A5_HEIGHT_PT),
+        `MediaBox A5 height ${item.stageId}`,
       ).toBeLessThanOrEqual(1);
 
       await page.emulateMedia({ media: "screen" });
@@ -370,27 +390,57 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
       await expect(page.getByTestId("student-selector-bar")).toBeVisible();
     }
 
-    // (3) e (4) Nivelamentos de 36 (addition: 2 folhas 9/9), 32 (factors: 2 folhas 8/8) e 64 (fractions: 4 folhas 8/8)
+    // (3) e (4) Nivelamentos de TODAS as 9 trilhas com número de páginas = planPrintPages e tipografia idêntica entre páginas
     const placementCases: Array<{
       track: Track;
       stageCount: number;
       expectedPages: number;
-      expectedPerHalf: number;
+      expectedPerPage: number;
     }> = [
       {
         track: "addition",
         stageCount: 9,
-        expectedPages: 2,
-        expectedPerHalf: 9,
+        expectedPages: 4,
+        expectedPerPage: 9,
       },
-      { track: "factors", stageCount: 8, expectedPages: 2, expectedPerHalf: 8 },
+      {
+        track: "subtraction",
+        stageCount: 9,
+        expectedPages: 4,
+        expectedPerPage: 9,
+      },
+      {
+        track: "multiplication",
+        stageCount: 7,
+        expectedPages: 4,
+        expectedPerPage: 7,
+      },
+      {
+        track: "division",
+        stageCount: 5,
+        expectedPages: 2,
+        expectedPerPage: 10,
+      },
+      { track: "factors", stageCount: 8, expectedPages: 4, expectedPerPage: 8 },
       {
         track: "fractions",
         stageCount: 16,
-        expectedPages: 4,
-        expectedPerHalf: 8,
+        expectedPages: 8,
+        expectedPerPage: 8,
       },
-      { track: "powers", stageCount: 12, expectedPages: 3, expectedPerHalf: 8 },
+      {
+        track: "decimals",
+        stageCount: 16,
+        expectedPages: 8,
+        expectedPerPage: 8,
+      },
+      {
+        track: "percent",
+        stageCount: 15,
+        expectedPages: 6,
+        expectedPerPage: 10,
+      },
+      { track: "powers", stageCount: 12, expectedPages: 6, expectedPerPage: 8 },
     ];
 
     for (const pc of placementCases) {
@@ -411,8 +461,7 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
       await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
       await page.emulateMedia({ media: "print" });
 
-      // Verifica distribuição por metade + (3) tipografia idêntica entre páginas e metades
-      const typoCheck = await page.evaluate((expPerHalf) => {
+      const typoCheck = await page.evaluate((expPerPage) => {
         const pages = Array.from(
           document.querySelectorAll<HTMLElement>('[data-testid="print-page"]'),
         );
@@ -425,11 +474,9 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
 
         for (let p = 0; p < pages.length; p += 1) {
           const pageEl = pages[p];
-          const header = pageEl.querySelector<HTMLElement>(
-            '[data-testid="print-header"]',
-          );
+          const header = pageEl.querySelector<HTMLElement>(".print-header");
           if (!header) {
-            issues.push(`página ${p + 1}: sem cabeçalho completo`);
+            issues.push(`página ${p + 1}: sem cabeçalho`);
           } else {
             const hf = getComputedStyle(header).fontSize;
             if (!refHeaderFont) refHeaderFont = hf;
@@ -440,78 +487,65 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
             }
           }
 
-          for (const halfSel of [
-            '[data-testid="print-column-left"]',
-            '[data-testid="print-column-right"]',
-          ]) {
-            const half = pageEl.querySelector<HTMLElement>(halfSel);
-            if (!half) {
-              issues.push(`página ${p + 1} ${halfSel}: ausente`);
-              continue;
-            }
-            const rows = Array.from(
-              half.querySelectorAll<HTMLElement>(".print-question"),
+          const rows = Array.from(
+            pageEl.querySelectorAll<HTMLElement>(".print-question"),
+          );
+          if (rows.length !== expPerPage) {
+            issues.push(
+              `página ${p + 1}: ${rows.length} questões != ${expPerPage}`,
             );
-            if (rows.length !== expPerHalf) {
-              issues.push(
-                `página ${p + 1} ${halfSel}: ${rows.length} questões != ${expPerHalf}`,
-              );
-            }
-            for (const row of rows) {
-              const numEl = row.querySelector<HTMLElement>(
-                ".print-question-num",
-              );
-              const promptEl = row.querySelector<HTMLElement>(
-                ".print-question-prompt",
-              );
-              if (numEl) {
-                const cs = getComputedStyle(numEl);
-                if (!refNumFont) {
-                  refNumFont = cs.fontSize;
-                  refNumWeight = cs.fontWeight;
-                }
-                if (
-                  cs.fontSize !== refNumFont ||
-                  cs.fontWeight !== refNumWeight
-                ) {
-                  issues.push(
-                    `página ${p + 1} ${halfSel}: num ${cs.fontSize}/${cs.fontWeight} != ${refNumFont}/${refNumWeight}`,
-                  );
-                }
+          }
+          for (const row of rows) {
+            const numEl = row.querySelector<HTMLElement>(".print-question-num");
+            const promptEl = row.querySelector<HTMLElement>(
+              ".print-question-prompt",
+            );
+            if (numEl) {
+              const cs = getComputedStyle(numEl);
+              if (!refNumFont) {
+                refNumFont = cs.fontSize;
+                refNumWeight = cs.fontWeight;
               }
-              if (promptEl) {
-                const cs = getComputedStyle(promptEl);
-                if (!refPromptFont) {
-                  refPromptFont = cs.fontSize;
-                  refPromptWeight = cs.fontWeight;
-                }
-                if (
-                  cs.fontSize !== refPromptFont ||
-                  cs.fontWeight !== refPromptWeight
-                ) {
+              if (
+                cs.fontSize !== refNumFont ||
+                cs.fontWeight !== refNumWeight
+              ) {
+                issues.push(
+                  `página ${p + 1}: num ${cs.fontSize}/${cs.fontWeight} != ${refNumFont}/${refNumWeight}`,
+                );
+              }
+            }
+            if (promptEl) {
+              const cs = getComputedStyle(promptEl);
+              if (!refPromptFont) {
+                refPromptFont = cs.fontSize;
+                refPromptWeight = cs.fontWeight;
+              }
+              if (
+                cs.fontSize !== refPromptFont ||
+                cs.fontWeight !== refPromptWeight
+              ) {
+                issues.push(
+                  `página ${p + 1}: prompt ${cs.fontSize}/${cs.fontWeight} != ${refPromptFont}/${refPromptWeight}`,
+                );
+              }
+              for (const part of Array.from(
+                promptEl.querySelectorAll<HTMLElement>(
+                  ".fraction-whole, .fraction-num, .fraction-den",
+                ),
+              )) {
+                const pcs = getComputedStyle(part);
+                if (pcs.fontSize !== cs.fontSize) {
                   issues.push(
-                    `página ${p + 1} ${halfSel}: prompt ${cs.fontSize}/${cs.fontWeight} != ${refPromptFont}/${refPromptWeight}`,
+                    `página ${p + 1}: algarismo fração ${pcs.fontSize} != prompt ${cs.fontSize}`,
                   );
-                }
-                // Algarismos de frações (num/den/whole) com o mesmo font-size do enunciado
-                for (const part of Array.from(
-                  promptEl.querySelectorAll<HTMLElement>(
-                    ".fraction-whole, .fraction-num, .fraction-den",
-                  ),
-                )) {
-                  const pcs = getComputedStyle(part);
-                  if (pcs.fontSize !== cs.fontSize) {
-                    issues.push(
-                      `página ${p + 1}: algarismo fração ${pcs.fontSize} != prompt ${cs.fontSize}`,
-                    );
-                  }
                 }
               }
             }
           }
         }
         return { pageCount: pages.length, issues };
-      }, pc.expectedPerHalf);
+      }, pc.expectedPerPage);
 
       expect(typoCheck.pageCount).toBe(pc.expectedPages);
       expect(typoCheck.issues).toEqual([]);
@@ -525,15 +559,15 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
       );
       const boxes = extractPdfMediaBoxes(pdf);
       expect(boxes.length).toBeGreaterThanOrEqual(1);
-      expect(Math.abs(boxes[0].width - 841.89)).toBeLessThanOrEqual(1);
-      expect(Math.abs(boxes[0].height - 595.28)).toBeLessThanOrEqual(1);
+      expect(Math.abs(boxes[0].width - A5_WIDTH_PT)).toBeLessThanOrEqual(1);
+      expect(Math.abs(boxes[0].height - A5_HEIGHT_PT)).toBeLessThanOrEqual(1);
 
       await page.emulateMedia({ media: "screen" });
       await spaNavigate(page, "/");
       await expect(page.getByTestId("student-selector-bar")).toBeVisible();
     }
 
-    // (6) Caixas de lacuna com largura/altura mínimas (12mm x 8mm) e alinhamento em todas as questões blank de factors, fractions, decimals e percent
+    // (6) Caixas de lacuna >= 12mm x 8mm e alinhamento em todas as questões blank de factors, fractions, decimals e percent
     const blankStages: Array<{ stageId: string; track: Track }> = [
       { stageId: "factors.01", track: "factors" },
       { stageId: "factors.02", track: "factors" },
@@ -566,7 +600,6 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
     await page.emulateMedia({ media: "print" });
 
     const blankReport = await page.evaluate(() => {
-      // 1mm = 96 / 25.4 px ~= 3.7795px
       const MM_TO_PX = 96 / 25.4;
       const MIN_W = 12 * MM_TO_PX - 0.5;
       const MIN_H = 8 * MM_TO_PX - 0.5;
@@ -632,7 +665,7 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
     });
     expect(blankReport).toEqual([]);
 
-    // (7) Gabarito em retrato A4 sem margem de navegador
+    // (7) Gabarito em A4 retrato sem margem de navegador
     await page.emulateMedia({ media: "screen" });
     await page.getByTestId("close-preview-btn").click();
     await expect(page.getByTestId("worksheets-table")).toBeVisible();
@@ -645,15 +678,15 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
     });
     expect(countPdfPages(akPdf)).toBe(1);
     const akBoxes = extractPdfMediaBoxes(akPdf);
-    expect(Math.abs(akBoxes[0].width - 595.28)).toBeLessThanOrEqual(1);
-    expect(Math.abs(akBoxes[0].height - 841.89)).toBeLessThanOrEqual(1);
+    expect(Math.abs(akBoxes[0].width - A4_WIDTH_PT)).toBeLessThanOrEqual(1);
+    expect(Math.abs(akBoxes[0].height - A4_HEIGHT_PT)).toBeLessThanOrEqual(1);
     await page.emulateMedia({ media: "screen" });
 
     expect(pageErrors).toEqual([]);
     expect(externalRequests).toEqual([]);
   });
 
-  test("(2) verifica zero estouro e scrollWidth <= clientWidth em TODAS as 97 etapas (9 trilhas, incl. powers) e TODAS as 9 folhas de nivelamento (inclusive 64 questões de frações)", async ({
+  test("(2) verifica zero estouro, distância número->conta <= 4mm e scrollWidth <= clientWidth em TODAS as 97 etapas (9 trilhas, incl. powers) e TODAS as 9 folhas de nivelamento", async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -697,7 +730,6 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
         totalPracticeStagesChecked += 1;
       }
 
-      // Também inclui a folha de nivelamento completa da trilha (4 por etapa)
       const placementQs: GoldenQuestion[] = [];
       for (const stageId of trackStageIds) {
         placementQs.push(...goldenStages[stageId].slice(0, 4));
@@ -718,6 +750,8 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
 
       const overflowIssues = await page.evaluate((currentTrack) => {
         const TOL = 0.5;
+        const MM_TO_PX = 96 / 25.4;
+        const MAX_NUM_GAP_PX = 4 * MM_TO_PX + 0.5;
         const issues: string[] = [];
         const pages = Array.from(
           document.querySelectorAll<HTMLElement>('[data-testid="print-page"]'),
@@ -727,79 +761,101 @@ test.describe("Fase 14 — Impressão Paisagem, Alinhamento, Estouro, Tipografia
           const code = pageEl.dataset.worksheetCode ?? "?";
           const pNum = pageEl.dataset.pageNumber ?? "?";
           const pageRect = pageEl.getBoundingClientRect();
+          const pageStyle = getComputedStyle(pageEl);
+          const padLeft = Number.parseFloat(pageStyle.paddingLeft) || 0;
+          const padRight = Number.parseFloat(pageStyle.paddingRight) || 0;
+          const padTop = Number.parseFloat(pageStyle.paddingTop) || 0;
+          const padBottom = Number.parseFloat(pageStyle.paddingBottom) || 0;
+          const innerLeft = pageRect.left + padLeft;
+          const innerRight = pageRect.right - padRight;
+          const innerTop = pageRect.top + padTop;
+          const innerBottom = pageRect.bottom - padBottom;
 
-          // Cabeçalho e caixa de exemplo dentro da folha
-          const header = pageEl.querySelector<HTMLElement>(
-            '[data-testid="print-header"]',
-          );
+          const header = pageEl.querySelector<HTMLElement>(".print-header");
           if (header) {
             const hr = header.getBoundingClientRect();
-            if (hr.right > pageRect.right + TOL) {
+            const isFirstPage = pNum === "1";
+            const maxHeaderPx = (isFirstPage ? 30 : 10) * MM_TO_PX + 0.5;
+            if (hr.height > maxHeaderPx) {
               issues.push(
-                `${currentTrack} ${code} p${pNum}: header estourou direita`,
+                `${currentTrack} ${code} p${pNum}: altura header ${hr.height.toFixed(1)}px > ${isFirstPage ? "30mm" : "10mm"}`,
+              );
+            }
+            if (!isFirstPage) {
+              const txt = (header.textContent ?? "").toLowerCase();
+              if (!txt.includes("página") || txt.includes("folha")) {
+                issues.push(
+                  `${currentTrack} ${code} p${pNum}: header compacto inválido ("${txt.trim()}")`,
+                );
+              }
+            }
+            if (
+              hr.left < innerLeft - TOL ||
+              hr.right > innerRight + TOL ||
+              hr.top < innerTop - TOL ||
+              hr.bottom > innerBottom + TOL
+            ) {
+              issues.push(
+                `${currentTrack} ${code} p${pNum}: header fora da área interna A5`,
               );
             }
           }
 
-          for (const halfSel of [
-            '[data-testid="print-column-left"]',
-            '[data-testid="print-column-right"]',
-          ]) {
-            const half = pageEl.querySelector<HTMLElement>(halfSel);
-            if (!half) continue;
-            const halfRect = half.getBoundingClientRect();
-            const halfStyle = getComputedStyle(half);
-            const padLeft = Number.parseFloat(halfStyle.paddingLeft) || 0;
-            const padRight = Number.parseFloat(halfStyle.paddingRight) || 0;
-            const padTop = Number.parseFloat(halfStyle.paddingTop) || 0;
-            const padBottom = Number.parseFloat(halfStyle.paddingBottom) || 0;
-            const innerLeft = halfRect.left + padLeft;
-            const innerRight = halfRect.right - padRight;
-            const innerTop = halfRect.top + padTop;
-            const innerBottom = halfRect.bottom - padBottom;
-
-            const rows = Array.from(
-              half.querySelectorAll<HTMLElement>(".print-question"),
+          const rows = Array.from(
+            pageEl.querySelectorAll<HTMLElement>(".print-question"),
+          );
+          for (const row of rows) {
+            const numEl = row.querySelector<HTMLElement>(".print-question-num");
+            const promptEl = row.querySelector<HTMLElement>(
+              ".print-question-prompt",
             );
-            for (const row of rows) {
-              const cells = Array.from(row.children) as HTMLElement[];
-              for (const cell of cells) {
-                if (cell.scrollWidth > cell.clientWidth + 1) {
-                  issues.push(
-                    `${currentTrack} ${code} p${pNum} ${row.dataset.testid} (${cell.className}): scrollWidth ${cell.scrollWidth} > clientWidth ${cell.clientWidth}`,
-                  );
-                }
-                const cr = cell.getBoundingClientRect();
-                if (
-                  cr.left < innerLeft - TOL ||
-                  cr.right > innerRight + TOL ||
-                  cr.top < innerTop - TOL ||
-                  cr.bottom > innerBottom + TOL
-                ) {
-                  issues.push(
-                    `${currentTrack} ${code} p${pNum} ${row.dataset.testid} (${cell.className}): fora da metade [${cr.left.toFixed(1)},${cr.top.toFixed(1)},${cr.right.toFixed(1)},${cr.bottom.toFixed(1)}] vs [${innerLeft.toFixed(1)},${innerTop.toFixed(1)},${innerRight.toFixed(1)},${innerBottom.toFixed(1)}]`,
-                  );
-                }
+            if (numEl && promptEl) {
+              const gapPx =
+                promptEl.getBoundingClientRect().left -
+                numEl.getBoundingClientRect().right;
+              if (gapPx < 0 || gapPx > MAX_NUM_GAP_PX) {
+                issues.push(
+                  `${currentTrack} ${code} p${pNum} ${row.dataset.testid}: distância num->conta ${gapPx.toFixed(1)}px > 4mm`,
+                );
               }
+            }
 
-              // Também confere elementos internos (frações, caixas de lacuna, expoentes, linhas)
-              const descendants = Array.from(
-                row.querySelectorAll<HTMLElement>(
-                  ".fraction-stacked, .math-blank-box, .math-exp, .print-answer-line, .print-answer-remainder",
-                ),
-              );
-              for (const el of descendants) {
-                const er = el.getBoundingClientRect();
-                if (
-                  er.left < innerLeft - TOL ||
-                  er.right > innerRight + TOL ||
-                  er.top < innerTop - TOL ||
-                  er.bottom > innerBottom + TOL
-                ) {
-                  issues.push(
-                    `${currentTrack} ${code} p${pNum} ${row.dataset.testid} (${el.className}): descendente fora da metade`,
-                  );
-                }
+            const cells = Array.from(row.children) as HTMLElement[];
+            for (const cell of cells) {
+              if (cell.scrollWidth > cell.clientWidth + 1) {
+                issues.push(
+                  `${currentTrack} ${code} p${pNum} ${row.dataset.testid} (${cell.className}): scrollWidth ${cell.scrollWidth} > clientWidth ${cell.clientWidth}`,
+                );
+              }
+              const cr = cell.getBoundingClientRect();
+              if (
+                cr.left < innerLeft - TOL ||
+                cr.right > innerRight + TOL ||
+                cr.top < innerTop - TOL ||
+                cr.bottom > innerBottom + TOL
+              ) {
+                issues.push(
+                  `${currentTrack} ${code} p${pNum} ${row.dataset.testid} (${cell.className}): fora da área A5 [${cr.left.toFixed(1)},${cr.top.toFixed(1)},${cr.right.toFixed(1)},${cr.bottom.toFixed(1)}] vs [${innerLeft.toFixed(1)},${innerTop.toFixed(1)},${innerRight.toFixed(1)},${innerBottom.toFixed(1)}]`,
+                );
+              }
+            }
+
+            const descendants = Array.from(
+              row.querySelectorAll<HTMLElement>(
+                ".fraction-stacked, .math-blank-box, .math-exp, .print-answer-line, .print-answer-remainder",
+              ),
+            );
+            for (const el of descendants) {
+              const er = el.getBoundingClientRect();
+              if (
+                er.left < innerLeft - TOL ||
+                er.right > innerRight + TOL ||
+                er.top < innerTop - TOL ||
+                er.bottom > innerBottom + TOL
+              ) {
+                issues.push(
+                  `${currentTrack} ${code} p${pNum} ${row.dataset.testid} (${el.className}): descendente fora da área A5`,
+                );
               }
             }
           }
