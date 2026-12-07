@@ -97,6 +97,28 @@ pub fn track_catalog() -> Vec<TrackInfo> {
                 },
             ],
         },
+        TrackInfo {
+            track: Track::Percent,
+            stage_count: Track::Percent.stage_count(),
+            prerequisites: vec![
+                Prerequisite {
+                    track: Track::Decimals,
+                    min_stage_index: 3,
+                },
+                Prerequisite {
+                    track: Track::Fractions,
+                    min_stage_index: 3,
+                },
+                Prerequisite {
+                    track: Track::Multiplication,
+                    min_stage_index: 6,
+                },
+                Prerequisite {
+                    track: Track::Division,
+                    min_stage_index: 3,
+                },
+            ],
+        },
     ]
 }
 
@@ -190,6 +212,11 @@ fn initial_goal_for_valid_stage(stage: &StageId) -> Result<u32> {
         (Track::Decimals, 8..=9) => 35,
         (Track::Decimals, 10..=12) => 20,
         (Track::Decimals, 13..=16) => 35,
+        (Track::Percent, 1..=2) => 12,
+        (Track::Percent, 3..=4) => 20,
+        (Track::Percent, 5) => 12,
+        (Track::Percent, 6..=8) => 20,
+        (Track::Percent, 9..=15) => 35,
         _ => {
             return Err(CoreError::Validation(format!(
                 "Etapa sem meta definida: {stage}"

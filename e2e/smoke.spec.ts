@@ -374,7 +374,7 @@ test.describe("Fluxo E2E — Configurações, Backup, Restauração e Zero Rede 
     await expect(page.getByTestId("backup-export-btn")).toBeVisible();
     await expect(page.getByTestId("storage-info-card")).toBeVisible();
     await expect(page.getByTestId("about-card")).toBeVisible();
-    await expect(page.getByTestId("about-version")).toContainText("0.12.0");
+    await expect(page.getByTestId("about-version")).toContainText("0.13.0");
 
     // 1. Exportar backup
     await page.getByTestId("backup-export-btn").click();
@@ -1135,6 +1135,152 @@ test.describe("Fluxo E2E — Trilha Decimais, Entrada com Vírgula/Ponto, __/10 
     await expect(page.getByTestId("answer-key-practice-grid")).toContainText(
       "1,3",
     );
+
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  });
+});
+
+test.describe("Fluxo E2E — Trilha Porcentagem, Entrada Decimal, Fração Empilhada com __% e Folha A4 (Fase 12)", () => {
+  test("libera Porcentagem no painel, exibe StageIntroCard uma vez, aceita '0,35' em percent.01, exibe fração empilhada com lacuna '__%' em percent.04 e imprime folha A4 em 1 página sem requisições externas", async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://localhost:4173") &&
+        !url.startsWith("http://127.0.0.1:4173") &&
+        !url.startsWith("data:")
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    await page.goto("/");
+    await expect(page.getByTestId("welcome-empty-view")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // 1. Cria aluno e confirma Porcentagem bloqueada na Home
+    await page.getByTestId("welcome-create-student-btn").click();
+    await page.getByLabel("Nome do aluno").fill("Helena");
+    await page.getByTestId("confirm-create-student-btn").click();
+    await expect(page.getByTestId("track-card-percent")).toBeVisible();
+    await expect(page.getByTestId("track-card-percent")).toHaveAttribute(
+      "data-locked",
+      "true",
+    );
+    await expect(page.getByTestId("start-track-percent")).toBeDisabled();
+
+    // 2. Painel dos Pais: cria PIN, seleciona Helena e libera Porcentagem manualmente
+    await page.getByTestId("nav-panel-btn").click();
+    await page.getByTestId("setup-pin-input").fill("1357");
+    await page.getByTestId("setup-pin-confirm-input").fill("1357");
+    await page.getByTestId("setup-pin-submit-btn").click();
+    await page.getByTestId("recovery-saved-checkbox").check();
+    await page.getByTestId("recovery-continue-btn").click();
+    await expect(page.getByTestId("panel-dashboard")).toBeVisible();
+
+    const studentSelect = page.getByTestId("panel-student-select");
+    const helenaVal = await studentSelect
+      .locator("option", { hasText: "Helena" })
+      .getAttribute("value");
+    expect(helenaVal).toBeTruthy();
+    await studentSelect.selectOption(helenaVal!);
+
+    await expect(page.getByTestId("panel-track-access-percent")).toBeVisible();
+    await page.getByTestId("panel-track-toggle-percent").click();
+    await expect(page.getByTestId("panel-track-status-percent")).toContainText(
+      "Liberada manualmente",
+    );
+
+    // 3. Volta à Home e abre percent.01 -> StageIntroCard aparece uma vez; digita "0,35" para "35%"
+    await page.getByTestId("panel-back-home-btn").click();
+    await expect(page.getByTestId("track-card-percent")).toHaveAttribute(
+      "data-locked",
+      "false",
+    );
+    await page.getByTestId("start-track-percent").click();
+
+    await expect(page.getByTestId("stage-intro-card")).toBeVisible();
+    await expect(page.getByTestId("stage-intro-card")).toContainText(
+      "35% = 0,35",
+    );
+    await page.getByTestId("stage-intro-continue-btn").click();
+
+    await expect(page.getByTestId("block-exercise-view")).toBeVisible();
+    await expect(page.getByTestId("question-prompt")).toContainText("35%");
+    await expect(page.getByTestId("keypad-comma")).toBeVisible();
+
+    const input = page.locator("#block-answer-input");
+    await input.fill("0,35");
+    await expect(input).toHaveValue("0,35");
+    await page.getByTestId("keypad-confirm").click();
+
+    // Sai e reabre percent.01 -> StageIntroCard não reaparece automaticamente
+    await page.getByTestId("block-exit-btn").click();
+    await page.getByTestId("confirm-exit-block-btn").click();
+    await page.getByTestId("start-track-percent").click();
+    await expect(page.getByTestId("block-ready-view")).toBeVisible();
+    await page.getByRole("link", { name: "Ir para a tela inicial" }).click();
+
+    // 4. Posiciona em percent.04: fração empilhada + lacuna "__%" e responde "25" para "1/4 = __%"
+    await page.evaluate((sid) => {
+      window.__DEGRAU_MOCK_BACKEND__?.setTrackStage(
+        sid,
+        "percent",
+        "percent.04",
+      );
+    }, helenaVal!);
+
+    await page.getByTestId("start-track-percent").click();
+    await expect(page.getByTestId("stage-intro-card")).toBeVisible();
+    await page.getByTestId("stage-intro-continue-btn").click();
+
+    await expect(page.getByTestId("question-prompt")).toHaveAttribute(
+      "data-layout",
+      "blank",
+    );
+    await expect(
+      page
+        .getByTestId("question-prompt")
+        .locator('[data-fraction-kind="fraction"]'),
+    ).toBeVisible();
+    await expect(page.getByTestId("prompt-blank-box")).toBeVisible();
+    await expect(page.getByTestId("question-prompt")).toContainText("%");
+
+    await input.fill("25");
+    await page.getByTestId("keypad-confirm").click();
+    for (let i = 2; i <= 20; i += 1) {
+      await page.getByTestId("block-skip-btn").click();
+    }
+    await expect(page.getByTestId("block-result-view")).toBeVisible();
+    await expect(page.getByTestId("result-accuracy")).toContainText("5%");
+
+    // 5. Gera folha A4 de percent.04 -> 1 página exata + gabarito separado legível
+    await page.getByTestId("result-back-btn").click();
+    await page.getByTestId("home-generate-worksheets-btn").click();
+    await page.getByTestId("generate-track-select").selectOption("percent");
+    await page.getByTestId("generate-stage-select").selectOption("percent.04");
+    await page.getByTestId("generate-and-print-btn").click();
+
+    await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
+    await expect(page.getByTestId("print-example-box")).toContainText("25%");
+
+    await page.emulateMedia({ media: "print" });
+    const pdfBuffer = await page.pdf({
+      format: "A4",
+      printBackground: false,
+    });
+    const pdfText = pdfBuffer.toString("latin1");
+    const pageMatches = pdfText.match(/\/Type\s*\/Page\b/g) ?? [];
+    expect(pageMatches.length).toBe(1);
+    await page.emulateMedia({ media: "screen" });
 
     expect(pageErrors).toEqual([]);
     expect(externalRequests).toEqual([]);

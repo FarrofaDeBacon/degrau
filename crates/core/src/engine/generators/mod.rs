@@ -4,6 +4,7 @@ pub mod division;
 pub mod factors;
 pub mod fractions;
 pub mod multiplication;
+pub mod percent;
 pub mod subtraction;
 
 use crate::engine::prng::SplitMix64;

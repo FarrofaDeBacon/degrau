@@ -15,3 +15,4 @@ Um relatório por fase, no padrão de `TEMPLATE.md`. Atualizar esta lista a cada
 - [Fase 10 — Trilha Frações](fase-10.md) (`v0.11.0-fase10`)
 - [Fase 11 — Trilha Decimais](fase-11.md) (`v0.12.0-fase11`)
 - [Instaladores Oficiais `0.12.0`](instalador-0.12.0.md) (canal `prod` via `pnpm build:installer`, pós-PR #14)
+- [Fase 12 — Trilha Porcentagem](fase-12.md) (`0.13.0`, em revisão no PR #15)

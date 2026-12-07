@@ -300,7 +300,7 @@ fn golden_snapshot_matches_engine_v2_factors_output() {
 
     assert_eq!(expected.engine_version, 2);
     assert_eq!(expected.seed, GOLDEN_V2_SEED);
-    assert_eq!(ENGINE_VERSION, 4);
+    assert_eq!(ENGINE_VERSION, 5);
     assert_eq!(expected.stages.len(), 8);
 
     for (stage_key, expected_block) in &expected.stages {

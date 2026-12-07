@@ -329,7 +329,9 @@ pub fn check_answer_detailed(question: &Question, given: &str) -> AnswerVerdict 
 
     match &question.answer {
         Answer::Integer(expected) => {
-            if question.stage_id.track == Track::Decimals {
+            if question.stage_id.track == Track::Decimals
+                || (question.stage_id.track == Track::Percent && question.stage_id.number == 14)
+            {
                 return match parse_decimal_input(trimmed) {
                     Some((u, 0)) if u == *expected => AnswerVerdict::Correct,
                     _ => AnswerVerdict::Incorrect(IncorrectReason::Wrong),
