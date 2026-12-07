@@ -6,6 +6,7 @@ import {
   type BackupResult,
   type BackupStatus,
   type BackupValidationReason,
+  type BuildChannel,
   type RestoreNotice,
   type RestoreStaged,
   type StorageInfo,
@@ -24,6 +25,7 @@ export interface MockBackupScenario {
   candidateWorksheetsCount?: number;
   candidateLastActivityAt?: string | null;
   candidateFileSizeBytes?: number;
+  channel?: BuildChannel;
 }
 
 interface MockBackupInternalState {
@@ -38,6 +40,7 @@ interface MockBackupInternalState {
   candidateWorksheetsCount: number;
   candidateLastActivityAt: string | null;
   candidateFileSizeBytes: number;
+  channel: BuildChannel;
   validTokens: Set<string>;
   tokenSeq: number;
 }
@@ -54,6 +57,7 @@ const DEFAULT_STATE = (): MockBackupInternalState => ({
   candidateWorksheetsCount: 3,
   candidateLastActivityAt: "2026-12-03T18:30:00Z",
   candidateFileSizeBytes: 53248,
+  channel: "test",
   validTokens: new Set<string>(),
   tokenSeq: 1,
 });
@@ -102,6 +106,9 @@ export function configureMockBackupState(scenario: MockBackupScenario): void {
   }
   if (scenario.candidateFileSizeBytes !== undefined) {
     state.candidateFileSizeBytes = scenario.candidateFileSizeBytes;
+  }
+  if (scenario.channel !== undefined) {
+    state.channel = scenario.channel;
   }
 }
 
@@ -196,11 +203,12 @@ export class MockBackupRepository implements BackupRepository {
   async getStorageInfo(): Promise<StorageInfo> {
     return {
       db_path:
-        "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop\\degrau.db",
-      log_dir: "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop\\logs",
+        "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop.dev\\degrau.db",
+      log_dir: "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop.dev\\logs",
       db_size_bytes: 65536,
       schema_version: 4,
       app_version: "0.12.0-dev",
+      channel: state.channel,
     };
   }
 

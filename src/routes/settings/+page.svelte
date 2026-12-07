@@ -613,6 +613,11 @@
                   values: { version: storageInfo.app_version },
                 })}
               </p>
+              <p class="text-xs text-text-muted" data-testid="about-channel">
+                {storageInfo.channel === "prod"
+                  ? $_("settings.aboutChannelProd")
+                  : $_("settings.aboutChannelTest")}
+              </p>
             </div>
 
             <Badge variant="success">

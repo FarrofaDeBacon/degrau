@@ -15,6 +15,7 @@
     "lint": "prettier --check . && eslint .",
     "format": "prettier --write .",
     "verify": "node scripts/verify.js",
+    "build:installer": "node scripts/build-installer.js",
     "tauri": "tauri"
   },
   "devDependencies": {

@@ -199,4 +199,25 @@ describe("Tela de Configurações (/settings — Fases 6 e 8)", () => {
     expect(copied).toContain("Folhas pendentes/corrigidas:");
     expect(copied).not.toContain("Ana");
   });
+
+  it("exibe o canal de build em Sobre (teste por padrão e produção quando canal='prod')", async () => {
+    const firstRender = render(SettingsPage);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("about-channel")).toHaveTextContent(
+        "Canal: teste",
+      );
+    });
+
+    firstRender.unmount();
+
+    configureMockBackupState({ channel: "prod" });
+    render(SettingsPage);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("about-channel")).toHaveTextContent(
+        "Canal: produção",
+      );
+    });
+  });
 });

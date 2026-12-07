@@ -27,9 +27,9 @@ pnpm install
 
 ## Desenvolvimento
 
-- **Isolamento obrigatório de dados (`DEGRAU_DATA_DIR` — [`ADR-0010`](docs/decisions/0010-isolamento-dados-dev-e-instancia-unica.md)):**
+- **Isolamento obrigatório de dados e canal de build (`DEGRAU_DATA_DIR` e `DEGRAU_CHANNEL` — [`ADR-0010`](docs/decisions/0010-isolamento-dados-dev-e-instancia-unica.md)):**
   - Qualquer validação local com binário desktop (debug ou release) **deve** definir `DEGRAU_DATA_DIR` apontando para um diretório temporário absoluto (nunca `%APPDATA%\com.degrau.desktop`).
-  - Em builds de debug (`pnpm tauri dev`), se `DEGRAU_DATA_DIR` não for definida, o app usa automaticamente o diretório separado `com.degrau.desktop.dev`.
+  - Por segurança estrutural, **qualquer build que não saiu de `pnpm build:installer`** (seja `pnpm tauri dev`, `pnpm tauri build --no-bundle` ou CI) é compilado no **canal de teste**: sem `DEGRAU_DATA_DIR`, usa automaticamente `com.degrau.desktop.dev` (nunca o diretório real), exibe **`Degrau (teste)`** no título da janela e informa **`Canal: teste`** em **Configurações → Sobre**.
   - Se o Degrau instalado estiver aberto, o plugin de instância única impede abrir uma segunda instância simultânea; feche o app instalado apenas quando a validação desktop for imprescindível e nunca apague ou altere `%APPDATA%\com.degrau.desktop`.
 - **Aplicativo desktop completo (Tauri + SvelteKit):**
   ```powershell
@@ -52,18 +52,19 @@ pnpm verify
 O comando executa, em sequência:
 
 1. `node scripts/check-versions.js` (versão única entre `package.json`, workspace Cargo e `tauri.conf.json`)
-2. `pnpm check` (`svelte-kit sync` + `svelte-check`)
-3. `pnpm lint` (`prettier --check` + `eslint`)
-4. `node scripts/check-no-hardcoded-colors.js`
-5. `pnpm test:run` (Vitest + contratos IPC)
-6. `pnpm build` (build estático de produção, sem mocks)
-7. `node scripts/check-no-mocks-in-build.js`
-8. `node scripts/check-offline.js` (ausência de rede na CSP, dependências, capabilities, código-fonte e build)
-9. `node scripts/test-check-offline.js` (autoteste do verificador offline)
-10. `node scripts/check-migrations.js` (congelamento de migrações)
-11. `cargo fmt --all -- --check`
-12. `cargo clippy --workspace --all-targets -- -D warnings`
-13. `cargo test --workspace` (core + suíte de contrato SQLite + backup/restauração + contratos IPC)
+2. `node scripts/check-channel.js` (somente `pnpm build:installer` define `DEGRAU_CHANNEL=prod`; nenhum outro script ou workflow de CI usa canal de produção)
+3. `pnpm check` (`svelte-kit sync` + `svelte-check`)
+4. `pnpm lint` (`prettier --check` + `eslint`)
+5. `node scripts/check-no-hardcoded-colors.js`
+6. `pnpm test:run` (Vitest + contratos IPC)
+7. `pnpm build` (build estático de produção, sem mocks)
+8. `node scripts/check-no-mocks-in-build.js`
+9. `node scripts/check-offline.js` (ausência de rede na CSP, dependências, capabilities, código-fonte e build)
+10. `node scripts/test-check-offline.js` (autoteste do verificador offline)
+11. `node scripts/check-migrations.js` (congelamento de migrações)
+12. `cargo fmt --all -- --check`
+13. `cargo clippy --workspace --all-targets -- -D warnings`
+14. `cargo test --workspace` (core + suíte de contrato SQLite + backup/restauração + contratos IPC)
 
 Para rodar os testes E2E (Playwright):
 
@@ -112,13 +113,15 @@ O **Painel dos Pais** (acessível pelo botão discreto na tela inicial) concentr
 
 ## Build de Produção e Instalador Windows
 
+O **único** caminho oficial para gerar instaladores Windows de produção (`DEGRAU_CHANNEL=prod`) é:
+
 ```bash
-pnpm tauri build
+pnpm build:installer
 ```
 
-Os instaladores Windows (`Degrau_0.12.0_x64-setup.exe` e `Degrau_0.12.0_x64_pt-BR.msi`) são gerados em `target/release/bundle/`.
+Os instaladores Windows (`Degrau_0.12.0_x64-setup.exe` e `Degrau_0.12.0_x64_pt-BR.msi`) são gerados em `target/release/bundle/`. Binários compilados sem `pnpm build:installer` (por exemplo `pnpm tauri build --no-bundle`) rodam sempre no canal de teste (`com.degrau.desktop.dev`), nunca no diretório real.
 
-Em execução local no Windows, o banco SQLite (`degrau.db`) e os logs diários (`logs/degrau.log.YYYY-MM-DD`) ficam salvos em `%APPDATA%\com.degrau.desktop\`.
+No instalador oficial em execução no Windows (`Canal: produção`), o banco SQLite (`degrau.db`) e os logs diários (`logs/degrau.log.YYYY-MM-DD`) ficam salvos em `%APPDATA%\com.degrau.desktop\`.
 
 ## Documentação e Teste Real
 

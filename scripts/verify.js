@@ -3,6 +3,7 @@ import { spawnSync } from "child_process";
 
 const steps = [
   { name: "Alinhamento de Versões (check-versions)", command: "node", args: ["scripts/check-versions.js"] },
+  { name: "Canal de Build (check-channel)", command: "node", args: ["scripts/check-channel.js"] },
   { name: "SvelteKit Check & Typecheck", command: "pnpm", args: ["check"] },
   { name: "Lint de Código", command: "pnpm", args: ["lint"] },
   { name: "Cores hardcoded (check-no-hardcoded-colors)", command: "node", args: ["scripts/check-no-hardcoded-colors.js"] },

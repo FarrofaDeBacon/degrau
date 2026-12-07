@@ -462,6 +462,10 @@ mod tests {
                         "sample_output de get_storage_info deve desserializar em StorageInfo",
                     );
                     assert!(!parsed.app_version.is_empty());
+                    assert!(
+                        parsed.channel == "prod" || parsed.channel == "test",
+                        "StorageInfo.channel deve ser 'prod' ou 'test'"
+                    );
                 }
                 "get_panel_status" => {
                     let raw_output =

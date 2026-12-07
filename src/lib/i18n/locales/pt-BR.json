@@ -490,6 +490,8 @@
     "storageSchemaLabel": "Versão do esquema",
     "aboutSectionTitle": "Sobre",
     "aboutVersionLabel": "Versão do aplicativo",
+    "aboutChannelProd": "Canal: produção",
+    "aboutChannelTest": "Canal: teste",
     "aboutOfflineNote": "O componente WebView2 do Windows, fora do controle do Degrau, pode fazer conexões próprias com a Microsoft; nenhum dado do Degrau é enviado.",
     "supportCopyButton": "Copiar informações para suporte",
     "supportCopyingButton": "Preparando informações...",

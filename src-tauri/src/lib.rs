@@ -19,6 +19,7 @@ pub struct AppState {
     pub services: CoreServices,
     pub db_pool: DbPool,
     pub app_version: String,
+    pub build_channel: &'static str,
     pub db_path: PathBuf,
     pub log_dir: PathBuf,
 }
@@ -58,6 +59,32 @@ fn init_logging(log_dir: &Path) {
 }
 
 pub const ENV_DEGRAU_DATA_DIR: &str = "DEGRAU_DATA_DIR";
+pub const BUILD_CHANNEL_RAW: Option<&str> = option_env!("DEGRAU_CHANNEL");
+
+/// Retorna `true` SOMENTE para builds de release compilados com `DEGRAU_CHANNEL=prod`.
+/// Qualquer outro caso (ausente, vazio, "dev", "PROD", ou qualquer build debug) é canal de teste.
+pub fn is_prod_channel(channel_env: Option<&str>, is_debug: bool) -> bool {
+    !is_debug && matches!(channel_env, Some("prod"))
+}
+
+/// Nome canônico do canal de build exposto em `StorageInfo.channel` (`"prod"` ou `"test"`).
+pub fn build_channel_name(channel_env: Option<&str>, is_debug: bool) -> &'static str {
+    if is_prod_channel(channel_env, is_debug) {
+        "prod"
+    } else {
+        "test"
+    }
+}
+
+/// Título da janela principal de acordo com o canal de build.
+/// Builds fora de produção recebem o sufixo `" (teste)"`.
+pub fn window_title_for_channel(channel_env: Option<&str>, is_debug: bool) -> &'static str {
+    if is_prod_channel(channel_env, is_debug) {
+        "Degrau"
+    } else {
+        "Degrau (teste)"
+    }
+}
 
 fn strip_windows_verbatim_prefix(path: &Path) -> PathBuf {
     #[cfg(windows)]
@@ -135,16 +162,18 @@ pub fn dev_default_data_dir(real_app_dir: &Path) -> PathBuf {
 
 /// Resolve e valida o diretório de dados/logs do aplicativo (ADR-0010).
 ///
-/// Regras:
-/// - Quando `env_override` (`DEGRAU_DATA_DIR`) está presente (em debug ou release):
+/// Regras em ordem estrita:
+/// - Quando `env_override` (`DEGRAU_DATA_DIR`) está presente (em qualquer canal ou perfil):
 ///   exige caminho não vazio, absoluto, diferente (e fora) de `real_app_dir`, e que não seja um arquivo existente.
 /// - Sem `env_override`:
-///   - `is_debug == true`: usa o diretório separado `<parent>/com.degrau.desktop.dev` (nunca o real).
-///   - `is_debug == false`: usa `real_app_dir`.
+///   - **SOMENTE** `is_debug == false` e `channel_env == Some("prod")` usa `real_app_dir`.
+///   - Qualquer outro caso (variável ausente, vazia, `"dev"`, `"test"`, `"PROD"`, ou build `debug`)
+///     usa o diretório isolado `<parent>/com.degrau.desktop.dev` (nunca o real).
 pub fn resolve_app_data_dir(
     real_app_dir: &Path,
     env_override: Option<&str>,
     is_debug: bool,
+    channel_env: Option<&str>,
 ) -> Result<PathBuf, String> {
     if let Some(raw) = env_override {
         let trimmed = raw.trim();
@@ -177,10 +206,10 @@ pub fn resolve_app_data_dir(
         return Ok(candidate);
     }
 
-    if is_debug {
-        Ok(dev_default_data_dir(real_app_dir))
-    } else {
+    if is_prod_channel(channel_env, is_debug) {
         Ok(real_app_dir.to_path_buf())
+    } else {
+        Ok(dev_default_data_dir(real_app_dir))
     }
 }
 
@@ -210,6 +239,7 @@ async fn initialize_app(app_handle: &AppHandle) -> Result<AppState, (String, Str
         &real_app_dir,
         env_override.as_deref(),
         cfg!(debug_assertions),
+        BUILD_CHANNEL_RAW,
     )
     .map_err(|msg| (msg, String::from("indisponível")))?;
 
@@ -270,13 +300,19 @@ async fn initialize_app(app_handle: &AppHandle) -> Result<AppState, (String, Str
     }
 
     let app_version = env!("CARGO_PKG_VERSION").to_string();
+    let build_channel = build_channel_name(BUILD_CHANNEL_RAW, cfg!(debug_assertions));
 
-    tracing::info!(version = %app_version, "Degrau inicializado com sucesso");
+    tracing::info!(
+        version = %app_version,
+        channel = %build_channel,
+        "Degrau inicializado com sucesso"
+    );
 
     Ok(AppState {
         services,
         db_pool: pool,
         app_version,
+        build_channel,
         db_path,
         log_dir,
     })
@@ -295,6 +331,12 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let app_handle = app.handle().clone();
+            if let Some(window) = app_handle.get_webview_window("main") {
+                let _ = window.set_title(window_title_for_channel(
+                    BUILD_CHANNEL_RAW,
+                    cfg!(debug_assertions),
+                ));
+            }
 
             tauri::async_runtime::block_on(async move {
                 match initialize_app(&app_handle).await {
@@ -410,47 +452,64 @@ mod tests {
     }
 
     #[test]
-    fn resolve_app_data_dir_isolates_debug_and_validates_env_override() {
-        let base =
-            std::env::temp_dir().join(format!("degrau_data_dir_test_{}", std::process::id()));
-        let real_dir = base.join("com.degrau.desktop");
-        let custom_dir = base.join("custom-isolated-dir");
-        let _ = std::fs::remove_dir_all(&base);
-        std::fs::create_dir_all(&base).expect("criar diretório base temporário");
+    fn build_channel_and_window_title_follow_strict_prod_rule() {
+        // Somente release + DEGRAU_CHANNEL="prod" exato é produção
+        assert!(is_prod_channel(Some("prod"), false));
+        assert_eq!(build_channel_name(Some("prod"), false), "prod");
+        assert_eq!(window_title_for_channel(Some("prod"), false), "Degrau");
 
-        // 1. Release sem DEGRAU_DATA_DIR usa o diretório real
-        let rel_default = resolve_app_data_dir(&real_dir, None, false).expect("release default");
-        assert_eq!(rel_default, real_dir);
-
-        // 2. Debug sem DEGRAU_DATA_DIR usa com.degrau.desktop.dev (nunca o real)
-        let dbg_default = resolve_app_data_dir(&real_dir, None, true).expect("debug default");
-        assert_eq!(dbg_default, base.join("com.degrau.desktop.dev"));
-        assert_ne!(dbg_default, real_dir);
-
-        // 3. DEGRAU_DATA_DIR absoluto válido substitui em debug e em release
-        let custom_str = custom_dir.to_string_lossy().to_string();
+        // Debug nunca é produção, mesmo se DEGRAU_CHANNEL="prod"
+        assert!(!is_prod_channel(Some("prod"), true));
+        assert_eq!(build_channel_name(Some("prod"), true), "test");
         assert_eq!(
-            resolve_app_data_dir(&real_dir, Some(&custom_str), true).expect("debug override"),
-            custom_dir
-        );
-        assert_eq!(
-            resolve_app_data_dir(&real_dir, Some(&custom_str), false).expect("release override"),
-            custom_dir
+            window_title_for_channel(Some("prod"), true),
+            "Degrau (teste)"
         );
 
-        // 4. Caminho relativo ou vazio é recusado em debug e em release
-        for is_debug in [true, false] {
-            assert!(
-                resolve_app_data_dir(&real_dir, Some("relative/path"), is_debug).is_err(),
-                "Caminho relativo deve ser recusado"
-            );
-            assert!(
-                resolve_app_data_dir(&real_dir, Some("   "), is_debug).is_err(),
-                "DEGRAU_DATA_DIR vazio deve ser recusado"
-            );
+        // Qualquer outro valor em debug ou release é canal de teste
+        for channel in [
+            None,
+            Some(""),
+            Some("dev"),
+            Some("test"),
+            Some("teste"),
+            Some("PROD"),
+            Some("prod "),
+            Some(" prod"),
+            Some("production"),
+        ] {
+            for is_debug in [true, false] {
+                assert!(
+                    !is_prod_channel(channel, is_debug),
+                    "canal={channel:?}, is_debug={is_debug} não pode ser prod"
+                );
+                assert_eq!(build_channel_name(channel, is_debug), "test");
+                assert_eq!(
+                    window_title_for_channel(channel, is_debug),
+                    "Degrau (teste)"
+                );
+            }
         }
+    }
 
-        // 5. Caminho igual ao diretório real (direto, com '..' ou subdiretório) é recusado
+    #[test]
+    fn resolve_app_data_dir_pure_channel_matrix_without_touching_real_disk() {
+        // Caminhos puramente sintéticos (inexistentes no disco real)
+        let (base, real_dir, custom_dir) = if cfg!(windows) {
+            (
+                PathBuf::from(r"Z:\__degrau_virtual_appdata__"),
+                PathBuf::from(r"Z:\__degrau_virtual_appdata__\com.degrau.desktop"),
+                PathBuf::from(r"Z:\__degrau_virtual_custom__\isolated"),
+            )
+        } else {
+            (
+                PathBuf::from("/__degrau_virtual_appdata__"),
+                PathBuf::from("/__degrau_virtual_appdata__/com.degrau.desktop"),
+                PathBuf::from("/__degrau_virtual_custom__/isolated"),
+            )
+        };
+        let dev_dir = base.join("com.degrau.desktop.dev");
+        let custom_str = custom_dir.to_string_lossy().to_string();
         let real_str = real_dir.to_string_lossy().to_string();
         let dotdot_real = base
             .join("other")
@@ -459,38 +518,95 @@ mod tests {
             .to_string_lossy()
             .to_string();
         let sub_real = real_dir.join("sub").to_string_lossy().to_string();
-        for is_debug in [true, false] {
-            assert!(
-                resolve_app_data_dir(&real_dir, Some(&real_str), is_debug).is_err(),
-                "Caminho igual ao real deve ser recusado"
-            );
-            assert!(
-                resolve_app_data_dir(&real_dir, Some(&dotdot_real), is_debug).is_err(),
-                "Caminho equivalente via '..' ao real deve ser recusado"
-            );
-            assert!(
-                resolve_app_data_dir(&real_dir, Some(&sub_real), is_debug).is_err(),
-                "Subdiretório dentro do real deve ser recusado"
-            );
+
+        // 1. Sem DEGRAU_DATA_DIR: matriz (canal x debug/release)
+        let channels: &[Option<&str>] = &[
+            None,
+            Some(""),
+            Some("dev"),
+            Some("test"),
+            Some("PROD"),
+            Some("prod "),
+            Some("prod"),
+        ];
+        for &channel in channels {
+            for is_debug in [true, false] {
+                let resolved = resolve_app_data_dir(&real_dir, None, is_debug, channel)
+                    .expect("resolução sem override deve sempre retornar Ok");
+                if !is_debug && channel == Some("prod") {
+                    assert_eq!(
+                        resolved, real_dir,
+                        "Somente release + channel='prod' deve usar real_dir"
+                    );
+                } else {
+                    assert_eq!(
+                        resolved, dev_dir,
+                        "channel={channel:?}, is_debug={is_debug} deve usar com.degrau.desktop.dev"
+                    );
+                    assert_ne!(resolved, real_dir);
+                }
+            }
+        }
+
+        // 2. Com DEGRAU_DATA_DIR válido: precedência máxima em qualquer (canal x debug/release)
+        for &channel in channels {
+            for is_debug in [true, false] {
+                let resolved =
+                    resolve_app_data_dir(&real_dir, Some(&custom_str), is_debug, channel)
+                        .expect("DEGRAU_DATA_DIR absoluto isolado deve ter precedência");
+                assert_eq!(resolved, custom_dir);
+            }
+        }
+
+        // 3. DEGRAU_DATA_DIR inválido (vazio, relativo, igual/dentro do real) é recusado em todos os casos
+        let invalid_overrides = [
+            "   ",
+            "relative/path",
+            real_str.as_str(),
+            dotdot_real.as_str(),
+            sub_real.as_str(),
+        ];
+        for &channel in channels {
+            for is_debug in [true, false] {
+                for invalid in invalid_overrides {
+                    assert!(
+                        resolve_app_data_dir(&real_dir, Some(invalid), is_debug, channel).is_err(),
+                        "DEGRAU_DATA_DIR='{invalid}' deve ser recusado para channel={channel:?}, is_debug={is_debug}"
+                    );
+                }
+            }
         }
 
         #[cfg(windows)]
         {
             let upper_real = real_str.to_uppercase();
             assert!(
-                resolve_app_data_dir(&real_dir, Some(&upper_real), true).is_err(),
+                resolve_app_data_dir(&real_dir, Some(&upper_real), false, Some("prod")).is_err(),
                 "Comparação no Windows deve ser insensível a maiúsculas/minúsculas"
             );
         }
+    }
 
-        // 6. Caminho apontando para arquivo existente (não diretório) é recusado
+    #[test]
+    fn resolve_app_data_dir_rejects_existing_file_in_temp_dir() {
+        let base =
+            std::env::temp_dir().join(format!("degrau_data_dir_file_test_{}", std::process::id()));
+        let real_dir = base.join("com.degrau.desktop");
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).expect("criar diretório base temporário");
+
         let file_path = base.join("not-a-dir.txt");
         std::fs::write(&file_path, b"x").expect("criar arquivo temporário");
         let file_str = file_path.to_string_lossy().to_string();
-        assert!(
-            resolve_app_data_dir(&real_dir, Some(&file_str), true).is_err(),
-            "Arquivo existente não pode ser usado como DEGRAU_DATA_DIR"
-        );
+
+        for is_debug in [true, false] {
+            for channel in [None, Some("prod")] {
+                assert!(
+                    resolve_app_data_dir(&real_dir, Some(&file_str), is_debug, channel).is_err(),
+                    "Arquivo existente não pode ser usado como DEGRAU_DATA_DIR"
+                );
+            }
+        }
 
         let _ = std::fs::remove_dir_all(&base);
     }
