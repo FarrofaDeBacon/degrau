@@ -6,5 +6,6 @@ export {
   stageHasRemainder,
   stageIsTwoByTwoMultiplication,
   stagePrintStyle,
+  stageQuestionsPerPage,
   type DecimalOperandParts,
 } from "./print-style";

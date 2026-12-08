@@ -316,8 +316,9 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
       const pages = Array.from(
         document.querySelectorAll<HTMLElement>('[data-testid="print-page"]'),
       );
-      if (pages.length !== 19 * 2) {
-        issues.push(`Esperado 38 páginas stacked, encontrou ${pages.length}`);
+      // 17 etapas stacked 2×5 (2 páginas cada = 34) + 2 etapas stacked 2×3 (4 páginas cada = 8) = 42 páginas
+      if (pages.length !== 17 * 2 + 2 * 4) {
+        issues.push(`Esperado 42 páginas stacked, encontrou ${pages.length}`);
       }
 
       for (const pageEl of pages) {
@@ -334,12 +335,15 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
           issues.push(`${code} p${pNum}: grade stacked ausente`);
           continue;
         }
+        const is2x3 = grid.dataset.gridRows === "3";
+        const expectedRows = is2x3 ? 3 : 5;
+        const expectedCells = is2x3 ? 5 : 10;
         const gs = getComputedStyle(grid);
         const colCount = gs.gridTemplateColumns.trim().split(/\s+/).length;
         const rowCount = gs.gridTemplateRows.trim().split(/\s+/).length;
-        if (colCount !== 2 || rowCount !== 5) {
+        if (colCount !== 2 || rowCount !== expectedRows) {
           issues.push(
-            `${code} p${pNum}: grade stacked esperada 2×5, obteve ${colCount}×${rowCount}`,
+            `${code} p${pNum}: grade stacked esperada 2×${expectedRows}, obteve ${colCount}×${rowCount}`,
           );
         }
 
@@ -354,9 +358,9 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
         const cells = Array.from(
           pageEl.querySelectorAll<HTMLElement>(".stacked-cell"),
         );
-        if (cells.length !== 10) {
+        if (cells.length !== expectedCells) {
           issues.push(
-            `${code} p${pNum}: esperado 10 células, obteve ${cells.length}`,
+            `${code} p${pNum}: esperado ${expectedCells} células, obteve ${cells.length}`,
           );
         }
 
@@ -436,11 +440,7 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
             issues.push(`${code} p${pNum} ${cid}: espaço de resposta ausente`);
           } else {
             const ah = ansSpace.getBoundingClientRect().height;
-            const minMm = cell.classList.contains("stacked-cell-2x2")
-              ? pNum === "1"
-                ? 14
-                : 20
-              : 9;
+            const minMm = cell.classList.contains("stacked-cell-2x2") ? 28 : 9;
             if (ah < minMm * MM_TO_PX - 0.5) {
               issues.push(
                 `${code} p${pNum} ${cid}: espaço de resposta ${(ah / MM_TO_PX).toFixed(1)}mm < ${minMm}mm`,
@@ -612,7 +612,12 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
         preferCSSPageSize: true,
         printBackground: false,
       });
-      expect(countPdfPages(pdf), `PDF ${sid} deve ter 2 páginas A5`).toBe(2);
+      const expectedPdfPages =
+        sid === "multiplication.07" || sid === "decimals.13" ? 4 : 2;
+      expect(
+        countPdfPages(pdf),
+        `PDF ${sid} deve ter ${expectedPdfPages} páginas A5`,
+      ).toBe(expectedPdfPages);
       const boxes = extractPdfMediaBoxes(pdf);
       expect(boxes.length).toBeGreaterThanOrEqual(1);
       expect(Math.abs(boxes[0].width - A5_WIDTH_PT)).toBeLessThanOrEqual(1);

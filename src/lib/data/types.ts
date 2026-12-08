@@ -16,6 +16,7 @@ export type PrintStyle = "horizontal" | "stacked" | "long_division";
 export interface StageCatalogEntry {
   stage_id: string;
   print_style: PrintStyle;
+  questions_per_page?: number;
 }
 
 export interface PrintParts {
@@ -114,6 +115,7 @@ export interface PrintableWorksheet {
   question_count: number;
   target_minutes?: number | null;
   print_style?: PrintStyle;
+  questions_per_page?: number;
   questions: PrintableQuestion[];
 }
 

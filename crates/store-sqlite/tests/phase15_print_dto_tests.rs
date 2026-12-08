@@ -77,22 +77,38 @@ async fn get_worksheet_for_print_exposes_print_style_and_parts_without_leaking_a
     let (services, pool, student_id) = setup_services().await;
 
     let cases = [
-        ("addition.04", Track::Addition, PrintStyle::Horizontal),
-        ("addition.05", Track::Addition, PrintStyle::Stacked),
-        ("subtraction.09", Track::Subtraction, PrintStyle::Stacked),
+        (
+            "addition.04",
+            Track::Addition,
+            PrintStyle::Horizontal,
+            10_u8,
+        ),
+        ("addition.05", Track::Addition, PrintStyle::Stacked, 10_u8),
+        (
+            "subtraction.09",
+            Track::Subtraction,
+            PrintStyle::Stacked,
+            10_u8,
+        ),
         (
             "multiplication.07",
             Track::Multiplication,
             PrintStyle::Stacked,
+            6_u8,
         ),
-        ("division.03", Track::Division, PrintStyle::LongDivision),
-        ("decimals.08", Track::Decimals, PrintStyle::Stacked),
-        ("decimals.12", Track::Decimals, PrintStyle::Stacked),
-        ("decimals.13", Track::Decimals, PrintStyle::Stacked),
+        (
+            "division.03",
+            Track::Division,
+            PrintStyle::LongDivision,
+            10_u8,
+        ),
+        ("decimals.08", Track::Decimals, PrintStyle::Stacked, 10_u8),
+        ("decimals.12", Track::Decimals, PrintStyle::Stacked, 10_u8),
+        ("decimals.13", Track::Decimals, PrintStyle::Stacked, 6_u8),
     ];
 
     let mut first_stacked_id = String::new();
-    for (stage_str, track, expected_style) in cases {
+    for (stage_str, track, expected_style, expected_qpp) in cases {
         let stage = StageId::from_str(stage_str).unwrap();
         let created = services
             .create_worksheets(&student_id, track, Some(stage), 1)
@@ -107,6 +123,7 @@ async fn get_worksheet_for_print_exposes_print_style_and_parts_without_leaking_a
             .expect("get_worksheet_for_print");
 
         assert_eq!(printable.print_style, expected_style, "{stage_str}");
+        assert_eq!(printable.questions_per_page, expected_qpp, "{stage_str}");
         for q in &printable.questions {
             if expected_style == PrintStyle::Horizontal {
                 assert!(
@@ -170,6 +187,10 @@ async fn get_worksheet_for_print_exposes_print_style_and_parts_without_leaking_a
             printable.print_style,
             PrintStyle::Horizontal,
             "nivelamento {track} deve ser sempre horizontal"
+        );
+        assert_eq!(
+            printable.questions_per_page, 10,
+            "nivelamento {track} deve manter questions_per_page = 10"
         );
         assert!(
             printable.questions.iter().all(|q| q.parts.is_none()),

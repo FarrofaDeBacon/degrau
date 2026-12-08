@@ -675,6 +675,11 @@ body {
   overflow: hidden;
 }
 
+.print-questions-grid-stacked-2x3 {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  row-gap: 1.5mm;
+}
+
 .print-questions-grid-long-division {
   row-gap: 1mm;
 }
@@ -768,6 +773,10 @@ body {
   flex: 1;
   min-height: 9mm;
   width: 100%;
+}
+
+.stacked-cell-2x2 .stacked-answer-space {
+  min-height: 28mm;
 }
 
 .long-div-cell {

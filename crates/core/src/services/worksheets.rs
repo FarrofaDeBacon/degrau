@@ -601,6 +601,10 @@ impl CoreServices {
             (WorksheetKind::Practice, Some(stage)) => levels::stage_print_style(stage),
             _ => PrintStyle::Horizontal,
         };
+        let questions_per_page = match (&ws.kind, &ws.stage_id) {
+            (WorksheetKind::Practice, Some(stage)) => levels::stage_questions_per_page(stage),
+            _ => levels::DEFAULT_QUESTIONS_PER_PAGE,
+        };
         let questions = snapshot
             .items
             .into_iter()
@@ -633,6 +637,7 @@ impl CoreServices {
             question_count: ws.question_count,
             target_minutes,
             print_style,
+            questions_per_page,
             questions,
         })
     }

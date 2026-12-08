@@ -1,4 +1,8 @@
-import { derivePrintParts, stagePrintStyle } from "$lib/print";
+import {
+  derivePrintParts,
+  stagePrintStyle,
+  stageQuestionsPerPage,
+} from "$lib/print";
 import {
   ALL_TRACKS,
   TrackLockedError,
@@ -590,6 +594,7 @@ export function mockListTrackCatalog(): TrackInfo[] {
       return {
         stage_id: stageId,
         print_style: stagePrintStyle(stageId),
+        questions_per_page: stageQuestionsPerPage(stageId),
       };
     }),
   }));
@@ -1900,6 +1905,8 @@ export function mockGetWorksheetForPrint(
   const student = requireActiveStudent(ws.studentId);
   const printStyle =
     ws.kind === "practice" ? stagePrintStyle(ws.stageId) : "horizontal";
+  const questionsPerPage =
+    ws.kind === "practice" ? stageQuestionsPerPage(ws.stageId) : 10;
   return {
     worksheet_id: ws.id,
     short_code: ws.shortCode,
@@ -1913,6 +1920,7 @@ export function mockGetWorksheetForPrint(
       ? { target_minutes: Math.ceil(ws.targetSeconds / 60) }
       : {}),
     print_style: printStyle,
+    questions_per_page: questionsPerPage,
     questions: ws.items.map((item) => {
       const parts =
         ws.kind === "practice" && printStyle !== "horizontal"

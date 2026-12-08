@@ -40,6 +40,12 @@ export function stageIsTwoByTwoMultiplication(
   return stageId === "multiplication.07" || stageId === "decimals.13";
 }
 
+export function stageQuestionsPerPage(
+  stageId: string | null | undefined,
+): number {
+  return stageIsTwoByTwoMultiplication(stageId) ? 6 : 10;
+}
+
 export function stageHasRemainder(stageId: string | null | undefined): boolean {
   return stageId === "division.03" || stageId === "division.05";
 }

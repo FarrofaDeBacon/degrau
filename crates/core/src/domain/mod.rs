@@ -1,7 +1,11 @@
 use crate::engine::{Answer, IncorrectReason, QuestionLayout, StageId, Track};
 use crate::error::{CoreError, Result};
-use crate::levels::{Prerequisite, PrintStyle};
+use crate::levels::{Prerequisite, PrintStyle, DEFAULT_QUESTIONS_PER_PAGE};
 use crate::print::PrintParts;
+
+const fn default_questions_per_page() -> u8 {
+    DEFAULT_QUESTIONS_PER_PAGE
+}
 use crate::progress::{BlockEvaluation, Outcome, PlacementResult, ProgressState};
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -623,6 +627,8 @@ pub struct PrintableWorksheet {
     pub target_minutes: Option<u32>,
     #[serde(default)]
     pub print_style: PrintStyle,
+    #[serde(default = "default_questions_per_page")]
+    pub questions_per_page: u8,
     pub questions: Vec<PrintableQuestion>,
 }
 

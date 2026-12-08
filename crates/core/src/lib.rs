@@ -34,9 +34,10 @@ pub use engine::{
 pub use error::{CoreError, Result};
 pub use levels::{
     first_stage, goal_seconds, last_stage, next_stage, previous_stage, scaled_goal_seconds,
-    stage_aligns_decimal_comma, stage_info, stage_print_style, track_catalog, track_catalog_order,
-    validate_pace_percent, Prerequisite, PrintStyle, StageCatalogEntry, StageInfo, TrackInfo,
-    ALLOWED_PACE_PERCENTS, DEFAULT_PACE_PERCENT,
+    stage_aligns_decimal_comma, stage_info, stage_print_style, stage_questions_per_page,
+    track_catalog, track_catalog_order, validate_pace_percent, Prerequisite, PrintStyle,
+    StageCatalogEntry, StageInfo, TrackInfo, ALLOWED_PACE_PERCENTS, DEFAULT_PACE_PERCENT,
+    DEFAULT_QUESTIONS_PER_PAGE, STACKED_2X2_QUESTIONS_PER_PAGE,
 };
 pub use print::{print_parts, PrintParts};
 pub use progress::{

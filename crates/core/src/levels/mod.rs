@@ -16,10 +16,19 @@ pub enum PrintStyle {
     LongDivision,
 }
 
+pub const DEFAULT_QUESTIONS_PER_PAGE: u8 = 10;
+pub const STACKED_2X2_QUESTIONS_PER_PAGE: u8 = 6;
+
+const fn default_questions_per_page() -> u8 {
+    DEFAULT_QUESTIONS_PER_PAGE
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StageCatalogEntry {
     pub stage_id: StageId,
     pub print_style: PrintStyle,
+    #[serde(default = "default_questions_per_page")]
+    pub questions_per_page: u8,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -56,14 +65,26 @@ pub const fn stage_aligns_decimal_comma(stage: &StageId) -> bool {
     matches!((stage.track, stage.number), (Track::Decimals, 5..=9))
 }
 
+/// Quantidade máxima de questões por página A5 na impressão de folhas de treino.
+/// Etapas de multiplicação 2×2 (`multiplication.07` e `decimals.13`) usam 6 (grade 2×3)
+/// para garantir >= 28 mm livres sob o risco; demais etapas usam 10.
+pub const fn stage_questions_per_page(stage: &StageId) -> u8 {
+    match (stage.track, stage.number) {
+        (Track::Multiplication, 7) | (Track::Decimals, 13) => STACKED_2X2_QUESTIONS_PER_PAGE,
+        _ => DEFAULT_QUESTIONS_PER_PAGE,
+    }
+}
+
 fn catalog_stages_for_track(track: Track) -> Vec<StageCatalogEntry> {
     (1..=track.stage_count())
         .map(|number| {
             let stage_id = StageId { track, number };
             let print_style = stage_print_style(&stage_id);
+            let questions_per_page = stage_questions_per_page(&stage_id);
             StageCatalogEntry {
                 stage_id,
                 print_style,
+                questions_per_page,
             }
         })
         .collect()
@@ -212,6 +233,8 @@ pub struct StageInfo {
     pub floor_goal_seconds: u32,
     #[serde(default)]
     pub print_style: PrintStyle,
+    #[serde(default = "default_questions_per_page")]
+    pub questions_per_page: u8,
 }
 
 /// Retorna a primeira etapa (`01`) da trilha.
@@ -334,6 +357,7 @@ pub fn stage_info(stage: &StageId) -> Result<StageInfo> {
         initial_goal_seconds: initial,
         floor_goal_seconds: floor,
         print_style: stage_print_style(stage),
+        questions_per_page: stage_questions_per_page(stage),
     })
 }
 

@@ -3,11 +3,13 @@ import { render, screen } from "@testing-library/svelte";
 import { setupI18n } from "$lib/i18n";
 import {
   derivePrintParts,
+  planPrintPages,
   splitDecimalOperand,
   stageAlignsDecimalComma,
   stageHasRemainder,
   stagePrintStyle,
-} from "./print-style";
+  stageQuestionsPerPage,
+} from "./index";
 import StackedQuestionCell from "$lib/ui/StackedQuestionCell.svelte";
 import LongDivisionQuestionCell from "$lib/ui/LongDivisionQuestionCell.svelte";
 import PrintableWorksheetDoc from "$lib/ui/PrintableWorksheetDoc.svelte";
@@ -105,6 +107,26 @@ describe("Fase 15 — Contas armadas (stacked) e chave de divisão (long_divisio
       operands: ["85", "4"],
     });
     expect(derivePrintParts("addition.04", "8 + 5")).toBeNull();
+
+    expect(stageQuestionsPerPage("multiplication.07")).toBe(6);
+    expect(stageQuestionsPerPage("decimals.13")).toBe(6);
+    expect(stageQuestionsPerPage("multiplication.06")).toBe(10);
+    expect(stageQuestionsPerPage("addition.09")).toBe(10);
+    expect(stageQuestionsPerPage("decimals.12")).toBe(10);
+
+    // planPrintPages com max = 6 (N = 1..60 + obrigatório N=20 => [5, 5, 5, 5])
+    expect(planPrintPages(20, 6)).toEqual([5, 5, 5, 5]);
+    expect(planPrintPages(12, 6)).toEqual([6, 6]);
+    expect(planPrintPages(13, 6)).toEqual([4, 3, 3, 3]);
+    expect(planPrintPages(6, 6)).toEqual([3, 3]);
+    for (let n = 1; n <= 60; n += 1) {
+      const plan = planPrintPages(n, 6);
+      expect(plan.length).toBeGreaterThanOrEqual(2);
+      expect(plan.length % 2).toBe(0);
+      expect(plan.reduce((acc, x) => acc + x, 0)).toBe(n);
+      expect(Math.max(...plan)).toBeLessThanOrEqual(6);
+      expect(Math.max(...plan) - Math.min(...plan)).toBeLessThanOrEqual(1);
+    }
 
     expect(splitDecimalOperand("12,35")).toEqual({
       intPart: "12",
@@ -257,5 +279,30 @@ describe("Fase 15 — Contas armadas (stacked) e chave de divisão (long_divisio
     expect(plPages[0]).toHaveAttribute("data-print-style", "horizontal");
     expect(plPages[0].querySelectorAll(".long-div-cell")).toHaveLength(0);
     expect(plPages[0].querySelectorAll(".print-question")).toHaveLength(10);
+    r3.unmount();
+
+    // Multiplicação 2×2 (multiplication.07 e decimals.13): 4 páginas A5 (2×3, 5 contas cada)
+    for (const [stageId, track, samplePrompt] of [
+      ["multiplication.07", "multiplication", "34 × 27"],
+      ["decimals.13", "decimals", "2,4 × 1,5"],
+    ] as const) {
+      const ws2x2 = makePracticeWorksheet(
+        stageId,
+        track,
+        Array.from({ length: 20 }, () => samplePrompt),
+      );
+      ws2x2.questions_per_page = 6;
+      const r2x2 = render(PrintableWorksheetDoc, {
+        props: { worksheets: [ws2x2] },
+      });
+      const pages2x2 = r2x2.getAllByTestId("print-page");
+      expect(pages2x2).toHaveLength(4);
+      for (const p of pages2x2) {
+        const grid = p.querySelector('[data-grid-style="stacked"]');
+        expect(grid).toHaveAttribute("data-grid-rows", "3");
+        expect(p.querySelectorAll(".stacked-cell")).toHaveLength(5);
+      }
+      r2x2.unmount();
+    }
   });
 });
