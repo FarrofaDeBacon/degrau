@@ -17,6 +17,7 @@ export { default as PinUnlockDialog } from "./PinUnlockDialog.svelte";
 export { default as PrintableReportDoc } from "./PrintableReportDoc.svelte";
 export { default as PrintableWorksheetDoc } from "./PrintableWorksheetDoc.svelte";
 export { default as ProgressBar } from "./ProgressBar.svelte";
+export { default as RemindersDoc } from "./RemindersDoc.svelte";
 export { default as SessionCard } from "./SessionCard.svelte";
 export { default as StackedQuestionCell } from "./StackedQuestionCell.svelte";
 export { default as StageIntroCard } from "./StageIntroCard.svelte";

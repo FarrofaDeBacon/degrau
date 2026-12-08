@@ -257,6 +257,10 @@ Usada igualmente pelo Modo Tela e pelo Modo Papel. Rejeita `question_count == 0`
 - Correção (`grade_placement_worksheet`): aceita `GradeSubmission` (`"answers"` ou `"marks"`), **sem** `total_seconds`. Os acertos por grupo de 4 alimentam `evaluate_fixed_placement`.
 - Em **uma única transação**: upsert de `student_progress` via `ProgressState::from_placement` (`placed_by_placement = true`, `consecutive_approvals = 0`, `time_goal_tightened = false`), sobrescrevendo eventual registro anterior da trilha, e marca a folha como `graded` (`graded_at`, `total_seconds = NULL`). Não cria `block_result` nem `attempt`. Retorna `PlacementResult`.
 
+### 14.4 Folha de Lembretes (Apoio ao Nivelamento e ao Treino no Papel)
+- Documento separado imprimível em **A4 retrato P&B** (`@page reminders`, `margin: 0`, padding interno de `15 mm`), contendo apenas o nome e o exemplo de cada etapa da trilha (via i18n + `FractionText`), distribuídos em até 8 etapas por página e no máximo 2 páginas por trilha, sem respostas de exercícios.
+- **Decisão explícita:** disponível exclusivamente para as 5 trilhas que possuem cartões de exemplo (`factors`, `fractions`, `decimals`, `percent`, `powers`), acessível em *Gerar folhas* e em *Ponto de partida* ao lado de `"No papel"`. As 4 trilhas básicas (`addition`, `subtraction`, `multiplication`, `division`) não têm cartão de exemplo e portanto **não** exibem o botão `"Imprimir lembretes"`.
+
 ## 15. Backup, Restauração e Offline
 
 ### 15.1 Exportação de Backup

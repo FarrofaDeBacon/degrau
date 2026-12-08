@@ -467,7 +467,11 @@
     "printGuideBody": "A4, Retrato, Escala 100%, Margens Nenhuma, e desmarque 'Cabeçalhos e rodapés'.",
     "lockedTrackOptionSuffix": " (bloqueada)",
     "answerKeyHeading": "Degrau — Gabarito",
-    "answerKeyNotice": "Documento separado para conferência. Não entregue junto com a folha do aluno."
+    "answerKeyNotice": "Documento separado para conferência. Não entregue junto com a folha do aluno.",
+    "printRemindersButton": "Imprimir lembretes",
+    "remindersPreviewTitle": "Folha de lembretes — {track}",
+    "remindersHeading": "Degrau — Folha de lembretes",
+    "remindersNotice": "Guia de apoio com um exemplo de cada etapa. Não traz respostas das folhas."
   },
   "grade": {
     "pageTitle": "Corrigir folhas",

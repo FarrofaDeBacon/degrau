@@ -4,6 +4,7 @@
   import { page } from "$app/state";
   import {
     ArrowLeft,
+    BookOpen,
     ChevronDown,
     ChevronUp,
     ClipboardCheck,
@@ -36,9 +37,11 @@
     Button,
     Card,
     PrintableWorksheetDoc,
+    RemindersDoc,
     StateView,
     toastStore,
   } from "$lib/ui";
+  import { trackHasReminders } from "$lib/print";
 
   type ActiveTab = "list" | "generate";
 
@@ -57,9 +60,10 @@
   let selectedStage = $state<string>("addition.01");
   let selectedCount = $state<number>(1);
 
-  // Prévia de impressão: folhas do aluno OU gabarito separado
+  // Prévia de impressão: folhas do aluno, gabarito separado OU folha de lembretes
   let printSheets = $state<PrintableWorksheet[]>([]);
   let printAnswerKey = $state<AnswerKey | null>(null);
+  let printRemindersTrack = $state<Track | null>(null);
   let printGuideOpen = $state(false);
   let savedPrintTitle: string | null = null;
   let savedPrintUrl: string | null = null;
@@ -74,8 +78,15 @@
     return status ? status.unlocked : true;
   }
   let isPreviewing = $derived(
-    printSheets.length > 0 || printAnswerKey !== null,
+    printSheets.length > 0 ||
+      printAnswerKey !== null ||
+      printRemindersTrack !== null,
   );
+  let remindersStageCount = $derived.by(() => {
+    if (!printRemindersTrack) return undefined;
+    return trackCatalog.find((c) => c.track === printRemindersTrack)
+      ?.stage_count;
+  });
 
   function formatLocalDateBr(iso: string): string {
     const parsed = new Date(iso);
@@ -107,6 +118,7 @@
       ids.map((id) => wsRepo.getWorksheetForPrint(id)),
     );
     printAnswerKey = null;
+    printRemindersTrack = null;
     printSheets = docs;
   }
 
@@ -115,6 +127,7 @@
       const wsRepo = getWorksheetRepository();
       const key = await wsRepo.getAnswerKey(worksheetId);
       printSheets = [];
+      printRemindersTrack = null;
       printAnswerKey = key;
     } catch (err) {
       toastStore.push(
@@ -122,6 +135,13 @@
         "gentle",
       );
     }
+  }
+
+  function openRemindersPreview(track: Track) {
+    if (!trackHasReminders(track)) return;
+    printSheets = [];
+    printAnswerKey = null;
+    printRemindersTrack = track;
   }
 
   async function handleReprint(worksheetId: string) {
@@ -214,6 +234,7 @@
   function closePreview() {
     printSheets = [];
     printAnswerKey = null;
+    printRemindersTrack = null;
     activeTab = "list";
   }
 
@@ -258,14 +279,23 @@
         activeTab = "generate";
       }
 
-      const printIdsParam = page.url.searchParams.get("printIds");
-      if (printIdsParam) {
-        const ids = printIdsParam
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        if (ids.length > 0) {
-          await openSheetsPreview(ids);
+      const remindersTrackParam = page.url.searchParams.get("remindersTrack");
+      if (
+        remindersTrackParam &&
+        ALL_TRACKS.includes(remindersTrackParam as Track) &&
+        trackHasReminders(remindersTrackParam as Track)
+      ) {
+        openRemindersPreview(remindersTrackParam as Track);
+      } else {
+        const printIdsParam = page.url.searchParams.get("printIds");
+        if (printIdsParam) {
+          const ids = printIdsParam
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          if (ids.length > 0) {
+            await openSheetsPreview(ids);
+          }
         }
       }
     } catch {
@@ -347,6 +377,10 @@
                 {$_("worksheets.answerKeyPreviewTitle", {
                   values: { code: printAnswerKey.short_code },
                 })}
+              {:else if printRemindersTrack}
+                {$_("worksheets.remindersPreviewTitle", {
+                  values: { track: $_(`track.${printRemindersTrack}`) },
+                })}
               {:else}
                 {$_("worksheets.previewTitle", {
                   values: { count: printSheets.length },
@@ -361,7 +395,7 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            {#if !printAnswerKey}
+            {#if !printAnswerKey && !printRemindersTrack}
               <Button
                 variant="ghost"
                 size="sm"
@@ -401,7 +435,7 @@
           </div>
         </div>
 
-        {#if !printAnswerKey && printGuideOpen}
+        {#if !printAnswerKey && !printRemindersTrack && printGuideOpen}
           <div
             class="rounded-lg border border-info/30 bg-info-subtle/50 px-3.5 py-2.5 text-sm text-text"
             data-testid="print-guide-panel"
@@ -413,6 +447,11 @@
 
       {#if printAnswerKey}
         <AnswerKeyDoc answerKey={printAnswerKey} />
+      {:else if printRemindersTrack}
+        <RemindersDoc
+          track={printRemindersTrack}
+          stageCount={remindersStageCount}
+        />
       {:else}
         <PrintableWorksheetDoc worksheets={printSheets} />
       {/if}
@@ -530,7 +569,20 @@
               </div>
             </div>
 
-            <div class="flex justify-end">
+            <div class="flex flex-wrap items-center justify-end gap-3">
+              {#if trackHasReminders(selectedTrack)}
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="lg"
+                  disabled={!isTrackUnlocked(selectedTrack)}
+                  data-testid="generate-print-reminders-btn"
+                  onclick={() => openRemindersPreview(selectedTrack)}
+                >
+                  <BookOpen class="h-4 w-4" aria-hidden="true" />
+                  <span>{$_("worksheets.printRemindersButton")}</span>
+                </Button>
+              {/if}
               <Button
                 type="submit"
                 variant="primary"
