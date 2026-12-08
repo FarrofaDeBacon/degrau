@@ -680,7 +680,7 @@ body {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 0.8mm 2mm 0.5mm 2mm;
+  padding: 1.5mm 2mm 0.5mm 2mm;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -690,7 +690,7 @@ body {
 
 .stacked-num {
   position: absolute;
-  top: 0.6mm;
+  top: 1.2mm;
   left: 1mm;
   font-size: 10.5pt;
   font-weight: 600;
