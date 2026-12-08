@@ -352,12 +352,16 @@ body {
   gap: 1mm;
   border-bottom: 1.2pt solid currentColor;
   padding-bottom: 1.5mm;
-  margin-bottom: 2mm;
+  margin-bottom: 8mm;
   font-size: 11pt;
   line-height: 1.15;
   flex-shrink: 0;
   max-height: 30mm;
   overflow: hidden;
+}
+
+.print-page-has-example .print-sheet-header {
+  margin-bottom: 3.5mm;
 }
 
 .print-sheet-header-compact {
@@ -366,7 +370,7 @@ body {
   justify-content: space-between;
   border-bottom: 0.9pt solid currentColor;
   padding-bottom: 1.5mm;
-  margin-bottom: 2.5mm;
+  margin-bottom: 6mm;
   font-size: 11pt;
   line-height: 1.15;
   flex-shrink: 0;
@@ -492,7 +496,7 @@ body {
   align-items: center;
   border: 0.75pt solid currentColor;
   padding: 0.8mm 2.2mm;
-  margin-bottom: 1.5mm;
+  margin-bottom: 5.5mm;
   font-size: 8.5pt;
   line-height: 1.15;
   overflow: hidden;
