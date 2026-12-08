@@ -14,7 +14,8 @@
     worksheet: PrintableWorksheet;
     pageNumber: number;
     totalPages: number;
-    questions: PrintableQuestion[];
+    leftQuestions: PrintableQuestion[];
+    rightQuestions: PrintableQuestion[];
   }
 
   function formatLocalDateBr(iso: string): string {
@@ -38,12 +39,6 @@
     );
   }
 
-  function hasFractionBlanks(ws: PrintableWorksheet): boolean {
-    return ws.questions.some(
-      (q) => q.layout === "blank" && /__\s*\/|\/\s*__/.test(q.prompt),
-    );
-  }
-
   let pages = $derived.by<SheetPage[]>(() => {
     const out: SheetPage[] = [];
     for (const ws of worksheets) {
@@ -53,7 +48,8 @@
           worksheet: ws,
           pageNumber: 1,
           totalPages: 1,
-          questions: [],
+          leftQuestions: [],
+          rightQuestions: [],
         });
         continue;
       }
@@ -63,17 +59,65 @@
         const count = plan[i];
         const slice = ws.questions.slice(cursor, cursor + count);
         cursor += count;
+        const leftCount = Math.ceil(slice.length / 2);
         out.push({
           worksheet: ws,
           pageNumber: i + 1,
           totalPages: plan.length,
-          questions: slice,
+          leftQuestions: slice.slice(0, leftCount),
+          rightQuestions: slice.slice(leftCount),
         });
       }
     }
     return out;
   });
 </script>
+
+{#snippet questionColumn(questions: PrintableQuestion[], colIndex: number)}
+  <div
+    class="print-questions-grid"
+    data-testid="print-questions-grid"
+    data-column-index={colIndex}
+  >
+    {#each questions as q (q.position)}
+      {#if q.layout === "blank"}
+        <div
+          class="print-question print-question-row-blank"
+          data-testid={`print-q-${q.position}`}
+        >
+          <span class="print-question-num">{q.position}.</span>
+          <span class="print-question-prompt print-question-blank">
+            <FractionText text={q.prompt} printBlank={true} />
+          </span>
+        </div>
+      {:else}
+        <div
+          class="print-question print-question-row-equation"
+          data-testid={`print-q-${q.position}`}
+        >
+          <span class="print-question-num">{q.position}.</span>
+          <span class="print-question-prompt">
+            <FractionText text={q.prompt} />
+          </span>
+          <span class="print-question-eq" data-testid={`print-eq-${q.position}`}
+            >=</span
+          >
+          <span class="print-answer-cell">
+            {#if q.answer_kind === "quotient_remainder"}
+              <span class="print-answer-remainder"> ____ r ____</span>
+            {:else}
+              <span
+                class="print-answer-line"
+                data-testid={`print-line-${q.position}`}
+                aria-hidden="true"
+              ></span>
+            {/if}
+          </span>
+        </div>
+      {/if}
+    {/each}
+  </div>
+{/snippet}
 
 <div class="print-sheet-stack" data-testid="printable-worksheet-doc">
   {#each pages as page (`${page.worksheet.worksheet_id}-${page.pageNumber}`)}
@@ -84,17 +128,12 @@
     {@const pageExampleText =
       page.pageNumber === 1 ? worksheetExampleText : null}
     {@const isFractionsPage = hasFractions(page.worksheet)}
-    {@const isFractionBlankWs = hasFractionBlanks(page.worksheet)}
-    {@const uses14ptFractionBlank =
-      Boolean(worksheetExampleText) && isFractionBlankWs}
     <article
       class={[
         "print-page",
         "print-page-sheet",
         pageExampleText ? "print-page-has-example" : "",
         isFractionsPage ? "print-page-fractions" : "",
-        isFractionBlankWs ? "print-page-has-fraction-blank" : "",
-        uses14ptFractionBlank ? "print-page-fraction-blank-14pt" : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -155,17 +194,19 @@
 
             <div class="print-header-right">
               <div class="print-header-right-top">
-                <span
-                  class="print-page-counter tabular-nums"
-                  data-testid="print-page-counter"
-                >
-                  {$_("worksheets.printPageOf", {
-                    values: {
-                      current: page.pageNumber,
-                      total: page.totalPages,
-                    },
-                  })}
-                </span>
+                {#if page.totalPages > 1}
+                  <span
+                    class="print-page-counter tabular-nums"
+                    data-testid="print-page-counter"
+                  >
+                    {$_("worksheets.printPageOf", {
+                      values: {
+                        current: page.pageNumber,
+                        total: page.totalPages,
+                      },
+                    })}
+                  </span>
+                {/if}
                 <span class="print-code-badge" data-testid="print-short-code">
                   {page.worksheet.short_code}
                 </span>
@@ -227,45 +268,9 @@
         </header>
       {/if}
 
-      <div class="print-questions-grid" data-testid="print-questions-grid">
-        {#each page.questions as q (q.position)}
-          {#if q.layout === "blank"}
-            <div
-              class="print-question print-question-row-blank"
-              data-testid={`print-q-${q.position}`}
-            >
-              <span class="print-question-num">{q.position}.</span>
-              <span class="print-question-prompt print-question-blank">
-                <FractionText text={q.prompt} printBlank={true} />
-              </span>
-            </div>
-          {:else}
-            <div
-              class="print-question print-question-row-equation"
-              data-testid={`print-q-${q.position}`}
-            >
-              <span class="print-question-num">{q.position}.</span>
-              <span class="print-question-prompt">
-                <FractionText text={q.prompt} />
-              </span>
-              <span
-                class="print-question-eq"
-                data-testid={`print-eq-${q.position}`}>=</span
-              >
-              <span class="print-answer-cell">
-                {#if q.answer_kind === "quotient_remainder"}
-                  <span class="print-answer-remainder"> ____ r ____</span>
-                {:else}
-                  <span
-                    class="print-answer-line"
-                    data-testid={`print-line-${q.position}`}
-                    aria-hidden="true"
-                  ></span>
-                {/if}
-              </span>
-            </div>
-          {/if}
-        {/each}
+      <div class="print-columns-2" data-testid="print-columns-2">
+        {@render questionColumn(page.leftQuestions, 0)}
+        {@render questionColumn(page.rightQuestions, 1)}
       </div>
     </article>
   {/each}

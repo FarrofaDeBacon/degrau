@@ -462,8 +462,8 @@
     "printTargetTime": "Tempo-alvo: {minutes} min",
     "printScoreBox": "Acertos ___ / {total}",
     "printExampleLabel": "Exemplo",
-    "printGuideTitle": "Como imprimir duas páginas por folha",
-    "printGuideBody": "No diálogo de impressão: Tamanho do papel A4, Orientação Paisagem, Páginas por folha 2, Margens Nenhuma, Escala 100%, e desmarque 'Cabeçalhos e rodapés'. Cada folha tem um número par de páginas, então as duas páginas lado a lado são sempre da mesma folha.",
+    "printGuideTitle": "Como imprimir limpo em A4",
+    "printGuideBody": "No diálogo de impressão: Tamanho do papel A4, Orientação Retrato, Escala 100%, Margens Nenhuma e, em 'Mais configurações', desmarque 'Cabeçalhos e rodapés'. Cada folha de treino já sai completa em uma única página A4.",
     "lockedTrackOptionSuffix": " (bloqueada)",
     "answerKeyHeading": "Degrau — Gabarito",
     "answerKeyNotice": "Documento separado para conferência. Não entregue junto com a folha do aluno."

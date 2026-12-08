@@ -18,35 +18,35 @@
 Button, Input numérico, Card, Badge, Dialog, Toast, Barra de progresso, Teclado numérico, Estados (vazio, carregando, erro).
 
 ## 4. Impressão
-- **A5 em pé (`148 × 210 mm`)** para folhas de exercícios — a composição "2 páginas por folha" em A4 paisagem é delegada ao diálogo de impressão do sistema — e **A4 retrato (`210 × 297 mm`)** para gabarito, relatório do painel e folha de lembretes. Estritamente preto e branco, margens internas seguras (`10 mm` na página A5, `15 mm` nos documentos A4), fonte `16 pt` para as questões (nunca abaixo de `14 pt`) e uma coluna de linhas fixas por página A5.
-- Cabeçalho completo estilo Kumon na página 1 de cada folha (`Degrau`, nome, data, etapa — omitida em nivelamento —, `"Início / Fim / Tempo total"`, código em caixa, `"Tempo-alvo: N min"` em folha de treino e caixa `"Acertos ___ / N"`); páginas seguintes com cabeçalho compacto de uma linha (`"Aluno • F-0001 • página p/N"`).
+- **A4 em pé (`210 × 297 mm`, padrão nativo de impressora)** para folhas de exercícios (20 questões completas por folha A4), gabarito, relatório do painel e folha de lembretes. Estritamente preto e branco, margens internas seguras (`10 mm` na folha de exercícios, `15 mm` no gabarito, relatório e lembretes), fonte `16 pt` para as questões e 2 colunas de 10 linhas por folha A4 (sem depender de "2 páginas por folha" nem de orientação paisagem na impressora).
+- Cabeçalho completo estilo Kumon na página 1 de cada folha (`Degrau`, nome, data, etapa — omitida em nivelamento —, `"Início / Fim / Tempo total"`, código em caixa, `"Tempo-alvo: N min"` em folha de treino e caixa `"Acertos ___ / N"`); páginas seguintes (em nivelamentos multi-página) com cabeçalho compacto de uma linha (`"Aluno • F-0001 • página p/N"`).
 - Gabarito compacto em documento e página nomeada separados.
 - Estilos em `@media print` com páginas nomeadas (`@page` com `margin: 0`), sem depender de cor ou de imagens de fundo.
 
-### 4.1 Especificação Numérica de Impressão (Modo Papel — Pivô A5)
+### 4.1 Especificação Numérica de Impressão (Modo Papel — A4 Retrato)
 - **Papel, páginas nomeadas e margens**:
-  - Folhas do aluno: `@page sheet { size: 148mm 210mm; margin: 0; }` (`148 × 210 mm`, A5 em pé) com padding interno de segurança de `10 mm` no contêiner `.print-page-sheet` (área útil `128 × 190 mm`).
-  - Gabarito (`@page answerkey`) e relatório do painel (`@page report`): `size: A4 portrait; margin: 0;` com padding interno de `15 mm`.
+  - Folhas do aluno: `@page sheet { size: A4 portrait; margin: 0; }` (`210 × 297 mm`, A4 em pé) com padding interno de segurança de `10 mm` no contêiner `.print-page-sheet` (área útil `190 × 277 mm`).
+  - Gabarito (`@page answerkey`), relatório do painel (`@page report`) e lembretes (`@page reminders`): `size: A4 portrait; margin: 0;` com padding interno de `15 mm`.
   - Estritamente preto e branco (sem cores, sem fundos coloridos, sem imagens, apenas bordas finas).
-  - Antes de `window.print()`, `document.title` é trocado temporariamente para `" "` e `history.replaceState` aponta para `"/"` (restaurados em `afterprint`), mitigando texto residual caso o diálogo nativo tenha cabeçalhos habilitados. A tela de prévia traz dica calma recolhível ("Como imprimir duas páginas por folha") orientando A4 + Paisagem + 2 páginas por folha + Margens Nenhuma + Escala 100% + desmarcar cabeçalhos e rodapés.
-- **Paginação par equilibrada (`planPrintPages`)**:
-  - Função pura `planPrintPages(questionCount) -> number[]` em `src/lib/print/plan-pages.ts`: `paginas = ceil(N / 10)`; se for ímpar, soma `1` (mínimo `2` páginas); distribui o resto nas primeiras páginas (diferença máxima de 1 questão entre páginas).
-  - Toda folha (`F-xxxx`) possui número **par** de páginas para que a impressão "2 páginas por folha" em A4 paisagem coloque sempre duas páginas da mesma folha lado a lado. Exemplos: `20 => [10, 10]`; `28 => [7, 7, 7, 7]`; `32 => [8, 8, 8, 8]`; `36 => [9, 9, 9, 9]`; `48 => [8, 8, 8, 8, 8, 8]`; `64 => [8×8]`; `10 => [5, 5]`; `4 => [2, 2]`.
-  - Altura fixa de linha (`grid-auto-rows`): `15 mm` padrão; `13 mm` na página 1 com caixa de `Exemplo` (`14 mm` de altura em largura total logo abaixo do cabeçalho completo); `14,5 mm` com fonte `14 pt` (uniforme nas demais páginas da mesma folha) quando há `Exemplo` + fração com lacuna empilhada (`__/d` ou `n/__`); `16,5 mm` (`16 pt`) em nivelamento com frações de lacuna empilhada (máximo 8 linhas/página). Tudo cabe em 1 página A5 (`10 × 15 mm = 150 mm + <= 30 mm` de cabeçalho `= 180 mm <= 190 mm`).
+  - Antes de `window.print()`, `document.title` é trocado temporariamente para espaço inquebrável (`"\u00A0"`) e `history.replaceState` aponta para `"/"` (restaurados em `afterprint`), evitando que o Edge exiba a URL no lugar do título caso cabeçalhos do navegador estejam habilitados. A tela de prévia traz dica calma recolhível orientando A4 Retrato, Escala 100%, Margens Nenhuma e desmarcar *"Cabeçalhos e rodapés"* em *Mais configurações*.
+- **Paginação equilibrada (`planPrintPages`)**:
+  - Função pura `planPrintPages(questionCount, maxPerPage = 20) -> number[]` em `src/lib/print/plan-pages.ts`: `paginas = ceil(N / maxPerPage)` (mínimo `1`), distribuindo o resto equilibradamente nas primeiras páginas (diferença máxima de 1 questão entre páginas).
+  - Exemplos (`maxPerPage = 20`): `20 => [20]` (**1 folha A4**, 10 + 10); `28 => [14, 14]`; `32 => [16, 16]`; `36 => [18, 18]`; `48 => [16, 16, 16]`; `64 => [16, 16, 16, 16]`; `10 => [10]`; `4 => [4]`.
+  - Altura fixa de linha (`grid-auto-rows`): `22 mm` padrão (`20,5 mm` com caixa `Exemplo` de `14 mm` na página 1). Todas as 97 etapas mantêm `16 pt` integral sem redução de fonte e sem estouro (`10 × 22 mm = 220 mm + <= 30 mm` cabeçalho `= 250 mm <= 277 mm` úteis).
 - **Cabeçalho estilo Kumon**:
-  - **Página 1** (altura `<= 30 mm`): marca `"Degrau"`, `Aluno`, `Data` (`dd/mm/aaaa` local), nome da etapa (`stage.<track>.<nn>`, omitido em `placement` onde aparece `"Nivelamento — <trilha>"` + nota calma `"Pode parar quando ficar muito difícil."`), linha `"Início __:__  Fim __:__  Tempo total __ min"`, `"página 1/N"`, código em caixa (`F-0001`), `"Tempo-alvo: N min"` (somente treino quando presente no snapshot) e caixa `"Acertos ___ / N"`.
+  - **Página 1** (altura `<= 30 mm`): marca `"Degrau"`, `Aluno`, `Data` (`dd/mm/aaaa` local), nome da etapa (`stage.<track>.<nn>`, omitido em `placement` onde aparece `"Nivelamento — <trilha>"` + nota calma `"Pode parar quando ficar muito difícil."`), linha `"Início __:__  Fim __:__  Tempo total __ min"`, `"página 1/N"` quando multi-página, código em caixa (`F-0001`), `"Tempo-alvo: N min"` (somente treino quando presente no snapshot) e caixa `"Acertos ___ / N"`.
   - **Páginas 2..N** (altura `<= 10 mm`): cabeçalho compacto de uma linha `"Aluno • F-0001 • página p/N"`.
   - **Tempo-alvo**: calculado no core na criação da folha como `ceil(meta_efetiva_com_ritmo × question_count / 60)` minutos e persistido de forma aditiva em `target_seconds` no topo de `items_json` (snapshots antigos sem o campo continuam reimprimindo normalmente, omitindo o tempo-alvo).
-- **Alinhamento por grade compartilhada (`subgrid`) em 128 mm úteis**:
-  - Grade única por página: `[número: max-content, alinhado à direita, folga 3 mm até a conta]` `[conta: minmax(20 mm, max-content), máximo 70 mm, alinhada à direita junto ao "="]` `["=": 7 mm, centralizado]` `[linha de resposta: minmax(40 mm, 1fr), border-bottom]`, com `overflow: hidden` como rede de segurança. Divisão com resto mantém `=` na 3ª coluna e `____ r ____` na 4ª coluna.
-  - Linhas `blank`: sem `=` e sem linha de resposta; enunciado ocupa `grid-column: 2 / -1` alinhado à esquerda.
+- **Alinhamento por grade compartilhada (`subgrid`) em 2 colunas de 91 mm (`column-gap: 8 mm`)**:
+  - Em cada coluna: `[número: max-content, alinhado à direita, folga 2,5 mm até a conta]` `[conta: minmax(18 mm, max-content), máximo 48 mm, alinhada à direita junto ao "="]` `["=": 6 mm, centralizado]` `[linha de resposta: minmax(28 mm, 1fr), border-bottom]`, com `overflow: hidden` como rede de segurança. Divisão com resto mantém `=` na 3ª coluna e `____ r ____` na 4ª coluna.
+  - Linhas `blank`: sem `=` e sem linha de resposta; enunciado ocupa `grid-column: 2 / -1` alinhado à esquerda (`82 mm` úteis).
 - **Tipografia, frações e caixas de lacuna**:
-  - Tipografia idêntica em todas as páginas: numeração `12 pt` (`font-weight: 600`), enunciado `16 pt` (`font-weight: 500`, nunca `< 14 pt`), cabeçalho `11 pt`, com `font-variant-numeric: tabular-nums`.
+  - Tipografia idêntica em todas as páginas: numeração `12 pt` (`font-weight: 600`), enunciado `16 pt` (`font-weight: 500`), cabeçalho `11 pt`, com `font-variant-numeric: tabular-nums`.
   - Algarismos do mesmo tamanho (`font-size: 1em`) entre inteiro, numerador e denominador na impressão e na tela; barra de fração de `0,3 mm` com folga de `1,5 mm` e entrelinha justa.
   - Toda lacuna `__` (numerador, denominador ou termo solto) vira uma caixa com borda fina de no mínimo `12 mm × 8 mm`, centralizada na barra quando em fração, com folga `>= 1,5 mm` da barra e margem lateral para não encostar em pontuação.
 - **Trabalhos de impressão, prévia e reimpressão**:
-  - Múltiplas folhas do mesmo pedido saem em um único trabalho de impressão (número par de páginas A5 por folha). O gabarito sai em trabalho separado em A4 retrato sem margem de navegador.
-  - A prévia na tela renderiza exatamente o mesmo componente (`PrintableWorksheetDoc`) na proporção real `148 × 210 mm`; a reimpressão consome o snapshot gravado (`get_worksheet_for_print`) produzindo documento idêntico ao original.
+  - Múltiplas folhas do mesmo pedido saem em um único trabalho de impressão (1 página A4 por folha de treino). O gabarito sai em trabalho separado em A4 retrato sem margem de navegador.
+  - A prévia na tela renderiza exatamente o mesmo componente (`PrintableWorksheetDoc`) na proporção real `210 × 297 mm`; a reimpressão consome o snapshot gravado (`get_worksheet_for_print`) produzindo documento idêntico ao original.
 
 ## 5. Acessibilidade
 Foco visível, navegação por teclado, contraste WCAG AA, rótulos claros.

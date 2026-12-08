@@ -301,7 +301,7 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     });
 
     const pages = screen.getAllByTestId("print-page");
-    expect(pages.length).toBe(2);
+    expect(pages.length).toBe(1);
     expect(screen.getByTestId("print-short-code")).toHaveTextContent("F-0042");
     expect(screen.getByTestId("print-header")).toHaveTextContent("Degrau");
     expect(screen.getByTestId("print-header")).toHaveTextContent("Lucas");
@@ -317,9 +317,6 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     expect(screen.getByTestId("print-score-box")).toHaveTextContent(
       "Acertos ___ / 20",
     );
-    expect(screen.getByTestId("print-header-compact")).toHaveTextContent(
-      "Lucas • F-0042 • página 2/2",
-    );
 
     const grids = screen.getAllByTestId("print-questions-grid");
     expect(grids.length).toBe(2);
@@ -330,7 +327,7 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     expect(container.textContent).not.toContain("5 r 2");
   });
 
-  it("PrintableWorksheetDoc pagina folha de nivelamento de 36 questões em 4 páginas A5 equilibradas (9 cada) com cabeçalho completo na p.1, compacto nas demais e sem nomes de etapa", () => {
+  it("PrintableWorksheetDoc pagina folha de nivelamento de 36 questões em 2 páginas A4 equilibradas (18 cada: 9+9) com cabeçalho completo na p.1, compacto na p.2 e sem nomes de etapa", () => {
     const placementSheet: PrintableWorksheet = {
       worksheet_id: "ws-pl",
       short_code: "F-0043",
@@ -352,24 +349,22 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     });
 
     const pages = screen.getAllByTestId("print-page");
-    expect(pages.length).toBe(4);
+    expect(pages.length).toBe(2);
     expect(screen.queryByTestId("print-stage-name")).toBeNull();
     expect(screen.queryByTestId("print-target-time")).toBeNull();
 
     const fullHeader = screen.getByTestId("print-header");
     expect(fullHeader).toHaveTextContent("Bia");
     expect(fullHeader).toHaveTextContent("F-0043");
-    expect(fullHeader).toHaveTextContent("página 1/4");
+    expect(fullHeader).toHaveTextContent("página 1/2");
     expect(fullHeader).toHaveTextContent("Acertos ___ / 36");
     expect(fullHeader).toHaveTextContent(
       "Pode parar quando ficar muito difícil.",
     );
 
     const compactHeaders = screen.getAllByTestId("print-header-compact");
-    expect(compactHeaders.length).toBe(3);
-    expect(compactHeaders[0]).toHaveTextContent("Bia • F-0043 • página 2/4");
-    expect(compactHeaders[1]).toHaveTextContent("Bia • F-0043 • página 3/4");
-    expect(compactHeaders[2]).toHaveTextContent("Bia • F-0043 • página 4/4");
+    expect(compactHeaders.length).toBe(1);
+    expect(compactHeaders[0]).toHaveTextContent("Bia • F-0043 • página 2/2");
 
     const grids = screen.getAllByTestId("print-questions-grid");
     expect(grids.length).toBe(4);

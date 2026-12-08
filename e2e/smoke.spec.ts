@@ -214,11 +214,11 @@ test.describe("Fluxo E2E — Modo Papel (Fase 5)", () => {
     await expect(page.getByTestId("preview-codes")).toContainText("F-0001");
     await expect(page.getByTestId("preview-codes")).toContainText("F-0002");
 
-    // Captura HTML original das 2 páginas A5 da primeira folha (F-0001) para provar reimpressão idêntica
+    // Captura HTML original da página A4 da primeira folha (F-0001) para provar reimpressão idêntica
     const originalFirstSheetPagesHtml = await page
       .locator('[data-testid="print-page"][data-worksheet-code="F-0001"]')
       .evaluateAll((els) => els.map((e) => e.innerHTML));
-    expect(originalFirstSheetPagesHtml.length).toBe(2);
+    expect(originalFirstSheetPagesHtml.length).toBe(1);
 
     // Verifica que nenhum nó da folha do aluno carrega a resposta
     const firstSheetPrompts = await page
@@ -232,10 +232,10 @@ test.describe("Fluxo E2E — Modo Papel (Fase 5)", () => {
       expect(qText).not.toContain("Gabarito");
     }
 
-    // Gera PDF em modo print (A5 retrato, 2 páginas por folha de treino => 4 páginas para 2 folhas)
+    // Gera PDF em modo print (A4 retrato, 1 página por folha de treino => 2 páginas para 2 folhas)
     await page.emulateMedia({ media: "print" });
     const sheetsPdf = await page.pdf({ preferCSSPageSize: true });
-    expect(countPdfPages(sheetsPdf)).toBe(4);
+    expect(countPdfPages(sheetsPdf)).toBe(2);
     await page.emulateMedia({ media: "screen" });
 
     // Volta à lista
@@ -778,7 +778,7 @@ test.describe("Fluxo E2E — Novas Trilhas, Pré-requisitos, StageIntroCard, Lay
     });
     const pdfText = pdfBuffer.toString("latin1");
     const pageMatches = pdfText.match(/\/Type\s*\/Page\b(?!s)/g) ?? [];
-    expect(pageMatches.length).toBe(2);
+    expect(pageMatches.length).toBe(1);
 
     expect(pageErrors).toEqual([]);
     expect(externalRequests).toEqual([]);
@@ -965,7 +965,7 @@ test.describe("Fluxo E2E — Trilha Frações, Prévia Empilhada, Revisão Calma
     });
     const pdfText = pdfBuffer.toString("latin1");
     const pageMatches = pdfText.match(/\/Type\s*\/Page\b(?!s)/g) ?? [];
-    expect(pageMatches.length).toBe(2);
+    expect(pageMatches.length).toBe(1);
     await page.emulateMedia({ media: "screen" });
 
     expect(pageErrors).toEqual([]);
@@ -1123,7 +1123,7 @@ test.describe("Fluxo E2E — Trilha Decimais, Entrada com Vírgula/Ponto, __/10 
     });
     const pdfText = pdfBuffer.toString("latin1");
     const pageMatches = pdfText.match(/\/Type\s*\/Page\b(?!s)/g) ?? [];
-    expect(pageMatches.length).toBe(2);
+    expect(pageMatches.length).toBe(1);
     await page.emulateMedia({ media: "screen" });
 
     // Fecha prévia e abre gabarito separado
@@ -1281,7 +1281,7 @@ test.describe("Fluxo E2E — Trilha Porcentagem, Entrada Decimal, Fração Empil
     });
     const pdfText = pdfBuffer.toString("latin1");
     const pageMatches = pdfText.match(/\/Type\s*\/Page\b(?!s)/g) ?? [];
-    expect(pageMatches.length).toBe(2);
+    expect(pageMatches.length).toBe(1);
     await page.emulateMedia({ media: "screen" });
 
     expect(pageErrors).toEqual([]);
@@ -1458,7 +1458,7 @@ test.describe("Fluxo E2E — Trilha Potências e Raízes, Expoente <sup>, Glifo 
     });
     const pdfText = pdfBuffer.toString("latin1");
     const pageMatches = pdfText.match(/\/Type\s*\/Page\b(?!s)/g) ?? [];
-    expect(pageMatches.length).toBe(2);
+    expect(pageMatches.length).toBe(1);
     await page.emulateMedia({ media: "screen" });
 
     expect(pageErrors).toEqual([]);

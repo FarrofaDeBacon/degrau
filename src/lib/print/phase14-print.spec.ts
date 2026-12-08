@@ -16,7 +16,7 @@ import { planPrintPages } from "./plan-pages";
 
 setupI18n();
 
-describe("Fase 14 — Impressão A5 retrato, paginação par, caixas de lacuna, algarismos e 'Parou aqui'", () => {
+describe("Fase 14 — Impressão A4 retrato (20 questões/folha), paginação equilibrada, caixas de lacuna, algarismos e 'Parou aqui'", () => {
   beforeEach(() => {
     resetMockBackendState();
   });
@@ -25,25 +25,24 @@ describe("Fase 14 — Impressão A5 retrato, paginação par, caixas de lacuna, 
     expect(planPrintPages(0)).toEqual([]);
     expect(planPrintPages(-5)).toEqual([]);
 
-    // Exemplos obrigatórios da especificação (pivô A5)
-    expect(planPrintPages(20)).toEqual([10, 10]);
-    expect(planPrintPages(28)).toEqual([7, 7, 7, 7]);
-    expect(planPrintPages(32)).toEqual([8, 8, 8, 8]);
-    expect(planPrintPages(36)).toEqual([9, 9, 9, 9]);
-    expect(planPrintPages(48)).toEqual([8, 8, 8, 8, 8, 8]);
-    expect(planPrintPages(64)).toEqual([8, 8, 8, 8, 8, 8, 8, 8]);
-    expect(planPrintPages(10)).toEqual([5, 5]);
-    expect(planPrintPages(4)).toEqual([2, 2]);
+    // Exemplos obrigatórios em A4 retrato (até 20 questões por folha, 2 colunas × 10 linhas)
+    expect(planPrintPages(20)).toEqual([20]);
+    expect(planPrintPages(28)).toEqual([14, 14]);
+    expect(planPrintPages(32)).toEqual([16, 16]);
+    expect(planPrintPages(36)).toEqual([18, 18]);
+    expect(planPrintPages(48)).toEqual([16, 16, 16]);
+    expect(planPrintPages(64)).toEqual([16, 16, 16, 16]);
+    expect(planPrintPages(10)).toEqual([10]);
+    expect(planPrintPages(4)).toEqual([4]);
 
     for (let n = 1; n <= 130; n += 1) {
       const pages = planPrintPages(n);
-      expect(pages.length, `N=${n}: total par`).toBeGreaterThanOrEqual(2);
-      expect(pages.length % 2, `N=${n}: total par`).toBe(0);
+      expect(pages.length, `N=${n}: >= 1 página`).toBeGreaterThanOrEqual(1);
       const sum = pages.reduce((acc, v) => acc + v, 0);
       expect(sum, `N=${n}: soma = N`).toBe(n);
 
       for (const count of pages) {
-        expect(count, `N=${n}: <= 10 por página`).toBeLessThanOrEqual(10);
+        expect(count, `N=${n}: <= 20 por página`).toBeLessThanOrEqual(20);
       }
 
       const maxPerPage = Math.max(...pages);
@@ -54,7 +53,7 @@ describe("Fase 14 — Impressão A5 retrato, paginação par, caixas de lacuna, 
     }
   });
 
-  it("PrintableWorksheetDoc renderiza 2 páginas A5 (10 + 10) com Tempo-alvo na p.1, cabeçalho compacto na p.2, omite Tempo-alvo em snapshot antigo, omite '=' em layout blank e nunca expõe respostas", () => {
+  it("PrintableWorksheetDoc renderiza 20 questões em 1 página A4 (2 colunas × 10) com Tempo-alvo, omite Tempo-alvo em snapshot antigo, omite '=' em layout blank e nunca expõe respostas", () => {
     const withTarget: PrintableWorksheet = {
       worksheet_id: "ws-t1",
       short_code: "F-0010",
@@ -76,18 +75,13 @@ describe("Fase 14 — Impressão A5 retrato, paginação par, caixas de lacuna, 
     const { container, unmount } = render(PrintableWorksheetDoc, {
       props: { worksheets: [withTarget] },
     });
-    expect(screen.getAllByTestId("print-page")).toHaveLength(2);
+    expect(screen.getAllByTestId("print-page")).toHaveLength(1);
+    expect(screen.getAllByTestId("print-questions-grid")).toHaveLength(2);
     expect(screen.getByTestId("print-target-time")).toHaveTextContent(
       "Tempo-alvo: 4 min",
     );
     expect(screen.getByTestId("print-score-box")).toHaveTextContent(
       "Acertos ___ / 20",
-    );
-    expect(screen.getByTestId("print-page-counter")).toHaveTextContent(
-      "página 1/2",
-    );
-    expect(screen.getByTestId("print-header-compact")).toHaveTextContent(
-      "Lucas • F-0010 • página 2/2",
     );
     expect(screen.getByTestId("print-example-box")).toBeInTheDocument();
 
@@ -152,7 +146,7 @@ describe("Fase 14 — Impressão A5 retrato, paginação par, caixas de lacuna, 
     uKey();
   });
 
-  it("CSS efetivo mantém A5 em pé (@page sheet 148mm 210mm margin 0), algarismos do mesmo tamanho (1em), barra de 0,3mm com folga 1,5mm e caixa de lacuna >= 12mm x 8mm", async () => {
+  it("CSS efetivo mantém A4 retrato (@page sheet A4 portrait margin 0), algarismos do mesmo tamanho (1em), barra de 0,3mm com folga 1,5mm e caixa de lacuna >= 12mm x 8mm", async () => {
     const fsSpec = "node:fs";
     const fsMod = (await import(/* @vite-ignore */ fsSpec)) as {
       readFileSync: (filePath: string, encoding: string) => string;
@@ -171,7 +165,7 @@ describe("Fase 14 — Impressão A5 retrato, paginação par, caixas de lacuna, 
       /\.math-blank-box\s*\{[^}]*min-width:\s*12mm;[^}]*min-height:\s*8mm;/,
     );
     expect(css).toMatch(
-      /@page\s+sheet\s*\{[^}]*size:\s*148mm\s+210mm;[^}]*margin:\s*0;/,
+      /@page\s+sheet\s*\{[^}]*size:\s*A4\s+portrait;[^}]*margin:\s*0;/,
     );
     expect(css).toMatch(
       /@page\s+answerkey\s*\{[^}]*size:\s*A4\s+portrait;[^}]*margin:\s*0;/,

@@ -183,7 +183,7 @@
       if (savedPrintUrl === null) {
         savedPrintUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       }
-      document.title = " ";
+      document.title = "\u00A0";
       try {
         window.history.replaceState(window.history.state, "", "/");
       } catch {

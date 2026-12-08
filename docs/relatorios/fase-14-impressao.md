@@ -1,4 +1,4 @@
-# Relatório da Fase 14 — Correção de Impressão (Pivô A5 Retrato, Grade por Página, Cabeçalho Kumon, Lacunas e "Parou aqui")
+# Relatório da Fase 14 — Correção de Impressão (A4 Retrato 20 Questões/Folha, Grade por Coluna, Cabeçalho Kumon, Lacunas e "Parou aqui")
 
 - **Branch:** `fase-14-impressao` (sobre `main` `ad83f8d` / tag `v0.14.0-fase13`)
 - **Versão:** `0.14.0` (mantida sem bump, sem tag e sem instaladores, conforme especificação)
@@ -9,28 +9,26 @@
 
 ---
 
-## 1. Resumo das Alterações (Pivô A5 Retrato + Fase 14 Consolidada)
+## 1. Resumo das Alterações (A4 Retrato 1 Folha = 20 Questões + Fase 14 Consolidada)
 
-1. **Página A5 em pé com páginas nomeadas e `margin: 0`** (`src/app.css`, `PrintableWorksheetDoc.svelte`, `AnswerKeyDoc.svelte`, `PrintableReportDoc.svelte`):
-   - `@page sheet { size: 148mm 210mm; margin: 0; }` com padding interno de `10 mm` em `.print-page-sheet` (`148 × 209,5 mm`, área útil `128 × 190 mm`).
-   - Removida toda a composição antiga de duas metades em A4 paisagem, o traço tracejado central e `planPrintSheets`. A junção de duas páginas por folha A4 paisagem fica delegada ao diálogo de impressão (`Páginas por folha: 2`).
-   - `@page answerkey` e `@page report` (e a futura folha de lembretes) permanecem em A4 retrato (`margin: 0`, padding interno `15 mm`).
-2. **Paginação sempre par e equilibrada (`planPrintPages`)** (`src/lib/print/plan-pages.ts`):
-   - `paginas = ceil(N / 10)`; mínimo `2`; se ímpar, soma `1` — garantindo número sempre PAR de páginas por folha (`F-xxxx`) para que "2 páginas por folha" nunca misture duas folhas distintas na mesma face.
-   - Exemplos verificados: `20 => [10, 10]`, `28 => [7, 7, 7, 7]`, `32 => [8, 8, 8, 8]`, `36 => [9, 9, 9, 9]`, `48 => [8×6]`, `64 => [8×8]`, `10 => [5, 5]`, `4 => [2, 2]`.
+> **Ajuste após teste real de impressão no WebView2:** no formato A5 (`148 × 210 mm`), quando o usuário selecionava *A4 + 2 páginas por folha* no diálogo do Windows/Edge, o navegador montava o bloco A5 dentro de uma tela A4 e reduzia novamente em `0,707×` (gerando tamanho efetivo ~A6 com grandes bordas brancas). A folha foi unificada em **A4 retrato cheio (`210 × 297 mm`, 1 página A4 = 20 questões em 2 colunas × 10 linhas)** — o padrão nativo da impressora (1 clique para imprimir, sem "2 páginas por folha" e sem encolhimento duplo), mantendo todas as correções de grade `subgrid`, número colado na conta, cabeçalho Kumon, caixas de lacuna e algarismos `1em`.
+
+1. **Página A4 retrato com páginas nomeadas e `margin: 0`** (`src/app.css`, `PrintableWorksheetDoc.svelte`, `AnswerKeyDoc.svelte`, `PrintableReportDoc.svelte`):
+   - `@page sheet { size: A4 portrait; margin: 0; }` com padding interno de `10 mm` em `.print-page-sheet` (`210 × 296,5 mm`, área útil `190 × 276,5 mm`).
+   - `@page answerkey` e `@page report` (e a folha de lembretes) também em A4 retrato (`margin: 0`, padding interno `15 mm`).
+2. **Paginação equilibrada (`planPrintPages`)** (`src/lib/print/plan-pages.ts`):
+   - `paginas = ceil(N / 20)` (mínimo `1`), com distribuição equilibrada (diferença máxima de 1 questão entre páginas): `20 => [20]` (1 folha A4), `28 => [14, 14]`, `32 => [16, 16]`, `36 => [18, 18]`, `48 => [16, 16, 16]`, `64 => [16, 16, 16, 16]`, `10 => [10]`, `4 => [4]`.
 3. **Cabeçalho completo na página 1 e compacto nas páginas 2..N + Tempo-alvo + Caixa Exemplo** (`crates/core/src/domain/mod.rs`, `crates/core/src/services/worksheets.rs`, `PrintableWorksheetDoc.svelte`):
-   - **Página 1 (`<= 30 mm`):** cabeçalho estilo Kumon completo (`Degrau`, Aluno, Data, Etapa — omitida em nivelamento —, `"Início __:__  Fim __:__  Tempo total __ min"`, código em caixa, `"página 1/N"`, `"Tempo-alvo: N min"` em treino, caixa `"Acertos ___ / N"` e, em nivelamento, `"Pode parar quando ficar muito difícil."`).
-   - **Páginas 2..N (`<= 10 mm`):** cabeçalho compacto em uma linha `"Aluno • F-0001 • página p/N"` (sempre `"página p/N"`, nunca `"folha"`).
-   - Tempo-alvo calculado no core (`compute_worksheet_target_seconds` / `target_minutes_from_seconds`) respeitando o Ritmo do aluno (`100/125/150/200%`) e meta apertada, persistido como campo aditivo `target_seconds` no topo de `items_json` (snapshots antigos reimprimem sem o campo).
-   - Caixa `Exemplo` (`14 mm`, largura total logo abaixo do cabeçalho da página 1), reduzindo as linhas da página 1 de `15 mm` para `13 mm` (ou `14,5 mm` / `14 pt` em todas as páginas quando há Exemplo + fração com lacuna empilhada, preservando tipografia idêntica entre páginas).
-4. **Grade compartilhada por página A5 sem estouro** (`src/app.css`, `PrintableWorksheetDoc.svelte`):
-   - Uma coluna de linhas fixas (`15 mm` / `13 mm`) sobre `.print-questions-grid` com CSS `subgrid`: `max-content minmax(20mm, max-content) 7mm minmax(40mm, 1fr)`.
-   - A largura da coluna da conta adapta-se ao maior enunciado da página (`min 20 mm`, `max 70 mm` para garantir linha de resposta `>= 40 mm` dentro dos `128 mm` úteis), alinhada à direita junto ao `"="`. O número fica colado à esquerda com largura `max-content`, alinhado à direita e folga exata de `3 mm` até a coluna da conta (`<= 4 mm` em todas as linhas).
-   - Layout `blank` ocupa `grid-column: 2 / -1` alinhado à esquerda, sem `"="` e sem linha de resposta.
-   - `overflow: hidden` como rede de segurança e `height: 100%` em `.print-question-prompt` para evitar corte de expoentes sobrescritos (`10²`, `2¹⁰`, `√(20² − 12²)`).
+   - **Página 1 (`<= 30 mm`):** cabeçalho estilo Kumon completo (`Degrau`, Aluno, Data, Etapa — omitida em nivelamento —, `"Início __:__  Fim __:__  Tempo total __ min"`, código em caixa, `"página 1/N"` quando multi-página, `"Tempo-alvo: N min"` em treino, caixa `"Acertos ___ / N"` e, em nivelamento, `"Pode parar quando ficar muito difícil."`).
+   - **Páginas 2..N (`<= 10 mm`):** cabeçalho compacto em uma linha `"Aluno • F-0001 • página p/N"`.
+   - Tempo-alvo calculado no core (`compute_worksheet_target_seconds` / `target_minutes_from_seconds`) respeitando o Ritmo do aluno (`100/125/150/200%`) e meta apertada, persistido como campo aditivo `target_seconds` no topo de `items_json`.
+   - Caixa `Exemplo` (`14 mm`, largura total logo abaixo do cabeçalho da página 1). Com `276,5 mm` úteis, todas as 97 etapas mantêm linhas confortáveis de `22 mm` (`20,5 mm` com Exemplo) e fonte integral de `16 pt` sem redução.
+4. **Grade compartilhada por coluna em 2 colunas lado a lado (`subgrid`)** (`src/app.css`, `PrintableWorksheetDoc.svelte`):
+   - 2 colunas lado a lado (`column-gap: 8 mm`, largura `91 mm` cada; esquerda `1..10`, direita `11..20`), cada coluna com `subgrid`: `max-content minmax(18mm, max-content) 6mm minmax(28mm, 1fr)`.
+   - O número fica colado à esquerda da conta (`margin-right: 2,5 mm`, `<= 4 mm`), a conta alinha à direita junto ao `"="` (`max-width: 48 mm`), e a linha de resposta preenche o restante (`28–58 mm`). Layout `blank` ocupa `grid-column: 2 / -1` (`82 mm` úteis), sem `"="` e sem linha.
 5. **Esforço máximo contra cabeçalho/rodapé do navegador + dica de impressão** (`src/routes/worksheets/+page.svelte`, `src/lib/i18n/locales/pt-BR.json`):
-   - Antes de `window.print()`, troca `document.title` para `" "` e aplica `window.history.replaceState(..., "", "/")`, restaurando ambos em `afterprint` e `onDestroy`.
-   - Ao lado do botão **Imprimir** na tela de prévia, há uma dica calma e recolhível (`"Como imprimir duas páginas por folha"`) com os parâmetros exatos do diálogo (`A4`, `Paisagem`, `Páginas por folha 2`, `Margens Nenhuma`, `Escala 100%`, desmarcar `'Cabeçalhos e rodapés'`).
+   - Antes de `window.print()`, troca `document.title` para espaço inquebrável (`"\u00A0"`, evitando que o Edge substitua título vazio pela URL) e aplica `window.history.replaceState(..., "", "/")`, restaurando ambos em `afterprint` e `onDestroy`.
+   - Dica calma recolhível ao lado do botão **Imprimir** orientando A4 Retrato, Escala 100%, Margens Nenhuma e desmarcar `'Cabeçalhos e rodapés'` em *Mais configurações*.
 6. **Caixas de lacuna e algarismos uniformes** (`src/lib/ui/FractionText.svelte`, `src/app.css`):
    - Todos os algarismos (inteiro, numerador, denominador) usam `font-size: 1em` na impressão e na tela; barra de fração de `0,3 mm` com folga de `1,5 mm`.
    - Toda lacuna `__` renderiza caixa com borda fina `>= 12 mm × 8 mm`, centralizada na barra quando em fração.

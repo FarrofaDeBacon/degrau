@@ -17,16 +17,16 @@ import path from "node:path";
 import process from "node:process";
 import { chromium } from "@playwright/test";
 
-const A5_WIDTH_PT = 419.53;
-const A5_HEIGHT_PT = 595.28;
+const A4_WIDTH_PT = 595.28;
+const A4_HEIGHT_PT = 841.89;
 const DEBUG_PORT = Number(process.env.DEGRAU_PROBE_PORT ?? "9222");
 const EXE_PATH =
   process.env.DEGRAU_TEST_EXE ?? "D:\\degrau-teste\\degrau-app.exe";
 
 const TARGETS = [
-  { track: "powers", expectedPages: 6, expectedPerPage: 8 },
-  { track: "factors", expectedPages: 4, expectedPerPage: 8 },
-  { track: "fractions", expectedPages: 8, expectedPerPage: 8 },
+  { track: "powers", expectedPages: 3, expectedPerPage: 16 },
+  { track: "factors", expectedPages: 2, expectedPerPage: 16 },
+  { track: "fractions", expectedPages: 4, expectedPerPage: 16 },
 ];
 
 function sleep(ms) {
@@ -201,13 +201,6 @@ async function inspectPrintDom(page, track, expectedPages, expectedPerPage) {
           );
         }
 
-        const eqRows = rows.filter((r) =>
-          r.classList.contains("print-question-row-equation"),
-        );
-        let baseEqX = null;
-        let baseLineLeft = null;
-        let baseLineWidth = null;
-
         for (const row of rows) {
           const testId = row.getAttribute("data-testid") ?? "?";
           const numEl = row.querySelector(".print-question-num");
@@ -263,30 +256,41 @@ async function inspectPrintDom(page, track, expectedPages, expectedPerPage) {
           }
         }
 
-        for (const row of eqRows) {
-          const eqEl = row.querySelector(".print-question-eq");
-          const lineEl = row.querySelector(".print-answer-line");
-          if (!eqEl || !lineEl) continue;
-          const eqX = eqEl.getBoundingClientRect().left;
-          const lr = lineEl.getBoundingClientRect();
-          if (baseEqX === null) {
-            baseEqX = eqX;
-            baseLineLeft = lr.left;
-            baseLineWidth = lr.width;
-          } else {
-            maxEqDiffPx = Math.max(maxEqDiffPx, Math.abs(eqX - baseEqX));
-            if (Math.abs(eqX - baseEqX) > 0.5) {
-              issues.push(
-                `${currentTrack} p${pNum}: '=' divergiu ${Math.abs(eqX - baseEqX).toFixed(2)}px`,
-              );
-            }
-            if (
-              Math.abs(lr.left - baseLineLeft) > 0.5 ||
-              Math.abs(lr.width - baseLineWidth) > 0.5
-            ) {
-              issues.push(
-                `${currentTrack} p${pNum}: linha divergiu (x=${lr.left.toFixed(1)}, w=${lr.width.toFixed(1)})`,
-              );
+        const cols = Array.from(
+          pageEl.querySelectorAll('[data-testid="print-questions-grid"]'),
+        );
+        for (const col of cols) {
+          const eqRows = Array.from(
+            col.querySelectorAll(".print-question-row-equation"),
+          );
+          let baseEqX = null;
+          let baseLineLeft = null;
+          let baseLineWidth = null;
+          for (const row of eqRows) {
+            const eqEl = row.querySelector(".print-question-eq");
+            const lineEl = row.querySelector(".print-answer-line");
+            if (!eqEl || !lineEl) continue;
+            const eqX = eqEl.getBoundingClientRect().left;
+            const lr = lineEl.getBoundingClientRect();
+            if (baseEqX === null) {
+              baseEqX = eqX;
+              baseLineLeft = lr.left;
+              baseLineWidth = lr.width;
+            } else {
+              maxEqDiffPx = Math.max(maxEqDiffPx, Math.abs(eqX - baseEqX));
+              if (Math.abs(eqX - baseEqX) > 0.5) {
+                issues.push(
+                  `${currentTrack} p${pNum}: '=' divergiu ${Math.abs(eqX - baseEqX).toFixed(2)}px`,
+                );
+              }
+              if (
+                Math.abs(lr.left - baseLineLeft) > 0.5 ||
+                Math.abs(lr.width - baseLineWidth) > 0.5
+              ) {
+                issues.push(
+                  `${currentTrack} p${pNum}: linha divergiu (x=${lr.left.toFixed(1)}, w=${lr.width.toFixed(1)})`,
+                );
+              }
             }
           }
         }
@@ -430,8 +434,8 @@ async function main() {
       const boxes = extractPdfMediaBoxes(pdfBuf);
       const box0 = boxes[0] ?? { width: 0, height: 0 };
 
-      const widthOk = Math.abs(box0.width - A5_WIDTH_PT) <= 1.0;
-      const heightOk = Math.abs(box0.height - A5_HEIGHT_PT) <= 1.0;
+      const widthOk = Math.abs(box0.width - A4_WIDTH_PT) <= 1.0;
+      const heightOk = Math.abs(box0.height - A4_HEIGHT_PT) <= 1.0;
       const pagesOk = pdfPages === target.expectedPages;
       const domOk = domMetrics.issues.length === 0;
 
@@ -449,7 +453,7 @@ async function main() {
           displayHeaderFooter: true,
         });
         await page.evaluate(() => {
-          document.title = " ";
+          document.title = "\u00A0";
           window.history.replaceState(window.history.state, "", "/");
         });
         const chromeAfter = await page.evaluate(() => ({

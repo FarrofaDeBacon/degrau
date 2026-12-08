@@ -37,8 +37,6 @@ const ALL_TRACKS = [
 
 type Track = (typeof ALL_TRACKS)[number];
 
-const A5_WIDTH_PT = 419.53;
-const A5_HEIGHT_PT = 595.28;
 const A4_WIDTH_PT = 595.28;
 const A4_HEIGHT_PT = 841.89;
 
@@ -219,8 +217,8 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
     }
     const sheetRule = pageRules.find((r) => r.selector.includes("sheet"));
     expect(sheetRule).toBeDefined();
-    expect(sheetRule?.size.toLowerCase()).toContain("148mm");
-    expect(sheetRule?.size.toLowerCase()).toContain("210mm");
+    expect(sheetRule?.size.toLowerCase()).toContain("a4");
+    expect(sheetRule?.size.toLowerCase()).not.toContain("landscape");
 
     // (1) Alinhamento por getBoundingClientRect em cada página A5 + distância número->conta <= 4mm
     const alignmentStages: Array<{ stageId: string; track: Track }> = [
@@ -252,11 +250,11 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
     await spaNavigate(page, `/worksheets?printIds=${alignIds.join(",")}`);
     await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
 
-    // Confere dica calma recolhível "Como imprimir duas páginas por folha"
+    // Confere dica calma recolhível "Como imprimir limpo em A4"
     await expect(page.getByTestId("print-guide-panel")).toHaveCount(0);
     await page.getByTestId("print-guide-toggle").click();
     await expect(page.getByTestId("print-guide-panel")).toContainText(
-      "Páginas por folha 2",
+      "Cabeçalhos e rodapés",
     );
     await page.getByTestId("print-guide-toggle").click();
     await expect(page.getByTestId("print-guide-panel")).toHaveCount(0);
@@ -274,59 +272,74 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
         const pageEl = pages[pIdx];
         const code = pageEl.dataset.worksheetCode ?? String(pIdx);
         const pNum = pageEl.dataset.pageNumber ?? "?";
-        const rows = Array.from(
-          pageEl.querySelectorAll<HTMLElement>(".print-question-row-equation"),
+        const cols = Array.from(
+          pageEl.querySelectorAll<HTMLElement>(
+            '[data-testid="print-questions-grid"]',
+          ),
         );
-        if (rows.length !== 10) {
+        if (cols.length !== 2) {
           issues.push(
-            `${code} p${pNum}: esperado 10 linhas, achou ${rows.length}`,
+            `${code} p${pNum}: esperado 2 colunas, achou ${cols.length}`,
           );
           continue;
         }
-        const eqs = rows.map((r) =>
-          r.querySelector<HTMLElement>(".print-question-eq")!,
-        );
-        const lines = rows.map((r) =>
-          r.querySelector<HTMLElement>(".print-answer-line")!,
-        );
-        const baseEqX = eqs[0].getBoundingClientRect().left;
-        const baseLineRect = lines[0].getBoundingClientRect();
-
-        for (let i = 0; i < rows.length; i += 1) {
-          const numRect = rows[i]
-            .querySelector<HTMLElement>(".print-question-num")!
-            .getBoundingClientRect();
-          const promptRect = rows[i]
-            .querySelector<HTMLElement>(".print-question-prompt")!
-            .getBoundingClientRect();
-          const gapPx = promptRect.left - numRect.right;
-          if (gapPx < 0 || gapPx > MAX_NUM_GAP_PX) {
-            issues.push(
-              `${code} p${pNum} linha ${i + 1}: distância número->conta ${gapPx.toFixed(1)}px fora de [0, 4mm]`,
-            );
-          }
-          const eqX = eqs[i].getBoundingClientRect().left;
-          if (Math.abs(eqX - baseEqX) > 0.5) {
-            issues.push(
-              `${code} p${pNum} linha ${i + 1}: x '=' divergiu (${eqX.toFixed(2)} vs ${baseEqX.toFixed(2)})`,
-            );
-          }
-          const lr = lines[i].getBoundingClientRect();
-          if (Math.abs(lr.left - baseLineRect.left) > 0.5) {
-            issues.push(
-              `${code} p${pNum} linha ${i + 1}: x linha divergiu (${lr.left.toFixed(2)} vs ${baseLineRect.left.toFixed(2)})`,
-            );
-          }
-          if (Math.abs(lr.width - baseLineRect.width) > 0.5) {
-            issues.push(
-              `${code} p${pNum} linha ${i + 1}: largura linha divergiu (${lr.width.toFixed(2)} vs ${baseLineRect.width.toFixed(2)})`,
-            );
-          }
-        }
-        if (baseLineRect.width < 150) {
-          issues.push(
-            `${code} p${pNum}: largura linha ${baseLineRect.width.toFixed(1)}px < 40mm`,
+        for (let cIdx = 0; cIdx < cols.length; cIdx += 1) {
+          const rows = Array.from(
+            cols[cIdx].querySelectorAll<HTMLElement>(
+              ".print-question-row-equation",
+            ),
           );
+          if (rows.length !== 10) {
+            issues.push(
+              `${code} p${pNum} col${cIdx}: esperado 10 linhas, achou ${rows.length}`,
+            );
+            continue;
+          }
+          const eqs = rows.map((r) =>
+            r.querySelector<HTMLElement>(".print-question-eq")!,
+          );
+          const lines = rows.map((r) =>
+            r.querySelector<HTMLElement>(".print-answer-line")!,
+          );
+          const baseEqX = eqs[0].getBoundingClientRect().left;
+          const baseLineRect = lines[0].getBoundingClientRect();
+
+          for (let i = 0; i < rows.length; i += 1) {
+            const numRect = rows[i]
+              .querySelector<HTMLElement>(".print-question-num")!
+              .getBoundingClientRect();
+            const promptRect = rows[i]
+              .querySelector<HTMLElement>(".print-question-prompt")!
+              .getBoundingClientRect();
+            const gapPx = promptRect.left - numRect.right;
+            if (gapPx < 0 || gapPx > MAX_NUM_GAP_PX) {
+              issues.push(
+                `${code} p${pNum} col${cIdx} linha ${i + 1}: distância número->conta ${gapPx.toFixed(1)}px fora de [0, 4mm]`,
+              );
+            }
+            const eqX = eqs[i].getBoundingClientRect().left;
+            if (Math.abs(eqX - baseEqX) > 0.5) {
+              issues.push(
+                `${code} p${pNum} col${cIdx} linha ${i + 1}: x '=' divergiu (${eqX.toFixed(2)} vs ${baseEqX.toFixed(2)})`,
+              );
+            }
+            const lr = lines[i].getBoundingClientRect();
+            if (Math.abs(lr.left - baseLineRect.left) > 0.5) {
+              issues.push(
+                `${code} p${pNum} col${cIdx} linha ${i + 1}: x linha divergiu (${lr.left.toFixed(2)} vs ${baseLineRect.left.toFixed(2)})`,
+              );
+            }
+            if (Math.abs(lr.width - baseLineRect.width) > 0.5) {
+              issues.push(
+                `${code} p${pNum} col${cIdx} linha ${i + 1}: largura linha divergiu (${lr.width.toFixed(2)} vs ${baseLineRect.width.toFixed(2)})`,
+              );
+            }
+          }
+          if (baseLineRect.width < 105) {
+            issues.push(
+              `${code} p${pNum} col${cIdx}: largura linha ${baseLineRect.width.toFixed(1)}px < 28mm`,
+            );
+          }
         }
       }
       return issues;
@@ -373,16 +386,16 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
         preferCSSPageSize: true,
         printBackground: false,
       });
-      expect(countPdfPages(pdf), `PDF treino ${item.stageId}`).toBe(2);
+      expect(countPdfPages(pdf), `PDF treino ${item.stageId}`).toBe(1);
       const boxes = extractPdfMediaBoxes(pdf);
       expect(boxes.length).toBeGreaterThanOrEqual(1);
       expect(
-        Math.abs(boxes[0].width - A5_WIDTH_PT),
-        `MediaBox A5 width ${item.stageId}`,
+        Math.abs(boxes[0].width - A4_WIDTH_PT),
+        `MediaBox A4 width ${item.stageId}`,
       ).toBeLessThanOrEqual(1);
       expect(
-        Math.abs(boxes[0].height - A5_HEIGHT_PT),
-        `MediaBox A5 height ${item.stageId}`,
+        Math.abs(boxes[0].height - A4_HEIGHT_PT),
+        `MediaBox A4 height ${item.stageId}`,
       ).toBeLessThanOrEqual(1);
 
       await page.emulateMedia({ media: "screen" });
@@ -390,7 +403,7 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
       await expect(page.getByTestId("student-selector-bar")).toBeVisible();
     }
 
-    // (3) e (4) Nivelamentos de TODAS as 9 trilhas com número de páginas = planPrintPages e tipografia idêntica entre páginas
+    // (3) e (4) Nivelamentos de TODAS as 9 trilhas com número de páginas A4 = planPrintPages e tipografia idêntica entre páginas
     const placementCases: Array<{
       track: Track;
       stageCount: number;
@@ -400,47 +413,57 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
       {
         track: "addition",
         stageCount: 9,
-        expectedPages: 4,
-        expectedPerPage: 9,
+        expectedPages: 2,
+        expectedPerPage: 18,
       },
       {
         track: "subtraction",
         stageCount: 9,
-        expectedPages: 4,
-        expectedPerPage: 9,
+        expectedPages: 2,
+        expectedPerPage: 18,
       },
       {
         track: "multiplication",
         stageCount: 7,
-        expectedPages: 4,
-        expectedPerPage: 7,
+        expectedPages: 2,
+        expectedPerPage: 14,
       },
       {
         track: "division",
         stageCount: 5,
-        expectedPages: 2,
-        expectedPerPage: 10,
+        expectedPages: 1,
+        expectedPerPage: 20,
       },
-      { track: "factors", stageCount: 8, expectedPages: 4, expectedPerPage: 8 },
+      {
+        track: "factors",
+        stageCount: 8,
+        expectedPages: 2,
+        expectedPerPage: 16,
+      },
       {
         track: "fractions",
         stageCount: 16,
-        expectedPages: 8,
-        expectedPerPage: 8,
+        expectedPages: 4,
+        expectedPerPage: 16,
       },
       {
         track: "decimals",
         stageCount: 16,
-        expectedPages: 8,
-        expectedPerPage: 8,
+        expectedPages: 4,
+        expectedPerPage: 16,
       },
       {
         track: "percent",
         stageCount: 15,
-        expectedPages: 6,
-        expectedPerPage: 10,
+        expectedPages: 3,
+        expectedPerPage: 20,
       },
-      { track: "powers", stageCount: 12, expectedPages: 6, expectedPerPage: 8 },
+      {
+        track: "powers",
+        stageCount: 12,
+        expectedPages: 3,
+        expectedPerPage: 16,
+      },
     ];
 
     for (const pc of placementCases) {
@@ -559,8 +582,8 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
       );
       const boxes = extractPdfMediaBoxes(pdf);
       expect(boxes.length).toBeGreaterThanOrEqual(1);
-      expect(Math.abs(boxes[0].width - A5_WIDTH_PT)).toBeLessThanOrEqual(1);
-      expect(Math.abs(boxes[0].height - A5_HEIGHT_PT)).toBeLessThanOrEqual(1);
+      expect(Math.abs(boxes[0].width - A4_WIDTH_PT)).toBeLessThanOrEqual(1);
+      expect(Math.abs(boxes[0].height - A4_HEIGHT_PT)).toBeLessThanOrEqual(1);
 
       await page.emulateMedia({ media: "screen" });
       await spaNavigate(page, "/");
