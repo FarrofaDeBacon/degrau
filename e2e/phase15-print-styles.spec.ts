@@ -3,8 +3,8 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import type { AnswerKind, QuestionLayout, Track } from "../src/lib/data/types";
 
-const A5_WIDTH_PT = 419.53;
-const A5_HEIGHT_PT = 595.28;
+const A4_WIDTH_PT = 595.28;
+const A4_HEIGHT_PT = 841.89;
 
 const GOLDEN_DIR = path.resolve(process.cwd(), "crates/core/tests/golden");
 const GOLDEN_FILES = [
@@ -316,9 +316,9 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
       const pages = Array.from(
         document.querySelectorAll<HTMLElement>('[data-testid="print-page"]'),
       );
-      // 17 etapas stacked 2×5 (2 páginas cada = 34) + 2 etapas stacked 2×3 (4 páginas cada = 8) = 42 páginas
-      if (pages.length !== 17 * 2 + 2 * 4) {
-        issues.push(`Esperado 42 páginas stacked, encontrou ${pages.length}`);
+      // 19 etapas stacked => 1 página A4 retrato (4×5 = 20 contas) cada
+      if (pages.length !== 19) {
+        issues.push(`Esperado 19 páginas stacked, encontrou ${pages.length}`);
       }
 
       for (const pageEl of pages) {
@@ -335,15 +335,12 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
           issues.push(`${code} p${pNum}: grade stacked ausente`);
           continue;
         }
-        const is2x3 = grid.dataset.gridRows === "3";
-        const expectedRows = is2x3 ? 3 : 5;
-        const expectedCells = is2x3 ? 5 : 10;
         const gs = getComputedStyle(grid);
         const colCount = gs.gridTemplateColumns.trim().split(/\s+/).length;
         const rowCount = gs.gridTemplateRows.trim().split(/\s+/).length;
-        if (colCount !== 2 || rowCount !== expectedRows) {
+        if (colCount !== 4 || rowCount !== 5) {
           issues.push(
-            `${code} p${pNum}: grade stacked esperada 2×${expectedRows}, obteve ${colCount}×${rowCount}`,
+            `${code} p${pNum}: grade stacked esperada 4×5, obteve ${colCount}×${rowCount}`,
           );
         }
 
@@ -358,9 +355,9 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
         const cells = Array.from(
           pageEl.querySelectorAll<HTMLElement>(".stacked-cell"),
         );
-        if (cells.length !== expectedCells) {
+        if (cells.length !== 20) {
           issues.push(
-            `${code} p${pNum}: esperado ${expectedCells} células, obteve ${cells.length}`,
+            `${code} p${pNum}: esperado 20 células, obteve ${cells.length}`,
           );
         }
 
@@ -468,9 +465,9 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
       const pages = Array.from(
         document.querySelectorAll<HTMLElement>('[data-testid="print-page"]'),
       );
-      if (pages.length !== 4 * 2) {
+      if (pages.length !== 4) {
         issues.push(
-          `Esperado 8 páginas long_division, encontrou ${pages.length}`,
+          `Esperado 4 páginas long_division, encontrou ${pages.length}`,
         );
       }
 
@@ -487,9 +484,9 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
         const gs = getComputedStyle(grid);
         const colCount = gs.gridTemplateColumns.trim().split(/\s+/).length;
         const rowCount = gs.gridTemplateRows.trim().split(/\s+/).length;
-        if (colCount !== 2 || rowCount !== 5) {
+        if (colCount !== 4 || rowCount !== 5) {
           issues.push(
-            `${code} p${pNum}: grade long_division esperada 2×5, obteve ${colCount}×${rowCount}`,
+            `${code} p${pNum}: grade long_division esperada 4×5, obteve ${colCount}×${rowCount}`,
           );
         }
 
@@ -504,9 +501,9 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
         const cells = Array.from(
           pageEl.querySelectorAll<HTMLElement>(".long-div-cell"),
         );
-        if (cells.length !== 10) {
+        if (cells.length !== 20) {
           issues.push(
-            `${code} p${pNum}: esperado 10 células, obteve ${cells.length}`,
+            `${code} p${pNum}: esperado 20 células, obteve ${cells.length}`,
           );
         }
 
@@ -612,16 +609,11 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
         preferCSSPageSize: true,
         printBackground: false,
       });
-      const expectedPdfPages =
-        sid === "multiplication.07" || sid === "decimals.13" ? 4 : 2;
-      expect(
-        countPdfPages(pdf),
-        `PDF ${sid} deve ter ${expectedPdfPages} páginas A5`,
-      ).toBe(expectedPdfPages);
+      expect(countPdfPages(pdf), `PDF ${sid} deve ter 1 página A4`).toBe(1);
       const boxes = extractPdfMediaBoxes(pdf);
       expect(boxes.length).toBeGreaterThanOrEqual(1);
-      expect(Math.abs(boxes[0].width - A5_WIDTH_PT)).toBeLessThanOrEqual(1);
-      expect(Math.abs(boxes[0].height - A5_HEIGHT_PT)).toBeLessThanOrEqual(1);
+      expect(Math.abs(boxes[0].width - A4_WIDTH_PT)).toBeLessThanOrEqual(1);
+      expect(Math.abs(boxes[0].height - A4_HEIGHT_PT)).toBeLessThanOrEqual(1);
     }
 
     // 5. (f) Folha de nivelamento permanece horizontal (mesmo em addition, division e decimals)

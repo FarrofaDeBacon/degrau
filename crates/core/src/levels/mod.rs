@@ -16,8 +16,7 @@ pub enum PrintStyle {
     LongDivision,
 }
 
-pub const DEFAULT_QUESTIONS_PER_PAGE: u8 = 10;
-pub const STACKED_2X2_QUESTIONS_PER_PAGE: u8 = 6;
+pub const DEFAULT_QUESTIONS_PER_PAGE: u8 = 20;
 
 const fn default_questions_per_page() -> u8 {
     DEFAULT_QUESTIONS_PER_PAGE
@@ -65,14 +64,11 @@ pub const fn stage_aligns_decimal_comma(stage: &StageId) -> bool {
     matches!((stage.track, stage.number), (Track::Decimals, 5..=9))
 }
 
-/// Quantidade máxima de questões por página A5 na impressão de folhas de treino.
-/// Etapas de multiplicação 2×2 (`multiplication.07` e `decimals.13`) usam 6 (grade 2×3)
-/// para garantir >= 28 mm livres sob o risco; demais etapas usam 10.
-pub const fn stage_questions_per_page(stage: &StageId) -> u8 {
-    match (stage.track, stage.number) {
-        (Track::Multiplication, 7) | (Track::Decimals, 13) => STACKED_2X2_QUESTIONS_PER_PAGE,
-        _ => DEFAULT_QUESTIONS_PER_PAGE,
-    }
+/// Quantidade máxima de questões por página A4 retrato na impressão de folhas de treino.
+/// Em A4 retrato (`190 × 276,5 mm` úteis), todas as 97 etapas cabem confortavelmente
+/// em 1 folha A4 (20 questões: 2×10 horizontal ou 4×5 armada/chave com >= 32 mm livres em 2×2).
+pub const fn stage_questions_per_page(_stage: &StageId) -> u8 {
+    DEFAULT_QUESTIONS_PER_PAGE
 }
 
 fn catalog_stages_for_track(track: Track) -> Vec<StageCatalogEntry> {

@@ -12,7 +12,7 @@
     "question_count": 20,
     "target_minutes": 4,
     "print_style": "horizontal",
-    "questions_per_page": 10,
+    "questions_per_page": 20,
     "questions": [
       {
         "position": 1,

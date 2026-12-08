@@ -660,28 +660,19 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Fase 15 — Grades A5 (2 colunas × 5 linhas) para contas armadas e chave de divisão */
+/* Fase 15 — Grades A4 retrato (4 colunas × 5 linhas = 20 questões/folha) para contas armadas e chave de divisão */
 .print-questions-grid-stacked,
 .print-questions-grid-long-division {
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(5, minmax(0, 1fr));
   column-gap: 4mm;
-  row-gap: 1.2mm;
+  row-gap: 2mm;
   width: 100%;
   flex: 1;
   min-height: 0;
   overflow: hidden;
-}
-
-.print-questions-grid-stacked-2x3 {
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  row-gap: 1.5mm;
-}
-
-.print-questions-grid-long-division {
-  row-gap: 1mm;
 }
 
 .stacked-cell {
@@ -784,7 +775,7 @@ body {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 0.5mm 1.5mm 0.4mm 6.5mm;
+  padding: 4.5mm 1mm 0.5mm 1mm;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -794,8 +785,8 @@ body {
 
 .long-div-num {
   position: absolute;
-  top: 0.8mm;
-  left: 0.8mm;
+  top: 0.6mm;
+  left: 0.6mm;
   font-size: 10.5pt;
   font-weight: 600;
   line-height: 1;
@@ -804,7 +795,7 @@ body {
 
 .long-div-bracket {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(22mm, 0.85fr);
+  grid-template-columns: minmax(0, 1fr) minmax(19mm, 1fr);
   flex: 1;
   min-height: 0;
   width: 100%;
@@ -862,10 +853,11 @@ body {
 }
 
 .long-div-remainder-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.2mm;
-  margin-top: 1.2mm;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8mm;
+  margin-top: 1.5mm;
   padding-left: 1.5mm;
   flex-shrink: 0;
 }

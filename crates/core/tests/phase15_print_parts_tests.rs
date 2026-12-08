@@ -47,20 +47,12 @@ fn catalog_exposes_print_style_for_all_97_stages_with_exact_mapping() {
                 entry.stage_id
             );
             assert_eq!(stage_print_style(&entry.stage_id), expected);
-            let expected_qpp = if matches!(
-                (entry.stage_id.track, entry.stage_id.number),
-                (Track::Multiplication, 7) | (Track::Decimals, 13)
-            ) {
-                6
-            } else {
-                10
-            };
             assert_eq!(
-                entry.questions_per_page, expected_qpp,
+                entry.questions_per_page, 20,
                 "questions_per_page divergente em {}",
                 entry.stage_id
             );
-            assert_eq!(stage_questions_per_page(&entry.stage_id), expected_qpp);
+            assert_eq!(stage_questions_per_page(&entry.stage_id), 20);
 
             match entry.print_style {
                 PrintStyle::Stacked => stacked_count += 1,

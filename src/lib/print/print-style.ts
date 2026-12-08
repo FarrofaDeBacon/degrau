@@ -43,7 +43,7 @@ export function stageIsTwoByTwoMultiplication(
 export function stageQuestionsPerPage(
   stageId: string | null | undefined,
 ): number {
-  return stageIsTwoByTwoMultiplication(stageId) ? 6 : 10;
+  return stageId ? 20 : 20;
 }
 
 export function stageHasRemainder(stageId: string | null | undefined): boolean {

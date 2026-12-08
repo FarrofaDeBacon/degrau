@@ -1906,7 +1906,7 @@ export function mockGetWorksheetForPrint(
   const printStyle =
     ws.kind === "practice" ? stagePrintStyle(ws.stageId) : "horizontal";
   const questionsPerPage =
-    ws.kind === "practice" ? stageQuestionsPerPage(ws.stageId) : 10;
+    ws.kind === "practice" ? stageQuestionsPerPage(ws.stageId) : 20;
   return {
     worksheet_id: ws.id,
     short_code: ws.shortCode,

@@ -108,21 +108,19 @@ describe("Fase 15 — Contas armadas (stacked) e chave de divisão (long_divisio
     });
     expect(derivePrintParts("addition.04", "8 + 5")).toBeNull();
 
-    expect(stageQuestionsPerPage("multiplication.07")).toBe(6);
-    expect(stageQuestionsPerPage("decimals.13")).toBe(6);
-    expect(stageQuestionsPerPage("multiplication.06")).toBe(10);
-    expect(stageQuestionsPerPage("addition.09")).toBe(10);
-    expect(stageQuestionsPerPage("decimals.12")).toBe(10);
+    expect(stageQuestionsPerPage("multiplication.07")).toBe(20);
+    expect(stageQuestionsPerPage("decimals.13")).toBe(20);
+    expect(stageQuestionsPerPage("multiplication.06")).toBe(20);
+    expect(stageQuestionsPerPage("addition.09")).toBe(20);
+    expect(stageQuestionsPerPage("decimals.12")).toBe(20);
 
-    // planPrintPages com max = 6 (N = 1..60 + obrigatório N=20 => [5, 5, 5, 5])
+    // planPrintPages respeita maxPerPage customizado (ex.: 6) e padrão (20)
+    expect(planPrintPages(20, 20)).toEqual([20]);
     expect(planPrintPages(20, 6)).toEqual([5, 5, 5, 5]);
     expect(planPrintPages(12, 6)).toEqual([6, 6]);
-    expect(planPrintPages(13, 6)).toEqual([4, 3, 3, 3]);
-    expect(planPrintPages(6, 6)).toEqual([3, 3]);
     for (let n = 1; n <= 60; n += 1) {
       const plan = planPrintPages(n, 6);
-      expect(plan.length).toBeGreaterThanOrEqual(2);
-      expect(plan.length % 2).toBe(0);
+      expect(plan.length).toBeGreaterThanOrEqual(1);
       expect(plan.reduce((acc, x) => acc + x, 0)).toBe(n);
       expect(Math.max(...plan)).toBeLessThanOrEqual(6);
       expect(Math.max(...plan) - Math.min(...plan)).toBeLessThanOrEqual(1);
@@ -227,12 +225,12 @@ describe("Fase 15 — Contas armadas (stacked) e chave de divisão (long_divisio
       props: { worksheets: [stackedWs] },
     });
     const stackedPages = r1.getAllByTestId("print-page");
-    expect(stackedPages).toHaveLength(2);
+    expect(stackedPages).toHaveLength(1);
     expect(stackedPages[0]).toHaveAttribute("data-print-style", "stacked");
     expect(
       stackedPages[0].querySelector('[data-grid-style="stacked"]'),
     ).not.toBeNull();
-    expect(stackedPages[0].querySelectorAll(".stacked-cell")).toHaveLength(10);
+    expect(stackedPages[0].querySelectorAll(".stacked-cell")).toHaveLength(20);
     r1.unmount();
 
     const longDivWs = makePracticeWorksheet(
@@ -245,12 +243,12 @@ describe("Fase 15 — Contas armadas (stacked) e chave de divisão (long_divisio
       props: { worksheets: [longDivWs] },
     });
     const divPages = r2.getAllByTestId("print-page");
-    expect(divPages).toHaveLength(2);
+    expect(divPages).toHaveLength(1);
     expect(divPages[0]).toHaveAttribute("data-print-style", "long_division");
-    expect(divPages[0].querySelectorAll(".long-div-cell")).toHaveLength(10);
+    expect(divPages[0].querySelectorAll(".long-div-cell")).toHaveLength(20);
     expect(
       divPages[0].querySelectorAll('[data-testid="long-div-remainder"]'),
-    ).toHaveLength(10);
+    ).toHaveLength(20);
     r2.unmount();
 
     // Nivelamento é SEMPRE horizontal mesmo com contas de etapas stacked/long_division
@@ -275,13 +273,13 @@ describe("Fase 15 — Contas armadas (stacked) e chave de divisão (long_divisio
       props: { worksheets: [placementWs] },
     });
     const plPages = r3.getAllByTestId("print-page");
-    expect(plPages).toHaveLength(2);
+    expect(plPages).toHaveLength(1);
     expect(plPages[0]).toHaveAttribute("data-print-style", "horizontal");
     expect(plPages[0].querySelectorAll(".long-div-cell")).toHaveLength(0);
-    expect(plPages[0].querySelectorAll(".print-question")).toHaveLength(10);
+    expect(plPages[0].querySelectorAll(".print-question")).toHaveLength(20);
     r3.unmount();
 
-    // Multiplicação 2×2 (multiplication.07 e decimals.13): 4 páginas A5 (2×3, 5 contas cada)
+    // Multiplicação 2×2 (multiplication.07 e decimals.13): 1 folha A4 (4×5, 20 contas) com espaço >= 28 mm
     for (const [stageId, track, samplePrompt] of [
       ["multiplication.07", "multiplication", "34 × 27"],
       ["decimals.13", "decimals", "2,4 × 1,5"],
@@ -291,17 +289,16 @@ describe("Fase 15 — Contas armadas (stacked) e chave de divisão (long_divisio
         track,
         Array.from({ length: 20 }, () => samplePrompt),
       );
-      ws2x2.questions_per_page = 6;
+      ws2x2.questions_per_page = 20;
       const r2x2 = render(PrintableWorksheetDoc, {
         props: { worksheets: [ws2x2] },
       });
       const pages2x2 = r2x2.getAllByTestId("print-page");
-      expect(pages2x2).toHaveLength(4);
-      for (const p of pages2x2) {
-        const grid = p.querySelector('[data-grid-style="stacked"]');
-        expect(grid).toHaveAttribute("data-grid-rows", "3");
-        expect(p.querySelectorAll(".stacked-cell")).toHaveLength(5);
-      }
+      expect(pages2x2).toHaveLength(1);
+      const grid = pages2x2[0].querySelector('[data-grid-style="stacked"]');
+      expect(grid).toHaveAttribute("data-grid-cols", "4");
+      expect(grid).toHaveAttribute("data-grid-rows", "5");
+      expect(pages2x2[0].querySelectorAll(".stacked-cell")).toHaveLength(20);
       r2x2.unmount();
     }
   });

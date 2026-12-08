@@ -81,30 +81,30 @@ async fn get_worksheet_for_print_exposes_print_style_and_parts_without_leaking_a
             "addition.04",
             Track::Addition,
             PrintStyle::Horizontal,
-            10_u8,
+            20_u8,
         ),
-        ("addition.05", Track::Addition, PrintStyle::Stacked, 10_u8),
+        ("addition.05", Track::Addition, PrintStyle::Stacked, 20_u8),
         (
             "subtraction.09",
             Track::Subtraction,
             PrintStyle::Stacked,
-            10_u8,
+            20_u8,
         ),
         (
             "multiplication.07",
             Track::Multiplication,
             PrintStyle::Stacked,
-            6_u8,
+            20_u8,
         ),
         (
             "division.03",
             Track::Division,
             PrintStyle::LongDivision,
-            10_u8,
+            20_u8,
         ),
-        ("decimals.08", Track::Decimals, PrintStyle::Stacked, 10_u8),
-        ("decimals.12", Track::Decimals, PrintStyle::Stacked, 10_u8),
-        ("decimals.13", Track::Decimals, PrintStyle::Stacked, 6_u8),
+        ("decimals.08", Track::Decimals, PrintStyle::Stacked, 20_u8),
+        ("decimals.12", Track::Decimals, PrintStyle::Stacked, 20_u8),
+        ("decimals.13", Track::Decimals, PrintStyle::Stacked, 20_u8),
     ];
 
     let mut first_stacked_id = String::new();
@@ -189,8 +189,8 @@ async fn get_worksheet_for_print_exposes_print_style_and_parts_without_leaking_a
             "nivelamento {track} deve ser sempre horizontal"
         );
         assert_eq!(
-            printable.questions_per_page, 10,
-            "nivelamento {track} deve manter questions_per_page = 10"
+            printable.questions_per_page, 20,
+            "nivelamento {track} deve manter questions_per_page = 20"
         );
         assert!(
             printable.questions.iter().all(|q| q.parts.is_none()),

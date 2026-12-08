@@ -60,7 +60,7 @@
       const maxPerPage =
         ws.kind === "practice"
           ? (ws.questions_per_page ?? stageQuestionsPerPage(ws.stage_id))
-          : 10;
+          : 20;
       const plan = planPrintPages(ws.questions.length, maxPerPage);
       if (plan.length === 0) {
         out.push({
@@ -121,9 +121,8 @@
           <span class="print-question-prompt">
             <FractionText text={q.prompt} />
           </span>
-          <span
-            class="print-question-eq"
-            data-testid={`print-eq-${q.position}`}>=</span
+          <span class="print-question-eq" data-testid={`print-eq-${q.position}`}
+            >=</span
           >
           <span class="print-answer-cell">
             {#if q.answer_kind === "quotient_remainder"}
@@ -158,13 +157,6 @@
         : "horizontal"}
     {@const alignsDecimal = stageAlignsDecimalComma(page.worksheet.stage_id)}
     {@const isTwoByTwo = stageIsTwoByTwoMultiplication(page.worksheet.stage_id)}
-    {@const maxPerPage =
-      page.worksheet.kind === "practice"
-        ? (page.worksheet.questions_per_page ??
-          stageQuestionsPerPage(page.worksheet.stage_id))
-        : 10}
-    {@const isStacked2x3 =
-      effectivePrintStyle === "stacked" && maxPerPage === 6}
     {@const hasRemainder = stageHasRemainder(page.worksheet.stage_id)}
     <article
       class={[
@@ -309,15 +301,11 @@
 
       {#if effectivePrintStyle === "stacked"}
         <div
-          class={[
-            "print-questions-grid-stacked",
-            isStacked2x3 ? "print-questions-grid-stacked-2x3" : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
+          class="print-questions-grid-stacked"
           data-testid="print-questions-grid"
           data-grid-style="stacked"
-          data-grid-rows={isStacked2x3 ? "3" : "5"}
+          data-grid-cols="4"
+          data-grid-rows="5"
         >
           {#each page.questions as q (q.position)}
             {@const parts =
