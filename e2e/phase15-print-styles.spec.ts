@@ -254,8 +254,8 @@ async function registerGoldenWorksheet(
   }, input);
 }
 
-test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A5 Retrato", () => {
-  test("(a)-(g) valida alinhamento de algarismos e vírgulas, alturas mínimas, grades A5 2×5/1×10, zero estouro nas 23 etapas, PDFs A5 de 2 páginas e nivelamento horizontal", async ({
+test.describe("Fase 15 — Contas Armadas (4×5) e Chave de Divisão (4×5) em A4 Retrato", () => {
+  test("(a)-(g) valida alinhamento de algarismos e vírgulas, alturas mínimas, grades A4 4×5/2×10, zero estouro nas 23 etapas, PDFs A4 de 1 página e nivelamento misto", async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -304,7 +304,7 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
       stageIdByWs[d.stageId] = id;
     }
 
-    // 2. Valida TODAS as 19 etapas stacked (38 páginas A5 = 380 células)
+    // 2. Valida TODAS as 19 etapas stacked (19 páginas A4 = 380 células)
     await spaNavigate(page, `/worksheets?printIds=${stackedIds.join(",")}`);
     await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
     await page.emulateMedia({ media: "print" });
@@ -375,7 +375,7 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
             cr.top < innerTop - TOL ||
             cr.bottom > innerBottom + TOL
           ) {
-            issues.push(`${code} p${pNum} ${cid}: célula fora da área útil A5`);
+            issues.push(`${code} p${pNum} ${cid}: célula fora da área útil A4`);
           }
 
           const alignDecimal = cell.dataset.alignDecimal === "true";
@@ -450,7 +450,7 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
     });
     expect(stackedIssues).toEqual([]);
 
-    // 3. Valida TODAS as 4 etapas long_division (8 páginas A5 = 80 células)
+    // 3. Valida TODAS as 4 etapas long_division (4 páginas A4 = 80 células)
     await page.emulateMedia({ media: "screen" });
     await spaNavigate(page, "/");
     await expect(page.getByTestId("student-selector-bar")).toBeVisible();
@@ -521,7 +521,7 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
             cr.top < innerTop - TOL ||
             cr.bottom > innerBottom + TOL
           ) {
-            issues.push(`${code} p${pNum} ${cid}: célula fora da área útil A5`);
+            issues.push(`${code} p${pNum} ${cid}: célula fora da área útil A4`);
           }
 
           const workSpace = cell.querySelector<HTMLElement>(
@@ -581,7 +581,7 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
     });
     expect(longDivIssues).toEqual([]);
 
-    // 4. (e) PDFs de 2 páginas A5 retrato por folha de treino em cada estilo representativo
+    // 4. (e) PDFs de 1 página A4 retrato por folha de treino em cada estilo representativo
     const pdfTargets = [
       "addition.05",
       "addition.09",

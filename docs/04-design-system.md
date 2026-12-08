@@ -49,7 +49,7 @@ Button, Input numérico, Card, Badge, Dialog, Toast, Barra de progresso, Teclado
   - A prévia na tela renderiza exatamente o mesmo componente (`PrintableWorksheetDoc`) na proporção real `210 × 297 mm`; a reimpressão consome o snapshot gravado (`get_worksheet_for_print`) produzindo documento idêntico ao original.
 
 ### 4.2 Estilos de Impressão (Fase 15 — Contas Armadas e Chave de Divisão)
-- **Escopo estrito:** aplica-se exclusivamente à impressão de **folhas de treino** (`kind = practice`). Tela do bloco, correção, gabarito (lista numerada), motor e folhas de nivelamento (sempre `horizontal`) permanecem inalterados.
+- **Escopo estrito:** aplica-se à impressão de folhas de treino (`kind = practice`) e folhas de nivelamento (`kind = placement`, com seções mistas por etapa via `planMixedPrintPages`, ADR-0016). Tela do bloco, correção, gabarito (lista numerada), motor e snapshots permanecem inalterados.
 - **Mapeamento oficial por etapa (`list_track_catalog` → `stages[].print_style`, 97 etapas):**
 
 | Trilha | `horizontal` | `stacked` (armada) | `long_division` (chave) |
