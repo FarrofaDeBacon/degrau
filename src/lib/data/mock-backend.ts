@@ -1,3 +1,4 @@
+import { derivePrintParts, stagePrintStyle } from "$lib/print";
 import {
   ALL_TRACKS,
   TrackLockedError,
@@ -584,6 +585,13 @@ export function mockListTrackCatalog(): TrackInfo[] {
   return MOCK_TRACK_CATALOG.map((info) => ({
     ...info,
     prerequisites: info.prerequisites.map((p) => ({ ...p })),
+    stages: Array.from({ length: info.stage_count }, (_, idx) => {
+      const stageId = `${info.track}.${String(idx + 1).padStart(2, "0")}`;
+      return {
+        stage_id: stageId,
+        print_style: stagePrintStyle(stageId),
+      };
+    }),
   }));
 }
 
@@ -1890,6 +1898,8 @@ export function mockGetWorksheetForPrint(
   const ws = worksheets.find((w) => w.id === worksheetId);
   if (!ws) throw new Error("Folha não encontrada.");
   const student = requireActiveStudent(ws.studentId);
+  const printStyle =
+    ws.kind === "practice" ? stagePrintStyle(ws.stageId) : "horizontal";
   return {
     worksheet_id: ws.id,
     short_code: ws.shortCode,
@@ -1902,12 +1912,20 @@ export function mockGetWorksheetForPrint(
     ...(ws.kind === "practice" && ws.targetSeconds !== null
       ? { target_minutes: Math.ceil(ws.targetSeconds / 60) }
       : {}),
-    questions: ws.items.map((item) => ({
-      position: item.position,
-      prompt: item.prompt,
-      answer_kind: item.answerKind,
-      layout: item.layout,
-    })),
+    print_style: printStyle,
+    questions: ws.items.map((item) => {
+      const parts =
+        ws.kind === "practice" && printStyle !== "horizontal"
+          ? derivePrintParts(item.stageId, item.prompt)
+          : null;
+      return {
+        position: item.position,
+        prompt: item.prompt,
+        answer_kind: item.answerKind,
+        layout: item.layout,
+        ...(parts ? { parts } : {}),
+      };
+    }),
   };
 }
 

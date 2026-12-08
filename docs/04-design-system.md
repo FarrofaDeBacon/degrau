@@ -48,5 +48,25 @@ Button, Input numérico, Card, Badge, Dialog, Toast, Barra de progresso, Teclado
   - Múltiplas folhas do mesmo pedido saem em um único trabalho de impressão (1 página A4 por folha de treino). O gabarito sai em trabalho separado em A4 retrato sem margem de navegador.
   - A prévia na tela renderiza exatamente o mesmo componente (`PrintableWorksheetDoc`) na proporção real `210 × 297 mm`; a reimpressão consome o snapshot gravado (`get_worksheet_for_print`) produzindo documento idêntico ao original.
 
+### 4.2 Estilos de Impressão (Fase 15 — Contas Armadas e Chave de Divisão)
+- **Escopo estrito:** aplica-se exclusivamente à impressão de **folhas de treino** (`kind = practice`). Tela do bloco, correção, gabarito (lista numerada), motor e folhas de nivelamento (sempre `horizontal`) permanecem inalterados.
+- **Mapeamento oficial por etapa (`list_track_catalog` → `stages[].print_style`, 97 etapas):**
+
+| Trilha | `horizontal` | `stacked` (armada) | `long_division` (chave) |
+| :--- | :--- | :--- | :--- |
+| `addition` (9) | `01..04` | `05..09` | — |
+| `subtraction` (9) | `01..04` | `05..09` | — |
+| `multiplication` (7) | `01..05` | `06..07` | — |
+| `division` (5) | `01` | — | `02..05` (`03`, `05` com caixa `"resto"`) |
+| `decimals` (16) | `01..04`, `10..11`, `14..16` | `05..09` (vírgulas alinhadas), `12..13` (alinhada à direita) | — |
+| `factors` (8), `fractions` (16), `percent` (15), `powers` (12) | todas | — | — |
+
+- **Derivação pura (`print_parts(stage_id, prompt)` no core):** deriva `{ operator, operands }` diretamente do prompt gravado no snapshot (funciona inclusive para folhas já existentes sem alterar `items_json`). Em `stacked`, o operando com mais algarismos vai em cima (empate: ordem do prompt) para `+` e `×`; em `−`, o minuendo fica sempre em cima. Em `long_division`, `operands = [dividendo, divisor]`.
+- **Grades por página A5 (`128 × 190 mm` úteis, 10 questões por página, 2 páginas A5 por folha de 20):**
+  - **`horizontal`**: 1 coluna × 10 linhas (conforme §4.1).
+  - **`stacked`**: **2 colunas × 5 linhas** (`column-gap: 4 mm`, `row-gap: 1,2 mm`). Número da questão (`10,5 pt`) no canto superior esquerdo; algarismos em `16 pt tabular-nums` alinhados à direita; operador à esquerda do segundo operando; risco horizontal de `0,4 mm` sob o segundo operando; espaço livre de resposta abaixo do risco `>= 9 mm` (na prática `~15,6–18 mm` na p1 e `~21,4 mm` na p2; em multiplicação 2×2 — `multiplication.07` e `decimals.13` — o espaço é maximizado dentro das 5 linhas da página A5: `~18 mm` em `multiplication.07` p1, `~15,6 mm` em `decimals.13` p1 com caixa Exemplo e `~21,4 mm` na p2, pois `5 × (12,6 + 28) = 203 mm` excede a altura útil física de `190 mm` do A5).
+  - **Decimais `stacked` `05..09`:** grade de 4 colunas compartilhadas (`[operador] [parte inteira à direita] [vírgula] [parte decimal à esquerda]`), alinhando a vírgula na mesma coluna `x` entre operandos; operandos inteiros (ex.: `3 − 0,4` em `decimals.08`) exibem somente a parte inteira alinhada às unidades, sem acrescentar zeros. Em `decimals.12..13`, o alinhamento é pela direita (sem alinhar vírgulas).
+  - **`long_division`**: **2 colunas × 5 linhas** (`column-gap: 4 mm`, `row-gap: 1 mm`). Chave no padrão brasileiro: dividendo à esquerda (`16 pt`), barra vertical e traço sob o divisor (`0,45 mm`), área do quociente `>= 14 × 8 mm` abaixo do divisor, espaço livre `>= 22 mm` (`~23,9 mm` p1, `~27,5 mm` p2) abaixo do dividendo para as subtrações sucessivas; em `division.03` e `division.05`, caixinha rotulada `"resto"` (`9 pt`, `>= 10 × 7 mm`) abaixo da chave.
+
 ## 5. Acessibilidade
 Foco visível, navegação por teclado, contraste WCAG AA, rótulos claros.

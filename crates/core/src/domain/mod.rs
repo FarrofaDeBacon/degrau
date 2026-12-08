@@ -1,6 +1,7 @@
 use crate::engine::{Answer, IncorrectReason, QuestionLayout, StageId, Track};
 use crate::error::{CoreError, Result};
-use crate::levels::Prerequisite;
+use crate::levels::{Prerequisite, PrintStyle};
+use crate::print::PrintParts;
 use crate::progress::{BlockEvaluation, Outcome, PlacementResult, ProgressState};
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -604,6 +605,8 @@ pub struct PrintableQuestion {
     pub answer_kind: AnswerKind,
     #[serde(default)]
     pub layout: QuestionLayout,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parts: Option<PrintParts>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -618,6 +621,8 @@ pub struct PrintableWorksheet {
     pub question_count: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_minutes: Option<u32>,
+    #[serde(default)]
+    pub print_style: PrintStyle,
     pub questions: Vec<PrintableQuestion>,
 }
 

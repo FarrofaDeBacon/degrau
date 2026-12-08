@@ -220,14 +220,14 @@ test.describe("Fase 14 — Impressão A4 Retrato, Alinhamento, Estouro, Tipograf
     expect(sheetRule?.size.toLowerCase()).toContain("a4");
     expect(sheetRule?.size.toLowerCase()).not.toContain("landscape");
 
-    // (1) Alinhamento por getBoundingClientRect em cada página A4 + distância número->conta <= 4mm
+    // (1) Alinhamento por getBoundingClientRect em cada página A4 horizontal + distância número->conta <= 4mm
     const alignmentStages: Array<{ stageId: string; track: Track }> = [
       { stageId: "addition.01", track: "addition" },
-      { stageId: "addition.09", track: "addition" },
-      { stageId: "subtraction.09", track: "subtraction" },
-      { stageId: "multiplication.07", track: "multiplication" },
+      { stageId: "addition.04", track: "addition" },
+      { stageId: "subtraction.04", track: "subtraction" },
+      { stageId: "multiplication.05", track: "multiplication" },
       { stageId: "fractions.16", track: "fractions" },
-      { stageId: "decimals.13", track: "decimals" },
+      { stageId: "decimals.10", track: "decimals" },
       { stageId: "percent.12", track: "percent" },
       { stageId: "factors.06", track: "factors" },
       { stageId: "powers.05", track: "powers" },
@@ -508,6 +508,34 @@ test.describe("Fase 14 — Impressão A4 Retrato, Alinhamento, Estouro, Tipograf
                 `página ${p + 1}: header fontSize ${hf} != ${refHeaderFont}`,
               );
             }
+          }
+
+          const style = pageEl.dataset.printStyle ?? "horizontal";
+          if (style === "stacked" || style === "long_division") {
+            const cells = Array.from(
+              pageEl.querySelectorAll<HTMLElement>(
+                style === "stacked" ? ".stacked-cell" : ".long-div-cell",
+              ),
+            );
+            for (const cell of cells) {
+              if (cell.scrollWidth > cell.clientWidth + 1) {
+                issues.push(
+                  `${currentTrack} ${code} p${pNum} ${cell.dataset.testid}: scrollWidth ${cell.scrollWidth} > clientWidth ${cell.clientWidth}`,
+                );
+              }
+              const cr = cell.getBoundingClientRect();
+              if (
+                cr.left < innerLeft - TOL ||
+                cr.right > innerRight + TOL ||
+                cr.top < innerTop - TOL ||
+                cr.bottom > innerBottom + TOL
+              ) {
+                issues.push(
+                  `${currentTrack} ${code} p${pNum} ${cell.dataset.testid}: célula ${style} fora da área A5`,
+                );
+              }
+            }
+            continue;
           }
 
           const rows = Array.from(
@@ -822,6 +850,34 @@ test.describe("Fase 14 — Impressão A4 Retrato, Alinhamento, Estouro, Tipograf
                 `${currentTrack} ${code} p${pNum}: header fora da área interna A4`,
               );
             }
+          }
+
+          const style = pageEl.dataset.printStyle ?? "horizontal";
+          if (style === "stacked" || style === "long_division") {
+            const cells = Array.from(
+              pageEl.querySelectorAll<HTMLElement>(
+                style === "stacked" ? ".stacked-cell" : ".long-div-cell",
+              ),
+            );
+            for (const cell of cells) {
+              if (cell.scrollWidth > cell.clientWidth + 1) {
+                issues.push(
+                  `${currentTrack} ${code} p${pNum} ${cell.dataset.testid}: scrollWidth ${cell.scrollWidth} > clientWidth ${cell.clientWidth}`,
+                );
+              }
+              const cr = cell.getBoundingClientRect();
+              if (
+                cr.left < innerLeft - TOL ||
+                cr.right > innerRight + TOL ||
+                cr.top < innerTop - TOL ||
+                cr.bottom > innerBottom + TOL
+              ) {
+                issues.push(
+                  `${currentTrack} ${code} p${pNum} ${cell.dataset.testid}: célula ${style} fora da área A5`,
+                );
+              }
+            }
+            continue;
           }
 
           const rows = Array.from(

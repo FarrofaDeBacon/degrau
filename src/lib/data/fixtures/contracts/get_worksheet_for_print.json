@@ -11,6 +11,7 @@
     "created_at": "2026-12-03T12:00:00Z",
     "question_count": 20,
     "target_minutes": 4,
+    "print_style": "horizontal",
     "questions": [
       {
         "position": 1,

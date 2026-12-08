@@ -1,8 +1,21 @@
 <script lang="ts">
   import { _, getStageExampleText } from "$lib/i18n";
-  import type { PrintableQuestion, PrintableWorksheet } from "$lib/data";
-  import { planPrintPages } from "$lib/print";
+  import type {
+    PrintableQuestion,
+    PrintableWorksheet,
+    PrintStyle,
+  } from "$lib/data";
+  import {
+    derivePrintParts,
+    planPrintPages,
+    stageAlignsDecimalComma,
+    stageHasRemainder,
+    stageIsTwoByTwoMultiplication,
+    stagePrintStyle,
+  } from "$lib/print";
   import FractionText from "./FractionText.svelte";
+  import LongDivisionQuestionCell from "./LongDivisionQuestionCell.svelte";
+  import StackedQuestionCell from "./StackedQuestionCell.svelte";
 
   interface Props {
     worksheets: PrintableWorksheet[];
@@ -14,6 +27,7 @@
     worksheet: PrintableWorksheet;
     pageNumber: number;
     totalPages: number;
+    questions: PrintableQuestion[];
     leftQuestions: PrintableQuestion[];
     rightQuestions: PrintableQuestion[];
   }
@@ -48,6 +62,7 @@
           worksheet: ws,
           pageNumber: 1,
           totalPages: 1,
+          questions: [],
           leftQuestions: [],
           rightQuestions: [],
         });
@@ -64,6 +79,7 @@
           worksheet: ws,
           pageNumber: i + 1,
           totalPages: plan.length,
+          questions: slice,
           leftQuestions: slice.slice(0, leftCount),
           rightQuestions: slice.slice(leftCount),
         });
@@ -77,6 +93,7 @@
   <div
     class="print-questions-grid"
     data-testid="print-questions-grid"
+    data-grid-style="horizontal"
     data-column-index={colIndex}
   >
     {#each questions as q (q.position)}
@@ -99,8 +116,9 @@
           <span class="print-question-prompt">
             <FractionText text={q.prompt} />
           </span>
-          <span class="print-question-eq" data-testid={`print-eq-${q.position}`}
-            >=</span
+          <span
+            class="print-question-eq"
+            data-testid={`print-eq-${q.position}`}>=</span
           >
           <span class="print-answer-cell">
             {#if q.answer_kind === "quotient_remainder"}
@@ -128,6 +146,14 @@
     {@const pageExampleText =
       page.pageNumber === 1 ? worksheetExampleText : null}
     {@const isFractionsPage = hasFractions(page.worksheet)}
+    {@const effectivePrintStyle: PrintStyle =
+      page.worksheet.kind === "practice"
+        ? (page.worksheet.print_style ??
+          stagePrintStyle(page.worksheet.stage_id))
+        : "horizontal"}
+    {@const alignsDecimal = stageAlignsDecimalComma(page.worksheet.stage_id)}
+    {@const isTwoByTwo = stageIsTwoByTwoMultiplication(page.worksheet.stage_id)}
+    {@const hasRemainder = stageHasRemainder(page.worksheet.stage_id)}
     <article
       class={[
         "print-page",
@@ -141,6 +167,7 @@
       data-worksheet-code={page.worksheet.short_code}
       data-page-number={page.pageNumber}
       data-total-pages={page.totalPages}
+      data-print-style={effectivePrintStyle}
     >
       {#if page.pageNumber === 1}
         <header
@@ -268,10 +295,49 @@
         </header>
       {/if}
 
-      <div class="print-columns-2" data-testid="print-columns-2">
-        {@render questionColumn(page.leftQuestions, 0)}
-        {@render questionColumn(page.rightQuestions, 1)}
-      </div>
+      {#if effectivePrintStyle === "stacked"}
+        <div
+          class="print-questions-grid-stacked"
+          data-testid="print-questions-grid"
+          data-grid-style="stacked"
+        >
+          {#each page.questions as q (q.position)}
+            {@const parts =
+              q.parts ?? derivePrintParts(page.worksheet.stage_id, q.prompt)}
+            {#if parts}
+              <StackedQuestionCell
+                position={q.position}
+                {parts}
+                alignDecimal={alignsDecimal}
+                {isTwoByTwo}
+              />
+            {/if}
+          {/each}
+        </div>
+      {:else if effectivePrintStyle === "long_division"}
+        <div
+          class="print-questions-grid-long-division"
+          data-testid="print-questions-grid"
+          data-grid-style="long_division"
+        >
+          {#each page.questions as q (q.position)}
+            {@const parts =
+              q.parts ?? derivePrintParts(page.worksheet.stage_id, q.prompt)}
+            {#if parts}
+              <LongDivisionQuestionCell
+                position={q.position}
+                {parts}
+                showRemainderBox={hasRemainder}
+              />
+            {/if}
+          {/each}
+        </div>
+      {:else}
+        <div class="print-columns-2" data-testid="print-columns-2">
+          {@render questionColumn(page.leftQuestions, 0)}
+          {@render questionColumn(page.rightQuestions, 1)}
+        </div>
+      {/if}
     </article>
   {/each}
 </div>

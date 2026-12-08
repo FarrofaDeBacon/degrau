@@ -462,6 +462,7 @@
     "printTargetTime": "Tempo-alvo: {minutes} min",
     "printScoreBox": "Acertos ___ / {total}",
     "printExampleLabel": "Exemplo",
+    "printRemainderBoxLabel": "resto",
     "printGuideTitle": "Como imprimir limpo em A4",
     "printGuideBody": "A4, Retrato, Escala 100%, Margens Nenhuma, e desmarque 'Cabeçalhos e rodapés'.",
     "lockedTrackOptionSuffix": " (bloqueada)",

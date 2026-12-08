@@ -2,6 +2,7 @@ pub mod domain;
 pub mod engine;
 pub mod error;
 pub mod levels;
+pub mod print;
 pub mod progress;
 pub mod services;
 pub mod store;
@@ -33,9 +34,11 @@ pub use engine::{
 pub use error::{CoreError, Result};
 pub use levels::{
     first_stage, goal_seconds, last_stage, next_stage, previous_stage, scaled_goal_seconds,
-    stage_info, track_catalog, track_catalog_order, validate_pace_percent, Prerequisite, StageInfo,
-    TrackInfo, ALLOWED_PACE_PERCENTS, DEFAULT_PACE_PERCENT,
+    stage_aligns_decimal_comma, stage_info, stage_print_style, track_catalog, track_catalog_order,
+    validate_pace_percent, Prerequisite, PrintStyle, StageCatalogEntry, StageInfo, TrackInfo,
+    ALLOWED_PACE_PERCENTS, DEFAULT_PACE_PERCENT,
 };
+pub use print::{print_parts, PrintParts};
 pub use progress::{
     evaluate_block, evaluate_block_with_pace, evaluate_fixed_placement, AdaptivePlacement,
     BlockEvaluation, BlockInput, Outcome, PlacementResult, ProgressState, StageSample,

@@ -5,22 +5,60 @@
     {
       "track": "addition",
       "stage_count": 9,
-      "prerequisites": []
+      "prerequisites": [],
+      "stages": [
+        { "stage_id": "addition.01", "print_style": "horizontal" },
+        { "stage_id": "addition.02", "print_style": "horizontal" },
+        { "stage_id": "addition.03", "print_style": "horizontal" },
+        { "stage_id": "addition.04", "print_style": "horizontal" },
+        { "stage_id": "addition.05", "print_style": "stacked" },
+        { "stage_id": "addition.06", "print_style": "stacked" },
+        { "stage_id": "addition.07", "print_style": "stacked" },
+        { "stage_id": "addition.08", "print_style": "stacked" },
+        { "stage_id": "addition.09", "print_style": "stacked" }
+      ]
     },
     {
       "track": "subtraction",
       "stage_count": 9,
-      "prerequisites": []
+      "prerequisites": [],
+      "stages": [
+        { "stage_id": "subtraction.01", "print_style": "horizontal" },
+        { "stage_id": "subtraction.02", "print_style": "horizontal" },
+        { "stage_id": "subtraction.03", "print_style": "horizontal" },
+        { "stage_id": "subtraction.04", "print_style": "horizontal" },
+        { "stage_id": "subtraction.05", "print_style": "stacked" },
+        { "stage_id": "subtraction.06", "print_style": "stacked" },
+        { "stage_id": "subtraction.07", "print_style": "stacked" },
+        { "stage_id": "subtraction.08", "print_style": "stacked" },
+        { "stage_id": "subtraction.09", "print_style": "stacked" }
+      ]
     },
     {
       "track": "multiplication",
       "stage_count": 7,
-      "prerequisites": []
+      "prerequisites": [],
+      "stages": [
+        { "stage_id": "multiplication.01", "print_style": "horizontal" },
+        { "stage_id": "multiplication.02", "print_style": "horizontal" },
+        { "stage_id": "multiplication.03", "print_style": "horizontal" },
+        { "stage_id": "multiplication.04", "print_style": "horizontal" },
+        { "stage_id": "multiplication.05", "print_style": "horizontal" },
+        { "stage_id": "multiplication.06", "print_style": "stacked" },
+        { "stage_id": "multiplication.07", "print_style": "stacked" }
+      ]
     },
     {
       "track": "division",
       "stage_count": 5,
-      "prerequisites": []
+      "prerequisites": [],
+      "stages": [
+        { "stage_id": "division.01", "print_style": "horizontal" },
+        { "stage_id": "division.02", "print_style": "long_division" },
+        { "stage_id": "division.03", "print_style": "long_division" },
+        { "stage_id": "division.04", "print_style": "long_division" },
+        { "stage_id": "division.05", "print_style": "long_division" }
+      ]
     },
     {
       "track": "factors",
@@ -28,6 +66,16 @@
       "prerequisites": [
         { "track": "multiplication", "min_stage_index": 5 },
         { "track": "division", "min_stage_index": 2 }
+      ],
+      "stages": [
+        { "stage_id": "factors.01", "print_style": "horizontal" },
+        { "stage_id": "factors.02", "print_style": "horizontal" },
+        { "stage_id": "factors.03", "print_style": "horizontal" },
+        { "stage_id": "factors.04", "print_style": "horizontal" },
+        { "stage_id": "factors.05", "print_style": "horizontal" },
+        { "stage_id": "factors.06", "print_style": "horizontal" },
+        { "stage_id": "factors.07", "print_style": "horizontal" },
+        { "stage_id": "factors.08", "print_style": "horizontal" }
       ]
     },
     {
@@ -37,6 +85,24 @@
         { "track": "factors", "min_stage_index": 6 },
         { "track": "multiplication", "min_stage_index": 5 },
         { "track": "division", "min_stage_index": 3 }
+      ],
+      "stages": [
+        { "stage_id": "fractions.01", "print_style": "horizontal" },
+        { "stage_id": "fractions.02", "print_style": "horizontal" },
+        { "stage_id": "fractions.03", "print_style": "horizontal" },
+        { "stage_id": "fractions.04", "print_style": "horizontal" },
+        { "stage_id": "fractions.05", "print_style": "horizontal" },
+        { "stage_id": "fractions.06", "print_style": "horizontal" },
+        { "stage_id": "fractions.07", "print_style": "horizontal" },
+        { "stage_id": "fractions.08", "print_style": "horizontal" },
+        { "stage_id": "fractions.09", "print_style": "horizontal" },
+        { "stage_id": "fractions.10", "print_style": "horizontal" },
+        { "stage_id": "fractions.11", "print_style": "horizontal" },
+        { "stage_id": "fractions.12", "print_style": "horizontal" },
+        { "stage_id": "fractions.13", "print_style": "horizontal" },
+        { "stage_id": "fractions.14", "print_style": "horizontal" },
+        { "stage_id": "fractions.15", "print_style": "horizontal" },
+        { "stage_id": "fractions.16", "print_style": "horizontal" }
       ]
     },
     {
@@ -47,6 +113,24 @@
         { "track": "subtraction", "min_stage_index": 7 },
         { "track": "multiplication", "min_stage_index": 6 },
         { "track": "division", "min_stage_index": 3 }
+      ],
+      "stages": [
+        { "stage_id": "decimals.01", "print_style": "horizontal" },
+        { "stage_id": "decimals.02", "print_style": "horizontal" },
+        { "stage_id": "decimals.03", "print_style": "horizontal" },
+        { "stage_id": "decimals.04", "print_style": "horizontal" },
+        { "stage_id": "decimals.05", "print_style": "stacked" },
+        { "stage_id": "decimals.06", "print_style": "stacked" },
+        { "stage_id": "decimals.07", "print_style": "stacked" },
+        { "stage_id": "decimals.08", "print_style": "stacked" },
+        { "stage_id": "decimals.09", "print_style": "stacked" },
+        { "stage_id": "decimals.10", "print_style": "horizontal" },
+        { "stage_id": "decimals.11", "print_style": "horizontal" },
+        { "stage_id": "decimals.12", "print_style": "stacked" },
+        { "stage_id": "decimals.13", "print_style": "stacked" },
+        { "stage_id": "decimals.14", "print_style": "horizontal" },
+        { "stage_id": "decimals.15", "print_style": "horizontal" },
+        { "stage_id": "decimals.16", "print_style": "horizontal" }
       ]
     },
     {
@@ -57,6 +141,23 @@
         { "track": "fractions", "min_stage_index": 3 },
         { "track": "multiplication", "min_stage_index": 6 },
         { "track": "division", "min_stage_index": 3 }
+      ],
+      "stages": [
+        { "stage_id": "percent.01", "print_style": "horizontal" },
+        { "stage_id": "percent.02", "print_style": "horizontal" },
+        { "stage_id": "percent.03", "print_style": "horizontal" },
+        { "stage_id": "percent.04", "print_style": "horizontal" },
+        { "stage_id": "percent.05", "print_style": "horizontal" },
+        { "stage_id": "percent.06", "print_style": "horizontal" },
+        { "stage_id": "percent.07", "print_style": "horizontal" },
+        { "stage_id": "percent.08", "print_style": "horizontal" },
+        { "stage_id": "percent.09", "print_style": "horizontal" },
+        { "stage_id": "percent.10", "print_style": "horizontal" },
+        { "stage_id": "percent.11", "print_style": "horizontal" },
+        { "stage_id": "percent.12", "print_style": "horizontal" },
+        { "stage_id": "percent.13", "print_style": "horizontal" },
+        { "stage_id": "percent.14", "print_style": "horizontal" },
+        { "stage_id": "percent.15", "print_style": "horizontal" }
       ]
     },
     {
@@ -65,6 +166,20 @@
       "prerequisites": [
         { "track": "multiplication", "min_stage_index": 6 },
         { "track": "division", "min_stage_index": 3 }
+      ],
+      "stages": [
+        { "stage_id": "powers.01", "print_style": "horizontal" },
+        { "stage_id": "powers.02", "print_style": "horizontal" },
+        { "stage_id": "powers.03", "print_style": "horizontal" },
+        { "stage_id": "powers.04", "print_style": "horizontal" },
+        { "stage_id": "powers.05", "print_style": "horizontal" },
+        { "stage_id": "powers.06", "print_style": "horizontal" },
+        { "stage_id": "powers.07", "print_style": "horizontal" },
+        { "stage_id": "powers.08", "print_style": "horizontal" },
+        { "stage_id": "powers.09", "print_style": "horizontal" },
+        { "stage_id": "powers.10", "print_style": "horizontal" },
+        { "stage_id": "powers.11", "print_style": "horizontal" },
+        { "stage_id": "powers.12", "print_style": "horizontal" }
       ]
     }
   ],
