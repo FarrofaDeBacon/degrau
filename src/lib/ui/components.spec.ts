@@ -278,7 +278,7 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     expect(onArchiveClick).toHaveBeenCalledOnce();
   });
 
-  it("PrintableWorksheetDoc renderiza 20 questões em 2 páginas A5 (10 + 10), cabeçalho completo na p.1, compacto na p.2, resto '= ____ r ____' e zero respostas no DOM", () => {
+  it("PrintableWorksheetDoc renderiza 20 questões em 1 página A4 (2×10), cabeçalho completo na p.1, resto '= ____ r ____' e zero respostas no DOM", () => {
     const sampleSheet: PrintableWorksheet = {
       worksheet_id: "ws-1",
       short_code: "F-0042",

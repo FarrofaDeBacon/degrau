@@ -463,7 +463,7 @@
     "printScoreBox": "Acertos ___ / {total}",
     "printExampleLabel": "Exemplo",
     "printGuideTitle": "Como imprimir limpo em A4",
-    "printGuideBody": "No diálogo de impressão: Tamanho do papel A4, Orientação Retrato, Escala 100%, Margens Nenhuma e, em 'Mais configurações', desmarque 'Cabeçalhos e rodapés'. Cada folha de treino já sai completa em uma única página A4.",
+    "printGuideBody": "A4, Retrato, Escala 100%, Margens Nenhuma, e desmarque 'Cabeçalhos e rodapés'.",
     "lockedTrackOptionSuffix": " (bloqueada)",
     "answerKeyHeading": "Degrau — Gabarito",
     "answerKeyNotice": "Documento separado para conferência. Não entregue junto com a folha do aluno."

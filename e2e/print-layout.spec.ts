@@ -140,8 +140,8 @@ async function registerGoldenWorksheet(
   }, input);
 }
 
-test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipografia, Lacunas e PDF", () => {
-  test("(1), (3), (4), (5), (6), (7) valida alinhamento e distância número->conta <= 4mm, tipografia, @page margin 0 (A5 148x210mm), PDFs A5/A4, lacunas, dica de impressão, botão Home e zero requisições externas", async ({
+test.describe("Fase 14 — Impressão A4 Retrato, Alinhamento, Estouro, Tipografia, Lacunas e PDF", () => {
+  test("(1), (3), (4), (5), (6), (7) valida alinhamento e distância número->conta <= 4mm, tipografia, @page margin 0 (A4 retrato), PDFs A4, lacunas, dica de impressão, botão Home e zero requisições externas", async ({
     page,
   }) => {
     const externalRequests: string[] = [];
@@ -181,7 +181,7 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
       inviteMetrics.lineHeight * 1.45,
     );
 
-    // (5) Verifica @page efetivo com margin 0 e @page sheet em 148mm 210mm (A5 em pé)
+    // (5) Verifica @page efetivo com margin 0 e @page sheet em A4 portrait
     const pageRules = await page.evaluate(() => {
       const found: Array<{ selector: string; margin: string; size: string }> =
         [];
@@ -220,7 +220,7 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
     expect(sheetRule?.size.toLowerCase()).toContain("a4");
     expect(sheetRule?.size.toLowerCase()).not.toContain("landscape");
 
-    // (1) Alinhamento por getBoundingClientRect em cada página A5 + distância número->conta <= 4mm
+    // (1) Alinhamento por getBoundingClientRect em cada página A4 + distância número->conta <= 4mm
     const alignmentStages: Array<{ stageId: string; track: Track }> = [
       { stageId: "addition.01", track: "addition" },
       { stageId: "addition.09", track: "addition" },
@@ -346,7 +346,7 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
     });
     expect(alignmentReport).toEqual([]);
 
-    // (4) PDFs de treino (20 questões => EXATAMENTE 2 páginas A5 retrato) com e sem Exemplo
+    // (4) PDFs de treino (20 questões => EXATAMENTE 1 página A4 retrato) com e sem Exemplo
     await page.emulateMedia({ media: "screen" });
     await spaNavigate(page, "/");
     await expect(page.getByTestId("student-selector-bar")).toBeVisible();
@@ -819,7 +819,7 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
               hr.bottom > innerBottom + TOL
             ) {
               issues.push(
-                `${currentTrack} ${code} p${pNum}: header fora da área interna A5`,
+                `${currentTrack} ${code} p${pNum}: header fora da área interna A4`,
               );
             }
           }
@@ -858,7 +858,7 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
                 cr.bottom > innerBottom + TOL
               ) {
                 issues.push(
-                  `${currentTrack} ${code} p${pNum} ${row.dataset.testid} (${cell.className}): fora da área A5 [${cr.left.toFixed(1)},${cr.top.toFixed(1)},${cr.right.toFixed(1)},${cr.bottom.toFixed(1)}] vs [${innerLeft.toFixed(1)},${innerTop.toFixed(1)},${innerRight.toFixed(1)},${innerBottom.toFixed(1)}]`,
+                  `${currentTrack} ${code} p${pNum} ${row.dataset.testid} (${cell.className}): fora da área A4 [${cr.left.toFixed(1)},${cr.top.toFixed(1)},${cr.right.toFixed(1)},${cr.bottom.toFixed(1)}] vs [${innerLeft.toFixed(1)},${innerTop.toFixed(1)},${innerRight.toFixed(1)},${innerBottom.toFixed(1)}]`,
                 );
               }
             }
@@ -877,7 +877,7 @@ test.describe("Fase 14 — Impressão A5 Retrato, Alinhamento, Estouro, Tipograf
                 er.bottom > innerBottom + TOL
               ) {
                 issues.push(
-                  `${currentTrack} ${code} p${pNum} ${row.dataset.testid} (${el.className}): descendente fora da área A5`,
+                  `${currentTrack} ${code} p${pNum} ${row.dataset.testid} (${el.className}): descendente fora da área A4`,
                 );
               }
             }

@@ -77,7 +77,7 @@ Este documento estabelece as diretrizes arquiteturais, de qualidade de código, 
 16. **Proibição de Reconstrução de Tabelas**:
     - Preferir `ALTER TABLE ... ADD COLUMN`. `DROP TABLE` + `CREATE TABLE` só com ADR e teste de migração que prove preservação dos dados.
 17. **Impressão (Modo Papel)**:
-    - Folhas do aluno em **A4 retrato** (`210 × 297 mm`, `@page sheet` com `margin: 0` e padding interno seguro de `10 mm`, área útil `190 × 277 mm`), paginação equilibrada (`planPrintPages` até 20 questões por folha: 2 colunas × 10 linhas, 1 folha A4 por treino sem depender de "2 páginas por folha"), cabeçalho completo estilo Kumon na página 1 (incluindo tempo-alvo em treino e caixa de acertos), cabeçalho compacto nas páginas 2..N e grade compartilhada (`subgrid`) por coluna com número colado à conta e sem estouro. Gabarito, relatório do painel e folha de lembretes em A4 retrato com páginas nomeadas próprias (`margin: 0`, padding interno `15 mm`). Estritamente preto e branco, fonte `16 pt`, algarismos uniformes em frações e caixas de lacuna `>= 12 mm × 8 mm`. Ver [`docs/04-design-system.md`](docs/04-design-system.md) §4.1.
+    - Folhas do aluno em **A4 retrato** (`210 × 297 mm`, `@page sheet` com `margin: 0` e padding interno seguro de `10 mm`, área útil `190 × 276,5 mm`; ver ADR-0015), 20 questões em 1 folha A4 por treino (`2×10` em linha ou `4×5` em contas armadas e chave de divisão), nivelamentos agrupados por estilo (`planMixedPrintPages`, ADR-0016) ou paginação equilibrada (`planPrintPages` nas trilhas 100% em linha), cabeçalho completo estilo Kumon na página 1 (incluindo tempo-alvo em treino e caixa de acertos, com `8 mm` de respiro antes das questões), cabeçalho compacto nas páginas 2..N e grade compartilhada (`subgrid`) por coluna com número colado à conta e sem estouro. Gabarito, relatório do painel e folha de lembretes em A4 retrato com páginas nomeadas próprias (`margin: 0`, padding interno `15 mm`). Estritamente preto e branco, fonte `16 pt`, algarismos uniformes em frações e caixas de lacuna `>= 12 mm × 8 mm`. Ver [`docs/04-design-system.md`](docs/04-design-system.md) §4.1.
     - Implementada com CSS `@media print` e `window.print` (permite imprimir ou salvar em PDF). Ver ADR-0003.
     - A folha do aluno **nunca** contém respostas; o gabarito é documento separado.
     - Toda folha tem ID curto (ex.: `F-0042`), salvo no banco com seed, etapa, aluno e status, para correção e reimpressão idêntica.
@@ -91,6 +91,8 @@ Este documento estabelece as diretrizes arquiteturais, de qualidade de código, 
     - Validações em ambiente de desenvolvimento usam sempre `DEGRAU_DATA_DIR` apontando para diretório temporário; é proibido tocar em `%APPDATA%\com.degrau.desktop`.
 22. **Canal de Build e Proteção do Diretório Real**:
     - Binário que não saiu de `pnpm build:installer` **NUNCA** abre o diretório real (`%APPDATA%\com.degrau.desktop`). Somente builds de release compilados com `DEGRAU_CHANNEL=prod` (exclusivo de `pnpm build:installer`) acessam o diretório real; qualquer outro build (debug ou release, inclusive `pnpm tauri build --no-bundle` e CI) usa `com.degrau.desktop.dev` por padrão, exibe `"Degrau (teste)"` na janela e mostra `Canal: teste` em `Configurações > Sobre`.
+23. **Decisões de Arquitetura e Delegações**:
+    - Mudanças que contrariem uma decisão explícita do Diretor exigem pergunta e aprovação antes da implementação. Mudanças dentro de uma delegação explícita do dono do projeto são permitidas e devem ser registradas em ADR em `docs/decisions/`.
 
 ---
 

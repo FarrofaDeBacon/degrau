@@ -189,7 +189,7 @@ async function inspectPrintDom(page, track, expectedPages, expectedPerPage) {
             hr.bottom > innerBottom + TOL
           ) {
             issues.push(
-              `${currentTrack} p${pNum}: header fora da área útil A5`,
+              `${currentTrack} p${pNum}: header fora da área útil A4`,
             );
           }
         }
@@ -231,7 +231,7 @@ async function inspectPrintDom(page, track, expectedPages, expectedPerPage) {
               cr.bottom > innerBottom + TOL
             ) {
               issues.push(
-                `${currentTrack} p${pNum} ${testId} (${cell.className}): célula fora da área útil A5`,
+                `${currentTrack} p${pNum} ${testId} (${cell.className}): célula fora da área útil A4`,
               );
             }
           }
@@ -250,7 +250,7 @@ async function inspectPrintDom(page, track, expectedPages, expectedPerPage) {
               er.bottom > innerBottom + TOL
             ) {
               issues.push(
-                `${currentTrack} p${pNum} ${testId} (${el.className}): descendente fora da área útil A5`,
+                `${currentTrack} p${pNum} ${testId} (${el.className}): descendente fora da área útil A4`,
               );
             }
           }
@@ -423,7 +423,7 @@ async function main() {
         url: window.location.href,
       }));
 
-      // Gerar PDF A5 real com preferCSSPageSize: true (sem cabeçalho do navegador)
+      // Gerar PDF A4 real com preferCSSPageSize: true (sem cabeçalho do navegador)
       const pdfResp = await cdp.send("Page.printToPDF", {
         preferCSSPageSize: true,
         printBackground: false,
