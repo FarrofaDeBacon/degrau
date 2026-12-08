@@ -1,13 +1,16 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import {
     ArrowLeft,
+    ChevronDown,
+    ChevronUp,
     ClipboardCheck,
     FileKey2,
     FilePlus2,
     FileText,
+    Info,
     Printer,
   } from "lucide-svelte";
   import { _ } from "$lib/i18n";
@@ -57,6 +60,9 @@
   // Prévia de impressão: folhas do aluno OU gabarito separado
   let printSheets = $state<PrintableWorksheet[]>([]);
   let printAnswerKey = $state<AnswerKey | null>(null);
+  let printGuideOpen = $state(false);
+  let savedPrintTitle: string | null = null;
+  let savedPrintUrl: string | null = null;
 
   let availableStages = $derived.by(() => {
     const entry = trackCatalog.find((c) => c.track === selectedTrack);
@@ -153,13 +159,42 @@
     }
   }
 
+  function restorePrintChrome() {
+    if (typeof window === "undefined") return;
+    if (savedPrintTitle !== null) {
+      document.title = savedPrintTitle;
+      savedPrintTitle = null;
+    }
+    if (savedPrintUrl !== null) {
+      try {
+        window.history.replaceState(window.history.state, "", savedPrintUrl);
+      } catch {
+        // Ignora caso o histórico não aceite restauração
+      }
+      savedPrintUrl = null;
+    }
+  }
+
   function handlePrintNow() {
     if (typeof window !== "undefined") {
+      if (savedPrintTitle === null) {
+        savedPrintTitle = document.title;
+      }
+      if (savedPrintUrl === null) {
+        savedPrintUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      }
+      document.title = "\u00A0";
+      try {
+        window.history.replaceState(window.history.state, "", "/");
+      } catch {
+        // Ignora caso o histórico restrinja replaceState
+      }
       window.print();
     }
   }
 
   async function handleAfterPrint() {
+    restorePrintChrome();
     if (!currentStudent || printSheets.length === 0) return;
     try {
       const wsRepo = getWorksheetRepository();
@@ -171,6 +206,10 @@
       // printed_count é informativo
     }
   }
+
+  onDestroy(() => {
+    restorePrintChrome();
+  });
 
   function closePreview() {
     printSheets = [];
@@ -298,48 +337,78 @@
   {:else if isPreviewing}
     <div class="space-y-4">
       <div
-        class="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4"
+        class="no-print space-y-3 rounded-xl border border-border bg-surface p-4"
         data-testid="print-preview-toolbar"
       >
-        <div class="space-y-0.5">
-          <p class="text-base font-bold text-text">
-            {#if printAnswerKey}
-              {$_("worksheets.answerKeyPreviewTitle", {
-                values: { code: printAnswerKey.short_code },
-              })}
-            {:else}
-              {$_("worksheets.previewTitle", {
-                values: { count: printSheets.length },
-              })}
-            {/if}
-          </p>
-          {#if printSheets.length > 0}
-            <p class="text-xs text-text-muted" data-testid="preview-codes">
-              {printSheets.map((s) => s.short_code).join(" • ")}
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <p class="text-base font-bold text-text">
+              {#if printAnswerKey}
+                {$_("worksheets.answerKeyPreviewTitle", {
+                  values: { code: printAnswerKey.short_code },
+                })}
+              {:else}
+                {$_("worksheets.previewTitle", {
+                  values: { count: printSheets.length },
+                })}
+              {/if}
             </p>
-          {/if}
+            {#if printSheets.length > 0}
+              <p class="text-xs text-text-muted" data-testid="preview-codes">
+                {printSheets.map((s) => s.short_code).join(" • ")}
+              </p>
+            {/if}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            {#if !printAnswerKey}
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-expanded={printGuideOpen}
+                data-testid="print-guide-toggle"
+                onclick={() => {
+                  printGuideOpen = !printGuideOpen;
+                }}
+              >
+                <Info class="h-4 w-4" aria-hidden="true" />
+                <span>{$_("worksheets.printGuideTitle")}</span>
+                {#if printGuideOpen}
+                  <ChevronUp class="h-4 w-4" aria-hidden="true" />
+                {:else}
+                  <ChevronDown class="h-4 w-4" aria-hidden="true" />
+                {/if}
+              </Button>
+            {/if}
+            <Button
+              variant="primary"
+              size="md"
+              data-testid="print-now-btn"
+              onclick={handlePrintNow}
+            >
+              <Printer class="h-4 w-4" aria-hidden="true" />
+              <span>{$_("worksheets.printButton")}</span>
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              data-testid="close-preview-btn"
+              onclick={closePreview}
+            >
+              <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+              <span>{$_("worksheets.closePreviewButton")}</span>
+            </Button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <Button
-            variant="primary"
-            size="md"
-            data-testid="print-now-btn"
-            onclick={handlePrintNow}
+        {#if !printAnswerKey && printGuideOpen}
+          <div
+            class="rounded-lg border border-info/30 bg-info-subtle/50 px-3.5 py-2.5 text-sm text-text"
+            data-testid="print-guide-panel"
           >
-            <Printer class="h-4 w-4" aria-hidden="true" />
-            <span>{$_("worksheets.printButton")}</span>
-          </Button>
-          <Button
-            variant="secondary"
-            size="md"
-            data-testid="close-preview-btn"
-            onclick={closePreview}
-          >
-            <ArrowLeft class="h-4 w-4" aria-hidden="true" />
-            <span>{$_("worksheets.closePreviewButton")}</span>
-          </Button>
-        </div>
+            {$_("worksheets.printGuideBody")}
+          </div>
+        {/if}
       </div>
 
       {#if printAnswerKey}

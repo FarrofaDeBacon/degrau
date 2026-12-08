@@ -18,19 +18,35 @@
 Button, Input numérico, Card, Badge, Dialog, Toast, Barra de progresso, Teclado numérico, Estados (vazio, carregando, erro).
 
 ## 4. Impressão
-- A4, margens seguras (≥ 12 mm), preto e branco, fonte ≥ 14 pt para as questões, linhas/espaço generoso para escrever, 2 colunas.
-- Cabeçalho: nome, data, etapa, ID da folha, "início / fim / tempo total".
-- Gabarito compacto, em página separada.
-- Estilos em `@media print`, sem depender de cor ou de imagens de fundo.
+- **A4 em pé (`210 × 297 mm`, padrão nativo de impressora)** para folhas de exercícios (20 questões completas por folha A4), gabarito, relatório do painel e folha de lembretes (ADR-0015). Estritamente preto e branco, margens internas seguras (`10 mm` na folha de exercícios, `15 mm` no gabarito, relatório e lembretes), fonte `16 pt` para as questões, 2 colunas × 10 linhas em contas em linha e 4 colunas × 5 linhas em contas armadas e chave de divisão.
+- Cabeçalho completo estilo Kumon na página 1 de cada folha (`Degrau`, nome, data, etapa — omitida em nivelamento —, `"Início / Fim / Tempo total"`, código em caixa, `"Tempo-alvo: N min"` em folha de treino e caixa `"Acertos ___ / N"`); páginas seguintes (em nivelamentos multi-página) com cabeçalho compacto de uma linha (`"Aluno • F-0001 • página p/N"`).
+- Gabarito compacto em documento e página nomeada separados.
+- Estilos em `@media print` com páginas nomeadas (`@page` com `margin: 0`), sem depender de cor ou de imagens de fundo.
 
-### 4.1 Especificação Numérica de Impressão (Modo Papel)
-- **Papel e margens**: A4 retrato (`@page { size: A4 portrait; margin: 15mm; }`), estritamente preto e branco (sem cores, sem fundos coloridos, sem imagens, apenas bordas finas).
-- **Paginação por dados**: cada página contém até 20 questões distribuídas em 2 colunas de 10 linhas (coluna esquerda `1..10`, coluna direita `11..20`), sem quebra de página no meio de uma questão. Folha de treino = 1 página; folha de nivelamento = `ceil(N / 20)` páginas.
-- **Cabeçalho da 1ª página**: marca "Degrau", nome do aluno, data de criação (`dd/mm/aaaa` local), nome da etapa (`stage.<track>.<nn>`, omitido em `placement`), código da folha em destaque (ex.: `F-0042`) e linha de tempo `"Início ___:___  Fim ___:___  Tempo total ___ min"`.
-- **Páginas seguintes**: cabeçalho compacto `"<nome> • <código> • página x/y"`.
-- **Tipografia e espaço de escrita**: questões em `16pt`, numeração em `12pt`, cabeçalho em `11pt`; espaço mínimo de `40mm` por resposta; divisão com resto (`quotient_remainder`) utiliza `"= ____ r ____"`.
-- **Trabalhos de impressão**: múltiplas folhas do mesmo pedido saem em um único trabalho de impressão (uma página por folha via quebra de página); o gabarito sai em trabalho separado em documento A4 compacto contendo código, etapa (incluindo nome da etapa por grupo de 4 em `placement`) e respostas numeradas em colunas.
-- **Prévia e reimpressão**: a prévia na tela renderiza exatamente a mesma marcação usada no `@media print` (`window.print()`); a reimpressão consome o snapshot gravado (`get_worksheet_for_print`) produzindo documento idêntico ao original.
+### 4.1 Especificação Numérica de Impressão (Modo Papel — A4 Retrato)
+- **Papel, páginas nomeadas e margens**:
+  - Folhas do aluno: `@page sheet { size: A4 portrait; margin: 0; }` (`210 × 297 mm`, A4 em pé) com padding interno de segurança de `10 mm` no contêiner `.print-page-sheet` (área útil `190 × 277 mm`).
+  - Gabarito (`@page answerkey`), relatório do painel (`@page report`) e lembretes (`@page reminders`): `size: A4 portrait; margin: 0;` com padding interno de `15 mm`.
+  - Estritamente preto e branco (sem cores, sem fundos coloridos, sem imagens, apenas bordas finas).
+  - Antes de `window.print()`, `document.title` é trocado temporariamente para espaço inquebrável (`"\u00A0"`) e `history.replaceState` aponta para `"/"` (restaurados em `afterprint`), evitando que o Edge exiba a URL no lugar do título caso cabeçalhos do navegador estejam habilitados. A tela de prévia traz dica calma recolhível: *"A4, Retrato, Escala 100%, Margens Nenhuma, e desmarque 'Cabeçalhos e rodapés'."*
+- **Paginação (`planPrintPages` e `planMixedPrintPages`, ADR-0015 e ADR-0016)**:
+  - Para folhas homogêneas (treino e nivelamentos 100% em linha), `planPrintPages(questionCount, maxPerPage = 20) -> number[]` em `src/lib/print/plan-pages.ts` distribui equilibradamente em `ceil(N / maxPerPage)` páginas A4 (diferença máxima de 1 questão entre páginas): `20 => [20]` (**1 folha A4**), `32 => [16, 16]`, `48 => [16, 16, 16]`, `60 => [20, 20, 20]`, `64 => [16, 16, 16, 16]`.
+  - Para folhas de nivelamento com estilos mistos (`addition`, `subtraction`, `multiplication`, `division`, `decimals`), `planMixedPrintPages` agrupa blocos consecutivos por estilo (`horizontal`, `stacked`, `long_division`) em páginas A4 retrato mantendo o total de folhas de cada trilha (Soma/Subtração: `16` em linha + `20` armadas em 2 páginas; Multiplicação: `20` em linha + `8` armadas em 2 páginas; Divisão: `4` em linha + `16` na chave em 1 página; Decimais: 4 páginas).
+  - Altura fixa de linha horizontal (`grid-auto-rows`): `22 mm` padrão (`20,5 mm` com caixa `Exemplo` de `14 mm` na página 1). Respiro abaixo do cabeçalho completo: `8 mm` sem exemplo (`3,5 mm` + exemplo `14 mm` + `5,5 mm` com exemplo); `6 mm` abaixo do cabeçalho compacto. Todas as 97 etapas mantêm `16 pt` integral sem redução de fonte e sem estouro.
+- **Cabeçalho estilo Kumon**:
+  - **Página 1** (altura `<= 30 mm`): marca `"Degrau"`, `Aluno`, `Data` (`dd/mm/aaaa` local), nome da etapa (`stage.<track>.<nn>`, omitido em `placement` onde aparece `"Nivelamento — <trilha>"` + nota calma `"Pode parar quando ficar muito difícil."`), linha `"Início __:__  Fim __:__  Tempo total __ min"`, `"página 1/N"` quando multi-página, código em caixa (`F-0001`), `"Tempo-alvo: N min"` (somente treino quando presente no snapshot) e caixa `"Acertos ___ / N"`.
+  - **Páginas 2..N** (altura `<= 10 mm`): cabeçalho compacto de uma linha `"Aluno • F-0001 • página p/N"`.
+  - **Tempo-alvo**: calculado no core na criação da folha como `ceil(meta_efetiva_com_ritmo × question_count / 60)` minutos e persistido de forma aditiva em `target_seconds` no topo de `items_json` (snapshots antigos sem o campo continuam reimprimindo normalmente, omitindo o tempo-alvo).
+- **Alinhamento por grade compartilhada (`subgrid`) em 2 colunas de 91 mm (`column-gap: 8 mm`)**:
+  - Em cada coluna: `[número: max-content, alinhado à direita, folga 2,5 mm até a conta]` `[conta: minmax(18 mm, max-content), máximo 48 mm, alinhada à direita junto ao "="]` `["=": 6 mm, centralizado]` `[linha de resposta: minmax(28 mm, 1fr), border-bottom]`, com `overflow: hidden` como rede de segurança. Divisão com resto mantém `=` na 3ª coluna e `____ r ____` na 4ª coluna.
+  - Linhas `blank`: sem `=` e sem linha de resposta; enunciado ocupa `grid-column: 2 / -1` alinhado à esquerda (`82 mm` úteis).
+- **Tipografia, frações e caixas de lacuna**:
+  - Tipografia idêntica em todas as páginas: numeração `12 pt` (`font-weight: 600`), enunciado `16 pt` (`font-weight: 500`), cabeçalho `11 pt`, com `font-variant-numeric: tabular-nums`.
+  - Algarismos do mesmo tamanho (`font-size: 1em`) entre inteiro, numerador e denominador na impressão e na tela; barra de fração de `0,3 mm` com folga de `1,5 mm` e entrelinha justa.
+  - Toda lacuna `__` (numerador, denominador ou termo solto) vira uma caixa com borda fina de no mínimo `12 mm × 8 mm`, centralizada na barra quando em fração, com folga `>= 1,5 mm` da barra e margem lateral para não encostar em pontuação.
+- **Trabalhos de impressão, prévia e reimpressão**:
+  - Múltiplas folhas do mesmo pedido saem em um único trabalho de impressão (1 página A4 por folha de treino). O gabarito sai em trabalho separado em A4 retrato sem margem de navegador.
+  - A prévia na tela renderiza exatamente o mesmo componente (`PrintableWorksheetDoc`) na proporção real `210 × 297 mm`; a reimpressão consome o snapshot gravado (`get_worksheet_for_print`) produzindo documento idêntico ao original.
 
 ## 5. Acessibilidade
 Foco visível, navegação por teclado, contraste WCAG AA, rótulos claros.

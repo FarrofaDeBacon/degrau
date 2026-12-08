@@ -98,6 +98,7 @@ export interface PrintableWorksheet {
   stage_id: string | null;
   created_at: string;
   question_count: number;
+  target_minutes?: number | null;
   questions: PrintableQuestion[];
 }
 

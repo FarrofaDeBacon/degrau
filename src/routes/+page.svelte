@@ -538,9 +538,9 @@
           class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
           data-testid="placement-invite-card"
         >
-          <div class="space-y-1.5">
+          <div class="min-w-0 space-y-1.5">
             <div class="flex items-center gap-2 text-primary">
-              <Compass class="h-5 w-5" aria-hidden="true" />
+              <Compass class="h-5 w-5 shrink-0" aria-hidden="true" />
               <h2 class="text-xl font-bold tracking-tight text-text">
                 {$_("home.placementInviteTitle")}
               </h2>
@@ -553,10 +553,11 @@
           <Button
             variant="primary"
             size="lg"
+            class="shrink-0 whitespace-nowrap"
             data-testid="placement-invite-btn"
             onclick={handleStartSequencePlacement}
           >
-            <Compass class="h-4 w-4" aria-hidden="true" />
+            <Compass class="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{$_("home.placementInviteButton")}</span>
           </Button>
         </div>

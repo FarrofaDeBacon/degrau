@@ -75,8 +75,9 @@ pub use services::students::{
     STUDENT_BIRTH_YEAR_MIN, STUDENT_NAME_MAX_CHARS, STUDENT_NAME_MIN_CHARS,
 };
 pub use services::worksheets::{
-    format_short_code, WORKSHEET_MAX_BATCH_COUNT, WORKSHEET_MAX_TOTAL_SECONDS,
-    WORKSHEET_MIN_BATCH_COUNT, WORKSHEET_MIN_TOTAL_SECONDS, WORKSHEET_PRACTICE_QUESTION_COUNT,
+    compute_worksheet_target_seconds, format_short_code, target_minutes_from_seconds,
+    WORKSHEET_MAX_BATCH_COUNT, WORKSHEET_MAX_TOTAL_SECONDS, WORKSHEET_MIN_BATCH_COUNT,
+    WORKSHEET_MIN_TOTAL_SECONDS, WORKSHEET_PRACTICE_QUESTION_COUNT,
 };
 pub use services::{CoreServices, SETTING_THEME_PREFERENCE};
 pub use store::{

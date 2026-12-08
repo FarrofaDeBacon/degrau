@@ -10,6 +10,7 @@
     "stage_id": "addition.01",
     "created_at": "2026-12-03T12:00:00Z",
     "question_count": 20,
+    "target_minutes": 4,
     "questions": [
       {
         "position": 1,
