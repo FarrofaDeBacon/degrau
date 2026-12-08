@@ -7,6 +7,29 @@ use crate::engine::{StageId, Track};
 use crate::error::{CoreError, Result};
 use serde::{Deserialize, Serialize};
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PrintStyle {
+    #[default]
+    Horizontal,
+    Stacked,
+    LongDivision,
+}
+
+pub const DEFAULT_QUESTIONS_PER_PAGE: u8 = 20;
+
+const fn default_questions_per_page() -> u8 {
+    DEFAULT_QUESTIONS_PER_PAGE
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StageCatalogEntry {
+    pub stage_id: StageId,
+    pub print_style: PrintStyle,
+    #[serde(default = "default_questions_per_page")]
+    pub questions_per_page: u8,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Prerequisite {
     pub track: Track,
@@ -18,6 +41,49 @@ pub struct TrackInfo {
     pub track: Track,
     pub stage_count: u8,
     pub prerequisites: Vec<Prerequisite>,
+    #[serde(default)]
+    pub stages: Vec<StageCatalogEntry>,
+}
+
+/// Retorna o estilo de impressão para uma etapa do catálogo (usado em folhas de treino
+/// e por questão nas folhas de nivelamento).
+pub const fn stage_print_style(stage: &StageId) -> PrintStyle {
+    match (stage.track, stage.number) {
+        (Track::Addition, 5..=9) => PrintStyle::Stacked,
+        (Track::Subtraction, 5..=9) => PrintStyle::Stacked,
+        (Track::Multiplication, 6..=7) => PrintStyle::Stacked,
+        (Track::Division, 2..=5) => PrintStyle::LongDivision,
+        (Track::Decimals, 5..=9 | 12..=13) => PrintStyle::Stacked,
+        _ => PrintStyle::Horizontal,
+    }
+}
+
+/// Indica se a etapa `stacked` alinha operandos pela vírgula decimal (`decimals.05..09`).
+/// Em `decimals.12..13` o alinhamento é pela direita (como multiplicação de inteiros).
+pub const fn stage_aligns_decimal_comma(stage: &StageId) -> bool {
+    matches!((stage.track, stage.number), (Track::Decimals, 5..=9))
+}
+
+/// Quantidade máxima de questões por página A4 retrato na impressão de folhas de treino.
+/// Em A4 retrato (`190 × 276,5 mm` úteis), todas as 97 etapas cabem confortavelmente
+/// em 1 folha A4 (20 questões: 2×10 horizontal ou 4×5 armada/chave com >= 32 mm livres em 2×2).
+pub const fn stage_questions_per_page(_stage: &StageId) -> u8 {
+    DEFAULT_QUESTIONS_PER_PAGE
+}
+
+fn catalog_stages_for_track(track: Track) -> Vec<StageCatalogEntry> {
+    (1..=track.stage_count())
+        .map(|number| {
+            let stage_id = StageId { track, number };
+            let print_style = stage_print_style(&stage_id);
+            let questions_per_page = stage_questions_per_page(&stage_id);
+            StageCatalogEntry {
+                stage_id,
+                print_style,
+                questions_per_page,
+            }
+        })
+        .collect()
 }
 
 /// Catálogo unificado e ordenado de trilhas do Degrau (fonte única de verdade — ADR-0008).
@@ -27,21 +93,25 @@ pub fn track_catalog() -> Vec<TrackInfo> {
             track: Track::Addition,
             stage_count: Track::Addition.stage_count(),
             prerequisites: Vec::new(),
+            stages: catalog_stages_for_track(Track::Addition),
         },
         TrackInfo {
             track: Track::Subtraction,
             stage_count: Track::Subtraction.stage_count(),
             prerequisites: Vec::new(),
+            stages: catalog_stages_for_track(Track::Subtraction),
         },
         TrackInfo {
             track: Track::Multiplication,
             stage_count: Track::Multiplication.stage_count(),
             prerequisites: Vec::new(),
+            stages: catalog_stages_for_track(Track::Multiplication),
         },
         TrackInfo {
             track: Track::Division,
             stage_count: Track::Division.stage_count(),
             prerequisites: Vec::new(),
+            stages: catalog_stages_for_track(Track::Division),
         },
         TrackInfo {
             track: Track::Factors,
@@ -56,6 +126,7 @@ pub fn track_catalog() -> Vec<TrackInfo> {
                     min_stage_index: 2,
                 },
             ],
+            stages: catalog_stages_for_track(Track::Factors),
         },
         TrackInfo {
             track: Track::Fractions,
@@ -74,6 +145,7 @@ pub fn track_catalog() -> Vec<TrackInfo> {
                     min_stage_index: 3,
                 },
             ],
+            stages: catalog_stages_for_track(Track::Fractions),
         },
         TrackInfo {
             track: Track::Decimals,
@@ -96,6 +168,7 @@ pub fn track_catalog() -> Vec<TrackInfo> {
                     min_stage_index: 3,
                 },
             ],
+            stages: catalog_stages_for_track(Track::Decimals),
         },
         TrackInfo {
             track: Track::Percent,
@@ -118,6 +191,7 @@ pub fn track_catalog() -> Vec<TrackInfo> {
                     min_stage_index: 3,
                 },
             ],
+            stages: catalog_stages_for_track(Track::Percent),
         },
         TrackInfo {
             track: Track::Powers,
@@ -132,6 +206,7 @@ pub fn track_catalog() -> Vec<TrackInfo> {
                     min_stage_index: 3,
                 },
             ],
+            stages: catalog_stages_for_track(Track::Powers),
         },
     ]
 }
@@ -152,6 +227,10 @@ pub struct StageInfo {
     pub is_last: bool,
     pub initial_goal_seconds: u32,
     pub floor_goal_seconds: u32,
+    #[serde(default)]
+    pub print_style: PrintStyle,
+    #[serde(default = "default_questions_per_page")]
+    pub questions_per_page: u8,
 }
 
 /// Retorna a primeira etapa (`01`) da trilha.
@@ -273,6 +352,8 @@ pub fn stage_info(stage: &StageId) -> Result<StageInfo> {
         is_last: stage.number == max,
         initial_goal_seconds: initial,
         floor_goal_seconds: floor,
+        print_style: stage_print_style(stage),
+        questions_per_page: stage_questions_per_page(stage),
     })
 }
 

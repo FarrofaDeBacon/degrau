@@ -5,9 +5,12 @@
  * Inicia D:\degrau-teste\degrau-app.exe com DEGRAU_DATA_DIR temporário e
  * WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9222"
  * (somente por variável de ambiente — nunca em tauri.conf.json nem em prod),
- * conecta via chromium.connectOverCDP, abre as folhas de nivelamento de
- * powers (6p), factors (4p) e fractions (8p), valida contenção/alinhamento
- * e gera PDFs via CDP Page.printToPDF({ preferCSSPageSize: true }).
+ * conecta via chromium.connectOverCDP e valida em A4 retrato:
+ * - Nivelamentos em linha: powers (3p), factors (2p), fractions (4p), percent (3p)
+ * - Nivelamentos mistos: addition (2p), division (1p), decimals (4p)
+ * - Treinos armados/chave: multiplication.07 (1p, 2×2 >= 28 mm) e division.03 (1p, chave + resto >= 22 mm)
+ * Mede MediaBox A4 (595,28 × 841,89 pt ± 1 pt), número de páginas, estouro,
+ * alinhamento (<= 0,5 px) e espaços mínimos via CDP Page.printToPDF.
  */
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -23,10 +26,61 @@ const DEBUG_PORT = Number(process.env.DEGRAU_PROBE_PORT ?? "9222");
 const EXE_PATH =
   process.env.DEGRAU_TEST_EXE ?? "D:\\degrau-teste\\degrau-app.exe";
 
-const TARGETS = [
-  { track: "powers", expectedPages: 3, expectedPerPage: 16 },
-  { track: "factors", expectedPages: 2, expectedPerPage: 16 },
-  { track: "fractions", expectedPages: 4, expectedPerPage: 16 },
+const UNLOCK_TRACKS = ["factors", "fractions", "decimals", "percent", "powers"];
+
+const PLACEMENT_TARGETS = [
+  { label: "placement:powers", track: "powers", expectedCounts: [16, 16, 16] },
+  { label: "placement:factors", track: "factors", expectedCounts: [16, 16] },
+  {
+    label: "placement:fractions",
+    track: "fractions",
+    expectedCounts: [16, 16, 16, 16],
+  },
+  {
+    label: "placement:percent",
+    track: "percent",
+    expectedCounts: [20, 20, 20],
+  },
+  {
+    label: "placement:addition",
+    track: "addition",
+    expectedCounts: [16, 20],
+    expectedHorizontal: 16,
+    expectedStacked: 20,
+  },
+  {
+    label: "placement:division",
+    track: "division",
+    expectedCounts: [20],
+    expectedHorizontal: 4,
+    expectedLongDiv: 16,
+  },
+  {
+    label: "placement:decimals",
+    track: "decimals",
+    expectedCounts: [16, 20, 16, 12],
+    expectedHorizontal: 36,
+    expectedStacked: 28,
+  },
+];
+
+const PRACTICE_TARGETS = [
+  {
+    label: "practice:multiplication.07",
+    track: "multiplication",
+    stageId: "multiplication.07",
+    expectedCounts: [20],
+    expectedStacked: 20,
+    minStackedSpaceMm: 28,
+  },
+  {
+    label: "practice:division.03",
+    track: "division",
+    stageId: "division.03",
+    expectedCounts: [20],
+    expectedLongDiv: 20,
+    expectRemainderBoxes: 20,
+  },
 ];
 
 function sleep(ms) {
@@ -129,166 +183,249 @@ async function waitForDegrauPage(browser, timeoutMs = 20_000) {
   throw new Error("Página principal do Degrau não apareceu no WebView2.");
 }
 
-async function inspectPrintDom(page, track, expectedPages, expectedPerPage) {
-  return page.evaluate(
-    ({ currentTrack, expPages, expPerPage }) => {
-      const TOL = 0.75;
-      const MM_TO_PX = 96 / 25.4;
-      const MAX_NUM_GAP_PX = 4 * MM_TO_PX + 0.5;
-      const issues = [];
-      const pages = Array.from(
-        document.querySelectorAll('[data-testid="print-page"]'),
-      );
+async function inspectPrintDom(page, target) {
+  return page.evaluate((cfg) => {
+    const TOL = 0.85;
+    const MM_TO_PX = 96 / 25.4;
+    const MAX_NUM_GAP_PX = 4 * MM_TO_PX + 0.5;
+    const issues = [];
+    const pages = Array.from(
+      document.querySelectorAll('[data-testid="print-page"]'),
+    );
 
-      if (pages.length !== expPages) {
+    if (pages.length !== cfg.expectedCounts.length) {
+      issues.push(
+        `${cfg.label}: DOM tem ${pages.length} páginas, esperado ${cfg.expectedCounts.length}`,
+      );
+    }
+
+    let maxEqDiffPx = 0;
+    let maxNumGapPx = 0;
+    let maxHeader1Mm = 0;
+    let maxHeaderCompactMm = 0;
+    let minStackedSpaceMm = Infinity;
+    let maxStackedAlignDiffPx = 0;
+    let minLongDivWorkMm = Infinity;
+    let totalHorizontal = 0;
+    let totalStacked = 0;
+    let totalLongDiv = 0;
+    let totalRemainderBoxes = 0;
+
+    for (let idx = 0; idx < pages.length; idx += 1) {
+      const pageEl = pages[idx];
+      const pNum = pageEl.getAttribute("data-page-number") ?? String(idx + 1);
+      const pageRect = pageEl.getBoundingClientRect();
+      const ps = getComputedStyle(pageEl);
+      const innerLeft =
+        pageRect.left + (Number.parseFloat(ps.paddingLeft) || 0);
+      const innerRight =
+        pageRect.right - (Number.parseFloat(ps.paddingRight) || 0);
+      const innerTop = pageRect.top + (Number.parseFloat(ps.paddingTop) || 0);
+      const innerBottom =
+        pageRect.bottom - (Number.parseFloat(ps.paddingBottom) || 0);
+
+      const header = pageEl.querySelector(".print-header");
+      if (header) {
+        const hr = header.getBoundingClientRect();
+        const hMm = hr.height / MM_TO_PX;
+        if (pNum === "1") {
+          maxHeader1Mm = Math.max(maxHeader1Mm, hMm);
+          if (hr.height > 30 * MM_TO_PX + 0.75) {
+            issues.push(`${cfg.label} p1: header ${hMm.toFixed(1)}mm > 30mm`);
+          }
+        } else {
+          maxHeaderCompactMm = Math.max(maxHeaderCompactMm, hMm);
+          if (hr.height > 10 * MM_TO_PX + 0.75) {
+            issues.push(
+              `${cfg.label} p${pNum}: header compacto ${hMm.toFixed(1)}mm > 10mm`,
+            );
+          }
+        }
+        if (
+          hr.left < innerLeft - TOL ||
+          hr.right > innerRight + TOL ||
+          hr.top < innerTop - TOL ||
+          hr.bottom > innerBottom + TOL
+        ) {
+          issues.push(`${cfg.label} p${pNum}: header fora da área útil A4`);
+        }
+      }
+
+      const rows = Array.from(pageEl.querySelectorAll(".print-question"));
+      const stackedCells = Array.from(pageEl.querySelectorAll(".stacked-cell"));
+      const longDivCells = Array.from(
+        pageEl.querySelectorAll(".long-div-cell"),
+      );
+      totalHorizontal += rows.length;
+      totalStacked += stackedCells.length;
+      totalLongDiv += longDivCells.length;
+
+      const pageTotal = rows.length + stackedCells.length + longDivCells.length;
+      if (
+        idx < cfg.expectedCounts.length &&
+        pageTotal !== cfg.expectedCounts[idx]
+      ) {
         issues.push(
-          `${currentTrack}: DOM tem ${pages.length} páginas, esperado ${expPages}`,
+          `${cfg.label} p${pNum}: ${pageTotal} questões, esperado ${cfg.expectedCounts[idx]}`,
         );
       }
 
-      let maxEqDiffPx = 0;
-      let maxNumGapPx = 0;
-      let maxHeader1Mm = 0;
-      let maxHeaderCompactMm = 0;
-
-      for (const pageEl of pages) {
-        const pNum = pageEl.getAttribute("data-page-number") ?? "?";
-        const pageRect = pageEl.getBoundingClientRect();
-        const ps = getComputedStyle(pageEl);
-        const innerLeft =
-          pageRect.left + (Number.parseFloat(ps.paddingLeft) || 0);
-        const innerRight =
-          pageRect.right - (Number.parseFloat(ps.paddingRight) || 0);
-        const innerTop = pageRect.top + (Number.parseFloat(ps.paddingTop) || 0);
-        const innerBottom =
-          pageRect.bottom - (Number.parseFloat(ps.paddingBottom) || 0);
-
-        const header = pageEl.querySelector(".print-header");
-        if (header) {
-          const hr = header.getBoundingClientRect();
-          const hMm = hr.height / MM_TO_PX;
-          if (pNum === "1") {
-            maxHeader1Mm = Math.max(maxHeader1Mm, hMm);
-            if (hr.height > 30 * MM_TO_PX + 0.75) {
-              issues.push(
-                `${currentTrack} p1: header ${hMm.toFixed(1)}mm > 30mm`,
-              );
-            }
-          } else {
-            maxHeaderCompactMm = Math.max(maxHeaderCompactMm, hMm);
-            if (hr.height > 10 * MM_TO_PX + 0.75) {
-              issues.push(
-                `${currentTrack} p${pNum}: header compacto ${hMm.toFixed(1)}mm > 10mm`,
-              );
-            }
-          }
-          if (
-            hr.left < innerLeft - TOL ||
-            hr.right > innerRight + TOL ||
-            hr.top < innerTop - TOL ||
-            hr.bottom > innerBottom + TOL
-          ) {
+      // Contas horizontais
+      for (const row of rows) {
+        const testId = row.getAttribute("data-testid") ?? "?";
+        const numEl = row.querySelector(".print-question-num");
+        const promptEl = row.querySelector(".print-question-prompt");
+        if (numEl && promptEl) {
+          const gapPx =
+            promptEl.getBoundingClientRect().left -
+            numEl.getBoundingClientRect().right;
+          maxNumGapPx = Math.max(maxNumGapPx, gapPx);
+          if (gapPx < -0.5 || gapPx > MAX_NUM_GAP_PX) {
             issues.push(
-              `${currentTrack} p${pNum}: header fora da área útil A4`,
+              `${cfg.label} p${pNum} ${testId}: gap num->conta ${gapPx.toFixed(1)}px > 4mm`,
             );
           }
         }
 
-        const rows = Array.from(pageEl.querySelectorAll(".print-question"));
-        if (rows.length !== expPerPage) {
-          issues.push(
-            `${currentTrack} p${pNum}: ${rows.length} questões, esperado ${expPerPage}`,
-          );
-        }
-
-        for (const row of rows) {
-          const testId = row.getAttribute("data-testid") ?? "?";
-          const numEl = row.querySelector(".print-question-num");
-          const promptEl = row.querySelector(".print-question-prompt");
-          if (numEl && promptEl) {
-            const gapPx =
-              promptEl.getBoundingClientRect().left -
-              numEl.getBoundingClientRect().right;
-            maxNumGapPx = Math.max(maxNumGapPx, gapPx);
-            if (gapPx < -0.5 || gapPx > MAX_NUM_GAP_PX) {
-              issues.push(
-                `${currentTrack} p${pNum} ${testId}: gap num->conta ${gapPx.toFixed(1)}px > 4mm`,
-              );
-            }
+        for (const cell of Array.from(row.children)) {
+          if (cell.scrollWidth > cell.clientWidth + 1) {
+            issues.push(
+              `${cfg.label} p${pNum} ${testId} (${cell.className}): scrollWidth ${cell.scrollWidth} > clientWidth ${cell.clientWidth}`,
+            );
           }
-
-          for (const cell of Array.from(row.children)) {
-            if (cell.scrollWidth > cell.clientWidth + 1) {
-              issues.push(
-                `${currentTrack} p${pNum} ${testId} (${cell.className}): scrollWidth ${cell.scrollWidth} > clientWidth ${cell.clientWidth}`,
-              );
-            }
-            const cr = cell.getBoundingClientRect();
-            if (
-              cr.left < innerLeft - TOL ||
-              cr.right > innerRight + TOL ||
-              cr.top < innerTop - TOL ||
-              cr.bottom > innerBottom + TOL
-            ) {
-              issues.push(
-                `${currentTrack} p${pNum} ${testId} (${cell.className}): célula fora da área útil A4`,
-              );
-            }
-          }
-
-          const descendants = Array.from(
-            row.querySelectorAll(
-              ".fraction-stacked, .math-blank-box, .math-exp, .print-answer-line, .print-answer-remainder",
-            ),
-          );
-          for (const el of descendants) {
-            const er = el.getBoundingClientRect();
-            if (
-              er.left < innerLeft - TOL ||
-              er.right > innerRight + TOL ||
-              er.top < innerTop - TOL ||
-              er.bottom > innerBottom + TOL
-            ) {
-              issues.push(
-                `${currentTrack} p${pNum} ${testId} (${el.className}): descendente fora da área útil A4`,
-              );
-            }
+          const cr = cell.getBoundingClientRect();
+          if (
+            cr.left < innerLeft - TOL ||
+            cr.right > innerRight + TOL ||
+            cr.top < innerTop - TOL ||
+            cr.bottom > innerBottom + TOL
+          ) {
+            issues.push(
+              `${cfg.label} p${pNum} ${testId} (${cell.className}): célula fora da área útil A4`,
+            );
           }
         }
 
-        const cols = Array.from(
-          pageEl.querySelectorAll('[data-testid="print-questions-grid"]'),
+        const descendants = Array.from(
+          row.querySelectorAll(
+            ".fraction-stacked, .math-blank-box, .math-exp, .print-answer-line, .print-answer-remainder",
+          ),
         );
-        for (const col of cols) {
-          const eqRows = Array.from(
-            col.querySelectorAll(".print-question-row-equation"),
+        for (const el of descendants) {
+          const er = el.getBoundingClientRect();
+          if (
+            er.left < innerLeft - TOL ||
+            er.right > innerRight + TOL ||
+            er.top < innerTop - TOL ||
+            er.bottom > innerBottom + TOL
+          ) {
+            issues.push(
+              `${cfg.label} p${pNum} ${testId} (${el.className}): descendente fora da área útil A4`,
+            );
+          }
+        }
+      }
+
+      const horizontalCols = Array.from(
+        pageEl.querySelectorAll('[data-grid-style="horizontal"]'),
+      );
+      for (const col of horizontalCols) {
+        const eqRows = Array.from(
+          col.querySelectorAll(".print-question-row-equation"),
+        );
+        let baseEqX = null;
+        let baseLineLeft = null;
+        let baseLineWidth = null;
+        for (const row of eqRows) {
+          const eqEl = row.querySelector(".print-question-eq");
+          const lineEl = row.querySelector(".print-answer-line");
+          if (!eqEl || !lineEl) continue;
+          const eqX = eqEl.getBoundingClientRect().left;
+          const lr = lineEl.getBoundingClientRect();
+          if (baseEqX === null) {
+            baseEqX = eqX;
+            baseLineLeft = lr.left;
+            baseLineWidth = lr.width;
+          } else {
+            maxEqDiffPx = Math.max(maxEqDiffPx, Math.abs(eqX - baseEqX));
+            if (Math.abs(eqX - baseEqX) > 0.5) {
+              issues.push(
+                `${cfg.label} p${pNum}: '=' divergiu ${Math.abs(eqX - baseEqX).toFixed(2)}px`,
+              );
+            }
+            if (
+              Math.abs(lr.left - baseLineLeft) > 0.5 ||
+              Math.abs(lr.width - baseLineWidth) > 0.5
+            ) {
+              issues.push(
+                `${cfg.label} p${pNum}: linha divergiu (x=${lr.left.toFixed(1)}, w=${lr.width.toFixed(1)})`,
+              );
+            }
+          }
+        }
+      }
+
+      // Contas armadas (stacked)
+      for (const cell of stackedCells) {
+        const cid = cell.getAttribute("data-testid") ?? "?";
+        if (cell.scrollWidth > cell.clientWidth + 1) {
+          issues.push(
+            `${cfg.label} p${pNum} ${cid}: scrollWidth ${cell.scrollWidth} > clientWidth ${cell.clientWidth}`,
           );
-          let baseEqX = null;
-          let baseLineLeft = null;
-          let baseLineWidth = null;
-          for (const row of eqRows) {
-            const eqEl = row.querySelector(".print-question-eq");
-            const lineEl = row.querySelector(".print-answer-line");
-            if (!eqEl || !lineEl) continue;
-            const eqX = eqEl.getBoundingClientRect().left;
-            const lr = lineEl.getBoundingClientRect();
-            if (baseEqX === null) {
-              baseEqX = eqX;
-              baseLineLeft = lr.left;
-              baseLineWidth = lr.width;
-            } else {
-              maxEqDiffPx = Math.max(maxEqDiffPx, Math.abs(eqX - baseEqX));
-              if (Math.abs(eqX - baseEqX) > 0.5) {
+        }
+        const cr = cell.getBoundingClientRect();
+        if (
+          cr.left < innerLeft - TOL ||
+          cr.right > innerRight + TOL ||
+          cr.top < innerTop - TOL ||
+          cr.bottom > innerBottom + TOL
+        ) {
+          issues.push(
+            `${cfg.label} p${pNum} ${cid}: célula armada fora da área útil A4`,
+          );
+        }
+
+        const spaceEl = cell.querySelector(".stacked-answer-space");
+        if (spaceEl) {
+          const spaceMm = spaceEl.getBoundingClientRect().height / MM_TO_PX;
+          minStackedSpaceMm = Math.min(minStackedSpaceMm, spaceMm);
+          const minReq = cell.classList.contains("stacked-cell-2x2")
+            ? (cfg.minStackedSpaceMm ?? 28)
+            : 9;
+          if (spaceMm < minReq - 0.5) {
+            issues.push(
+              `${cfg.label} p${pNum} ${cid}: espaço armada ${spaceMm.toFixed(1)}mm < ${minReq}mm`,
+            );
+          }
+        }
+
+        const isDecimal = cell.querySelector(".stacked-calc-decimal") !== null;
+        if (isDecimal) {
+          const commas = Array.from(cell.querySelectorAll(".stacked-comma"));
+          if (commas.length >= 2) {
+            const x0 = commas[0].getBoundingClientRect().left;
+            for (const c of commas.slice(1)) {
+              const diff = Math.abs(c.getBoundingClientRect().left - x0);
+              maxStackedAlignDiffPx = Math.max(maxStackedAlignDiffPx, diff);
+              if (diff > 0.5) {
                 issues.push(
-                  `${currentTrack} p${pNum}: '=' divergiu ${Math.abs(eqX - baseEqX).toFixed(2)}px`,
+                  `${cfg.label} p${pNum} ${cid}: vírgula desalinhada ${diff.toFixed(2)}px`,
                 );
               }
-              if (
-                Math.abs(lr.left - baseLineLeft) > 0.5 ||
-                Math.abs(lr.width - baseLineWidth) > 0.5
-              ) {
+            }
+          }
+        } else {
+          const operands = Array.from(
+            cell.querySelectorAll(".stacked-operand"),
+          );
+          if (operands.length >= 2) {
+            const r0 = operands[0].getBoundingClientRect().right;
+            for (const op of operands.slice(1)) {
+              const diff = Math.abs(op.getBoundingClientRect().right - r0);
+              maxStackedAlignDiffPx = Math.max(maxStackedAlignDiffPx, diff);
+              if (diff > 0.5) {
                 issues.push(
-                  `${currentTrack} p${pNum}: linha divergiu (x=${lr.left.toFixed(1)}, w=${lr.width.toFixed(1)})`,
+                  `${cfg.label} p${pNum} ${cid}: algarismos desalinhados ${diff.toFixed(2)}px`,
                 );
               }
             }
@@ -296,21 +433,149 @@ async function inspectPrintDom(page, track, expectedPages, expectedPerPage) {
         }
       }
 
-      return {
-        domPages: pages.length,
-        maxEqDiffPx: Number(maxEqDiffPx.toFixed(2)),
-        maxNumGapMm: Number((maxNumGapPx / MM_TO_PX).toFixed(2)),
-        maxHeader1Mm: Number(maxHeader1Mm.toFixed(2)),
-        maxHeaderCompactMm: Number(maxHeaderCompactMm.toFixed(2)),
-        issues,
-      };
-    },
-    {
-      currentTrack: track,
-      expPages: expectedPages,
-      expPerPage: expectedPerPage,
-    },
-  );
+      // Divisão na chave (long_division)
+      for (const cell of longDivCells) {
+        const cid = cell.getAttribute("data-testid") ?? "?";
+        if (cell.scrollWidth > cell.clientWidth + 1) {
+          issues.push(
+            `${cfg.label} p${pNum} ${cid}: scrollWidth ${cell.scrollWidth} > clientWidth ${cell.clientWidth}`,
+          );
+        }
+        const cr = cell.getBoundingClientRect();
+        if (
+          cr.left < innerLeft - TOL ||
+          cr.right > innerRight + TOL ||
+          cr.top < innerTop - TOL ||
+          cr.bottom > innerBottom + TOL
+        ) {
+          issues.push(
+            `${cfg.label} p${pNum} ${cid}: célula divisão fora da área útil A4`,
+          );
+        }
+        const workEl = cell.querySelector(".long-div-work-space");
+        if (workEl) {
+          const workMm = workEl.getBoundingClientRect().height / MM_TO_PX;
+          minLongDivWorkMm = Math.min(minLongDivWorkMm, workMm);
+          if (workMm < 22 - 0.5) {
+            issues.push(
+              `${cfg.label} p${pNum} ${cid}: espaço divisão ${workMm.toFixed(1)}mm < 22mm`,
+            );
+          }
+        }
+        const qEl = cell.querySelector(".long-div-quotient-space");
+        if (qEl) {
+          const qr = qEl.getBoundingClientRect();
+          if (qr.width / MM_TO_PX < 13.5 || qr.height / MM_TO_PX < 7.5) {
+            issues.push(
+              `${cfg.label} p${pNum} ${cid}: área quociente pequena (${(qr.width / MM_TO_PX).toFixed(1)}×${(qr.height / MM_TO_PX).toFixed(1)}mm)`,
+            );
+          }
+        }
+        const remBox = cell.querySelector(
+          '[data-testid="long-div-remainder-box"]',
+        );
+        if (remBox) {
+          totalRemainderBoxes += 1;
+          const rr = remBox.getBoundingClientRect();
+          if (rr.width / MM_TO_PX < 9.5 || rr.height / MM_TO_PX < 6.5) {
+            issues.push(
+              `${cfg.label} p${pNum} ${cid}: caixa resto pequena (${(rr.width / MM_TO_PX).toFixed(1)}×${(rr.height / MM_TO_PX).toFixed(1)}mm)`,
+            );
+          }
+        }
+      }
+    }
+
+    if (
+      cfg.expectedHorizontal !== undefined &&
+      totalHorizontal !== cfg.expectedHorizontal
+    ) {
+      issues.push(
+        `${cfg.label}: horizontais ${totalHorizontal} != ${cfg.expectedHorizontal}`,
+      );
+    }
+    if (
+      cfg.expectedStacked !== undefined &&
+      totalStacked !== cfg.expectedStacked
+    ) {
+      issues.push(
+        `${cfg.label}: armadas ${totalStacked} != ${cfg.expectedStacked}`,
+      );
+    }
+    if (
+      cfg.expectedLongDiv !== undefined &&
+      totalLongDiv !== cfg.expectedLongDiv
+    ) {
+      issues.push(
+        `${cfg.label}: divisão chave ${totalLongDiv} != ${cfg.expectedLongDiv}`,
+      );
+    }
+    if (
+      cfg.expectRemainderBoxes !== undefined &&
+      totalRemainderBoxes !== cfg.expectRemainderBoxes
+    ) {
+      issues.push(
+        `${cfg.label}: caixas resto ${totalRemainderBoxes} != ${cfg.expectRemainderBoxes}`,
+      );
+    }
+
+    return {
+      domPages: pages.length,
+      counts: {
+        horizontal: totalHorizontal,
+        stacked: totalStacked,
+        longDivision: totalLongDiv,
+        remainderBoxes: totalRemainderBoxes,
+      },
+      maxEqDiffPx: Number(maxEqDiffPx.toFixed(2)),
+      maxNumGapMm: Number((maxNumGapPx / MM_TO_PX).toFixed(2)),
+      maxHeader1Mm: Number(maxHeader1Mm.toFixed(2)),
+      maxHeaderCompactMm: Number(maxHeaderCompactMm.toFixed(2)),
+      ...(Number.isFinite(minStackedSpaceMm)
+        ? {
+            minStackedSpaceMm: Number(minStackedSpaceMm.toFixed(2)),
+            maxStackedAlignDiffPx: Number(maxStackedAlignDiffPx.toFixed(2)),
+          }
+        : {}),
+      ...(Number.isFinite(minLongDivWorkMm)
+        ? { minLongDivWorkMm: Number(minLongDivWorkMm.toFixed(2)) }
+        : {}),
+      issues,
+    };
+  }, target);
+}
+
+async function probeCurrentPreview(page, cdp, target) {
+  await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
+  await sleep(250);
+
+  const domMetrics = await inspectPrintDom(page, target);
+
+  const pdfResp = await cdp.send("Page.printToPDF", {
+    preferCSSPageSize: true,
+    printBackground: false,
+    displayHeaderFooter: false,
+  });
+  const pdfBuf = Buffer.from(pdfResp.data, "base64");
+  const pdfPages = countPdfPages(pdfBuf);
+  const boxes = extractPdfMediaBoxes(pdfBuf);
+  const box0 = boxes[0] ?? { width: 0, height: 0 };
+
+  const widthOk = Math.abs(box0.width - A4_WIDTH_PT) <= 1.0;
+  const heightOk = Math.abs(box0.height - A4_HEIGHT_PT) <= 1.0;
+  const pagesOk = pdfPages === target.expectedCounts.length;
+  const domOk = domMetrics.issues.length === 0;
+
+  await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
+
+  return {
+    label: target.label,
+    passed: widthOk && heightOk && pagesOk && domOk,
+    expectedPages: target.expectedCounts.length,
+    pdfPages,
+    mediaBoxPt: box0,
+    dom: domMetrics,
+  };
 }
 
 async function main() {
@@ -366,7 +631,7 @@ async function main() {
       .getByTestId("student-selector-bar")
       .waitFor({ state: "visible" });
 
-    // 2. Liberar factors, fractions e powers no Painel dos Pais
+    // 2. Liberar trilhas bloqueadas no Painel dos Pais
     await page.getByTestId("nav-panel-btn").click();
     await page.getByTestId("pin-setup-form").waitFor({ state: "visible" });
     await page.getByTestId("setup-pin-input").fill("1357");
@@ -385,10 +650,10 @@ async function main() {
     }
     await studentSelect.selectOption(lucasVal);
 
-    for (const t of TARGETS) {
-      await page.getByTestId(`panel-track-toggle-${t.track}`).click();
+    for (const track of UNLOCK_TRACKS) {
+      await page.getByTestId(`panel-track-toggle-${track}`).click();
       await page
-        .getByTestId(`panel-track-status-${t.track}`)
+        .getByTestId(`panel-track-status-${track}`)
         .waitFor({ state: "visible" });
     }
 
@@ -399,116 +664,52 @@ async function main() {
 
     const cdp = await page.context().newCDPSession(page);
 
-    // 3. Abrir cada folha de nivelamento e validar via CDP Page.printToPDF
-    for (const target of TARGETS) {
+    // 3. Folhas de nivelamento (em linha + mistas)
+    for (const target of PLACEMENT_TARGETS) {
       await page.getByTestId(`placement-paper-${target.track}`).click();
       await page
         .getByTestId("printable-worksheet-doc")
         .waitFor({ state: "visible" });
 
-      // Simular mídia print no motor real do WebView2
-      await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
-      await sleep(250);
+      const result = await probeCurrentPreview(page, cdp, target);
+      if (!result.passed) allPassed = false;
+      results.push(result);
 
-      const domMetrics = await inspectPrintDom(
-        page,
-        target.track,
-        target.expectedPages,
-        target.expectedPerPage,
-      );
-
-      // Conferir efeito da neutralização de título e URL antes do printToPDF
-      const chromeBefore = await page.evaluate(() => ({
-        title: document.title,
-        url: window.location.href,
-      }));
-
-      // Gerar PDF A4 real com preferCSSPageSize: true (sem cabeçalho do navegador)
-      const pdfResp = await cdp.send("Page.printToPDF", {
-        preferCSSPageSize: true,
-        printBackground: false,
-        displayHeaderFooter: false,
-      });
-      const pdfBuf = Buffer.from(pdfResp.data, "base64");
-      const pdfPages = countPdfPages(pdfBuf);
-      const boxes = extractPdfMediaBoxes(pdfBuf);
-      const box0 = boxes[0] ?? { width: 0, height: 0 };
-
-      const widthOk = Math.abs(box0.width - A4_WIDTH_PT) <= 1.0;
-      const heightOk = Math.abs(box0.height - A4_HEIGHT_PT) <= 1.0;
-      const pagesOk = pdfPages === target.expectedPages;
-      const domOk = domMetrics.issues.length === 0;
-
-      // Medição complementar em powers: impacto da neutralização de document.title + URL
-      let headerNeutralization = null;
-      if (target.track === "powers") {
-        const savedTitle = await page.evaluate(() => document.title);
-        const savedPath = await page.evaluate(
-          () =>
-            `${window.location.pathname}${window.location.search}${window.location.hash}`,
-        );
-        const pdfWithChromeBefore = await cdp.send("Page.printToPDF", {
-          preferCSSPageSize: true,
-          printBackground: false,
-          displayHeaderFooter: true,
-        });
-        await page.evaluate(() => {
-          document.title = "\u00A0";
-          window.history.replaceState(window.history.state, "", "/");
-        });
-        const chromeAfter = await page.evaluate(() => ({
-          title: document.title,
-          url: window.location.href,
-        }));
-        const pdfWithChromeAfter = await cdp.send("Page.printToPDF", {
-          preferCSSPageSize: true,
-          printBackground: false,
-          displayHeaderFooter: true,
-        });
-        await page.evaluate(
-          ({ t, p }) => {
-            document.title = t;
-            window.history.replaceState(window.history.state, "", p);
-          },
-          { t: savedTitle, p: savedPath },
-        );
-        headerNeutralization = {
-          before: chromeBefore,
-          after: chromeAfter,
-          pdfBytesWithHeaderBefore: Buffer.from(
-            pdfWithChromeBefore.data,
-            "base64",
-          ).length,
-          pdfBytesWithHeaderAfter: Buffer.from(
-            pdfWithChromeAfter.data,
-            "base64",
-          ).length,
-        };
-      }
-
-      await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
-
-      const passed = widthOk && heightOk && pagesOk && domOk;
-      if (!passed) {
-        allPassed = false;
-      }
-
-      results.push({
-        track: target.track,
-        passed,
-        expectedPages: target.expectedPages,
-        pdfPages,
-        mediaBoxPt: box0,
-        dom: domMetrics,
-        ...(headerNeutralization ? { headerNeutralization } : {}),
-      });
-
-      // Voltar para Home antes da próxima trilha
       await page.getByTestId("close-preview-btn").click();
       await page.getByTestId("worksheets-table").waitFor({ state: "visible" });
-      await page.locator('a[href="/"]').first().click();
+      await page.getByTestId("worksheets-back-home-btn").click();
       await page
         .getByTestId("student-selector-bar")
+        .waitFor({ state: "visible" });
+    }
+
+    // 4. Folhas de treino (armada 2×2 e divisão na chave com resto)
+    await page.getByTestId("home-generate-worksheets-btn").click();
+    await page
+      .getByTestId("generate-worksheets-form")
+      .waitFor({ state: "visible" });
+
+    for (const target of PRACTICE_TARGETS) {
+      await page
+        .getByTestId("generate-track-select")
+        .selectOption(target.track);
+      await page
+        .getByTestId("generate-stage-select")
+        .selectOption(target.stageId);
+      await page.getByTestId("generate-count-select").selectOption("1");
+      await page.getByTestId("generate-and-print-btn").click();
+      await page
+        .getByTestId("printable-worksheet-doc")
+        .waitFor({ state: "visible" });
+
+      const result = await probeCurrentPreview(page, cdp, target);
+      if (!result.passed) allPassed = false;
+      results.push(result);
+
+      await page.getByTestId("close-preview-btn").click();
+      await page.getByTestId("tab-worksheets-generate").click();
+      await page
+        .getByTestId("generate-worksheets-form")
         .waitFor({ state: "visible" });
     }
 
@@ -516,9 +717,11 @@ async function main() {
       webview2Browser: versionInfo.Browser,
       exePath: EXE_PATH,
       allPassed,
+      totalCases: results.length,
+      passedCases: results.filter((r) => r.passed).length,
       results,
     };
-    console.log("\n=== RESULTADO PRINT-PROBE (WEBVIEW2 REAL) ===");
+    console.log("\n=== RESULTADO PRINT-PROBE A4 (WEBVIEW2 REAL) ===");
     console.log(JSON.stringify(summary, null, 2));
 
     if (!allPassed) {

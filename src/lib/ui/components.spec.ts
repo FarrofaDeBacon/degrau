@@ -319,10 +319,9 @@ describe("Componentes base do Design System (Fases 0, 3 e 4)", () => {
     );
 
     const grids = screen.getAllByTestId("print-questions-grid");
-    expect(grids.length).toBe(2);
-    expect(grids[0].querySelectorAll(".print-question").length).toBe(10);
-    expect(grids[1].querySelectorAll(".print-question").length).toBe(10);
-    expect(container.textContent).toContain("= ____ r ____");
+    expect(grids.length).toBe(1);
+    expect(grids[0].querySelectorAll(".long-div-cell").length).toBe(20);
+    expect(container.textContent).toContain("resto");
     // Nenhuma resposta real (ex.: "5 r 2") aparece no DOM da folha do aluno
     expect(container.textContent).not.toContain("5 r 2");
   });

@@ -11,6 +11,19 @@ export type Track =
 
 export type QuestionLayout = "equation" | "blank";
 
+export type PrintStyle = "horizontal" | "stacked" | "long_division";
+
+export interface StageCatalogEntry {
+  stage_id: string;
+  print_style: PrintStyle;
+  questions_per_page?: number;
+}
+
+export interface PrintParts {
+  operator: string;
+  operands: string[];
+}
+
 export interface Prerequisite {
   track: Track;
   min_stage_index: number;
@@ -20,6 +33,7 @@ export interface TrackInfo {
   track: Track;
   stage_count: number;
   prerequisites: Prerequisite[];
+  stages?: StageCatalogEntry[];
 }
 
 export type TrackUnlockReason =
@@ -87,6 +101,7 @@ export interface PrintableQuestion {
   prompt: string;
   answer_kind: AnswerKind;
   layout?: QuestionLayout;
+  parts?: PrintParts | null;
 }
 
 export interface PrintableWorksheet {
@@ -99,6 +114,8 @@ export interface PrintableWorksheet {
   created_at: string;
   question_count: number;
   target_minutes?: number | null;
+  print_style?: PrintStyle;
+  questions_per_page?: number;
   questions: PrintableQuestion[];
 }
 

@@ -10,7 +10,8 @@ use crate::engine::{
     Track, ENGINE_VERSION,
 };
 use crate::error::{CoreError, Result};
-use crate::levels;
+use crate::levels::{self, PrintStyle};
+use crate::print::print_parts;
 use crate::progress::{
     evaluate_block_with_pace, evaluate_fixed_placement, BlockInput, PlacementResult, ProgressState,
     StageSample, FIXED_QUESTIONS_PER_STAGE,
@@ -596,14 +597,30 @@ impl CoreServices {
         } else {
             None
         };
+        let print_style = match (&ws.kind, &ws.stage_id) {
+            (WorksheetKind::Practice, Some(stage)) => levels::stage_print_style(stage),
+            _ => PrintStyle::Horizontal,
+        };
+        let questions_per_page = match (&ws.kind, &ws.stage_id) {
+            (WorksheetKind::Practice, Some(stage)) => levels::stage_questions_per_page(stage),
+            _ => levels::DEFAULT_QUESTIONS_PER_PAGE,
+        };
         let questions = snapshot
             .items
             .into_iter()
-            .map(|item| PrintableQuestion {
-                position: item.position,
-                prompt: item.prompt,
-                answer_kind: item.answer.answer_kind(),
-                layout: item.layout,
+            .map(|item| {
+                let parts = if levels::stage_print_style(&item.stage_id) != PrintStyle::Horizontal {
+                    print_parts(&item.stage_id.to_string(), &item.prompt)
+                } else {
+                    None
+                };
+                PrintableQuestion {
+                    position: item.position,
+                    prompt: item.prompt,
+                    answer_kind: item.answer.answer_kind(),
+                    layout: item.layout,
+                    parts,
+                }
             })
             .collect();
 
@@ -617,6 +634,8 @@ impl CoreServices {
             created_at: ws.created_at,
             question_count: ws.question_count,
             target_minutes,
+            print_style,
+            questions_per_page,
             questions,
         })
     }

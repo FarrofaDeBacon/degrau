@@ -4,6 +4,7 @@ export { default as Button } from "./Button.svelte";
 export { default as Card } from "./Card.svelte";
 export { default as Dialog } from "./Dialog.svelte";
 export { default as FractionText } from "./FractionText.svelte";
+export { default as LongDivisionQuestionCell } from "./LongDivisionQuestionCell.svelte";
 export {
   formatFractionAriaLabel,
   hasFractionTokens,
@@ -17,6 +18,7 @@ export { default as PrintableReportDoc } from "./PrintableReportDoc.svelte";
 export { default as PrintableWorksheetDoc } from "./PrintableWorksheetDoc.svelte";
 export { default as ProgressBar } from "./ProgressBar.svelte";
 export { default as SessionCard } from "./SessionCard.svelte";
+export { default as StackedQuestionCell } from "./StackedQuestionCell.svelte";
 export { default as StageIntroCard } from "./StageIntroCard.svelte";
 export { default as StateView } from "./StateView.svelte";
 export { default as StudentSelectorBar } from "./StudentSelectorBar.svelte";
