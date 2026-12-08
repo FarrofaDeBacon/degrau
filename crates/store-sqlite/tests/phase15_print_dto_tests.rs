@@ -72,7 +72,7 @@ fn assert_json_has_no_answers_or_tags(val: &serde_json::Value) {
 }
 
 #[tokio::test]
-async fn get_worksheet_for_print_exposes_print_style_and_parts_without_leaking_answers_and_keeps_placements_horizontal(
+async fn get_worksheet_for_print_exposes_print_style_and_parts_for_practice_and_placement_without_leaking_answers(
 ) {
     let (services, pool, student_id) = setup_services().await;
 
@@ -166,14 +166,17 @@ async fn get_worksheet_for_print_exposes_print_style_and_parts_without_leaking_a
     assert!(legacy_printable.target_minutes.is_none());
     assert!(legacy_printable.questions.iter().all(|q| q.parts.is_some()));
 
-    // Nivelamento é SEMPRE horizontal e sem parts, mesmo em trilhas com etapas stacked/long_division
-    for track in [
-        Track::Addition,
-        Track::Subtraction,
-        Track::Multiplication,
-        Track::Division,
-        Track::Decimals,
-    ] {
+    // Nivelamento expõe `parts` por questão apenas nas etapas stacked/long_division,
+    // sem vazar stage_id, respostas ou error_tags.
+    let placement_cases = [
+        (Track::Addition, 16_usize, 20_usize),
+        (Track::Subtraction, 16_usize, 20_usize),
+        (Track::Multiplication, 20_usize, 8_usize),
+        (Track::Division, 4_usize, 16_usize),
+        (Track::Decimals, 36_usize, 28_usize),
+        (Track::Factors, 32_usize, 0_usize),
+    ];
+    for (track, expected_horizontal, expected_with_parts) in placement_cases {
         let pl = services
             .create_placement_worksheet(&student_id, track)
             .await
@@ -186,16 +189,36 @@ async fn get_worksheet_for_print_exposes_print_style_and_parts_without_leaking_a
         assert_eq!(
             printable.print_style,
             PrintStyle::Horizontal,
-            "nivelamento {track} deve ser sempre horizontal"
+            "nivelamento {track} mantém print_style de cabeçalho horizontal"
         );
         assert_eq!(
             printable.questions_per_page, 20,
             "nivelamento {track} deve manter questions_per_page = 20"
         );
-        assert!(
-            printable.questions.iter().all(|q| q.parts.is_none()),
-            "nivelamento {track} não deve expor parts"
+        let with_parts = printable
+            .questions
+            .iter()
+            .filter(|q| q.parts.is_some())
+            .count();
+        let without_parts = printable.questions.len() - with_parts;
+        assert_eq!(
+            without_parts, expected_horizontal,
+            "nivelamento {track}: contagem de questões horizontais inesperada"
         );
+        assert_eq!(
+            with_parts, expected_with_parts,
+            "nivelamento {track}: contagem de questões armadas/chave inesperada"
+        );
+        if track == Track::Division {
+            assert!(
+                printable
+                    .questions
+                    .iter()
+                    .filter_map(|q| q.parts.as_ref())
+                    .all(|p| p.operator == "÷"),
+                "nivelamento division deve usar operador ÷ nas questões com parts"
+            );
+        }
         let json = serde_json::to_value(&printable).expect("json");
         assert_json_has_no_answers_or_tags(&json);
     }

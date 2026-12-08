@@ -403,66 +403,66 @@ test.describe("Fase 14 — Impressão A4 Retrato, Alinhamento, Estouro, Tipograf
       await expect(page.getByTestId("student-selector-bar")).toBeVisible();
     }
 
-    // (3) e (4) Nivelamentos de TODAS as 9 trilhas com número de páginas A4 = planPrintPages e tipografia idêntica entre páginas
+    // (3) e (4) Nivelamentos de TODAS as 9 trilhas com número de páginas A4 esperado e tipografia idêntica entre páginas
     const placementCases: Array<{
       track: Track;
       stageCount: number;
       expectedPages: number;
-      expectedPerPage: number;
+      expectedCountsPerPage: number[];
     }> = [
       {
         track: "addition",
         stageCount: 9,
         expectedPages: 2,
-        expectedPerPage: 18,
+        expectedCountsPerPage: [16, 20],
       },
       {
         track: "subtraction",
         stageCount: 9,
         expectedPages: 2,
-        expectedPerPage: 18,
+        expectedCountsPerPage: [16, 20],
       },
       {
         track: "multiplication",
         stageCount: 7,
         expectedPages: 2,
-        expectedPerPage: 14,
+        expectedCountsPerPage: [20, 8],
       },
       {
         track: "division",
         stageCount: 5,
         expectedPages: 1,
-        expectedPerPage: 20,
+        expectedCountsPerPage: [20],
       },
       {
         track: "factors",
         stageCount: 8,
         expectedPages: 2,
-        expectedPerPage: 16,
+        expectedCountsPerPage: [16, 16],
       },
       {
         track: "fractions",
         stageCount: 16,
         expectedPages: 4,
-        expectedPerPage: 16,
+        expectedCountsPerPage: [16, 16, 16, 16],
       },
       {
         track: "decimals",
         stageCount: 16,
         expectedPages: 4,
-        expectedPerPage: 16,
+        expectedCountsPerPage: [16, 20, 16, 12],
       },
       {
         track: "percent",
         stageCount: 15,
         expectedPages: 3,
-        expectedPerPage: 20,
+        expectedCountsPerPage: [20, 20, 20],
       },
       {
         track: "powers",
         stageCount: 12,
         expectedPages: 3,
-        expectedPerPage: 16,
+        expectedCountsPerPage: [16, 16, 16],
       },
     ];
 
@@ -484,7 +484,7 @@ test.describe("Fase 14 — Impressão A4 Retrato, Alinhamento, Estouro, Tipograf
       await expect(page.getByTestId("printable-worksheet-doc")).toBeVisible();
       await page.emulateMedia({ media: "print" });
 
-      const typoCheck = await page.evaluate((expPerPage) => {
+      const typoCheck = await page.evaluate((expCounts) => {
         const pages = Array.from(
           document.querySelectorAll<HTMLElement>('[data-testid="print-page"]'),
         );
@@ -510,42 +510,48 @@ test.describe("Fase 14 — Impressão A4 Retrato, Alinhamento, Estouro, Tipograf
             }
           }
 
-          const style = pageEl.dataset.printStyle ?? "horizontal";
-          if (style === "stacked" || style === "long_division") {
-            const cells = Array.from(
-              pageEl.querySelectorAll<HTMLElement>(
-                style === "stacked" ? ".stacked-cell" : ".long-div-cell",
-              ),
-            );
-            for (const cell of cells) {
-              if (cell.scrollWidth > cell.clientWidth + 1) {
-                issues.push(
-                  `${currentTrack} ${code} p${pNum} ${cell.dataset.testid}: scrollWidth ${cell.scrollWidth} > clientWidth ${cell.clientWidth}`,
-                );
-              }
-              const cr = cell.getBoundingClientRect();
-              if (
-                cr.left < innerLeft - TOL ||
-                cr.right > innerRight + TOL ||
-                cr.top < innerTop - TOL ||
-                cr.bottom > innerBottom + TOL
-              ) {
-                issues.push(
-                  `${currentTrack} ${code} p${pNum} ${cell.dataset.testid}: célula ${style} fora da área A5`,
-                );
-              }
-            }
-            continue;
-          }
-
           const rows = Array.from(
             pageEl.querySelectorAll<HTMLElement>(".print-question"),
           );
-          if (rows.length !== expPerPage) {
+          const stackedCells = Array.from(
+            pageEl.querySelectorAll<HTMLElement>(".stacked-cell"),
+          );
+          const longDivCells = Array.from(
+            pageEl.querySelectorAll<HTMLElement>(".long-div-cell"),
+          );
+          const totalOnPage =
+            rows.length + stackedCells.length + longDivCells.length;
+          if (totalOnPage !== expCounts[p]) {
             issues.push(
-              `página ${p + 1}: ${rows.length} questões != ${expPerPage}`,
+              `página ${p + 1}: ${totalOnPage} questões != ${expCounts[p]}`,
             );
           }
+
+          const pr = pageEl.getBoundingClientRect();
+          const pcs = getComputedStyle(pageEl);
+          const innerLeft = pr.left + Number.parseFloat(pcs.paddingLeft);
+          const innerRight = pr.right - Number.parseFloat(pcs.paddingRight);
+          const innerTop = pr.top + Number.parseFloat(pcs.paddingTop);
+          const innerBottom = pr.bottom - Number.parseFloat(pcs.paddingBottom);
+          for (const cell of [...stackedCells, ...longDivCells]) {
+            if (cell.scrollWidth > cell.clientWidth + 1) {
+              issues.push(
+                `página ${p + 1} ${cell.dataset.testid}: scrollWidth ${cell.scrollWidth} > clientWidth ${cell.clientWidth}`,
+              );
+            }
+            const cr = cell.getBoundingClientRect();
+            if (
+              cr.left < innerLeft - 1 ||
+              cr.right > innerRight + 1 ||
+              cr.top < innerTop - 1 ||
+              cr.bottom > innerBottom + 1
+            ) {
+              issues.push(
+                `página ${p + 1} ${cell.dataset.testid}: célula fora da área A4`,
+              );
+            }
+          }
+
           for (const row of rows) {
             const numEl = row.querySelector<HTMLElement>(".print-question-num");
             const promptEl = row.querySelector<HTMLElement>(
@@ -596,7 +602,7 @@ test.describe("Fase 14 — Impressão A4 Retrato, Alinhamento, Estouro, Tipograf
           }
         }
         return { pageCount: pages.length, issues };
-      }, pc.expectedPerPage);
+      }, pc.expectedCountsPerPage);
 
       expect(typoCheck.pageCount).toBe(pc.expectedPages);
       expect(typoCheck.issues).toEqual([]);
@@ -853,10 +859,14 @@ test.describe("Fase 14 — Impressão A4 Retrato, Alinhamento, Estouro, Tipograf
           }
 
           const style = pageEl.dataset.printStyle ?? "horizontal";
-          if (style === "stacked" || style === "long_division") {
+          if (
+            style === "stacked" ||
+            style === "long_division" ||
+            style === "mixed"
+          ) {
             const cells = Array.from(
               pageEl.querySelectorAll<HTMLElement>(
-                style === "stacked" ? ".stacked-cell" : ".long-div-cell",
+                ".stacked-cell, .long-div-cell",
               ),
             );
             for (const cell of cells) {
@@ -873,11 +883,13 @@ test.describe("Fase 14 — Impressão A4 Retrato, Alinhamento, Estouro, Tipograf
                 cr.bottom > innerBottom + TOL
               ) {
                 issues.push(
-                  `${currentTrack} ${code} p${pNum} ${cell.dataset.testid}: célula ${style} fora da área A5`,
+                  `${currentTrack} ${code} p${pNum} ${cell.dataset.testid}: célula ${style} fora da área A4`,
                 );
               }
             }
-            continue;
+            if (style !== "mixed") {
+              continue;
+            }
           }
 
           const rows = Array.from(

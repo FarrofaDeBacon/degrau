@@ -45,8 +45,8 @@ pub struct TrackInfo {
     pub stages: Vec<StageCatalogEntry>,
 }
 
-/// Retorna o estilo de impressão de folhas de treino para uma etapa do catálogo.
-/// Folhas de nivelamento são sempre impressas em estilo horizontal (regra de negócio).
+/// Retorna o estilo de impressão para uma etapa do catálogo (usado em folhas de treino
+/// e por questão nas folhas de nivelamento).
 pub const fn stage_print_style(stage: &StageId) -> PrintStyle {
     match (stage.track, stage.number) {
         (Track::Addition, 5..=9) => PrintStyle::Stacked,

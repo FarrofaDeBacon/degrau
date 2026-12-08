@@ -661,6 +661,19 @@ body {
 }
 
 /* Fase 15 — Grades A4 retrato (4 colunas × 5 linhas = 20 questões/folha) para contas armadas e chave de divisão */
+.print-mixed-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 6mm;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.print-mixed-sections .print-columns-2 {
+  flex: 0 0 auto;
+}
+
 .print-questions-grid-stacked,
 .print-questions-grid-long-division {
   box-sizing: border-box;
@@ -673,6 +686,13 @@ body {
   flex: 1;
   min-height: 0;
   overflow: hidden;
+}
+
+.print-mixed-sections .print-questions-grid-stacked,
+.print-mixed-sections .print-questions-grid-long-division {
+  grid-template-rows: none;
+  grid-auto-rows: 44mm;
+  flex: 0 0 auto;
 }
 
 .stacked-cell {

@@ -215,7 +215,7 @@ describe("Fase 15 — Contas armadas (stacked) e chave de divisão (long_divisio
     expect(rem.getByTestId("long-div-remainder-box")).toBeInTheDocument();
   });
 
-  it("PrintableWorksheetDoc escolhe a grade correta por estilo e mantém nivelamento sempre horizontal", () => {
+  it("PrintableWorksheetDoc escolhe a grade correta por estilo em treino e mistura estilos no nivelamento", () => {
     const stackedWs = makePracticeWorksheet(
       "addition.08",
       "addition",
@@ -251,8 +251,8 @@ describe("Fase 15 — Contas armadas (stacked) e chave de divisão (long_divisio
     ).toHaveLength(20);
     r2.unmount();
 
-    // Nivelamento é SEMPRE horizontal mesmo com contas de etapas stacked/long_division
-    const placementWs: PrintableWorksheet = {
+    // Nivelamento de divisão: 4 fatos básicos horizontais + 16 divisões na chave na mesma folha A4
+    const placementDivWs: PrintableWorksheet = {
       worksheet_id: "ws-pl-div",
       short_code: "F-0099",
       kind: "placement",
@@ -262,22 +262,72 @@ describe("Fase 15 — Contas armadas (stacked) e chave de divisão (long_divisio
       created_at: "2026-12-07T12:00:00Z",
       question_count: 20,
       print_style: "horizontal",
-      questions: Array.from({ length: 20 }, (_, i) => ({
-        position: i + 1,
-        prompt: `${40 + i} ÷ 4`,
-        answer_kind: "integer",
-        layout: "equation",
-      })),
+      questions: Array.from({ length: 20 }, (_, i) => {
+        const isStage1 = i < 4;
+        const hasRem = (i >= 8 && i < 12) || i >= 16;
+        return {
+          position: i + 1,
+          prompt: isStage1 ? `${(i + 2) * 3} ÷ 3` : `${40 + i} ÷ 4`,
+          answer_kind: hasRem ? "quotient_remainder" : "integer",
+          layout: "equation",
+          ...(isStage1
+            ? {}
+            : { parts: { operator: "÷", operands: [String(40 + i), "4"] } }),
+        };
+      }),
     };
     const r3 = render(PrintableWorksheetDoc, {
-      props: { worksheets: [placementWs] },
+      props: { worksheets: [placementDivWs] },
     });
-    const plPages = r3.getAllByTestId("print-page");
-    expect(plPages).toHaveLength(1);
-    expect(plPages[0]).toHaveAttribute("data-print-style", "horizontal");
-    expect(plPages[0].querySelectorAll(".long-div-cell")).toHaveLength(0);
-    expect(plPages[0].querySelectorAll(".print-question")).toHaveLength(20);
+    const plDivPages = r3.getAllByTestId("print-page");
+    expect(plDivPages).toHaveLength(1);
+    expect(plDivPages[0]).toHaveAttribute("data-print-style", "mixed");
+    expect(plDivPages[0].querySelectorAll(".print-question")).toHaveLength(4);
+    expect(plDivPages[0].querySelectorAll(".long-div-cell")).toHaveLength(16);
+    expect(
+      plDivPages[0].querySelectorAll('[data-testid="long-div-remainder"]'),
+    ).toHaveLength(8);
     r3.unmount();
+
+    // Nivelamento de soma: pág. 1 = 16 horizontais (etapas 1..4), pág. 2 = 20 armadas (etapas 5..9)
+    const placementAddWs: PrintableWorksheet = {
+      worksheet_id: "ws-pl-add",
+      short_code: "F-0100",
+      kind: "placement",
+      student_name: "Lucas",
+      track: "addition",
+      stage_id: null,
+      created_at: "2026-12-07T12:00:00Z",
+      question_count: 36,
+      print_style: "horizontal",
+      questions: Array.from({ length: 36 }, (_, i) => {
+        const isStacked = i >= 16;
+        return {
+          position: i + 1,
+          prompt: isStacked ? `${120 + i} + ${230 + i}` : `${(i % 9) + 1} + 2`,
+          answer_kind: "integer",
+          layout: "equation",
+          ...(isStacked
+            ? {
+                parts: {
+                  operator: "+",
+                  operands: [String(120 + i), String(230 + i)],
+                },
+              }
+            : {}),
+        };
+      }),
+    };
+    const r4 = render(PrintableWorksheetDoc, {
+      props: { worksheets: [placementAddWs] },
+    });
+    const plAddPages = r4.getAllByTestId("print-page");
+    expect(plAddPages).toHaveLength(2);
+    expect(plAddPages[0]).toHaveAttribute("data-print-style", "horizontal");
+    expect(plAddPages[0].querySelectorAll(".print-question")).toHaveLength(16);
+    expect(plAddPages[1]).toHaveAttribute("data-print-style", "stacked");
+    expect(plAddPages[1].querySelectorAll(".stacked-cell")).toHaveLength(20);
+    r4.unmount();
 
     // Multiplicação 2×2 (multiplication.07 e decimals.13): 1 folha A4 (4×5, 20 contas) com espaço >= 28 mm
     for (const [stageId, track, samplePrompt] of [

@@ -7,12 +7,18 @@
   } from "$lib/data";
   import {
     derivePrintParts,
+    planMixedPrintPages,
     planPrintPages,
+    questionAlignsDecimalComma,
+    questionHasRemainder,
+    questionIsTwoByTwoMultiplication,
+    questionPrintStyle,
     stageAlignsDecimalComma,
     stageHasRemainder,
     stageIsTwoByTwoMultiplication,
     stagePrintStyle,
     stageQuestionsPerPage,
+    type MixedPrintSection,
   } from "$lib/print";
   import FractionText from "./FractionText.svelte";
   import LongDivisionQuestionCell from "./LongDivisionQuestionCell.svelte";
@@ -31,6 +37,7 @@
     questions: PrintableQuestion[];
     leftQuestions: PrintableQuestion[];
     rightQuestions: PrintableQuestion[];
+    sections?: MixedPrintSection<PrintableQuestion>[];
   }
 
   function formatLocalDateBr(iso: string): string {
@@ -57,6 +64,29 @@
   let pages = $derived.by<SheetPage[]>(() => {
     const out: SheetPage[] = [];
     for (const ws of worksheets) {
+      if (
+        ws.kind === "placement" &&
+        ws.questions.some((q) => q.parts != null)
+      ) {
+        const mixedPages = planMixedPrintPages(ws.questions, (q) =>
+          questionPrintStyle(q, "horizontal"),
+        );
+        for (let i = 0; i < mixedPages.length; i += 1) {
+          const sections = mixedPages[i];
+          const allQuestions = sections.flatMap((s) => s.questions);
+          out.push({
+            worksheet: ws,
+            pageNumber: i + 1,
+            totalPages: mixedPages.length,
+            questions: allQuestions,
+            leftQuestions: [],
+            rightQuestions: [],
+            sections,
+          });
+        }
+        continue;
+      }
+
       const maxPerPage =
         ws.kind === "practice"
           ? (ws.questions_per_page ?? stageQuestionsPerPage(ws.stage_id))
@@ -150,8 +180,11 @@
     {@const pageExampleText =
       page.pageNumber === 1 ? worksheetExampleText : null}
     {@const isFractionsPage = hasFractions(page.worksheet)}
-    {@const effectivePrintStyle: PrintStyle =
-      page.worksheet.kind === "practice"
+    {@const effectivePrintStyle: PrintStyle | "mixed" = page.sections
+      ? page.sections.length === 1
+        ? page.sections[0].style
+        : "mixed"
+      : page.worksheet.kind === "practice"
         ? (page.worksheet.print_style ??
           stagePrintStyle(page.worksheet.stage_id))
         : "horizontal"}
@@ -299,7 +332,60 @@
         </header>
       {/if}
 
-      {#if effectivePrintStyle === "stacked"}
+      {#if page.sections}
+        <div class="print-mixed-sections" data-testid="print-mixed-sections">
+          {#each page.sections as section, secIdx (`${secIdx}-${section.style}`)}
+            {#if section.style === "stacked"}
+              <div
+                class="print-questions-grid-stacked"
+                data-testid="print-questions-grid"
+                data-grid-style="stacked"
+                data-grid-cols="4"
+                data-grid-rows={Math.ceil(section.questions.length / 4)}
+              >
+                {#each section.questions as q (q.position)}
+                  {#if q.parts}
+                    <StackedQuestionCell
+                      position={q.position}
+                      parts={q.parts}
+                      alignDecimal={questionAlignsDecimalComma(
+                        page.worksheet.track,
+                        q.parts,
+                      )}
+                      isTwoByTwo={questionIsTwoByTwoMultiplication(q.parts)}
+                    />
+                  {/if}
+                {/each}
+              </div>
+            {:else if section.style === "long_division"}
+              <div
+                class="print-questions-grid-long-division"
+                data-testid="print-questions-grid"
+                data-grid-style="long_division"
+              >
+                {#each section.questions as q (q.position)}
+                  {#if q.parts}
+                    <LongDivisionQuestionCell
+                      position={q.position}
+                      parts={q.parts}
+                      showRemainderBox={questionHasRemainder(q)}
+                    />
+                  {/if}
+                {/each}
+              </div>
+            {:else}
+              {@const leftCount = Math.ceil(section.questions.length / 2)}
+              <div class="print-columns-2" data-testid="print-columns-2">
+                {@render questionColumn(
+                  section.questions.slice(0, leftCount),
+                  0,
+                )}
+                {@render questionColumn(section.questions.slice(leftCount), 1)}
+              </div>
+            {/if}
+          {/each}
+        </div>
+      {:else if effectivePrintStyle === "stacked"}
         <div
           class="print-questions-grid-stacked"
           data-testid="print-questions-grid"

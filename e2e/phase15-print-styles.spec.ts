@@ -616,14 +616,50 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
       expect(Math.abs(boxes[0].height - A4_HEIGHT_PT)).toBeLessThanOrEqual(1);
     }
 
-    // 5. (f) Folha de nivelamento permanece horizontal (mesmo em addition, division e decimals)
-    for (const track of ["addition", "division", "decimals"] as const) {
-      const qs = goldens[`${track}.05`]
-        .slice(0, 10)
-        .concat(goldens[`${track}.05`].slice(10, 20));
+    // 5. (f) Folha de nivelamento usa contas armadas / chave de divisão nas etapas correspondentes,
+    // sem estouro e mantendo o mesmo número de páginas A4
+    const placementExpectations: Array<{
+      track: "addition" | "division" | "decimals";
+      stageCount: number;
+      expectedPages: number;
+      expectedHorizontal: number;
+      expectedStacked: number;
+      expectedLongDiv: number;
+    }> = [
+      {
+        track: "addition",
+        stageCount: 9,
+        expectedPages: 2,
+        expectedHorizontal: 16,
+        expectedStacked: 20,
+        expectedLongDiv: 0,
+      },
+      {
+        track: "division",
+        stageCount: 5,
+        expectedPages: 1,
+        expectedHorizontal: 4,
+        expectedStacked: 0,
+        expectedLongDiv: 16,
+      },
+      {
+        track: "decimals",
+        stageCount: 16,
+        expectedPages: 4,
+        expectedHorizontal: 36,
+        expectedStacked: 28,
+        expectedLongDiv: 0,
+      },
+    ];
+    for (const cfg of placementExpectations) {
+      const qs: GoldenQuestion[] = [];
+      for (let s = 1; s <= cfg.stageCount; s += 1) {
+        const sid = `${cfg.track}.${String(s).padStart(2, "0")}`;
+        qs.push(...goldens[sid].slice(0, 4));
+      }
       const plId = await registerGoldenWorksheet(page, {
         studentId,
-        track,
+        track: cfg.track,
         stageId: null,
         kind: "placement",
         questions: qs,
@@ -639,17 +675,51 @@ test.describe("Fase 15 — Contas Armadas (2×5) e Chave de Divisão (2×5) em A
         const pages = Array.from(
           document.querySelectorAll<HTMLElement>('[data-testid="print-page"]'),
         );
+        const overflowIssues: string[] = [];
+        for (let p = 0; p < pages.length; p += 1) {
+          const pageEl = pages[p];
+          const pr = pageEl.getBoundingClientRect();
+          const pcs = getComputedStyle(pageEl);
+          const innerRight = pr.right - Number.parseFloat(pcs.paddingRight);
+          const innerBottom = pr.bottom - Number.parseFloat(pcs.paddingBottom);
+          for (const el of Array.from(
+            pageEl.querySelectorAll<HTMLElement>(
+              ".print-question, .stacked-cell, .long-div-cell",
+            ),
+          )) {
+            const r = el.getBoundingClientRect();
+            if (r.right > innerRight + 1 || r.bottom > innerBottom + 1) {
+              overflowIssues.push(
+                `p${p + 1} ${el.dataset.testid ?? el.className}: estouro`,
+              );
+            }
+          }
+        }
         return {
-          allHorizontal: pages.every(
-            (p) => p.dataset.printStyle === "horizontal",
-          ),
+          pageCount: pages.length,
+          horizontalCount: document.querySelectorAll(".print-question").length,
           stackedCount: document.querySelectorAll(".stacked-cell").length,
           longDivCount: document.querySelectorAll(".long-div-cell").length,
+          overflowIssues,
         };
       });
-      expect(plCheck.allHorizontal, `nivelamento ${track}`).toBe(true);
-      expect(plCheck.stackedCount).toBe(0);
-      expect(plCheck.longDivCount).toBe(0);
+      expect(plCheck.pageCount, `nivelamento ${cfg.track} páginas`).toBe(
+        cfg.expectedPages,
+      );
+      expect(
+        plCheck.horizontalCount,
+        `nivelamento ${cfg.track} horizontais`,
+      ).toBe(cfg.expectedHorizontal);
+      expect(plCheck.stackedCount, `nivelamento ${cfg.track} armadas`).toBe(
+        cfg.expectedStacked,
+      );
+      expect(plCheck.longDivCount, `nivelamento ${cfg.track} chave`).toBe(
+        cfg.expectedLongDiv,
+      );
+      expect(
+        plCheck.overflowIssues,
+        `nivelamento ${cfg.track} estouro`,
+      ).toEqual([]);
     }
 
     await page.emulateMedia({ media: "screen" });

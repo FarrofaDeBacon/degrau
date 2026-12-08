@@ -1,4 +1,8 @@
-import type { PrintParts, PrintStyle } from "$lib/data/types";
+import type {
+  PrintableQuestion,
+  PrintParts,
+  PrintStyle,
+} from "$lib/data/types";
 
 const MINUS_SIGN = "\u2212";
 const MULTIPLY_SIGN = "\u00D7";
@@ -48,6 +52,51 @@ export function stageQuestionsPerPage(
 
 export function stageHasRemainder(stageId: string | null | undefined): boolean {
   return stageId === "division.03" || stageId === "division.05";
+}
+
+export function questionPrintStyle(
+  question: Pick<PrintableQuestion, "parts">,
+  fallbackStyle: PrintStyle = "horizontal",
+): PrintStyle {
+  if (question.parts) {
+    return question.parts.operator === DIVIDE_SIGN
+      ? "long_division"
+      : "stacked";
+  }
+  return fallbackStyle;
+}
+
+export function questionAlignsDecimalComma(
+  track: string,
+  parts: PrintParts,
+  stageId?: string | null,
+): boolean {
+  if (stageId) return stageAlignsDecimalComma(stageId);
+  return (
+    track === "decimals" &&
+    (parts.operator === "+" || parts.operator === MINUS_SIGN)
+  );
+}
+
+export function questionIsTwoByTwoMultiplication(
+  parts: PrintParts,
+  stageId?: string | null,
+): boolean {
+  if (stageId) return stageIsTwoByTwoMultiplication(stageId);
+  return (
+    parts.operator === MULTIPLY_SIGN &&
+    parts.operands.length === 2 &&
+    countAsciiDigits(parts.operands[0]) >= 2 &&
+    countAsciiDigits(parts.operands[1]) >= 2
+  );
+}
+
+export function questionHasRemainder(
+  question: Pick<PrintableQuestion, "answer_kind">,
+  stageId?: string | null,
+): boolean {
+  if (stageId) return stageHasRemainder(stageId);
+  return question.answer_kind === "quotient_remainder";
 }
 
 function countAsciiDigits(value: string): number {

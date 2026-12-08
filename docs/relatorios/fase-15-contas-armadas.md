@@ -2,7 +2,7 @@
 
 - **Branch:** `fase-15-contas-armadas` (criada a partir de `fase-14-impressao` `857cc20`; PR com base `fase-14-impressao`, pronto para rebase sobre `main` após o merge do PR #17)
 - **Versão:** `0.14.0` (mantida sem bump, sem tag e sem instaladores)
-- **Escopo estrito:** somente impressão de **folhas de treino** (`kind = practice`). Tela do bloco, correção, gabarito (lista numerada), motor de geração, goldens, snapshots e folhas de nivelamento (sempre `horizontal`) permanecem inalterados.
+- **Escopo estrito:** impressão de folhas de treino (`kind = practice`) e folhas de nivelamento (`kind = placement`, com seções mistas por etapa mantendo o mesmo número de páginas A4). Tela do bloco, correção, gabarito (lista numerada), motor de geração, goldens e snapshots permanecem inalterados.
 - **Migrações / Dependências / Capabilities:** nenhuma migração nova (`schema_version = 4`), nenhuma dependência nova (Rust ou JS), `capabilities/default.json = ["core:default"]`.
 - **Banco real (`%APPDATA%\com.degrau.desktop`):** intocado em todo o ciclo.
 
@@ -23,7 +23,8 @@
 2. **Função pura `print_parts(stage_id, prompt)` e DTO `get_worksheet_for_print`** (`crates/core/src/print.rs`, `crates/core/src/domain/mod.rs`, `crates/core/src/services/worksheets.rs`):
    - `print_parts` deriva `Option<PrintParts { operator, operands }>` diretamente do `prompt` gravado no snapshot (sem alterar `items_json`, funcionando inclusive para folhas antigas já gravadas).
    - Regras de ordenação: em subtração (`−`), o minuendo fica sempre em cima; em adição (`+`) e multiplicação (`×`), o operando com mais algarismos ASCII fica em cima (empate: mantém ordem do prompt); em divisão (`÷`), `operands = [dividendo, divisor]`; etapas horizontais retornam `None`.
-   - `PrintableWorksheet` ganha `print_style` (sempre `"horizontal"` em `placement`) e `PrintableQuestion` ganha `parts` opcional (`None` em `horizontal` e em `placement`), **nunca** expondo resposta, `expected_display` ou `error_tags`.
+   - `PrintableWorksheet` expõe `print_style` e `PrintableQuestion` expõe `parts` opcional (populado para etapas `stacked`/`long_division` tanto em `practice` quanto em `placement`, **nunca** expondo `stage_id`, resposta, `expected_display` ou `error_tags`).
+   - **Nivelamento com contas armadas e chave de divisão (`planMixedPrintPages`):** agrupa questões consecutivas por estilo (`horizontal`, `stacked`, `long_division`) em seções A4 retrato preservando o número de folhas de cada trilha (`addition` 2p: 16 em linha + 20 armadas; `subtraction` 2p: 16 + 20; `multiplication` 2p: 20 + 8; `division` 1p: 4 em linha + 16 na chave; `decimals` 4p: 16 + 20 + 8+8 + 12).
 3. **Componentes de célula e grades A4 retrato `4 colunas × 5 linhas` (1 folha = 20 questões)** (`src/lib/ui/StackedQuestionCell.svelte`, `src/lib/ui/LongDivisionQuestionCell.svelte`, `src/lib/ui/PrintableWorksheetDoc.svelte`, `src/app.css`):
    - **`stacked` (`questions_per_page = 20`, 4×5 em 1 única folha A4):** número pequeno (`10,5 pt`) no canto superior esquerdo; algarismos em `16 pt tabular-nums` alinhados à direita; operador à esquerda do segundo operando; risco horizontal de `0,4 mm`; espaço livre abaixo do risco **`>= 32 mm`** (`>= 28 mm` garantido inclusive em `multiplication.07` e em `decimals.13` com caixa `Exemplo` de `14 mm` na mesma folha A4!).
    - **Decimais `05..09` (vírgulas alinhadas):** grade de 4 colunas compartilhadas (`[operador] [parte inteira à direita] [vírgula] [parte decimal à esquerda]`); operandos inteiros (ex.: `3 − 0,4` em `decimals.08`) exibem somente a parte inteira alinhada às unidades, sem acrescentar zeros. Em `decimals.12..13`, o alinhamento é pela direita (sem alinhar vírgulas).

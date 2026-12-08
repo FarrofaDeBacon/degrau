@@ -609,9 +609,7 @@ impl CoreServices {
             .items
             .into_iter()
             .map(|item| {
-                let parts = if ws.kind == WorksheetKind::Practice
-                    && print_style != PrintStyle::Horizontal
-                {
+                let parts = if levels::stage_print_style(&item.stage_id) != PrintStyle::Horizontal {
                     print_parts(&item.stage_id.to_string(), &item.prompt)
                 } else {
                     None

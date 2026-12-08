@@ -1923,7 +1923,7 @@ export function mockGetWorksheetForPrint(
     questions_per_page: questionsPerPage,
     questions: ws.items.map((item) => {
       const parts =
-        ws.kind === "practice" && printStyle !== "horizontal"
+        stagePrintStyle(item.stageId) !== "horizontal"
           ? derivePrintParts(item.stageId, item.prompt)
           : null;
       return {
