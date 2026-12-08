@@ -19,3 +19,4 @@ Um relatório por fase, no padrão de `TEMPLATE.md`. Atualizar esta lista a cada
 - [Fase 13 — Trilha Potências e Raízes](fase-13.md) (`v0.14.0-fase13`)
 - [Fase 14 — Correção de Impressão (A5 Retrato, Cabeçalho Kumon, Lacunas e "Parou aqui")](fase-14-impressao.md) (`0.14.0`, branch `fase-14-impressao`)
 - [Fase 15 — Contas Armadas e Chave de Divisão (A5 2×5)](fase-15-contas-armadas.md) (`0.14.0`, branch `fase-15-contas-armadas`)
+- [Fase 16 — Folha de Lembretes (A4 Retrato P&B)](fase-16-lembretes.md) (`0.14.0`, branch `fase-16-lembretes`)

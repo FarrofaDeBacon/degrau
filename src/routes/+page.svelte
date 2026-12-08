@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import {
+    BookOpen,
     Calculator,
     CheckCircle2,
     ClipboardCheck,
@@ -23,6 +24,7 @@
     X,
   } from "lucide-svelte";
   import { _ } from "$lib/i18n";
+  import { trackHasReminders } from "$lib/print";
   import {
     getBackupRepository,
     getCatalogRepository,
@@ -826,6 +828,21 @@
                   <Printer class="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{$_("home.paperPlacementButton")}</span>
                 </Button>
+
+                {#if trackHasReminders(pt.track)}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    class="w-full"
+                    disabled={!ptUnlocked}
+                    data-testid={`placement-reminders-${pt.track}`}
+                    onclick={() =>
+                      goto(`/worksheets?remindersTrack=${pt.track}`)}
+                  >
+                    <BookOpen class="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{$_("worksheets.printRemindersButton")}</span>
+                  </Button>
+                {/if}
               </div>
             </div>
           {/each}

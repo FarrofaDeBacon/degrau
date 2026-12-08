@@ -68,5 +68,10 @@ Button, Input numérico, Card, Badge, Dialog, Toast, Barra de progresso, Teclado
   - **Decimais `stacked` `05..09`:** grade de 4 colunas compartilhadas (`[operador] [parte inteira à direita] [vírgula] [parte decimal à esquerda]`), alinhando a vírgula na mesma coluna `x` entre operandos; operandos inteiros (ex.: `3 − 0,4` em `decimals.08`) exibem somente a parte inteira alinhada às unidades, sem acrescentar zeros. Em `decimals.12..13`, o alinhamento é pela direita (sem alinhar vírgulas).
   - **`long_division` (`division.02..05`):** **4 colunas × 5 linhas** (`column-gap: 4 mm`, `row-gap: 2 mm`, 20 divisões em **1 única folha A4**). Chave no padrão brasileiro: dividendo à esquerda (`16 pt`), barra vertical e traço sob o divisor (`0,45 mm`), área do quociente `>= 14 × 8 mm` abaixo do divisor, espaço livre `>= 35 mm` (`>> 22 mm`) abaixo do dividendo para as subtrações sucessivas; em `division.03` e `division.05`, caixinha rotulada `"resto"` (`9 pt`, `>= 10 × 7 mm`) abaixo da chave.
 
+### 4.3 Folha de Lembretes (Fase 16)
+- **Papel e margens:** `@page reminders { size: A4 portrait; margin: 0; }` com padding interno de `15 mm` em `.print-page-reminders`, estritamente preto e branco (`RemindersDoc.svelte`).
+- **Conteúdo e paginação:** lista nome (`stage.<track>.<nn>`) e exemplo (`stage.<track>.<nn>.example`) de cada etapa da trilha via i18n, renderizando frações, caixas de lacuna, expoentes sobrescritos e raízes pelo `FractionText`. Até **8 etapas por página** e no máximo **2 páginas por trilha** (`factors`: 1 página com 8; `powers`: 2 páginas com 6+6; `percent`: 2 páginas com 8+7; `fractions` e `decimals`: 2 páginas com 8+8). Não inclui nenhuma resposta além dos exemplos.
+- **Decisão para trilhas sem exemplos:** as 4 trilhas básicas (`addition`, `subtraction`, `multiplication`, `division`) não possuem cartões de exemplo no i18n; por isso, **não** exibem o botão `"Imprimir lembretes"` nem em *Gerar folhas* nem em *Ponto de partida*.
+
 ## 5. Acessibilidade
 Foco visível, navegação por teclado, contraste WCAG AA, rótulos claros.
