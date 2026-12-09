@@ -3,7 +3,7 @@ pub mod contracts;
 pub mod seed;
 
 use degrau_core::{CoreError, CoreServices};
-use degrau_store_sqlite::{apply_pending_restore, init_db, DbPool, SqliteStore};
+use degrau_store_sqlite::{apply_pending_restore, close_db_pool, init_db, DbPool, SqliteStore};
 use seed::SystemSeedSource;
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, OnceLock};
@@ -426,7 +426,13 @@ pub fn run() {
 
     match app_result {
         Ok(app) => {
-            app.run(|_app_handle, _event| {});
+            app.run(|app_handle, event| {
+                if let tauri::RunEvent::Exit = event {
+                    if let Some(state) = app_handle.try_state::<AppState>() {
+                        tauri::async_runtime::block_on(close_db_pool(&state.db_pool));
+                    }
+                }
+            });
         }
         Err(e) => {
             tracing::error!("Aplicação Tauri encerrada com erro: {}", e);

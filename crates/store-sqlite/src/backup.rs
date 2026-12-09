@@ -1,7 +1,7 @@
 use crate::{map_sqlx_err, DbPool, CURRENT_MAX_MIGRATION, EMBEDDED_MIGRATOR};
 use degrau_core::{BackupInfo, BackupValidationReason, CoreError, RestoreOutcome, Result};
-use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
-use sqlx::Row;
+use sqlx::sqlite::{SqliteConnectOptions, SqliteConnection};
+use sqlx::{ConnectOptions, Connection, Row};
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -9,6 +9,9 @@ use std::time::Duration;
 
 const SQLITE_HEADER_MAGIC: &[u8; 16] = b"SQLite format 3\0";
 const SQLITE_MIN_HEADER_BYTES: u64 = 100;
+const SQLITE_WAL_HEADER_BYTES: u64 = 32;
+const SQLITE_WAL_MAGIC_LE: [u8; 4] = [0x37, 0x7f, 0x06, 0x82];
+const SQLITE_WAL_MAGIC_BE: [u8; 4] = [0x37, 0x7f, 0x06, 0x83];
 
 pub fn append_suffix(path: &Path, suffix: &str) -> PathBuf {
     let mut os = path.as_os_str().to_os_string();
@@ -42,6 +45,67 @@ pub fn wal_path(db_path: &Path) -> PathBuf {
 
 pub fn shm_path(db_path: &Path) -> PathBuf {
     append_suffix(db_path, "-shm")
+}
+
+/// Retorna `true` se o arquivo `-wal` existir, tiver mais de 32 bytes (cabeçalho + ao menos 1 frame)
+/// e começar com o número mágico oficial de WAL do SQLite (`0x377f0682` ou `0x377f0683`).
+fn has_valid_nonempty_wal(wal: &Path) -> bool {
+    let Ok(meta) = std::fs::metadata(wal) else {
+        return false;
+    };
+    if !meta.is_file() || meta.len() <= SQLITE_WAL_HEADER_BYTES {
+        return false;
+    }
+    let Ok(mut file) = std::fs::File::open(wal) else {
+        return false;
+    };
+    let mut magic = [0_u8; 4];
+    file.read_exact(&mut magic).is_ok()
+        && (magic == SQLITE_WAL_MAGIC_LE || magic == SQLITE_WAL_MAGIC_BE)
+}
+
+/// Tenta consolidar um banco com WAL pendente em uma cópia autocontida via `VACUUM INTO`
+/// usando uma conexão direta fechada deterministicamente via `conn.close().await`.
+async fn consolidate_db_with_wal_into(
+    db_path: &Path,
+    dest: &Path,
+) -> std::result::Result<(), String> {
+    let tmp = backup_temp_path(dest);
+    remove_file_best_effort(&tmp);
+
+    let tmp_str = tmp
+        .to_str()
+        .ok_or_else(|| "Caminho temporário inválido para .pre-restore".to_string())?
+        .to_string();
+
+    let options = SqliteConnectOptions::new()
+        .filename(db_path)
+        .create_if_missing(false)
+        .busy_timeout(Duration::from_secs(2))
+        .pragma("mmap_size", "0");
+
+    let mut conn = options
+        .connect()
+        .await
+        .map_err(|e| format!("Falha ao abrir banco para consolidar WAL: {e}"))?;
+
+    let vacuum_res = sqlx::query("VACUUM INTO ?")
+        .bind(&tmp_str)
+        .execute(&mut conn)
+        .await;
+    let _ = conn.close().await;
+
+    if let Err(err) = vacuum_res {
+        remove_file_best_effort(&tmp);
+        return Err(format!("Falha no VACUUM INTO para .pre-restore: {err}"));
+    }
+
+    if let Err(err) = replace_file_atomic(&tmp, dest) {
+        remove_file_best_effort(&tmp);
+        return Err(format!("Falha ao promover .pre-restore consolidado: {err}"));
+    }
+
+    Ok(())
 }
 
 fn is_transient_windows_lock(err: &std::io::Error) -> bool {
@@ -199,32 +263,37 @@ pub async fn inspect_sqlite_backup_with_max_version(
         ));
     }
 
+    // Usa conexão direta (sem SqlitePool) fechada explicitamente por `conn.close().await`,
+    // garantindo que a worker thread finalize `sqlite3_close()` + `munmap()` antes do retorno.
+    // Quando não há `-wal` real ao lado, `immutable(true)` impede que o SQLite crie ou mapeie `-shm`.
+    let has_wal = has_valid_nonempty_wal(&wal_path(path));
     let options = SqliteConnectOptions::new()
         .filename(path)
         .read_only(true)
+        .immutable(!has_wal)
         .create_if_missing(false)
         .foreign_keys(true)
-        .busy_timeout(Duration::from_secs(2));
+        .busy_timeout(Duration::from_secs(2))
+        .pragma("mmap_size", "0");
 
-    let pool = SqlitePoolOptions::new()
-        .max_connections(1)
-        .connect_with(options)
+    let mut conn = options
+        .connect()
         .await
         .map_err(|_| CoreError::backup_validation(BackupValidationReason::Corrupt))?;
 
-    let result = inspect_open_pool(&pool, file_size_bytes, max_supported_migration).await;
-    pool.close().await;
+    let result = inspect_open_conn(&mut conn, file_size_bytes, max_supported_migration).await;
+    let _ = conn.close().await;
     result
 }
 
-async fn inspect_open_pool(
-    pool: &DbPool,
+async fn inspect_open_conn(
+    conn: &mut SqliteConnection,
     file_size_bytes: u64,
     max_supported_migration: i64,
 ) -> Result<BackupInfo> {
     // 1. PRAGMA integrity_check = "ok"
     let integrity_rows = sqlx::query("PRAGMA integrity_check;")
-        .fetch_all(pool)
+        .fetch_all(&mut *conn)
         .await
         .map_err(|_| CoreError::backup_validation(BackupValidationReason::Corrupt))?;
 
@@ -244,7 +313,7 @@ async fn inspect_open_pool(
 
     // 2. PRAGMA foreign_key_check vazio
     let fk_rows = sqlx::query("PRAGMA foreign_key_check;")
-        .fetch_all(pool)
+        .fetch_all(&mut *conn)
         .await
         .map_err(|_| CoreError::backup_validation(BackupValidationReason::Corrupt))?;
     if !fk_rows.is_empty() {
@@ -257,7 +326,7 @@ async fn inspect_open_pool(
     let has_migrations_table: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '_sqlx_migrations'",
     )
-    .fetch_one(pool)
+    .fetch_one(&mut *conn)
     .await
     .map_err(|_| CoreError::backup_validation(BackupValidationReason::Corrupt))?;
 
@@ -270,7 +339,7 @@ async fn inspect_open_pool(
     // 4. Versões e checksums das migrações
     let migration_rows =
         sqlx::query("SELECT version, checksum, success FROM _sqlx_migrations ORDER BY version ASC")
-            .fetch_all(pool)
+            .fetch_all(&mut *conn)
             .await
             .map_err(|_| CoreError::backup_validation(BackupValidationReason::ForeignSchema))?;
 
@@ -343,7 +412,7 @@ async fn inspect_open_pool(
 
     // 5. Tabelas obrigatórias conforme a versão do arquivo
     let table_rows = sqlx::query("SELECT name FROM sqlite_master WHERE type = 'table'")
-        .fetch_all(pool)
+        .fetch_all(&mut *conn)
         .await
         .map_err(|_| CoreError::backup_validation(BackupValidationReason::Corrupt))?;
 
@@ -371,13 +440,13 @@ async fn inspect_open_pool(
     // 6. Resumo do candidato
     let students_raw: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM student WHERE deleted_at IS NULL AND active = 1")
-            .fetch_one(pool)
+            .fetch_one(&mut *conn)
             .await
             .map_err(|_| CoreError::backup_validation(BackupValidationReason::Corrupt))?;
 
     let blocks_raw: i64 = if max_version >= 2 {
         sqlx::query_scalar("SELECT COUNT(*) FROM block_result WHERE deleted_at IS NULL")
-            .fetch_one(pool)
+            .fetch_one(&mut *conn)
             .await
             .map_err(|_| CoreError::backup_validation(BackupValidationReason::Corrupt))?
     } else {
@@ -386,7 +455,7 @@ async fn inspect_open_pool(
 
     let worksheets_raw: i64 = if max_version >= 3 {
         sqlx::query_scalar("SELECT COUNT(*) FROM worksheet WHERE deleted_at IS NULL")
-            .fetch_one(pool)
+            .fetch_one(&mut *conn)
             .await
             .map_err(|_| CoreError::backup_validation(BackupValidationReason::Corrupt))?
     } else {
@@ -395,7 +464,7 @@ async fn inspect_open_pool(
 
     let last_activity_at: Option<String> = if max_version >= 2 {
         sqlx::query_scalar("SELECT MAX(created_at) FROM block_result WHERE deleted_at IS NULL")
-            .fetch_one(pool)
+            .fetch_one(&mut *conn)
             .await
             .map_err(|_| CoreError::backup_validation(BackupValidationReason::Corrupt))?
     } else {
@@ -477,11 +546,26 @@ pub async fn apply_pending_restore(db_path: &Path) -> Result<RestoreOutcome> {
             let had_existing_db = db_path.exists();
 
             if had_existing_db {
-                replace_file_atomic(db_path, &pre_restore).map_err(|e| {
-                    CoreError::Database(format!(
-                        "Não foi possível criar cópia de segurança antes da restauração: {e}"
-                    ))
-                })?;
+                // Se o banco anterior ainda possui um `-wal` real (ex.: fechamento abrupto ou queda de energia),
+                // consolida `.db + -wal` via VACUUM INTO em `.pre-restore` antes de descartar `-wal`/`-shm`,
+                // impedindo perda de transações pendentes ou corrupção da cópia de segurança.
+                let consolidated = if has_valid_nonempty_wal(&wal_path(db_path)) {
+                    consolidate_db_with_wal_into(db_path, &pre_restore)
+                        .await
+                        .is_ok()
+                } else {
+                    false
+                };
+
+                if consolidated {
+                    remove_file_best_effort(db_path);
+                } else {
+                    replace_file_atomic(db_path, &pre_restore).map_err(|e| {
+                        CoreError::Database(format!(
+                            "Não foi possível criar cópia de segurança antes da restauração: {e}"
+                        ))
+                    })?;
+                }
             }
 
             remove_file_best_effort(&wal_path(db_path));

@@ -6,8 +6,8 @@ use degrau_core::{
 };
 use degrau_store_sqlite::sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use degrau_store_sqlite::{
-    apply_pending_restore, backup_temp_path, init_db, inspect_sqlite_backup, pre_restore_path,
-    restore_pending_path, shm_path, wal_path, SqliteStore, CURRENT_MAX_MIGRATION,
+    apply_pending_restore, backup_temp_path, close_db_pool, init_db, inspect_sqlite_backup,
+    pre_restore_path, restore_pending_path, shm_path, wal_path, SqliteStore, CURRENT_MAX_MIGRATION,
     EMBEDDED_MIGRATOR,
 };
 use std::path::{Path, PathBuf};
@@ -249,7 +249,7 @@ async fn backup_export_valid_and_restore_matches_all_six_tables_row_by_row() {
     assert!(info.last_activity_at.is_some());
     assert_eq!(info.file_size_bytes, exported.size_bytes);
 
-    pool.close().await;
+    close_db_pool(&pool).await;
 
     // Restaura num banco totalmente novo e compara linha a linha as 6 tabelas
     let restored_dir = TempDirGuard::new("backup_restored_new");
@@ -317,7 +317,7 @@ async fn backup_export_valid_and_restore_matches_all_six_tables_row_by_row() {
         orig_worksheets
     );
 
-    restored_pool.close().await;
+    close_db_pool(&restored_pool).await;
 }
 
 #[tokio::test]
@@ -411,7 +411,7 @@ async fn backup_with_pending_wal_and_active_db_plus_residual_tmp_and_failure_cle
         .expect("last_backup_at deve existir após sucesso");
     assert_eq!(last_backup.setting_value, exported.created_at);
 
-    pool.close().await;
+    close_db_pool(&pool).await;
 }
 
 #[tokio::test]
@@ -452,7 +452,7 @@ async fn inspect_backup_rejects_all_invalid_cases_with_typed_reasons_and_accepts
             .execute(&pool)
             .await
             .expect("create other table");
-        pool.close().await;
+        close_db_pool(&pool).await;
     }
     let err = inspect_sqlite_backup(&other_app_db).await.unwrap_err();
     assert_eq!(
@@ -481,7 +481,7 @@ async fn inspect_backup_rejects_all_invalid_cases_with_typed_reasons_and_accepts
             .export_backup_to(&valid_backup)
             .await
             .expect("export base v3");
-        pool.close().await;
+        close_db_pool(&pool).await;
     }
 
     // 4a. Arquivo truncado com cabeçalho SQLite -> Corrupt
@@ -533,7 +533,7 @@ async fn inspect_backup_rejects_all_invalid_cases_with_typed_reasons_and_accepts
         .execute(&pool)
         .await
         .expect("insert 999");
-        pool.close().await;
+        close_db_pool(&pool).await;
     }
     let err = inspect_sqlite_backup(&newer_db).await.unwrap_err();
     assert_eq!(
@@ -557,7 +557,7 @@ async fn inspect_backup_rejects_all_invalid_cases_with_typed_reasons_and_accepts
         .execute(&pool)
         .await
         .expect("corrupt checksum");
-        pool.close().await;
+        close_db_pool(&pool).await;
     }
     let err = inspect_sqlite_backup(&bad_checksum_db).await.unwrap_err();
     assert_eq!(
@@ -579,7 +579,7 @@ async fn inspect_backup_rejects_all_invalid_cases_with_typed_reasons_and_accepts
             .execute(&pool)
             .await
             .expect("drop worksheet");
-        pool.close().await;
+        close_db_pool(&pool).await;
     }
     let err = inspect_sqlite_backup(&missing_table_db).await.unwrap_err();
     assert_eq!(
@@ -642,7 +642,7 @@ async fn inspect_backup_rejects_all_invalid_cases_with_typed_reasons_and_accepts
         .await
         .expect("insert v2 student");
 
-        pool.close().await;
+        close_db_pool(&pool).await;
     }
 
     let older_info = inspect_sqlite_backup(&older_v2_backup)
@@ -680,7 +680,7 @@ async fn inspect_backup_rejects_all_invalid_cases_with_typed_reasons_and_accepts
         .expect("criar folha após migração 0003");
     assert_eq!(ws.len(), 1);
 
-    migrated_pool.close().await;
+    close_db_pool(&migrated_pool).await;
 }
 
 #[tokio::test]
@@ -779,24 +779,17 @@ async fn restore_lifecycle_pending_pre_restore_overwrite_invalid_noop_tokens_and
             Err(CoreError::Validation(_))
         ));
 
-        pool.close().await;
+        close_db_pool(&pool).await;
     }
 
-    // Garante existência de -wal e -shm artificiais antes do boot para comprovar limpeza
-    // (no Windows, o mapeamento de -shm do sqlx-sqlite pode levar alguns ms para soltar após pool.close())
+    // Garante existência de -wal e -shm artificiais antes do boot para comprovar limpeza.
+    // Com `close_db_pool`, todas as conexões e mapeamentos `-shm` já foram encerrados deterministicamente.
     for (p, data) in [
         (wal_path(&db_path), b"wal-antigo".as_slice()),
         (shm_path(&db_path), b"shm-antigo".as_slice()),
     ] {
-        let mut ok = false;
-        for _ in 0..20 {
-            if std::fs::write(&p, data).is_ok() {
-                ok = true;
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(25));
-        }
-        assert!(ok, "falha ao criar arquivo sintético {}", p.display());
+        std::fs::write(&p, data)
+            .unwrap_or_else(|e| panic!("falha ao criar arquivo sintético {}: {e}", p.display()));
     }
 
     // 2. Boot com pending válido: troca banco, cria .pre-restore, remove -wal/-shm, grava last_restore_at e aviso
@@ -868,7 +861,7 @@ async fn restore_lifecycle_pending_pre_restore_overwrite_invalid_noop_tokens_and
             .expect("check cleaned setting")
             .is_none());
 
-        pool.close().await;
+        close_db_pool(&pool).await;
     }
 
     // 3. Pending inválido -> descartado, banco atual intacto, Discarded com motivo
@@ -996,5 +989,312 @@ async fn backup_reminder_rules_with_fixed_clock_timezone_and_storage_info() {
         StageId::new(Track::Addition, 2).expect("add.02")
     );
 
-    pool.close().await;
+    close_db_pool(&pool).await;
+}
+
+#[tokio::test]
+async fn regression_close_db_pool_unmaps_shm_deterministically_and_apply_pending_restore_preserves_uncheckpointed_wal(
+) {
+    // Parte 1: Fechamento abrupto com dados pendentes somente em `-wal` (sem checkpoint).
+    // `apply_pending_restore` deve consolidar `.db + -wal` em `.pre-restore` via VACUUM INTO,
+    // preservando 100% dos dados anteriores sem corromper `.pre-restore`.
+    let live_dir = TempDirGuard::new("sigbus_reg_wal_live");
+    let live_db = live_dir.path().join("degrau.db");
+    let backup_one = live_dir.path().join("backup-one.db");
+    let crash_dir = TempDirGuard::new("sigbus_reg_wal_crash");
+    let crash_db = crash_dir.path().join("degrau.db");
+
+    {
+        let pool = init_db(&live_db).await.expect("init live db");
+        let services = CoreServices::with_seed_and_clock(
+            SqliteStore::with_db_path(pool.clone(), live_db.clone()).into_bundle(),
+            Arc::new(FixedSeedSource::stepping(600)),
+            Arc::new(FixedClock::new(BASE_UNIX)),
+        );
+        services
+            .create_student(&CreateStudentInput {
+                name: "Primeiro".to_string(),
+                birth_year: Some(2016),
+            })
+            .await
+            .expect("criar Primeiro");
+        services
+            .export_backup_to(&backup_one)
+            .await
+            .expect("export backup_one");
+
+        // Mantém leitor ativo para impedir auto-checkpoint enquanto gravamos o 2º aluno no `-wal`
+        let mut reader_tx = pool.begin().await.expect("begin reader tx");
+        let _: i64 = degrau_store_sqlite::sqlx::query_scalar("SELECT COUNT(*) FROM student")
+            .fetch_one(&mut *reader_tx)
+            .await
+            .expect("reader count");
+
+        services
+            .create_student(&CreateStudentInput {
+                name: "SegundoNoWal".to_string(),
+                birth_year: Some(2015),
+            })
+            .await
+            .expect("criar SegundoNoWal");
+
+        // Copia `.db` e `-wal` enquanto o 2º aluno está apenas no WAL (simulando fechamento abrupto)
+        assert!(
+            wal_path(&live_db).exists()
+                && std::fs::metadata(wal_path(&live_db)).unwrap().len() > 32,
+            "-wal deve conter frames pendentes"
+        );
+        std::fs::copy(&live_db, &crash_db).expect("copiar db crash");
+        std::fs::copy(wal_path(&live_db), wal_path(&crash_db)).expect("copiar wal crash");
+
+        reader_tx.rollback().await.expect("rollback reader");
+        close_db_pool(&pool).await;
+    }
+
+    std::fs::copy(&backup_one, restore_pending_path(&crash_db)).expect("stage backup_one");
+    let outcome = apply_pending_restore(&crash_db)
+        .await
+        .expect("apply_pending_restore com WAL pendente");
+    assert_eq!(outcome, RestoreOutcome::Applied);
+    assert!(!wal_path(&crash_db).exists());
+    assert!(!shm_path(&crash_db).exists());
+
+    let pre_info = inspect_sqlite_backup(&pre_restore_path(&crash_db))
+        .await
+        .expect(".pre-restore consolidado deve ser 100% válido");
+    assert_eq!(
+        pre_info.students_count, 2,
+        ".pre-restore deve preservar também o aluno gravado apenas no -wal"
+    );
+
+    let restored_info = inspect_sqlite_backup(&crash_db)
+        .await
+        .expect("banco restaurado deve ser válido");
+    assert_eq!(restored_info.students_count, 1);
+
+    // Parte 2: 25 ciclos consecutivos de WAL + close_db_pool + truncamento imediato de -wal/-shm
+    // (reproduzia SIGBUS no Linux e ERROR_USER_MAPPED_FILE no Windows com pool.close() puro).
+    let loop_dir = TempDirGuard::new("sigbus_reg_loop");
+    let loop_db = loop_dir.path().join("degrau.db");
+    for i in 0..25_u32 {
+        let pool = init_db(&loop_db).await.expect("init loop db");
+        let services = CoreServices::with_seed_and_clock(
+            SqliteStore::with_db_path(pool.clone(), loop_db.clone()).into_bundle(),
+            Arc::new(FixedSeedSource::stepping(700 + u64::from(i))),
+            Arc::new(FixedClock::new(BASE_UNIX + i64::from(i) * 60)),
+        );
+        services
+            .set_setting(SETTING_LAST_BACKUP_AT, &format!("2026-12-01T12:{i:02}:00Z"))
+            .await
+            .expect("write setting");
+        let _ = services
+            .get_setting(SETTING_LAST_BACKUP_AT)
+            .await
+            .expect("read setting");
+
+        close_db_pool(&pool).await;
+        assert_eq!(pool.size(), 0, "ciclo {i}: pool.size() deve ser 0");
+
+        std::fs::write(wal_path(&loop_db), b"wal-antigo").expect("truncar wal imediato");
+        std::fs::write(shm_path(&loop_db), b"shm-antigo").expect("truncar shm imediato");
+        let _ = std::fs::remove_file(wal_path(&loop_db));
+        let _ = std::fs::remove_file(shm_path(&loop_db));
+    }
+}
+
+#[tokio::test]
+async fn compatibility_legacy_v4_backup_fixture_restores_and_roundtrips_row_by_row_with_new_code() {
+    // Fixture binária sintética (schema v4) gerada pelo código ANTERIOR à correção (mesmo formato 0.12.0–0.14.0).
+    let fixture_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join("fixtures")
+        .join("backup-v4-legacy-synthetic.bin");
+    assert!(
+        fixture_path.is_file(),
+        "fixture sintética v4 ausente em {}",
+        fixture_path.display()
+    );
+
+    let dir = TempDirGuard::new("compat_v4_legacy");
+    let legacy_copy = dir.path().join("legacy-v4-backup.db");
+    std::fs::copy(&fixture_path, &legacy_copy).expect("copiar fixture v4");
+
+    // 1. Inspeção da fixture legada pelo código novo
+    let legacy_info = inspect_sqlite_backup(&legacy_copy)
+        .await
+        .expect("backup v4 gerado pelo código anterior deve passar na inspeção");
+    assert_eq!(legacy_info.schema_version, 4);
+    assert_eq!(legacy_info.students_count, 1);
+    assert_eq!(legacy_info.blocks_count, 1);
+    assert_eq!(legacy_info.worksheets_count, 1);
+
+    // 2. Stage + apply_pending_restore + init_db (migração) + leitura íntegra dos dados sintéticos
+    let restored_db = dir.path().join("degrau-restored.db");
+    degrau_store_sqlite::stage_pending_restore(&legacy_copy, &restored_db)
+        .await
+        .expect("stage_pending_restore da fixture v4");
+    let outcome = apply_pending_restore(&restored_db)
+        .await
+        .expect("apply_pending_restore da fixture v4");
+    assert_eq!(outcome, RestoreOutcome::Applied);
+
+    let restored_pool = init_db(&restored_db)
+        .await
+        .expect("init_db após restaurar fixture v4");
+    let restored_services = CoreServices::with_seed_and_clock(
+        SqliteStore::with_db_path(restored_pool.clone(), restored_db.clone()).into_bundle(),
+        Arc::new(FixedSeedSource::stepping(950)),
+        Arc::new(FixedClock::new(BASE_UNIX)),
+    );
+
+    let students = restored_services
+        .list_students()
+        .await
+        .expect("listar alunos restaurados");
+    assert_eq!(students.len(), 1);
+    assert_eq!(students[0].name, "SinteticoV4");
+    let current = restored_services
+        .get_current_student()
+        .await
+        .expect("aluno atual")
+        .expect("aluno atual definido");
+    assert_eq!(current.id, students[0].id);
+
+    let progress = restored_services
+        .get_progress(&students[0].id)
+        .await
+        .expect("progresso restaurado");
+    assert_eq!(
+        progress.tracks[0].current_stage,
+        StageId::new(Track::Addition, 2).expect("add.02")
+    );
+    let worksheets = restored_services
+        .list_worksheets(&students[0].id, None)
+        .await
+        .expect("folhas restauradas");
+    assert_eq!(worksheets.len(), 1);
+
+    // Captura linha a linha das 6 tabelas após restauração da fixture legada
+    let orig_students = snapshot_table_rows(
+        &restored_pool,
+        "student",
+        "id, name, birth_year, active, created_at, updated_at, deleted_at",
+    )
+    .await;
+    let orig_progress = snapshot_table_rows(
+        &restored_pool,
+        "student_progress",
+        "id, student_id, track, current_stage_id, consecutive_approvals, time_goal_tightened, placed_by_placement, created_at, updated_at, deleted_at",
+    )
+    .await;
+    let orig_sessions = snapshot_table_rows(
+        &restored_pool,
+        "session",
+        "id, student_id, started_at, ended_at, origin, created_at, updated_at, deleted_at",
+    )
+    .await;
+    let orig_blocks = snapshot_table_rows(
+        &restored_pool,
+        "block_result",
+        "id, student_id, track, stage_id, origin, session_id, worksheet_id, seed, question_count, correct_count, total_seconds, avg_seconds_per_question, outcome, engine_version, created_at, updated_at, deleted_at",
+    )
+    .await;
+    let orig_attempts = snapshot_table_rows(
+        &restored_pool,
+        "attempt",
+        "id, block_result_id, student_id, stage_id, origin, position, prompt, expected_answer, given_answer, is_correct, elapsed_ms, error_tag, created_at, updated_at, deleted_at",
+    )
+    .await;
+    let orig_worksheets = snapshot_table_rows(
+        &restored_pool,
+        "worksheet",
+        "id, short_code, student_id, track, stage_id, kind, question_count, seed, engine_version, items_json, status, printed_count, graded_at, total_seconds, created_at, updated_at, deleted_at",
+    )
+    .await;
+    assert_eq!(orig_attempts.len(), 20);
+
+    // 3. Novo backup gerado pelo código novo -> inspeção -> restauração -> comparação linha a linha
+    let new_backup_path = dir.path().join("new-code-backup.db");
+    let exported = restored_services
+        .export_backup_to(&new_backup_path)
+        .await
+        .expect("export_backup_to pelo código novo");
+    assert!(exported.size_bytes > 0);
+    close_db_pool(&restored_pool).await;
+
+    let new_info = inspect_sqlite_backup(&new_backup_path)
+        .await
+        .expect("backup gerado pelo código novo deve passar na inspeção");
+    assert_eq!(new_info.schema_version, CURRENT_MAX_MIGRATION);
+    assert_eq!(new_info.students_count, 1);
+    assert_eq!(new_info.blocks_count, 1);
+    assert_eq!(new_info.worksheets_count, 1);
+
+    let roundtrip_dir = TempDirGuard::new("compat_v4_roundtrip");
+    let roundtrip_db = roundtrip_dir.path().join("degrau-rt.db");
+    degrau_store_sqlite::stage_pending_restore(&new_backup_path, &roundtrip_db)
+        .await
+        .expect("stage roundtrip");
+    assert_eq!(
+        apply_pending_restore(&roundtrip_db)
+            .await
+            .expect("apply roundtrip"),
+        RestoreOutcome::Applied
+    );
+    let rt_pool = init_db(&roundtrip_db).await.expect("init roundtrip");
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "student",
+            "id, name, birth_year, active, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_students
+    );
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "student_progress",
+            "id, student_id, track, current_stage_id, consecutive_approvals, time_goal_tightened, placed_by_placement, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_progress
+    );
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "session",
+            "id, student_id, started_at, ended_at, origin, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_sessions
+    );
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "block_result",
+            "id, student_id, track, stage_id, origin, session_id, worksheet_id, seed, question_count, correct_count, total_seconds, avg_seconds_per_question, outcome, engine_version, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_blocks
+    );
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "attempt",
+            "id, block_result_id, student_id, stage_id, origin, position, prompt, expected_answer, given_answer, is_correct, elapsed_ms, error_tag, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_attempts
+    );
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "worksheet",
+            "id, short_code, student_id, track, stage_id, kind, question_count, seed, engine_version, items_json, status, printed_count, graded_at, total_seconds, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_worksheets
+    );
+    close_db_pool(&rt_pool).await;
 }

@@ -227,6 +227,31 @@ pub async fn run_migrations(pool: &DbPool) -> Result<()> {
     Ok(())
 }
 
+/// Fecha o pool SQLite de forma determinística: executa checkpoint do WAL (`TRUNCATE`)
+/// e drena todas as conexões via `sqlx::Pool::close()` até `pool.size() == 0`,
+/// contornando a condição de corrida do `sqlx 0.8.6` (`PoolInner::close` vs `return_to_pool`)
+/// que podia deixar worker threads acessando `-shm` (`mmap`) após `pool.close().await`.
+pub async fn close_db_pool(pool: &DbPool) {
+    if let Ok(mut conn) = pool.acquire().await {
+        let _ = sqlx::query("PRAGMA wal_checkpoint(TRUNCATE);")
+            .execute(&mut *conn)
+            .await;
+        let _ = conn.close().await;
+    }
+    pool.close().await;
+    for attempt in 0..64_u32 {
+        if pool.size() == 0 {
+            break;
+        }
+        if attempt < 16 {
+            tokio::task::yield_now().await;
+        } else {
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        }
+        pool.close().await;
+    }
+}
+
 #[derive(Clone)]
 pub enum SqliteExecutor {
     Pool(DbPool),
