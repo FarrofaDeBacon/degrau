@@ -2,7 +2,14 @@
 
 - **Branch / PR:** `fix/backup-sigbus` (a partir da `main` pós-PR #19) — [PR #20](https://github.com/FarrofaDeBacon/degrau/pull/20)
 - **Versão:** `0.14.0` (sem bump, sem migração nova, sem dependência nova)
-- **Classificação:** Correção de **integridade de dados em código de produção** (`crates/store-sqlite` + `src-tauri`) + teste de regressão
+- **Classificação:** Correção de **integridade de dados em código de produção** (`crates/store-sqlite` + `src-tauri`) + testes de regressão e compatibilidade v4
+
+## Causa Raiz e Mudança em Produção (Resumo)
+
+1. **Onde ocorria:** em `pool.close().await` (antes de `apply_pending_restore` / cópia `.pre-restore`) e em `inspect_sqlite_backup_with_max_version`, sobre o par `degrau.db-shm` (mapeado via `mmap`) e `degrau.db-wal` abertos pela worker thread do `sqlx-sqlite`.
+2. **Por que gerava `SIGBUS` e `.pre-restore` corrompido:** no `sqlx 0.8.6`, uma corrida entre `PoolInner::close()` e `PoolConnection::drop -> return_to_pool()` fazia `pool.close().await` retornar com `size > 0` e a worker thread ainda executando `sqlite3_close()` (checkpoint WAL + leitura/escrita em `-shm`). No Linux, sobrescrever/truncar `-shm` (`O_TRUNC`) com o `mmap` ainda ativo dispara `SIGBUS` (sinal 7); renomear `degrau.db` para `.pre-restore` e apagar `-wal` antes do checkpoint corrompe `.pre-restore` (e em produção `src-tauri` tampouco fechava o pool em `RunEvent::Exit`).
+3. **O que mudou em produção:** (a) `close_db_pool` executa `PRAGMA wal_checkpoint(TRUNCATE)` e drena `pool.close().await` até `pool.size() == 0`, agora chamado também em `tauri::RunEvent::Exit`; (b) `inspect_sqlite_backup_with_max_version` usa conexão direta (`SqliteConnection` + `conn.close().await`, `mmap_size = 0`, `immutable` quando sem `-wal`), sem pool; (c) `apply_pending_restore` consolida `degrau.db + -wal` via `VACUUM INTO` em `.pre-restore` sempre que houver `-wal` real não vazio antes de remover `-wal`/`-shm`.
+4. **Compatibilidade de backups:** o formato do arquivo de backup (`VACUUM INTO`, schema v4) permanece **100% inalterado** — validado por fixture binária sintética v4 gerada pelo código anterior à correção (`crates/store-sqlite/tests/fixtures/backup-v4-legacy-synthetic.bin`).
 
 ---
 

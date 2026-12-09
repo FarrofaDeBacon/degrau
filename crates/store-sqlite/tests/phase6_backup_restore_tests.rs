@@ -1101,3 +1101,200 @@ async fn regression_close_db_pool_unmaps_shm_deterministically_and_apply_pending
         let _ = std::fs::remove_file(shm_path(&loop_db));
     }
 }
+
+#[tokio::test]
+async fn compatibility_legacy_v4_backup_fixture_restores_and_roundtrips_row_by_row_with_new_code() {
+    // Fixture binária sintética (schema v4) gerada pelo código ANTERIOR à correção (mesmo formato 0.12.0–0.14.0).
+    let fixture_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join("fixtures")
+        .join("backup-v4-legacy-synthetic.bin");
+    assert!(
+        fixture_path.is_file(),
+        "fixture sintética v4 ausente em {}",
+        fixture_path.display()
+    );
+
+    let dir = TempDirGuard::new("compat_v4_legacy");
+    let legacy_copy = dir.path().join("legacy-v4-backup.db");
+    std::fs::copy(&fixture_path, &legacy_copy).expect("copiar fixture v4");
+
+    // 1. Inspeção da fixture legada pelo código novo
+    let legacy_info = inspect_sqlite_backup(&legacy_copy)
+        .await
+        .expect("backup v4 gerado pelo código anterior deve passar na inspeção");
+    assert_eq!(legacy_info.schema_version, 4);
+    assert_eq!(legacy_info.students_count, 1);
+    assert_eq!(legacy_info.blocks_count, 1);
+    assert_eq!(legacy_info.worksheets_count, 1);
+
+    // 2. Stage + apply_pending_restore + init_db (migração) + leitura íntegra dos dados sintéticos
+    let restored_db = dir.path().join("degrau-restored.db");
+    degrau_store_sqlite::stage_pending_restore(&legacy_copy, &restored_db)
+        .await
+        .expect("stage_pending_restore da fixture v4");
+    let outcome = apply_pending_restore(&restored_db)
+        .await
+        .expect("apply_pending_restore da fixture v4");
+    assert_eq!(outcome, RestoreOutcome::Applied);
+
+    let restored_pool = init_db(&restored_db)
+        .await
+        .expect("init_db após restaurar fixture v4");
+    let restored_services = CoreServices::with_seed_and_clock(
+        SqliteStore::with_db_path(restored_pool.clone(), restored_db.clone()).into_bundle(),
+        Arc::new(FixedSeedSource::stepping(950)),
+        Arc::new(FixedClock::new(BASE_UNIX)),
+    );
+
+    let students = restored_services
+        .list_students()
+        .await
+        .expect("listar alunos restaurados");
+    assert_eq!(students.len(), 1);
+    assert_eq!(students[0].name, "SinteticoV4");
+    let current = restored_services
+        .get_current_student()
+        .await
+        .expect("aluno atual")
+        .expect("aluno atual definido");
+    assert_eq!(current.id, students[0].id);
+
+    let progress = restored_services
+        .get_progress(&students[0].id)
+        .await
+        .expect("progresso restaurado");
+    assert_eq!(
+        progress.tracks[0].current_stage,
+        StageId::new(Track::Addition, 2).expect("add.02")
+    );
+    let worksheets = restored_services
+        .list_worksheets(&students[0].id, None)
+        .await
+        .expect("folhas restauradas");
+    assert_eq!(worksheets.len(), 1);
+
+    // Captura linha a linha das 6 tabelas após restauração da fixture legada
+    let orig_students = snapshot_table_rows(
+        &restored_pool,
+        "student",
+        "id, name, birth_year, active, created_at, updated_at, deleted_at",
+    )
+    .await;
+    let orig_progress = snapshot_table_rows(
+        &restored_pool,
+        "student_progress",
+        "id, student_id, track, current_stage_id, consecutive_approvals, time_goal_tightened, placed_by_placement, created_at, updated_at, deleted_at",
+    )
+    .await;
+    let orig_sessions = snapshot_table_rows(
+        &restored_pool,
+        "session",
+        "id, student_id, started_at, ended_at, origin, created_at, updated_at, deleted_at",
+    )
+    .await;
+    let orig_blocks = snapshot_table_rows(
+        &restored_pool,
+        "block_result",
+        "id, student_id, track, stage_id, origin, session_id, worksheet_id, seed, question_count, correct_count, total_seconds, avg_seconds_per_question, outcome, engine_version, created_at, updated_at, deleted_at",
+    )
+    .await;
+    let orig_attempts = snapshot_table_rows(
+        &restored_pool,
+        "attempt",
+        "id, block_result_id, student_id, stage_id, origin, position, prompt, expected_answer, given_answer, is_correct, elapsed_ms, error_tag, created_at, updated_at, deleted_at",
+    )
+    .await;
+    let orig_worksheets = snapshot_table_rows(
+        &restored_pool,
+        "worksheet",
+        "id, short_code, student_id, track, stage_id, kind, question_count, seed, engine_version, items_json, status, printed_count, graded_at, total_seconds, created_at, updated_at, deleted_at",
+    )
+    .await;
+    assert_eq!(orig_attempts.len(), 20);
+
+    // 3. Novo backup gerado pelo código novo -> inspeção -> restauração -> comparação linha a linha
+    let new_backup_path = dir.path().join("new-code-backup.db");
+    let exported = restored_services
+        .export_backup_to(&new_backup_path)
+        .await
+        .expect("export_backup_to pelo código novo");
+    assert!(exported.size_bytes > 0);
+    close_db_pool(&restored_pool).await;
+
+    let new_info = inspect_sqlite_backup(&new_backup_path)
+        .await
+        .expect("backup gerado pelo código novo deve passar na inspeção");
+    assert_eq!(new_info.schema_version, CURRENT_MAX_MIGRATION);
+    assert_eq!(new_info.students_count, 1);
+    assert_eq!(new_info.blocks_count, 1);
+    assert_eq!(new_info.worksheets_count, 1);
+
+    let roundtrip_dir = TempDirGuard::new("compat_v4_roundtrip");
+    let roundtrip_db = roundtrip_dir.path().join("degrau-rt.db");
+    degrau_store_sqlite::stage_pending_restore(&new_backup_path, &roundtrip_db)
+        .await
+        .expect("stage roundtrip");
+    assert_eq!(
+        apply_pending_restore(&roundtrip_db)
+            .await
+            .expect("apply roundtrip"),
+        RestoreOutcome::Applied
+    );
+    let rt_pool = init_db(&roundtrip_db).await.expect("init roundtrip");
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "student",
+            "id, name, birth_year, active, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_students
+    );
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "student_progress",
+            "id, student_id, track, current_stage_id, consecutive_approvals, time_goal_tightened, placed_by_placement, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_progress
+    );
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "session",
+            "id, student_id, started_at, ended_at, origin, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_sessions
+    );
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "block_result",
+            "id, student_id, track, stage_id, origin, session_id, worksheet_id, seed, question_count, correct_count, total_seconds, avg_seconds_per_question, outcome, engine_version, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_blocks
+    );
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "attempt",
+            "id, block_result_id, student_id, stage_id, origin, position, prompt, expected_answer, given_answer, is_correct, elapsed_ms, error_tag, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_attempts
+    );
+    assert_eq!(
+        snapshot_table_rows(
+            &rt_pool,
+            "worksheet",
+            "id, short_code, student_id, track, stage_id, kind, question_count, seed, engine_version, items_json, status, printed_count, graded_at, total_seconds, created_at, updated_at, deleted_at",
+        )
+        .await,
+        orig_worksheets
+    );
+    close_db_pool(&rt_pool).await;
+}
