@@ -207,7 +207,7 @@ export class MockBackupRepository implements BackupRepository {
       log_dir: "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop.dev\\logs",
       db_size_bytes: 65536,
       schema_version: 4,
-      app_version: "0.14.0-dev",
+      app_version: "0.15.0-dev",
       channel: state.channel,
     };
   }
@@ -217,7 +217,7 @@ export class MockBackupRepository implements BackupRepository {
     const logDir = "C:\\Users\\Dev\\AppData\\Roaming\\com.degrau.desktop\\logs";
     const lines = [
       "Degrau — Informações para suporte",
-      "Versão do app: 0.14.0-dev",
+      "Versão do app: 0.15.0-dev",
       "Versão do esquema: 4",
       "Sistema operacional: Windows (x86_64)",
       "WebView2: 131.0.2903.112",
@@ -228,7 +228,7 @@ export class MockBackupRepository implements BackupRepository {
       `Pasta de logs: ${logDir}`,
     ];
     return {
-      app_version: "0.14.0-dev",
+      app_version: "0.15.0-dev",
       schema_version: 4,
       os_info: "Windows (x86_64)",
       webview_version: "131.0.2903.112",

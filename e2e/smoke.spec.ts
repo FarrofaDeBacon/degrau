@@ -375,7 +375,7 @@ test.describe("Fluxo E2E — Configurações, Backup, Restauração e Zero Rede 
     await expect(page.getByTestId("backup-export-btn")).toBeVisible();
     await expect(page.getByTestId("storage-info-card")).toBeVisible();
     await expect(page.getByTestId("about-card")).toBeVisible();
-    await expect(page.getByTestId("about-version")).toContainText("0.14.0");
+    await expect(page.getByTestId("about-version")).toContainText("0.15.0");
 
     // 1. Exportar backup
     await page.getByTestId("backup-export-btn").click();

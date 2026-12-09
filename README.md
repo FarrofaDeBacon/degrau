@@ -75,10 +75,22 @@ pnpm test:e2e
 
 ## Instalação para Usuário Final (Windows)
 
-1. Baixe o instalador principal **`Degrau_0.12.0_x64-setup.exe`** (ou o alternativo **`Degrau_0.12.0_x64_pt-BR.msi`**).
+1. Baixe o instalador principal **`Degrau_0.15.0_x64-setup.exe`** (ou o alternativo **`Degrau_0.15.0_x64_pt-BR.msi`**).
 2. Execute o instalador e siga as telas em português. O instalador `.exe` (NSIS) instala apenas para o usuário atual (`%LOCALAPPDATA%\Degrau`), **sem exigir privilégios de administrador**, criando atalho no Menu Iniciar e opção de atalho na Área de Trabalho.
 3. No Windows 10/11 atualizado, o Microsoft Edge WebView2 já vem instalado e nenhuma conexão com a internet é necessária. Em máquinas antigas sem WebView2, o bootstrapper embutido fará o download do runtime durante a instalação (veja [`ADR-0005`](docs/decisions/0005-backup-e-restauracao-por-arquivo.md) para gerar uma variante `offlineInstaller` sem rede durante a instalação).
 4. **Atualizações e desinstalação**: instalar uma versão mais nova por cima preserva todos os alunos, histórico e folhas automaticamente. A desinstalação padrão **não apaga** seus dados em `%APPDATA%\com.degrau.desktop\`.
+
+## Primeiro Uso e Impressão A4
+
+Para o passo a passo completo voltado à família, consulte [`docs/guia-de-uso.md`](docs/guia-de-uso.md).
+
+1. **Conferência inicial**: abra o Degrau, acesse **Configurações → Sobre** e confirme **`Canal: produção`** (versão `0.15.0`).
+2. **Criar aluno e PIN**: cadastre o perfil do aluno na tela inicial; depois abra o **Painel dos Pais**, crie um PIN de 4–6 dígitos e **anote o código de recuperação de 12 caracteres** em local seguro. Se desejar, ajuste o **Ritmo de tempo** (`100%`, `125%`, `150%` ou `200%`).
+3. **Nivelamento inicial (tela ou papel)**: comece pelo nivelamento das trilhas base (Soma, Subtração, Multiplicação, Divisão) para posicionar o aluno no degrau certo. As demais trilhas (Múltiplos e Divisores, Frações, Decimais, Porcentagem, Potências e Raízes — total de **9 trilhas / 97 etapas**) desbloqueiam automaticamente conforme o avanço ou podem ser liberadas manualmente no Painel dos Pais.
+4. **Como imprimir limpo em A4**:
+   - Todas as folhas do aluno, gabaritos, lembretes e relatórios usam **A4 Retrato (`210 × 297 mm`, preto e branco)**: 20 questões por folha de treino (`2×10` em linha, `4×5` em contas armadas e chave de divisão); nivelamentos misturam contas em linha, armadas e na chave conforme a etapa; trilhas com exemplos oferecem também a **Folha de lembretes**.
+   - No diálogo de impressão do Windows, use: **A4, Retrato, Escala 100%, Margens Nenhuma**, e desmarque **Cabeçalhos e rodapés** (em _Mais configurações_).
+   - Na correção de folhas de nivelamento, o botão **Parou aqui** marca todas as questões seguintes como não feitas sem exigir digitar o restante; ao salvar, o **Resultado do nivelamento** mostra a tabela por etapa (`dominada`, `para treinar`, `parou aqui`), a lista **Contas para rever** e permite imprimir o resumo em 1 página A4 (também acessível em _Ver folhas_, na _Home_ e no _Painel dos Pais_).
 
 ## Backup e Restauração
 
@@ -102,7 +114,7 @@ Todos os dados do Degrau ficam salvos localmente em `%APPDATA%\com.degrau.deskto
 
 ## Painel dos Pais
 
-O **Painel dos Pais** (acessível pelo botão discreto na tela inicial) concentra o acompanhamento de progresso por trilha, atividade diária, sequências, pontos de atenção (tags e contas mais erradas), histórico paginado com detalhe por bloco e relatório imprimível em A4.
+O **Painel dos Pais** (acessível pelo botão discreto na tela inicial) concentra o acompanhamento de progresso por trilha (incluindo o link **Ver nivelamento**), atividade diária, sequências, pontos de atenção (tags e contas mais erradas), histórico paginado com detalhe por bloco e relatório imprimível em A4.
 
 - **PIN e código de recuperação**: no primeiro acesso, crie um PIN de 4 a 6 dígitos numéricos. O Degrau gera um **código de recuperação de 12 caracteres** exibido **uma única vez** — anote-o e guarde-o em local seguro. Caso esqueça o PIN, use **Esqueci o PIN** para definir um novo PIN com esse código (um novo código é gerado a cada troca ou redefinição).
 - **Proteção de ações destrutivas**: quando o PIN está configurado, **Arquivar aluno** e **Restaurar backup** também solicitam o PIN em um diálogo antes de prosseguir. Exportar backup, criar/trocar aluno e todas as atividades de treino continuam livres.
@@ -119,16 +131,17 @@ O **único** caminho oficial para gerar instaladores Windows de produção (`DEG
 pnpm build:installer
 ```
 
-Os instaladores Windows (`Degrau_0.12.0_x64-setup.exe` e `Degrau_0.12.0_x64_pt-BR.msi`) são gerados em `target/release/bundle/`. Binários compilados sem `pnpm build:installer` (por exemplo `pnpm tauri build --no-bundle`) rodam sempre no canal de teste (`com.degrau.desktop.dev`), nunca no diretório real.
+Os instaladores Windows (`Degrau_0.15.0_x64-setup.exe` e `Degrau_0.15.0_x64_pt-BR.msi`) são gerados em `target/release/bundle/`. Binários compilados sem `pnpm build:installer` (por exemplo `pnpm tauri build --no-bundle`) rodam sempre no canal de teste (`com.degrau.desktop.dev`), nunca no diretório real.
 
 No instalador oficial em execução no Windows (`Canal: produção`), o banco SQLite (`degrau.db`) e os logs diários (`logs/degrau.log.YYYY-MM-DD`) ficam salvos em `%APPDATA%\com.degrau.desktop\`.
 
 ## Documentação e Teste Real
 
-- [`docs/teste-real.md`](docs/teste-real.md) — roteiro de 14 dias de uso real com o aluno
+- [`docs/guia-de-uso.md`](docs/guia-de-uso.md) — guia rápido de uso para a família
+- [`docs/teste-real.md`](docs/teste-real.md) — roteiro de 14 dias de uso real com o aluno (`0.15.0`)
 - [`docs/feedback-teste-real.md`](docs/feedback-teste-real.md) — modelo de registro de observações e feedback
-- [`#instalacao-para-usuario-final-windows`](#instalação-para-usuário-final-windows) — guia de instalação no Windows (`0.9.0`)
+- [`#instalação-para-usuário-final-windows`](#instalação-para-usuário-final-windows) — guia de instalação no Windows (`0.15.0`)
 - [`AGENTS.md`](AGENTS.md) — regras permanentes de engenharia
 - [`docs/00-visao.md`](docs/00-visao.md) a [`docs/05-roadmap.md`](docs/05-roadmap.md) — visão, arquitetura, dados, regras de negócio, design system e roadmap
-- [`docs/decisions/`](docs/decisions/) — ADRs
-- [`docs/relatorios/`](docs/relatorios/) — relatórios por fase
+- [`docs/decisions/`](docs/decisions/) — ADRs (`0001` a `0017`)
+- [`docs/relatorios/`](docs/relatorios/) — relatórios por fase e release (`0.15.0`)

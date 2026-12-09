@@ -64,10 +64,16 @@ Fases oficiais definidas pela Direção do Projeto. Cada fase = uma branch = um 
 ### Fase 12 — Porcentagem (Concluída — `0.13.0`)
 - Trilha `percent` (15 etapas, catálogo com 8 trilhas / 85 etapas), motor `ENGINE_VERSION = 5`, notação 100% simbólica (`"35%"`, `"p% × n"`, `"n + p%"`, `"n − p%"`, `"a/b = __%"`, `"p% × __ = r"`), reuso integral dos formatos existentes (`integer`, `decimal`, `fraction`) sem formato novo nem componente novo, pré-requisitos (`decimals >= 03`, `fractions >= 03`, `multiplication >= 06`, `division >= 03`), 15 exemplos resolvidos e 5 etiquetas no Painel dos Pais (`percent_convert`, `percent_of`, `percent_rate`, `percent_change`, `percent_inverse`).
 
-### Fase 13 — Potências e Raízes (em andamento — `0.14.0`)
+### Fase 13 — Potências e Raízes (Concluída — `0.14.0`, `v0.14.0-fase13`)
 - Trilha `powers` (12 etapas, catálogo com 9 trilhas / 97 etapas), motor `ENGINE_VERSION = 6`, todas com resposta inteira positiva (`integer`), notação simbólica (`"n^k"`, `"√n"`, `"√(expressão)"`) renderizada com expoente sobrescrito (`<sup>` sem alterar altura de linha na folha A4) e glifo `√` (`U+221A`) embutido localmente (`DegrauMath`), `aria-label` natural em pt-BR, pré-requisitos (`multiplication >= 06`, `division >= 03`), 12 exemplos resolvidos e 4 etiquetas no Painel dos Pais (`power`, `root`, `order_ops`, `pythagoras`).
 
-### Fases Planejadas (pós-Fase 13)
+### Fases 14 a 16 + Integridade de Backup — Release `0.15.0` (Concluídas)
+- **Fase 14 (PR #17):** impressão A4 retrato (`210 × 297 mm`, ADR-0015), cabeçalho estilo Kumon com tempo-alvo ajustado pelo Ritmo e caixa de acertos, alinhamento `subgrid`, algarismos uniformes em frações, caixas de lacuna `>= 12 × 8 mm`, botão `"Parou aqui"` na correção do nivelamento e sonda real no WebView2.
+- **Fase 15 (PR #18):** contas armadas (`4×5`, 19 etapas, inclusive multiplicação `2×2` com `>= 28 mm` livres e decimais com vírgula alinhada), divisão na chave no padrão brasileiro (`4×5`, 4 etapas, caixa `"resto"` em `division.03` e `05`) e nivelamentos com estilos mistos (`planMixedPrintPages`, ADR-0016).
+- **Fase 16 (PR #19):** folha de lembretes A4 retrato P&B (1–2 páginas, nas 5 trilhas com exemplos, acessível em *Ponto de partida* e *Gerar folhas*).
+- **Correção de integridade (`fix/backup-sigbus`, PR #20):** `close_db_pool` determinístico + `RunEvent::Exit`, conexão direta sem pool em `inspect_sqlite_backup`, consolidação WAL via `VACUUM INTO` em `apply_pending_restore` e teste de compatibilidade com fixture binária sintética v4 (comprovado `200/200` no Ubuntu CI).
+
+### Fases Planejadas (pós-`0.15.0`)
 - Potências de frações e decimais, números inteiros negativos, expressões numéricas gerais, equações simples e problemas com texto.
 
 ---

@@ -299,10 +299,10 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 11)", () => {
 
     const storage = await backupRepo.getStorageInfo();
     expect(storage.schema_version).toBe(4);
-    expect(storage.app_version).toContain("0.14.0");
+    expect(storage.app_version).toContain("0.15.0");
 
     const support = await backupRepo.getSupportInfo();
-    expect(support.app_version).toContain("0.14.0");
+    expect(support.app_version).toContain("0.15.0");
     expect(support.formatted_text).toContain("Degrau");
   });
 
