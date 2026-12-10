@@ -14,6 +14,7 @@ export {
 export { default as NumericInput } from "./NumericInput.svelte";
 export { default as NumericKeypad } from "./NumericKeypad.svelte";
 export { default as PinUnlockDialog } from "./PinUnlockDialog.svelte";
+export { default as PlacementResultView } from "./PlacementResultView.svelte";
 export { default as PrintableReportDoc } from "./PrintableReportDoc.svelte";
 export { default as PrintableWorksheetDoc } from "./PrintableWorksheetDoc.svelte";
 export { default as ProgressBar } from "./ProgressBar.svelte";

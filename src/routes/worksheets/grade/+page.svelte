@@ -49,6 +49,7 @@
 
   let practiceResult = $state<GradedWorksheetResult | null>(null);
   let placementResult = $state<PlacementResult | null>(null);
+  let gradedPlacementWorksheetId = $state<string | null>(null);
   let reviewOpen = $state(false);
 
   let loading = $state(true);
@@ -113,6 +114,7 @@
       answerKey = null;
       practiceResult = null;
       placementResult = null;
+      gradedPlacementWorksheetId = null;
       reviewOpen = false;
     } catch (err) {
       toastStore.push(
@@ -147,11 +149,13 @@
     try {
       const wsRepo = getWorksheetRepository();
       if (selectedWorksheet.kind === "placement") {
+        const wsId = selectedWorksheet.worksheet_id;
         placementResult = await wsRepo.gradePlacementWorksheet(
           currentStudent.id,
-          selectedWorksheet.worksheet_id,
+          wsId,
           submission,
         );
+        gradedPlacementWorksheetId = wsId;
       } else {
         practiceResult = await wsRepo.gradeWorksheet(
           currentStudent.id,
@@ -285,8 +289,22 @@
           </div>
 
           <div class="flex flex-wrap justify-center gap-3 pt-2">
+            {#if gradedPlacementWorksheetId}
+              <Button
+                variant="primary"
+                size="lg"
+                data-testid="grade-placement-details-btn"
+                onclick={() =>
+                  goto(
+                    `/worksheets/placement-result?id=${gradedPlacementWorksheetId}`,
+                  )}
+              >
+                <FileText class="h-4 w-4" aria-hidden="true" />
+                <span>{$_("grade.viewDetailsButton")}</span>
+              </Button>
+            {/if}
             <Button
-              variant="primary"
+              variant={gradedPlacementWorksheetId ? "secondary" : "primary"}
               size="lg"
               data-testid="grade-result-home-btn"
               onclick={() => goto("/")}

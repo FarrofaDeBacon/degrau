@@ -409,6 +409,7 @@ async fn grade_answers_marks_thresholds_tightened_progress_applied_and_validatio
         .map(|pos| GradeMarkItem {
             position: pos,
             correct: true,
+            not_done: false,
         })
         .collect();
     let res_old = services
@@ -470,6 +471,7 @@ async fn grade_answers_marks_thresholds_tightened_progress_applied_and_validatio
             .map(|pos| GradeMarkItem {
                 position: pos,
                 correct: pos <= hits,
+                not_done: false,
             })
             .collect();
         let res = services
@@ -500,6 +502,7 @@ async fn grade_answers_marks_thresholds_tightened_progress_applied_and_validatio
             .map(|pos| GradeMarkItem {
                 position: pos,
                 correct: true,
+                not_done: false,
             })
             .collect();
         let res = services
@@ -524,6 +527,7 @@ async fn grade_answers_marks_thresholds_tightened_progress_applied_and_validatio
         .map(|pos| GradeMarkItem {
             position: pos,
             correct: true,
+            not_done: false,
         })
         .collect();
     let res_tight = services
@@ -583,6 +587,7 @@ async fn mixed_session_and_daily_plan_streak_count_paper_blocks() {
         .map(|pos| GradeMarkItem {
             position: pos,
             correct: true,
+            not_done: false,
         })
         .collect();
     services
@@ -728,6 +733,7 @@ async fn placement_worksheet_all_tracks_and_scenarios_without_block_results() {
         .map(|pos| GradeMarkItem {
             position: pos,
             correct: pos <= 10, // st1: 4, st2: 4, st3: 2 (<=2 para!), st4+: 0
+            not_done: false,
         })
         .collect();
     let res_f3 = services
@@ -758,6 +764,7 @@ async fn placement_worksheet_all_tracks_and_scenarios_without_block_results() {
         .map(|pos| GradeMarkItem {
             position: pos,
             correct: pos <= 2,
+            not_done: false,
         })
         .collect();
     let res_f1 = services
@@ -795,6 +802,7 @@ async fn placement_worksheet_all_tracks_and_scenarios_without_block_results() {
             GradeMarkItem {
                 position: pos,
                 correct: ok,
+                not_done: false,
             }
         })
         .collect();
@@ -993,6 +1001,7 @@ async fn rollback_on_injected_failure_keeps_worksheet_pending_and_writes_nothing
         .map(|pos| GradeMarkItem {
             position: pos,
             correct: true,
+            not_done: false,
         })
         .collect();
     let err = services

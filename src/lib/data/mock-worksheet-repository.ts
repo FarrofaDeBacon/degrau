@@ -2,6 +2,7 @@ import {
   mockCreatePlacementWorksheet,
   mockCreateWorksheets,
   mockGetAnswerKey,
+  mockGetPlacementResult,
   mockGetWorksheetForPrint,
   mockGradePlacementWorksheet,
   mockGradeWorksheet,
@@ -13,6 +14,7 @@ import type {
   GradeSubmission,
   GradedWorksheetResult,
   PlacementResult,
+  PlacementResultDetail,
   PrintableWorksheet,
   Track,
   WorksheetStatus,
@@ -78,5 +80,11 @@ export class MockWorksheetRepository implements WorksheetRepository {
     submission: GradeSubmission,
   ): Promise<PlacementResult> {
     return mockGradePlacementWorksheet(studentId, worksheetId, submission);
+  }
+
+  async getPlacementResult(
+    worksheetId: string,
+  ): Promise<PlacementResultDetail> {
+    return mockGetPlacementResult(worksheetId);
   }
 }

@@ -4,6 +4,7 @@ import type {
   GradeSubmission,
   GradedWorksheetResult,
   PlacementResult,
+  PlacementResultDetail,
   PrintableWorksheet,
   Track,
   WorksheetStatus,
@@ -99,6 +100,14 @@ export class TauriWorksheetRepository implements WorksheetRepository {
         worksheet_id: worksheetId,
         submission,
       },
+    });
+  }
+
+  async getPlacementResult(
+    worksheetId: string,
+  ): Promise<PlacementResultDetail> {
+    return invoke<PlacementResultDetail>("get_placement_result", {
+      payload: { worksheet_id: worksheetId },
     });
   }
 }

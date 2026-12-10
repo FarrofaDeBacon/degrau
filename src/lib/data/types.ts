@@ -141,6 +141,7 @@ export interface GradeAnswerItem {
 export interface GradeMarkItem {
   position: number;
   correct: boolean;
+  not_done?: boolean;
 }
 
 export type GradeSubmission =
@@ -162,6 +163,46 @@ export interface GradedWorksheetResult {
   progress_applied: boolean;
   evaluation: BlockEvaluation;
   review: WorksheetReviewItem[];
+}
+
+export interface LatestPlacementRef {
+  worksheet_id: string;
+  short_code: string;
+  graded_at: string;
+  details_available: boolean;
+}
+
+export type PlacementItemStatus = "correct" | "wrong" | "not_done";
+
+export interface PlacementStageSummary {
+  stage_id: string;
+  correct: number;
+  answered: number;
+  total: number;
+  mastered: boolean;
+}
+
+export interface PlacementResultItem {
+  position: number;
+  stage_id: string;
+  prompt: string;
+  expected_display: string;
+  given_answer?: string | null;
+  status: PlacementItemStatus;
+}
+
+export interface PlacementResultDetail {
+  worksheet_id: string;
+  short_code: string;
+  track: Track;
+  graded_at: string | null;
+  mode: string | null;
+  placed_stage: string;
+  last_mastered: string | null;
+  not_done_count: number;
+  stages: PlacementStageSummary[];
+  items: PlacementResultItem[];
+  details_available: boolean;
 }
 
 export type Outcome = "advance" | "repeat" | "regress";
@@ -242,6 +283,7 @@ export interface TrackProgressSummary {
   unlocked?: boolean;
   stage_intro_seen?: boolean;
   last_block: BlockResultRecord | null;
+  latest_placement?: LatestPlacementRef | null;
 }
 
 export interface StudentProgressOverview {
@@ -457,6 +499,7 @@ export interface TrackOverviewItem {
   repeat_count: number;
   regress_count: number;
   last_activity_day: number | null;
+  latest_placement?: LatestPlacementRef | null;
 }
 
 export interface StudentOverviewReport {

@@ -302,6 +302,11 @@ body {
   margin: 0;
 }
 
+@page placementresult {
+  size: A4 portrait;
+  margin: 0;
+}
+
 /* Folha A4 retrato (prévia na tela em proporção real e impressão P&B — docs/04 §4.1) */
 .print-sheet-stack {
   display: flex;
@@ -1013,6 +1018,11 @@ body {
   border-right: 0.75pt solid currentColor;
 }
 
+/* Resultado do nivelamento imprimível (A4 retrato P&B, 1 página exata — ADR-0017) */
+.print-placement-result-doc {
+  display: none;
+}
+
 @media print {
   html,
   body {
@@ -1123,5 +1133,77 @@ body {
     ) !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  .print-placement-result-doc {
+    display: flex !important;
+    flex-direction: column;
+    gap: 3mm;
+    page: placementresult;
+    box-sizing: border-box;
+    width: 210mm;
+    height: 296.5mm;
+    max-height: 296.5mm;
+    margin: 0;
+    padding: 15mm;
+    overflow: hidden;
+    background: oklch(1 0 0) !important;
+    color: oklch(0 0 0) !important;
+    font-size: 9.5pt;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .print-placement-result-doc * {
+    color: oklch(0 0 0) !important;
+    background: transparent !important;
+    border-color: oklch(0 0 0) !important;
+    box-shadow: none !important;
+  }
+
+  .print-placement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 4mm;
+    border-bottom: 1.2pt solid oklch(0 0 0);
+    padding-bottom: 2.5mm;
+  }
+
+  .print-placement-stages-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1mm 4mm;
+  }
+
+  .print-placement-stages-grid.is-two-cols {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .print-placement-stage-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2mm;
+    border-bottom: 0.5pt solid oklch(0 0 0);
+    padding: 1mm 0;
+    font-size: 8.5pt;
+  }
+
+  .print-placement-review-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5mm 3mm;
+  }
+
+  .print-placement-review-cell {
+    border: 0.5pt solid oklch(0 0 0);
+    padding: 1.2mm 2mm;
+    font-size: 8.5pt;
+    line-height: 1.2;
+  }
+
+  .print-placement-review-cell .fraction-bar {
+    margin-block: 0.6mm;
   }
 }

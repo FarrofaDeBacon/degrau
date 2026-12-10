@@ -1,4 +1,4 @@
-import { mockListStudents } from "./mock-backend";
+import { mockLatestPlacementByTrack, mockListStudents } from "./mock-backend";
 import { validateMockPanelToken } from "./mock-panel-repository";
 import type { ReportRepository } from "./report-repository";
 import type {
@@ -229,9 +229,19 @@ export class MockReportRepository implements ReportRepository {
     validateMockPanelToken(token);
     void _tzOffsetMinutes;
     const today = formatLocalDay(new Date());
+    const latestPlacements = mockLatestPlacementByTrack(studentId);
+    const withPlacements = (
+      report: StudentOverviewReport,
+    ): StudentOverviewReport => ({
+      ...report,
+      tracks: report.tracks.map((tr) => ({
+        ...tr,
+        latest_placement: latestPlacements.get(tr.track) ?? null,
+      })),
+    });
     if (studentId === ANA_ID) {
       const bonus = rangeDays === 7 ? 0 : 2;
-      return {
+      return withPlacements({
         student_id: ANA_ID,
         range_days: rangeDays,
         tracks: [
@@ -353,10 +363,10 @@ export class MockReportRepository implements ReportRepository {
             last_activity_day: null,
           },
         ],
-      };
+      });
     }
 
-    return {
+    return withPlacements({
       student_id: studentId,
       range_days: rangeDays,
       tracks: [
@@ -478,7 +488,7 @@ export class MockReportRepository implements ReportRepository {
           last_activity_day: null,
         },
       ],
-    };
+    });
   }
 
   async getDailyActivity(

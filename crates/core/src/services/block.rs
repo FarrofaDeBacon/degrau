@@ -451,6 +451,7 @@ impl CoreServices {
         for rec in stored {
             by_track.insert(rec.track, rec);
         }
+        let mut latest_placements = self.latest_graded_placement_by_track(student_id).await?;
 
         let mut tracks = Vec::with_capacity(catalog.len());
         for info in catalog {
@@ -473,6 +474,7 @@ impl CoreServices {
             let stage_intro_seen = self
                 .is_stage_intro_seen(student_id, &state.current_stage)
                 .await?;
+            let latest_placement = latest_placements.remove(&track);
 
             tracks.push(TrackProgressSummary {
                 track,
@@ -484,6 +486,7 @@ impl CoreServices {
                 unlocked,
                 stage_intro_seen,
                 last_block,
+                latest_placement,
             });
         }
 

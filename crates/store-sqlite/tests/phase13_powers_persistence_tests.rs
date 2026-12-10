@@ -288,6 +288,7 @@ async fn powers_worksheets_answers_and_marks_panel_tags_and_backup_roundtrip() {
         .map(|it| GradeMarkItem {
             position: it.position,
             correct: it.position > 2,
+            not_done: false,
         })
         .collect();
     let graded12 = services

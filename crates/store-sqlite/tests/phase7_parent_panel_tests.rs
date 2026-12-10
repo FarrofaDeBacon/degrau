@@ -553,6 +553,7 @@ async fn reports_aggregation_timezones_paper_detail_archived_and_auth_guards() {
         .map(|pos| GradeMarkItem {
             position: pos,
             correct: pos <= 18,
+            not_done: false,
         })
         .collect();
     services

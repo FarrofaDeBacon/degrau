@@ -1474,6 +1474,17 @@
                         {$_("panel.overview.noActivityYet")}
                       {/if}
                     </p>
+                    {#if item.latest_placement}
+                      <p class="pt-1">
+                        <a
+                          href={`/panel/placement?id=${item.latest_placement.worksheet_id}`}
+                          class="font-semibold text-primary underline underline-offset-2 hover:opacity-80"
+                          data-testid={`panel-view-placement-${item.track}`}
+                        >
+                          {$_("panel.overview.viewPlacementLink")}
+                        </a>
+                      </p>
+                    {/if}
                   </div>
                 </article>
               {/each}

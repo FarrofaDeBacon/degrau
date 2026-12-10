@@ -1,8 +1,11 @@
 use crate::domain::{
     AnswerKey, AnswerKeyItem, AttemptRecord, BlockOrigin, BlockResultRecord, CreateAuditLogInput,
-    GradeSubmission, GradedWorksheetResult, PrintableQuestion, PrintableWorksheet, SessionOrigin,
-    SnapshotAnswer, StudentProgressRecord, WorksheetKind, WorksheetRecord, WorksheetReviewItem,
-    WorksheetSnapshot, WorksheetSnapshotItem, WorksheetStatus, WorksheetSummary,
+    GradeSubmission, GradedWorksheetResult, LatestPlacementRef, PlacementItemStatus,
+    PlacementResultDetail, PlacementResultItem, PlacementStageSummary, PrintableQuestion,
+    PrintableWorksheet, SessionOrigin, Setting, SnapshotAnswer, StoredPlacementGrading,
+    StoredPlacementGradingItem, StudentProgressRecord, WorksheetKind, WorksheetRecord,
+    WorksheetReviewItem, WorksheetSnapshot, WorksheetSnapshotItem, WorksheetStatus,
+    WorksheetSummary,
 };
 use crate::engine::prng::SplitMix64;
 use crate::engine::{
@@ -20,9 +23,10 @@ use crate::services::clock::{format_utc_rfc3339, validate_tz_offset};
 use crate::services::daily::get_or_create_daily_session;
 use crate::services::CoreServices;
 use crate::store::{run_in_tx, TransactionPolicy};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
+pub const SETTING_PLACEMENT_GRADING_PREFIX: &str = "placement_grading:";
 pub const WORKSHEET_MIN_BATCH_COUNT: u32 = 1;
 pub const WORKSHEET_MAX_BATCH_COUNT: u32 = 5;
 pub const WORKSHEET_PRACTICE_QUESTION_COUNT: usize = 20;
@@ -30,6 +34,10 @@ pub const WORKSHEET_MIN_TOTAL_SECONDS: u32 = 1;
 pub const WORKSHEET_MAX_TOTAL_SECONDS: u32 = 7_200;
 const PLACEMENT_DEDUP_MAX_ATTEMPTS: u64 = 16;
 const PLACEMENT_DEDUP_SEED_STEP: u64 = 0x9E37_79B9_7F4A_7C15;
+
+pub fn placement_grading_setting_key(worksheet_id: &str) -> String {
+    format!("{SETTING_PLACEMENT_GRADING_PREFIX}{worksheet_id}")
+}
 
 pub fn format_short_code(number: u64) -> String {
     format!("F-{number:04}")
@@ -77,6 +85,7 @@ enum EvaluatedSubmissionItem {
     },
     Mark {
         is_correct: bool,
+        not_done: bool,
     },
 }
 
@@ -159,7 +168,7 @@ fn evaluate_submission_against_snapshot(
                     marks.len()
                 )));
             }
-            let mut by_pos: Vec<Option<bool>> = vec![None; expected_count];
+            let mut by_pos: Vec<Option<(bool, bool)>> = vec![None; expected_count];
             for item in marks {
                 if item.position == 0 || (item.position as usize) > expected_count {
                     return Err(CoreError::Validation(format!(
@@ -174,15 +183,19 @@ fn evaluate_submission_against_snapshot(
                         item.position
                     )));
                 }
-                by_pos[slot] = Some(item.correct);
+                let is_correct = if item.not_done { false } else { item.correct };
+                by_pos[slot] = Some((is_correct, item.not_done));
             }
 
             let mut out = Vec::with_capacity(expected_count);
-            for (idx, maybe_correct) in by_pos.into_iter().enumerate() {
-                let is_correct = maybe_correct.ok_or_else(|| {
+            for (idx, maybe_mark) in by_pos.into_iter().enumerate() {
+                let (is_correct, not_done) = maybe_mark.ok_or_else(|| {
                     CoreError::Validation(format!("Marcação ausente para a posição {}.", idx + 1))
                 })?;
-                out.push(EvaluatedSubmissionItem::Mark { is_correct });
+                out.push(EvaluatedSubmissionItem::Mark {
+                    is_correct,
+                    not_done,
+                });
             }
             Ok(out)
         }
@@ -770,7 +783,7 @@ impl CoreServices {
                     is_correct,
                     reason,
                 } => (is_correct, Some(given_trimmed), reason),
-                EvaluatedSubmissionItem::Mark { is_correct } => (
+                EvaluatedSubmissionItem::Mark { is_correct, .. } => (
                     is_correct,
                     None,
                     if is_correct {
@@ -1035,7 +1048,7 @@ impl CoreServices {
                 .iter()
                 .filter(|item| match item {
                     EvaluatedSubmissionItem::Answer { is_correct, .. } => *is_correct,
-                    EvaluatedSubmissionItem::Mark { is_correct } => *is_correct,
+                    EvaluatedSubmissionItem::Mark { is_correct, .. } => *is_correct,
                 })
                 .count() as u32;
             samples.push(StageSample { stage, correct });
@@ -1044,6 +1057,64 @@ impl CoreServices {
         let result = evaluate_fixed_placement(ws.track, &samples)?;
         let state = ProgressState::from_placement(&result);
         let now = format_utc_rfc3339(self.clock.now_unix_seconds());
+        let mode_str = match submission {
+            GradeSubmission::Answers { .. } => "answers",
+            GradeSubmission::Marks { .. } => "marks",
+        };
+        let stored_items: Vec<StoredPlacementGradingItem> = snapshot
+            .items
+            .iter()
+            .zip(evaluated.iter())
+            .map(|(snap_item, eval_item)| match eval_item {
+                EvaluatedSubmissionItem::Answer {
+                    given_trimmed,
+                    is_correct,
+                    ..
+                } => {
+                    if given_trimmed.is_empty() {
+                        StoredPlacementGradingItem {
+                            position: snap_item.position,
+                            status: PlacementItemStatus::NotDone,
+                            given_answer: None,
+                        }
+                    } else {
+                        StoredPlacementGradingItem {
+                            position: snap_item.position,
+                            status: if *is_correct {
+                                PlacementItemStatus::Correct
+                            } else {
+                                PlacementItemStatus::Wrong
+                            },
+                            given_answer: Some(given_trimmed.clone()),
+                        }
+                    }
+                }
+                EvaluatedSubmissionItem::Mark {
+                    is_correct,
+                    not_done,
+                } => StoredPlacementGradingItem {
+                    position: snap_item.position,
+                    status: if *not_done {
+                        PlacementItemStatus::NotDone
+                    } else if *is_correct {
+                        PlacementItemStatus::Correct
+                    } else {
+                        PlacementItemStatus::Wrong
+                    },
+                    given_answer: None,
+                },
+            })
+            .collect();
+        let stored_grading = StoredPlacementGrading {
+            mode: mode_str.to_string(),
+            graded_at: now.clone(),
+            items: stored_items,
+        };
+        let grading_key = placement_grading_setting_key(&ws.id);
+        let grading_json = serde_json::to_string(&stored_grading).map_err(|e| {
+            CoreError::Database(format!("Falha ao serializar detalhe do nivelamento: {e}"))
+        })?;
+
         let progress_record = StudentProgressRecord {
             id: Uuid::now_v7().to_string(),
             student_id: student.id,
@@ -1057,10 +1128,19 @@ impl CoreServices {
             deleted_at: None,
         };
 
+        let grading_setting = Setting {
+            id: Uuid::now_v7().to_string(),
+            setting_key: grading_key,
+            setting_value: grading_json,
+            created_at: now.clone(),
+            updated_at: now.clone(),
+        };
+
         if let Some(tx_manager) = &self.stores.tx_manager {
             let pr = progress_record.clone();
             let ws_id = ws.id.clone();
             let ts = now.clone();
+            let gset = grading_setting.clone();
             run_in_tx(
                 tx_manager.as_ref(),
                 &TransactionPolicy::default(),
@@ -1068,9 +1148,11 @@ impl CoreServices {
                     let pr = pr.clone();
                     let ws_id = ws_id.clone();
                     let ts = ts.clone();
+                    let gset = gset.clone();
                     Box::pin(async move {
                         tx.progress().upsert(&pr).await?;
                         tx.worksheets().mark_graded(&ws_id, &ts, None, &ts).await?;
+                        tx.settings().set(&gset).await?;
                         tx.audit()
                             .record(&CreateAuditLogInput {
                                 action: "worksheet.placement_graded".to_string(),
@@ -1089,6 +1171,7 @@ impl CoreServices {
                 .worksheets
                 .mark_graded(&ws.id, &now, None, &now)
                 .await?;
+            self.stores.settings.set(&grading_setting).await?;
             self.stores
                 .audit
                 .record(&CreateAuditLogInput {
@@ -1100,5 +1183,210 @@ impl CoreServices {
         }
 
         Ok(result)
+    }
+
+    /// Consulta o resultado detalhado de uma folha de nivelamento já corrigida (ADR-0017).
+    /// Combina `worksheet.items_json` com `setting[placement_grading:<worksheet_id>]`.
+    /// Para folhas corrigidas antes deste recurso (sem entrada em `setting`), retorna
+    /// `details_available = false` e a etapa atual da progressão do aluno na trilha.
+    pub async fn get_placement_result(&self, worksheet_id: &str) -> Result<PlacementResultDetail> {
+        let trimmed = worksheet_id.trim();
+        if trimmed.is_empty() {
+            return Err(CoreError::Validation(
+                "Identificador da folha é obrigatório.".to_string(),
+            ));
+        }
+
+        let ws = self
+            .stores
+            .worksheets
+            .find_by_id(trimmed)
+            .await?
+            .ok_or_else(|| CoreError::NotFound("Folha não encontrada.".to_string()))?;
+
+        if ws.kind != WorksheetKind::Placement {
+            return Err(CoreError::Validation(
+                "Esta folha é de treino, não de nivelamento.".to_string(),
+            ));
+        }
+        if ws.status != WorksheetStatus::Graded {
+            return Err(CoreError::Validation(
+                "Esta folha de nivelamento ainda não foi corrigida.".to_string(),
+            ));
+        }
+
+        let setting_key = placement_grading_setting_key(&ws.id);
+        let stored_setting = self.stores.settings.get(&setting_key).await?;
+
+        let Some(setting_rec) = stored_setting else {
+            let current_stage = self
+                .stores
+                .progress
+                .get_by_student_and_track(&ws.student_id, ws.track)
+                .await?
+                .map(|p| p.current_stage_id)
+                .unwrap_or_else(|| levels::first_stage(ws.track));
+
+            return Ok(PlacementResultDetail {
+                worksheet_id: ws.id,
+                short_code: ws.short_code,
+                track: ws.track,
+                graded_at: ws.graded_at,
+                mode: None,
+                placed_stage: current_stage,
+                last_mastered: None,
+                not_done_count: 0,
+                stages: Vec::new(),
+                items: Vec::new(),
+                details_available: false,
+            });
+        };
+
+        let stored: StoredPlacementGrading = serde_json::from_str(&setting_rec.setting_value)
+            .map_err(|_| {
+                CoreError::Database("Detalhe salvo do nivelamento está inválido.".to_string())
+            })?;
+        let snapshot = parse_snapshot(&ws.items_json)?;
+        let expected_count =
+            usize::from(ws.track.stage_count()) * (FIXED_QUESTIONS_PER_STAGE as usize);
+        if snapshot.items.len() != expected_count {
+            return Err(CoreError::Database(format!(
+                "Snapshot inconsistente: esperava {expected_count} questões, encontrou {}.",
+                snapshot.items.len()
+            )));
+        }
+
+        let mut stored_by_pos: HashMap<u32, &StoredPlacementGradingItem> =
+            HashMap::with_capacity(stored.items.len());
+        for s_item in &stored.items {
+            stored_by_pos.insert(s_item.position, s_item);
+        }
+
+        let mut items: Vec<PlacementResultItem> = Vec::with_capacity(snapshot.items.len());
+        let mut not_done_count: u32 = 0;
+
+        for snap_item in &snapshot.items {
+            let (status, given_answer) = match stored_by_pos.get(&snap_item.position) {
+                Some(entry) => (entry.status, entry.given_answer.clone()),
+                None => (PlacementItemStatus::NotDone, None),
+            };
+            if status == PlacementItemStatus::NotDone {
+                not_done_count = not_done_count.saturating_add(1);
+            }
+            let expected_display = snap_item.answer.to_engine_answer().to_string();
+            items.push(PlacementResultItem {
+                position: snap_item.position,
+                stage_id: snap_item.stage_id.clone(),
+                prompt: snap_item.prompt.clone(),
+                expected_display,
+                given_answer,
+                status,
+            });
+        }
+
+        let mut stages: Vec<PlacementStageSummary> =
+            Vec::with_capacity(usize::from(ws.track.stage_count()));
+        let mut samples: Vec<StageSample> = Vec::with_capacity(usize::from(ws.track.stage_count()));
+        let total_per_stage = FIXED_QUESTIONS_PER_STAGE;
+
+        for (stage_idx, chunk) in items
+            .as_chunks::<{ FIXED_QUESTIONS_PER_STAGE as usize }>()
+            .0
+            .iter()
+            .enumerate()
+        {
+            let stage_num = u8::try_from(stage_idx + 1).map_err(|_| {
+                CoreError::Database("Índice de etapa inválido no nivelamento.".to_string())
+            })?;
+            let stage_id = StageId::new(ws.track, stage_num)?;
+            let correct = chunk
+                .iter()
+                .filter(|it| it.status == PlacementItemStatus::Correct)
+                .count() as u32;
+            let answered = chunk
+                .iter()
+                .filter(|it| it.status != PlacementItemStatus::NotDone)
+                .count() as u32;
+            let mastered = correct >= 3;
+            stages.push(PlacementStageSummary {
+                stage_id: stage_id.clone(),
+                correct,
+                answered,
+                total: total_per_stage,
+                mastered,
+            });
+            samples.push(StageSample {
+                stage: stage_id,
+                correct,
+            });
+        }
+
+        let eval = evaluate_fixed_placement(ws.track, &samples)?;
+
+        Ok(PlacementResultDetail {
+            worksheet_id: ws.id,
+            short_code: ws.short_code,
+            track: ws.track,
+            graded_at: Some(stored.graded_at),
+            mode: Some(stored.mode),
+            placed_stage: eval.placed_stage,
+            last_mastered: eval.last_mastered,
+            not_done_count,
+            stages,
+            items,
+            details_available: true,
+        })
+    }
+
+    /// Retorna, para cada trilha que possui ao menos uma folha de nivelamento corrigida,
+    /// referência ao último nivelamento corrigido (com flag `details_available`).
+    pub(crate) async fn latest_graded_placement_by_track(
+        &self,
+        student_id: &str,
+    ) -> Result<HashMap<Track, LatestPlacementRef>> {
+        let graded_sheets = self
+            .stores
+            .worksheets
+            .list_by_student(student_id, Some(WorksheetStatus::Graded))
+            .await?;
+
+        let mut latest_by_track: HashMap<Track, WorksheetRecord> = HashMap::new();
+        for ws in graded_sheets {
+            if ws.kind != WorksheetKind::Placement {
+                continue;
+            }
+            let ws_ts = ws.graded_at.as_deref().unwrap_or(ws.updated_at.as_str());
+            let replace = match latest_by_track.get(&ws.track) {
+                None => true,
+                Some(cur) => {
+                    let cur_ts = cur.graded_at.as_deref().unwrap_or(cur.updated_at.as_str());
+                    ws_ts > cur_ts || (ws_ts == cur_ts && ws.id > cur.id)
+                }
+            };
+            if replace {
+                latest_by_track.insert(ws.track, ws);
+            }
+        }
+
+        let mut out = HashMap::with_capacity(latest_by_track.len());
+        for (track, ws) in latest_by_track {
+            let details_available = self
+                .stores
+                .settings
+                .get(&placement_grading_setting_key(&ws.id))
+                .await?
+                .is_some();
+            let graded_at = ws.graded_at.unwrap_or(ws.updated_at);
+            out.insert(
+                track,
+                LatestPlacementRef {
+                    worksheet_id: ws.id,
+                    graded_at,
+                    details_available,
+                },
+            );
+        }
+
+        Ok(out)
     }
 }

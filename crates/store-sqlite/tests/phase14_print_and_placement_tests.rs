@@ -363,6 +363,7 @@ async fn grade_placement_worksheet_stop_here_gives_identical_result_in_answers_a
             .map(|pos| GradeMarkItem {
                 position: pos as u32,
                 correct: pos <= stop_after,
+                not_done: false,
             })
             .collect();
 

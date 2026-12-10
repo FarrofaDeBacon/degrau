@@ -242,10 +242,14 @@
           }
         : {
             mode: "marks",
-            marks: worksheet.questions.map((q, idx) => ({
-              position: q.position,
-              correct: isNotDoneIndex(idx) ? false : Boolean(markValues[idx]),
-            })),
+            marks: worksheet.questions.map((q, idx) => {
+              const notDone = isNotDoneIndex(idx);
+              return {
+                position: q.position,
+                correct: notDone ? false : Boolean(markValues[idx]),
+                ...(notDone ? { not_done: true } : {}),
+              };
+            }),
           };
 
     onSubmit(submission, parsedTotalSeconds);

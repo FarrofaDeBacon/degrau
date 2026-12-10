@@ -249,6 +249,13 @@ pub struct SubmittedBlock {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LatestPlacementRef {
+    pub worksheet_id: String,
+    pub graded_at: String,
+    pub details_available: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct TrackProgressSummary {
     pub track: Track,
     pub current_stage: StageId,
@@ -261,6 +268,8 @@ pub struct TrackProgressSummary {
     #[serde(default)]
     pub stage_intro_seen: bool,
     pub last_block: Option<BlockResultRecord>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub latest_placement: Option<LatestPlacementRef>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -673,6 +682,8 @@ pub struct GradeAnswerItem {
 pub struct GradeMarkItem {
     pub position: u32,
     pub correct: bool,
+    #[serde(default)]
+    pub not_done: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -698,6 +709,64 @@ pub struct GradedWorksheetResult {
     pub progress_applied: bool,
     pub evaluation: BlockEvaluation,
     pub review: Vec<WorksheetReviewItem>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PlacementItemStatus {
+    Correct,
+    Wrong,
+    NotDone,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct StoredPlacementGradingItem {
+    pub position: u32,
+    pub status: PlacementItemStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub given_answer: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct StoredPlacementGrading {
+    pub mode: String,
+    pub graded_at: String,
+    pub items: Vec<StoredPlacementGradingItem>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PlacementStageSummary {
+    pub stage_id: StageId,
+    pub correct: u32,
+    pub answered: u32,
+    pub total: u32,
+    pub mastered: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PlacementResultItem {
+    pub position: u32,
+    pub stage_id: StageId,
+    pub prompt: String,
+    pub expected_display: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub given_answer: Option<String>,
+    pub status: PlacementItemStatus,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PlacementResultDetail {
+    pub worksheet_id: String,
+    pub short_code: String,
+    pub track: Track,
+    pub graded_at: Option<String>,
+    pub mode: Option<String>,
+    pub placed_stage: StageId,
+    pub last_mastered: Option<StageId>,
+    pub not_done_count: u32,
+    pub stages: Vec<PlacementStageSummary>,
+    pub items: Vec<PlacementResultItem>,
+    pub details_available: bool,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -892,6 +961,8 @@ pub struct TrackOverviewItem {
     pub repeat_count: u64,
     pub regress_count: u64,
     pub last_activity_day: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub latest_placement: Option<LatestPlacementRef>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

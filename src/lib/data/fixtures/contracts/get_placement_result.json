@@ -1,0 +1,100 @@
+{
+  "command": "get_placement_result",
+  "has_return_value": true,
+  "sample_output": {
+    "worksheet_id": "ws-placement-01",
+    "short_code": "F-0009",
+    "track": "addition",
+    "graded_at": "2026-06-15T14:30:00Z",
+    "mode": "answers",
+    "placed_stage": "addition.02",
+    "last_mastered": "addition.01",
+    "not_done_count": 2,
+    "stages": [
+      {
+        "stage_id": "addition.01",
+        "correct": 4,
+        "answered": 4,
+        "total": 4,
+        "mastered": true
+      },
+      {
+        "stage_id": "addition.02",
+        "correct": 1,
+        "answered": 2,
+        "total": 4,
+        "mastered": false
+      }
+    ],
+    "items": [
+      {
+        "position": 1,
+        "stage_id": "addition.01",
+        "prompt": "5 + 1",
+        "expected_display": "6",
+        "given_answer": "6",
+        "status": "correct"
+      },
+      {
+        "position": 2,
+        "stage_id": "addition.01",
+        "prompt": "8 + 1",
+        "expected_display": "9",
+        "given_answer": "9",
+        "status": "correct"
+      },
+      {
+        "position": 3,
+        "stage_id": "addition.01",
+        "prompt": "12 + 1",
+        "expected_display": "13",
+        "given_answer": "13",
+        "status": "correct"
+      },
+      {
+        "position": 4,
+        "stage_id": "addition.01",
+        "prompt": "7 + 1",
+        "expected_display": "8",
+        "given_answer": "8",
+        "status": "correct"
+      },
+      {
+        "position": 5,
+        "stage_id": "addition.02",
+        "prompt": "6 + 2",
+        "expected_display": "8",
+        "given_answer": "8",
+        "status": "correct"
+      },
+      {
+        "position": 6,
+        "stage_id": "addition.02",
+        "prompt": "9 + 3",
+        "expected_display": "12",
+        "given_answer": "11",
+        "status": "wrong"
+      },
+      {
+        "position": 7,
+        "stage_id": "addition.02",
+        "prompt": "7 + 2",
+        "expected_display": "9",
+        "status": "not_done"
+      },
+      {
+        "position": 8,
+        "stage_id": "addition.02",
+        "prompt": "8 + 3",
+        "expected_display": "11",
+        "status": "not_done"
+      }
+    ],
+    "details_available": true
+  },
+  "sample_errors": {
+    "not_found": "Recurso não encontrado: Folha 'ws-inexistente' não encontrada.",
+    "not_placement": "Entrada inválida: Esta folha não é de nivelamento.",
+    "not_graded": "Entrada inválida: Esta folha de nivelamento ainda não foi corrigida."
+  }
+}
