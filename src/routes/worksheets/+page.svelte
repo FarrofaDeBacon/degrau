@@ -703,6 +703,19 @@
                             />
                             <span>{$_("worksheets.gradeButton")}</span>
                           </Button>
+                        {:else if ws.kind === "placement" && ws.status === "graded"}
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            data-testid={`view-placement-result-btn-${ws.short_code}`}
+                            onclick={() =>
+                              goto(
+                                `/worksheets/placement-result?id=${ws.worksheet_id}`,
+                              )}
+                          >
+                            <FileText class="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{$_("worksheets.viewResultButton")}</span>
+                          </Button>
                         {/if}
                       </div>
                     </td>

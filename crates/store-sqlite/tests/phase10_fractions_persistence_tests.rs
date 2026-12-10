@@ -412,6 +412,7 @@ async fn fractions_screen_not_simplified_wrong_format_panel_tag_paper_and_backup
         .map(|pos| GradeMarkItem {
             position: pos,
             correct: true,
+            not_done: false,
         })
         .collect();
     let graded8 = services

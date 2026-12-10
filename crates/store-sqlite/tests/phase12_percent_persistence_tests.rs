@@ -361,6 +361,7 @@ async fn percent_screen_paper_answers_and_marks_panel_tags_and_backup_roundtrip(
                     .map(|it| GradeMarkItem {
                         position: it.position,
                         correct: it.position > 2,
+                        not_done: false,
                     })
                     .collect(),
             }

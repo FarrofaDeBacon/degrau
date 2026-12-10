@@ -15,8 +15,13 @@ import {
   type GradeSubmission,
   type GradedWorksheetResult,
   type IncorrectReason,
+  type LatestPlacementRef,
   type Outcome,
+  type PlacementItemStatus,
   type PlacementResult,
+  type PlacementResultDetail,
+  type PlacementResultItem,
+  type PlacementStageSummary,
   type PlacementStep,
   type Prerequisite,
   type PrintableWorksheet,
@@ -171,12 +176,23 @@ interface MockWorksheetRecord {
   totalSeconds: number | null;
 }
 
+interface MockStoredPlacementGrading {
+  mode: string;
+  graded_at: string;
+  items: Array<{
+    position: number;
+    status: PlacementItemStatus;
+    given_answer?: string;
+  }>;
+}
+
 const students: Student[] = [];
 const progressMap = new Map<string, ProgressState>();
 const blocksHistory: BlockResultRecord[] = [];
 const pendingBlocks = new Map<string, MockPendingBlock>();
 const pendingPlacements = new Map<string, MockPendingPlacement>();
 const worksheets: MockWorksheetRecord[] = [];
+const placementGradings = new Map<string, MockStoredPlacementGrading>();
 const manualTrackUnlocks = new Set<string>();
 const seenStageIntros = new Set<string>();
 let nextWorksheetShortNumber = 1;
@@ -196,6 +212,7 @@ export function resetMockBackendState(): void {
   pendingBlocks.clear();
   pendingPlacements.clear();
   worksheets.length = 0;
+  placementGradings.clear();
   manualTrackUnlocks.clear();
   seenStageIntros.clear();
   nextWorksheetShortNumber = 1;
@@ -1257,11 +1274,38 @@ function latestBlockFor(
   return null;
 }
 
+export function mockLatestPlacementByTrack(
+  studentId: string,
+): Map<Track, LatestPlacementRef> {
+  const byTrack = new Map<Track, LatestPlacementRef>();
+  for (const ws of worksheets) {
+    if (
+      ws.studentId !== studentId ||
+      ws.kind !== "placement" ||
+      ws.status !== "graded" ||
+      !ws.gradedAt
+    ) {
+      continue;
+    }
+    const existing = byTrack.get(ws.track);
+    if (!existing || ws.gradedAt >= existing.graded_at) {
+      byTrack.set(ws.track, {
+        worksheet_id: ws.id,
+        short_code: ws.shortCode,
+        graded_at: ws.gradedAt,
+        details_available: placementGradings.has(ws.id),
+      });
+    }
+  }
+  return byTrack;
+}
+
 export function mockGetProgress(studentId: string): StudentProgressOverview {
   requireActiveStudent(studentId);
   const statusMap = new Map(
     mockGetTrackStatus(studentId).map((s) => [s.track, s.unlocked]),
   );
+  const latestPlacements = mockLatestPlacementByTrack(studentId);
 
   const tracks: TrackProgressSummary[] = ALL_TRACKS.map((track) => {
     const state = getOrInitialState(studentId, track);
@@ -1284,6 +1328,7 @@ export function mockGetProgress(studentId: string): StudentProgressOverview {
       unlocked: statusMap.get(track) ?? false,
       stage_intro_seen: mockIsStageIntroSeen(studentId, state.current_stage),
       last_block: lastBlock,
+      latest_placement: latestPlacements.get(track) ?? null,
     };
   });
 
@@ -2152,6 +2197,7 @@ export function mockGradePlacementWorksheet(
   const maxStage = TRACK_MAX_STAGE[ws.track];
   const expectedCount = maxStage * 4;
   const correctness: boolean[] = [];
+  const storedItems: MockStoredPlacementGrading["items"] = [];
 
   if (submission.mode === "answers") {
     if (submission.answers.length !== expectedCount) {
@@ -2160,7 +2206,18 @@ export function mockGradePlacementWorksheet(
     const byPos = new Map(submission.answers.map((a) => [a.position, a]));
     for (const item of ws.items) {
       const raw = byPos.get(item.position)?.given_answer ?? "";
-      correctness.push(item.check(raw));
+      const trimmed = raw.trim();
+      const ok = trimmed.length > 0 && item.check(trimmed);
+      correctness.push(ok);
+      if (trimmed.length === 0) {
+        storedItems.push({ position: item.position, status: "not_done" });
+      } else {
+        storedItems.push({
+          position: item.position,
+          status: ok ? "correct" : "wrong",
+          given_answer: trimmed,
+        });
+      }
     }
   } else {
     if (submission.marks.length !== expectedCount) {
@@ -2168,7 +2225,14 @@ export function mockGradePlacementWorksheet(
     }
     const byPos = new Map(submission.marks.map((m) => [m.position, m]));
     for (const item of ws.items) {
-      correctness.push(Boolean(byPos.get(item.position)?.correct));
+      const m = byPos.get(item.position);
+      const notDone = Boolean(m?.not_done);
+      const ok = notDone ? false : Boolean(m?.correct);
+      correctness.push(ok);
+      storedItems.push({
+        position: item.position,
+        status: notDone ? "not_done" : ok ? "correct" : "wrong",
+      });
     }
   }
 
@@ -2194,13 +2258,118 @@ export function mockGradePlacementWorksheet(
     placed_by_placement: true,
   });
 
+  const now = new Date().toISOString();
   ws.status = "graded";
-  ws.gradedAt = new Date().toISOString();
+  ws.gradedAt = now;
+  placementGradings.set(ws.id, {
+    mode: submission.mode,
+    graded_at: now,
+    items: storedItems,
+  });
 
   return {
     track: ws.track,
     placed_stage: placedStage,
     last_mastered: lastMastered,
     questions_asked: expectedCount,
+  };
+}
+
+export function mockGetPlacementResult(
+  worksheetId: string,
+): PlacementResultDetail {
+  const ws = worksheets.find((w) => w.id === worksheetId);
+  if (!ws) {
+    throw new Error(`Folha '${worksheetId}' não encontrada.`);
+  }
+  if (ws.kind !== "placement") {
+    throw new Error("Esta folha não é de nivelamento.");
+  }
+  if (ws.status !== "graded") {
+    throw new Error("Esta folha de nivelamento ainda não foi corrigida.");
+  }
+
+  const stored = placementGradings.get(ws.id);
+  if (!stored) {
+    const state = getOrInitialState(ws.studentId, ws.track);
+    return {
+      worksheet_id: ws.id,
+      short_code: ws.shortCode,
+      track: ws.track,
+      graded_at: ws.gradedAt,
+      mode: null,
+      placed_stage: state.current_stage,
+      last_mastered: null,
+      not_done_count: 0,
+      stages: [],
+      items: [],
+      details_available: false,
+    };
+  }
+
+  const byPos = new Map(stored.items.map((it) => [it.position, it]));
+  const items: PlacementResultItem[] = [];
+  let notDoneCount = 0;
+
+  for (const snap of ws.items) {
+    const rec = byPos.get(snap.position);
+    const status: PlacementItemStatus = rec?.status ?? "not_done";
+    if (status === "not_done") {
+      notDoneCount += 1;
+    }
+    items.push({
+      position: snap.position,
+      stage_id: snap.stageId,
+      prompt: snap.prompt,
+      expected_display: snap.expectedDisplay,
+      ...(rec?.given_answer !== undefined
+        ? { given_answer: rec.given_answer }
+        : {}),
+      status,
+    });
+  }
+
+  const maxStage = TRACK_MAX_STAGE[ws.track];
+  const stages: PlacementStageSummary[] = [];
+  let lastMasteredNum: number | null = null;
+  let stopped = false;
+
+  for (let s = 0; s < maxStage; s++) {
+    const chunk = items.slice(s * 4, s * 4 + 4);
+    const stageId = chunk[0]?.stage_id ?? formatStageId(ws.track, s + 1);
+    const correct = chunk.filter((it) => it.status === "correct").length;
+    const answered = chunk.filter((it) => it.status !== "not_done").length;
+    const mastered = !stopped && correct >= 3;
+    if (mastered) {
+      lastMasteredNum = s + 1;
+    } else {
+      stopped = true;
+    }
+    stages.push({
+      stage_id: stageId,
+      correct,
+      answered,
+      total: chunk.length,
+      mastered,
+    });
+  }
+
+  const placedNum =
+    lastMasteredNum !== null ? Math.max(1, lastMasteredNum - 1) : 1;
+  return {
+    worksheet_id: ws.id,
+    short_code: ws.shortCode,
+    track: ws.track,
+    graded_at: stored.graded_at || ws.gradedAt,
+    mode: stored.mode,
+    placed_stage: formatStageId(ws.track, placedNum),
+    last_mastered:
+      lastMasteredNum !== null
+        ? formatStageId(ws.track, lastMasteredNum)
+        : null,
+    not_done_count: notDoneCount,
+    stages,
+    items,
+    details_available: true,
   };
 }

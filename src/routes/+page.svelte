@@ -429,6 +429,14 @@
     }
   }
 
+  function formatShortDateDdMm(iso: string): string {
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) return iso.slice(5, 10);
+    const dd = String(parsed.getDate()).padStart(2, "0");
+    const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+    return `${dd}/${mm}`;
+  }
+
   onMount(() => {
     void loadInitialData();
   });
@@ -738,6 +746,30 @@
                         {$_("home.noProgressYet")}
                       {/if}
                     </p>
+                    {#if item.placed_by_placement && item.latest_placement?.details_available}
+                      <p
+                        class="flex flex-wrap items-center gap-1.5 text-xs text-text-muted"
+                        data-testid={`track-placement-summary-${item.track}`}
+                      >
+                        <span>
+                          {$_("home.placementDateSummary", {
+                            values: {
+                              date: formatShortDateDdMm(
+                                item.latest_placement.graded_at,
+                              ),
+                            },
+                          })}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <a
+                          href={`/worksheets/placement-result?id=${item.latest_placement.worksheet_id}&from=home`}
+                          class="font-semibold text-primary underline underline-offset-2 hover:opacity-80"
+                          data-testid={`track-view-placement-${item.track}`}
+                        >
+                          {$_("home.viewPlacementLink")}
+                        </a>
+                      </p>
+                    {/if}
                   </div>
                 {/if}
               </div>

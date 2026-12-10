@@ -62,9 +62,9 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 11)", () => {
     resetMockPanelState();
   });
 
-  it("contém todas as 51 fixtures dos comandos registrados", () => {
+  it("contém todas as 52 fixtures dos comandos registrados", () => {
     const keys = Object.keys(fixtureModules);
-    expect(keys.length).toBe(51);
+    expect(keys.length).toBe(52);
   });
 
   it("cada fixture segue a estrutura canônica e start_block/start_placement/get_worksheet_for_print não vazam gabarito", () => {
@@ -249,6 +249,37 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 11)", () => {
     );
     expect(graded.progress_applied).toBe(true);
     expect(graded.evaluation.outcome).toBe("advance");
+
+    // Folha de nivelamento -> corrigir com Parou aqui -> consultar resultado detalhado
+    const placementWs = await wsRepo.createPlacementWorksheet(
+      student.id,
+      "addition",
+    );
+    const pKey = await wsRepo.getAnswerKey(placementWs.worksheet_id);
+    const pRes = await wsRepo.gradePlacementWorksheet(
+      student.id,
+      placementWs.worksheet_id,
+      {
+        mode: "answers",
+        answers: pKey.items.map((it, idx) => ({
+          position: it.position,
+          given_answer: idx < 4 ? it.expected_display : idx === 4 ? "999" : "",
+        })),
+      },
+    );
+    expect(pRes.placed_stage).toBe("addition.01");
+
+    const detail = await wsRepo.getPlacementResult(placementWs.worksheet_id);
+    expect(detail.details_available).toBe(true);
+    expect(detail.short_code).toBe(placementWs.short_code);
+    expect(detail.placed_stage).toBe("addition.01");
+    expect(detail.last_mastered).toBe("addition.01");
+    expect(detail.not_done_count).toBe(pKey.items.length - 5);
+    expect(detail.stages[0]?.mastered).toBe(true);
+    expect(detail.stages[1]?.mastered).toBe(false);
+    expect(detail.items[4]?.status).toBe("wrong");
+    expect(detail.items[4]?.given_answer).toBe("999");
+    expect(detail.items[5]?.status).toBe("not_done");
   });
 
   it("BackupRepository cumpre exportação, inspeção, restauração em duas etapas e armazenamento", async () => {

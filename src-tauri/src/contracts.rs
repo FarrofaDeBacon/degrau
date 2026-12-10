@@ -109,6 +109,10 @@ pub const COMMAND_REGISTRY: &[CommandDef] = &[
         has_return_value: true,
     },
     CommandDef {
+        name: "get_placement_result",
+        has_return_value: true,
+    },
+    CommandDef {
         name: "export_backup",
         has_return_value: true,
     },
@@ -229,9 +233,10 @@ mod tests {
         AnswerKey, AppStatus, BackupCandidate, BackupResult, BackupStatus, BlockDetailAttempt,
         BlockHistoryPage, CommonErrorsReport, DailyActivityDay, DailyPlan, GradedWorksheetResult,
         PanelStatus, PanelStudent, PanelUnlockResult, PinResetResult, PinSetupResult,
-        PlacementResult, PlacementStep, PrintableWorksheet, RestoreStaged, Setting, StartedBlock,
-        StorageInfo, StreakSummary, Student, StudentOverviewReport, StudentProgressOverview,
-        SubmittedBlock, SupportInfo, TrackInfo, TrackStatusItem, WorksheetSummary,
+        PlacementResult, PlacementResultDetail, PlacementStep, PrintableWorksheet, RestoreStaged,
+        Setting, StartedBlock, StorageInfo, StreakSummary, Student, StudentOverviewReport,
+        StudentProgressOverview, SubmittedBlock, SupportInfo, TrackInfo, TrackStatusItem,
+        WorksheetSummary,
     };
     use std::collections::HashSet;
     use std::path::PathBuf;
@@ -414,6 +419,17 @@ mod tests {
                     let parsed: PlacementResult = serde_json::from_value(fixture.sample_output)
                         .expect("sample_output de grade_placement_worksheet deve desserializar em PlacementResult");
                     assert!(parsed.questions_asked > 0);
+                }
+                "get_placement_result" => {
+                    let parsed: PlacementResultDetail = serde_json::from_value(
+                        fixture.sample_output,
+                    )
+                    .expect(
+                        "sample_output de get_placement_result deve desserializar em PlacementResultDetail",
+                    );
+                    assert!(parsed.short_code.starts_with("F-"));
+                    assert!(parsed.details_available);
+                    assert!(!parsed.stages.is_empty());
                 }
                 "export_backup" => {
                     let raw_output =

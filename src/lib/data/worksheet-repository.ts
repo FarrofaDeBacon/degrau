@@ -3,6 +3,7 @@ import type {
   GradeSubmission,
   GradedWorksheetResult,
   PlacementResult,
+  PlacementResultDetail,
   PrintableWorksheet,
   Track,
   WorksheetStatus,
@@ -39,4 +40,5 @@ export interface WorksheetRepository {
     worksheetId: string,
     submission: GradeSubmission,
   ): Promise<PlacementResult>;
+  getPlacementResult(worksheetId: string): Promise<PlacementResultDetail>;
 }

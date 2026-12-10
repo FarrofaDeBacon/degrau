@@ -16,15 +16,17 @@ pub use domain::{
     BlockDetailAttempt, BlockHistoryItem, BlockHistoryPage, BlockHistoryRow, BlockOrigin,
     BlockResultRecord, CommonErrorsReport, CreateAuditLogInput, CreateStudentInput,
     DailyActivityDay, DailyPlan, DailyPlanTrack, ErrorTagStat, GradeAnswerItem, GradeMarkItem,
-    GradeSubmission, GradedWorksheetResult, MissedPromptStat, PanelStatus, PanelStudent,
-    PanelUnlockResult, PinResetResult, PinSetupResult, PlacementQuestion, PlacementStep,
-    PrintableQuestion, PrintableWorksheet, RestoreNotice, RestoreOutcome, RestoreStaged,
-    ReviewItem, SessionOrigin, SessionRecord, Setting, SnapshotAnswer, StartedBlock,
-    StartedQuestion, StorageInfo, StreakSummary, Student, StudentOverviewReport,
-    StudentProgressOverview, StudentProgressRecord, SubmittedAnswerInput, SubmittedBlock,
-    SupportInfo, TrackOverviewItem, TrackProgressSummary, TrackStatusItem, TrackUnlockReason,
-    UpdateStudentInput, WorksheetKind, WorksheetRecord, WorksheetReviewItem, WorksheetSnapshot,
-    WorksheetSnapshotItem, WorksheetStatus, WorksheetSummary,
+    GradeSubmission, GradedWorksheetResult, LatestPlacementRef, MissedPromptStat, PanelStatus,
+    PanelStudent, PanelUnlockResult, PinResetResult, PinSetupResult, PlacementItemStatus,
+    PlacementQuestion, PlacementResultDetail, PlacementResultItem, PlacementStageSummary,
+    PlacementStep, PrintableQuestion, PrintableWorksheet, RestoreNotice, RestoreOutcome,
+    RestoreStaged, ReviewItem, SessionOrigin, SessionRecord, Setting, SnapshotAnswer, StartedBlock,
+    StartedQuestion, StorageInfo, StoredPlacementGrading, StoredPlacementGradingItem,
+    StreakSummary, Student, StudentOverviewReport, StudentProgressOverview, StudentProgressRecord,
+    SubmittedAnswerInput, SubmittedBlock, SupportInfo, TrackOverviewItem, TrackProgressSummary,
+    TrackStatusItem, TrackUnlockReason, UpdateStudentInput, WorksheetKind, WorksheetRecord,
+    WorksheetReviewItem, WorksheetSnapshot, WorksheetSnapshotItem, WorksheetStatus,
+    WorksheetSummary,
 };
 pub use engine::{
     canonical, canonical_decimal, check_answer, check_answer_detailed, format_decimal_units,
@@ -79,9 +81,10 @@ pub use services::students::{
     STUDENT_BIRTH_YEAR_MIN, STUDENT_NAME_MAX_CHARS, STUDENT_NAME_MIN_CHARS,
 };
 pub use services::worksheets::{
-    compute_worksheet_target_seconds, format_short_code, target_minutes_from_seconds,
-    WORKSHEET_MAX_BATCH_COUNT, WORKSHEET_MAX_TOTAL_SECONDS, WORKSHEET_MIN_BATCH_COUNT,
-    WORKSHEET_MIN_TOTAL_SECONDS, WORKSHEET_PRACTICE_QUESTION_COUNT,
+    compute_worksheet_target_seconds, format_short_code, placement_grading_setting_key,
+    target_minutes_from_seconds, SETTING_PLACEMENT_GRADING_PREFIX, WORKSHEET_MAX_BATCH_COUNT,
+    WORKSHEET_MAX_TOTAL_SECONDS, WORKSHEET_MIN_BATCH_COUNT, WORKSHEET_MIN_TOTAL_SECONDS,
+    WORKSHEET_PRACTICE_QUESTION_COUNT,
 };
 pub use services::{CoreServices, SETTING_THEME_PREFERENCE};
 pub use store::{

@@ -357,6 +357,7 @@ async fn decimals_screen_paper_answers_and_marks_panel_tags_and_backup_roundtrip
         .map(|pos| GradeMarkItem {
             position: pos,
             correct: pos != 1,
+            not_done: false,
         })
         .collect();
     let graded_marks = services

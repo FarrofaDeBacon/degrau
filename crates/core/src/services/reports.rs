@@ -186,6 +186,7 @@ impl CoreServices {
         }
 
         let catalog = levels::track_catalog();
+        let mut latest_placements = self.latest_graded_placement_by_track(&student.id).await?;
         let mut tracks = Vec::with_capacity(catalog.len());
         for info in catalog {
             let track = info.track;
@@ -213,6 +214,7 @@ impl CoreServices {
                     track_agg.sum_questions,
                 ))
             };
+            let latest_placement = latest_placements.remove(&track);
 
             tracks.push(TrackOverviewItem {
                 track,
@@ -226,6 +228,7 @@ impl CoreServices {
                 repeat_count: track_agg.repeat_count,
                 regress_count: track_agg.regress_count,
                 last_activity_day: track_agg.last_activity_day,
+                latest_placement,
             });
         }
 

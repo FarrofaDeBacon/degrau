@@ -395,6 +395,7 @@ pub fn run() {
             commands::worksheets::mark_worksheet_printed,
             commands::worksheets::grade_worksheet,
             commands::worksheets::grade_placement_worksheet,
+            commands::worksheets::get_placement_result,
             commands::backup::export_backup,
             commands::backup::pick_backup_to_restore,
             commands::backup::restore_backup,

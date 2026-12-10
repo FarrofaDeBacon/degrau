@@ -1,7 +1,7 @@
 use crate::{map_core_err, AppState};
 use degrau_core::{
-    AnswerKey, GradeSubmission, GradedWorksheetResult, PlacementResult, PrintableWorksheet,
-    StageId, Track, WorksheetStatus, WorksheetSummary,
+    AnswerKey, GradeSubmission, GradedWorksheetResult, PlacementResult, PlacementResultDetail,
+    PrintableWorksheet, StageId, Track, WorksheetStatus, WorksheetSummary,
 };
 use serde::Deserialize;
 use tauri::State;
@@ -154,6 +154,18 @@ pub async fn grade_placement_worksheet(
             &payload.worksheet_id,
             &payload.submission,
         )
+        .await
+        .map_err(map_core_err)
+}
+
+#[tauri::command]
+pub async fn get_placement_result(
+    state: State<'_, AppState>,
+    payload: WorksheetIdPayload,
+) -> Result<PlacementResultDetail, String> {
+    state
+        .services
+        .get_placement_result(&payload.worksheet_id)
         .await
         .map_err(map_core_err)
 }

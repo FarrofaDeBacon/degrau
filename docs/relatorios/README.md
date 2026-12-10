@@ -21,3 +21,4 @@ Um relatório por fase, no padrão de `TEMPLATE.md`. Atualizar esta lista a cada
 - [Fase 15 — Contas Armadas e Chave de Divisão (A4 4×5 e Nivelamento Misto)](fase-15-contas-armadas.md) (`0.14.0`, PR #18)
 - [Fase 16 — Folha de Lembretes (A4 Retrato P&B)](fase-16-lembretes.md) (`0.14.0`, PR #19)
 - [Correção de Integridade — `SIGBUS` e `.pre-restore` em Backup/Restauração](fix-backup-sigbus.md) (`0.14.0`, PR #20)
+- [Resultado do Nivelamento (ADR-0017)](resultado-nivelamento.md) (`0.14.0`)

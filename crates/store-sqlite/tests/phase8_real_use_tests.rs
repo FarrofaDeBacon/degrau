@@ -477,6 +477,7 @@ async fn student_pace_screen_and_paper_thresholds_independence_persistence_auth_
         .map(|p| GradeMarkItem {
             position: p,
             correct: true,
+            not_done: false,
         })
         .collect();
     // 361s => Repeat (goal_seconds == 18)
@@ -500,6 +501,7 @@ async fn student_pace_screen_and_paper_thresholds_independence_persistence_auth_
         .map(|p| GradeMarkItem {
             position: p,
             correct: p <= 18,
+            not_done: false,
         })
         .collect();
     let graded_exact = services
@@ -640,6 +642,7 @@ async fn support_info_contains_only_aggregate_diagnostics_and_never_leaks_pii_or
         .map(|p| GradeMarkItem {
             position: p,
             correct: true,
+            not_done: false,
         })
         .collect();
     services
