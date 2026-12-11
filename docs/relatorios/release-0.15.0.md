@@ -65,7 +65,42 @@
 
 ---
 
-## 3. Verificação Pré-Release e Artefatos Pós-Aprovação
+## 3. Verificação Final, Tag, Instaladores Oficiais (`prod`) e Executável de Teste
 
-- **Portão de qualidade:** `pnpm verify` (`14/14`, 52 contratos IPC, 85/85 Vitest), `pnpm test:e2e` (`15/15`) e CI **3/3 verde** no PR #21 (`release/0.15.0`, rebasado sobre a `main` com #20 e #22).
-- **Artefatos de produção (`v0.15.0`):** serão gerados **somente após aprovação do Diretor**, após merge na `main` e criação da tag `v0.15.0`, via `pnpm build:installer` (canal `prod`), copiados para `D:\degrau-instaladores\0.15.0\` com SHA-256 e prova de canal, acompanhados de atualização de `D:\degrau-teste\degrau-app.exe` (canal `teste`).
+### Merge, CI da `main` e Tag
+- **PR #21 (`release/0.15.0` → `main`):** mergeado no commit `8d13405`.
+- **Tag oficial:** `v0.15.0` criada e enviada em `8d13405`.
+- **CI da `main` ([Run `48792622750`](https://github.com/FarrofaDeBacon/degrau/actions/runs/48792622750)):** **3/3 verde**
+  - `Verify & E2E (ubuntu-latest)` — pass (`5m35s`, Job `150009407250`)
+  - `Verify & E2E (windows-latest)` — pass (`17m11s`, Job `150009407738`)
+  - `Build Tauri Desktop (windows-latest)` — pass (`5m48s`, Job `150009407910`)
+- **Portão local:** `pnpm verify` (`14/14`, versão `0.15.0`, 52 contratos IPC, 85/85 Vitest), `pnpm test:e2e` (`15/15`).
+
+### Instaladores Oficiais `0.15.0` (Canal `prod` via `pnpm build:installer`)
+Gerados exclusivamente via `pnpm build:installer` (sem executar nem instalar o binário `prod` ou os instaladores) e copiados para `D:\degrau-instaladores\0.15.0\`, com conferência de hash **origem === cópia**:
+
+| Artefato | Tamanho (bytes) | SHA-256 (original em `target/release/bundle/`) | SHA-256 (cópia em `D:\degrau-instaladores\0.15.0\`) | Conferência |
+| :--- | ---: | :--- | :--- | :--- |
+| `Degrau_0.15.0_x64_pt-BR.msi` | `8.630.272` | `08268C865CF473C3B4B22EDD3C8346960C0312EC70F60C3BC23E1CE3F7CBE29F` | `08268C865CF473C3B4B22EDD3C8346960C0312EC70F60C3BC23E1CE3F7CBE29F` | **Idêntico** |
+| `Degrau_0.15.0_x64-setup.exe` | `6.249.276` | `16F11ADECB9AF045224D79C08AF5E2F54F581B45D2030A88F72E1FCE880ED5C6` | `16F11ADECB9AF045224D79C08AF5E2F54F581B45D2030A88F72E1FCE880ED5C6` | **Idêntico** |
+
+### Provas de Canal `prod`
+1. **Log efetivo do script (`pnpm build:installer`):**
+   - `$ node scripts/build-installer.js`
+   - `Compilando instalador oficial do Degrau (DEGRAU_CHANNEL=prod)...`
+   - `Compiling degrau-app v0.15.0 (D:\degrau\src-tauri)` → `Finished 2 bundles` (`msi` 8.23 MiB, `nsis` 5.96 MiB).
+2. **Testes Rust da resolução de diretório e regra estrita de canal (`cargo test -p degrau-app`):** **3/3 pass**
+   - `tests::build_channel_and_window_title_follow_strict_prod_rule ... ok`
+   - `tests::resolve_app_data_dir_pure_channel_matrix_without_touching_real_disk ... ok`
+   - `tests::resolve_app_data_dir_rejects_existing_file_in_temp_dir ... ok`
+3. **Inspeção estática do binário `prod` (`target/release/degrau-app.exe`, `19.412.480` bytes, `SHA-256 = 580AC2D9A7B5DA9D2A4EA5F76EAF8E3138B5C0E606008182345FBA1C8DDF7559`):**
+   - `Degrau (teste)` em UTF-8: **ausente** (`indexOf = -1`)
+   - `Degrau (teste)` em UTF-16LE: **ausente** (`indexOf = -1`)
+   - `(teste)` em UTF-8: **ausente** (`indexOf = -1`)
+
+### Executável de Teste `0.15.0` (Canal `teste`)
+Compilado via `pnpm tauri build --no-bundle` (sem `DEGRAU_CHANNEL`) e copiado para `D:\degrau-teste\degrau-app.exe` (`D:\degrau-teste\Degrau-Teste.bat` mantido inalterado; `%APPDATA%\com.degrau.desktop` não tocado):
+
+- **Tamanho:** `19.411.968` bytes
+- **SHA-256 (origem = cópia):** `617CE50B7B8FFE08FC626637142C7489D9D99E70433B47BDBC0FA387F838A766`
+- **Prova estática de `"Degrau (teste)"`:** presente em `.text` no offset `310872` via imediatos x86-64 sobrepostos (`48 b8 " (teste)"` + `48 b8 "Degrau ("`), compondo exatamente a string `"Degrau (teste)"` (canal `test`).
