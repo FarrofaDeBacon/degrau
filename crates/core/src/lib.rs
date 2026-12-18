@@ -17,9 +17,10 @@ pub use domain::{
     BlockResultRecord, CommonErrorsReport, CreateAuditLogInput, CreateStudentInput,
     DailyActivityDay, DailyPlan, DailyPlanTrack, ErrorTagStat, ExportedPdfFile, GradeAnswerItem,
     GradeMarkItem, GradeSubmission, GradedWorksheetResult, LatestPlacementRef, MissedPromptStat,
-    PanelStatus, PanelStudent, PanelUnlockResult, PdfExportKind, PdfExportResult, PinResetResult,
-    PinSetupResult, PlacementItemStatus, PlacementQuestion, PlacementResultDetail,
-    PlacementResultItem, PlacementStageSummary, PlacementStep, PrintableQuestion,
+    PanelStatus, PanelStudent, PanelUnlockResult, PaperPlan, PaperPlanSource, PaperPlanTrack,
+    PdfExportKind, PdfExportResult, PendingTodayWorksheet, PinResetResult, PinSetupResult,
+    PlacementItemStatus, PlacementQuestion, PlacementResultDetail, PlacementResultItem,
+    PlacementStageSummary, PlacementStep, PrepareTodaySheetsResult, PrintableQuestion,
     PrintableWorksheet, RestoreNotice, RestoreOutcome, RestoreStaged, ReviewItem, SessionOrigin,
     SessionRecord, Setting, SnapshotAnswer, StartedBlock, StartedQuestion, StorageInfo,
     StoredPlacementGrading, StoredPlacementGradingItem, StreakSummary, Student,
@@ -61,7 +62,11 @@ pub use services::clock::{
     format_utc_rfc3339, local_day_from_rfc3339, local_day_from_unix, validate_tz_offset, Clock,
     FixedClock, SystemClock, MAX_TZ_OFFSET_MINUTES, MIN_TZ_OFFSET_MINUTES,
 };
-pub use services::daily::{DEFAULT_DAILY_BLOCK_COUNT, SETTING_DAILY_BLOCK_COUNT};
+pub use services::daily::{
+    allocate_auto_paper_sheets, count_allocated_sheets, AutoTrackAllocationInput,
+    DAILY_BLOCK_COUNT_MAX, DAILY_BLOCK_COUNT_MIN, DEFAULT_DAILY_BLOCK_COUNT,
+    SETTING_DAILY_BLOCK_COUNT,
+};
 pub use services::panel::{
     generate_recovery_code, lockout_duration_and_level, normalize_recovery_code,
     student_pace_setting_key, validate_pin, Argon2PinHasher, PinHasher, ARGON2_PROD_M_COST_KIB,
@@ -82,8 +87,9 @@ pub use services::students::{
 };
 pub use services::worksheets::{
     compute_worksheet_target_seconds, format_short_code, pdf_file_name,
-    placement_grading_setting_key, target_minutes_from_seconds, SETTING_PDF_EXPORT_DIR,
-    SETTING_PLACEMENT_GRADING_PREFIX, WORKSHEET_MAX_BATCH_COUNT, WORKSHEET_MAX_TOTAL_SECONDS,
+    placement_grading_setting_key, sheets_per_day_setting_key, target_minutes_from_seconds,
+    MAX_SHEETS_PER_DAY_OVERRIDE, SETTING_PDF_EXPORT_DIR, SETTING_PLACEMENT_GRADING_PREFIX,
+    SETTING_SHEETS_PER_DAY_PREFIX, WORKSHEET_MAX_BATCH_COUNT, WORKSHEET_MAX_TOTAL_SECONDS,
     WORKSHEET_MIN_BATCH_COUNT, WORKSHEET_MIN_TOTAL_SECONDS, WORKSHEET_PRACTICE_QUESTION_COUNT,
 };
 pub use services::{CoreServices, SETTING_THEME_PREFERENCE};

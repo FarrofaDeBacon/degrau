@@ -4,6 +4,7 @@ import {
   mockCreateWorksheets,
   mockExportWorksheetPdfs,
   mockGetAnswerKey,
+  mockGetPaperPlan,
   mockGetPdfExportFolder,
   mockGetPlacementResult,
   mockGetWorksheetForPrint,
@@ -11,20 +12,25 @@ import {
   mockGradeWorksheet,
   mockListWorksheets,
   mockMarkWorksheetPrinted,
+  mockPrepareTodaySheets,
+  mockSetTrackSheetsPerDay,
 } from "./mock-backend";
 import type {
   AnswerKey,
   GradeSubmission,
   GradedWorksheetResult,
+  PaperPlan,
   PdfExportKind,
   PdfExportResult,
   PlacementResult,
   PlacementResultDetail,
+  PrepareTodaySheetsResult,
   PrintableWorksheet,
   Track,
   WorksheetStatus,
   WorksheetSummary,
 } from "./types";
+import { validateMockPanelToken } from "./mock-panel-repository";
 import type { WorksheetRepository } from "./worksheet-repository";
 
 export class MockWorksheetRepository implements WorksheetRepository {
@@ -112,5 +118,38 @@ export class MockWorksheetRepository implements WorksheetRepository {
     kind: PdfExportKind,
   ): Promise<PdfExportResult | null> {
     return mockExportWorksheetPdfs(worksheetIds, kind);
+  }
+
+  async getPaperPlan(
+    studentId: string,
+    tzOffsetMinutes: number,
+  ): Promise<PaperPlan> {
+    return mockGetPaperPlan(studentId, tzOffsetMinutes);
+  }
+
+  async prepareTodaySheets(
+    studentId: string,
+    track: Track,
+    tzOffsetMinutes: number,
+    count: number | null = null,
+    forceNew = false,
+  ): Promise<PrepareTodaySheetsResult> {
+    return mockPrepareTodaySheets(
+      studentId,
+      track,
+      tzOffsetMinutes,
+      count,
+      forceNew,
+    );
+  }
+
+  async setTrackSheetsPerDay(
+    token: string,
+    studentId: string,
+    track: Track,
+    sheets: number | null,
+  ): Promise<number | null> {
+    validateMockPanelToken(token);
+    return mockSetTrackSheetsPerDay(studentId, track, sheets);
   }
 }

@@ -10,7 +10,7 @@ export class MockDailyRepository implements DailyRepository {
     return mockGetDailyPlan(studentId, tzOffsetMinutes);
   }
 
-  async setDailyBlockCount(count: 2 | 3): Promise<number> {
+  async setDailyBlockCount(count: number): Promise<number> {
     return mockSetDailyBlockCount(count);
   }
 }

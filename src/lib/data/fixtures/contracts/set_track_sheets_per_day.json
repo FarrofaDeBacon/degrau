@@ -1,0 +1,9 @@
+{
+  "command": "set_track_sheets_per_day",
+  "has_return_value": true,
+  "sample_output": 2,
+  "sample_errors": {
+    "invalid_sheets": "Entrada inválida: A quantidade de folhas por trilha deve estar entre 0 e 5.",
+    "session_expired": "[panel:parent_session_expired] Sessão do Painel dos Pais expirada."
+  }
+}

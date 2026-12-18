@@ -1,0 +1,14 @@
+{
+  "command": "prepare_today_sheets",
+  "has_return_value": true,
+  "sample_output": {
+    "worksheet_ids": [
+      "01955555-0000-7000-8000-000000000090",
+      "01955555-0000-7000-8000-000000000091"
+    ]
+  },
+  "sample_errors": {
+    "track_locked": "Trilha bloqueada: Conclua os pré-requisitos antes de gerar folhas desta trilha.",
+    "invalid_count": "Entrada inválida: A quantidade de folhas deve estar entre 1 e 5."
+  }
+}

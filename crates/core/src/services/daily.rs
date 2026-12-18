@@ -14,6 +14,88 @@ use uuid::Uuid;
 
 pub const SETTING_DAILY_BLOCK_COUNT: &str = "daily_block_count";
 pub const DEFAULT_DAILY_BLOCK_COUNT: u32 = 3;
+pub const DAILY_BLOCK_COUNT_MIN: u32 = 1;
+pub const DAILY_BLOCK_COUNT_MAX: u32 = 6;
+
+/// Entrada pura de uma trilha elegível para a alocação automática de folhas (ADR-0019).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AutoTrackAllocationInput {
+    pub track: Track,
+    pub stage_index: u8,
+    pub last_practice: Option<(i64, String)>,
+}
+
+/// Seleciona a sequência de trilhas para as `total_remaining` folhas automáticas do dia,
+/// aplicando repetidamente o mesmo critério de `next_track` (ADR-0019):
+/// 1. Quando há >= 2 elegíveis, exclui a última trilha escolhida (iniciando em `last_track_today`),
+///    garantindo nunca repetir a mesma trilha em duas escolhas seguidas.
+/// 2. Prioriza menor `stage_index`, depois prática mais antiga (`None` antes de qualquer timestamp),
+///    e por fim a ordem fixa do catálogo.
+/// 3. Atualiza a marca virtual de última prática da trilha escolhida a cada passo.
+pub fn allocate_auto_paper_sheets(
+    total_remaining: u32,
+    last_track_today: Option<Track>,
+    candidates: &[AutoTrackAllocationInput],
+) -> Vec<Track> {
+    if total_remaining == 0 || candidates.is_empty() {
+        return Vec::new();
+    }
+
+    let mut working: Vec<AutoTrackAllocationInput> = candidates.to_vec();
+    let max_existing_ts = working
+        .iter()
+        .filter_map(|c| c.last_practice.as_ref().map(|(ts, _)| *ts))
+        .max()
+        .unwrap_or(0);
+    let mut virtual_ts = max_existing_ts.saturating_add(1);
+    let mut prev_chosen = last_track_today;
+    let mut chosen_seq = Vec::with_capacity(total_remaining as usize);
+
+    for step in 0..total_remaining {
+        let mut pool_indices: Vec<usize> = if working.len() >= 2 {
+            if let Some(prev) = prev_chosen {
+                (0..working.len())
+                    .filter(|&idx| working[idx].track != prev)
+                    .collect()
+            } else {
+                (0..working.len()).collect()
+            }
+        } else {
+            (0..working.len()).collect()
+        };
+
+        if pool_indices.is_empty() {
+            pool_indices = (0..working.len()).collect();
+        }
+
+        pool_indices.sort_by(|&a_idx, &b_idx| {
+            let a = &working[a_idx];
+            let b = &working[b_idx];
+            a.stage_index
+                .cmp(&b.stage_index)
+                .then_with(|| a.last_practice.cmp(&b.last_practice))
+                .then_with(|| track_fixed_order(a.track).cmp(&track_fixed_order(b.track)))
+        });
+
+        let best_idx = pool_indices[0];
+        let best_track = working[best_idx].track;
+        chosen_seq.push(best_track);
+        prev_chosen = Some(best_track);
+        working[best_idx].last_practice = Some((virtual_ts, format!("auto-{step:04}")));
+        virtual_ts = virtual_ts.saturating_add(1);
+    }
+
+    chosen_seq
+}
+
+/// Agrupa uma sequência de trilhas alocadas em mapa `track -> quantidade`.
+pub fn count_allocated_sheets(sequence: &[Track]) -> HashMap<Track, u32> {
+    let mut counts: HashMap<Track, u32> = HashMap::new();
+    for &track in sequence {
+        *counts.entry(track).or_insert(0) += 1;
+    }
+    counts
+}
 
 fn track_fixed_order(track: Track) -> usize {
     levels::track_catalog_order(track)
@@ -87,18 +169,17 @@ impl CoreServices {
         let Some(setting) = self.stores.settings.get(SETTING_DAILY_BLOCK_COUNT).await? else {
             return Ok(DEFAULT_DAILY_BLOCK_COUNT);
         };
-        match setting.setting_value.trim() {
-            "2" => Ok(2),
-            "3" => Ok(3),
+        match setting.setting_value.trim().parse::<u32>() {
+            Ok(v) if (DAILY_BLOCK_COUNT_MIN..=DAILY_BLOCK_COUNT_MAX).contains(&v) => Ok(v),
             _ => Ok(DEFAULT_DAILY_BLOCK_COUNT),
         }
     }
 
     pub async fn set_daily_block_count(&self, count: u32) -> Result<u32> {
-        if count != 2 && count != 3 {
-            return Err(CoreError::Validation(
-                "A quantidade diária de blocos deve ser 2 ou 3.".to_string(),
-            ));
+        if !(DAILY_BLOCK_COUNT_MIN..=DAILY_BLOCK_COUNT_MAX).contains(&count) {
+            return Err(CoreError::Validation(format!(
+                "A quantidade diária de blocos deve estar entre {DAILY_BLOCK_COUNT_MIN} e {DAILY_BLOCK_COUNT_MAX}."
+            )));
         }
         self.set_setting(SETTING_DAILY_BLOCK_COUNT, &count.to_string())
             .await?;

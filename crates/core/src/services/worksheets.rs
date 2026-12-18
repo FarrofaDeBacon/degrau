@@ -1,11 +1,12 @@
 use crate::domain::{
     AnswerKey, AnswerKeyItem, AttemptRecord, BlockOrigin, BlockResultRecord, CreateAuditLogInput,
-    GradeSubmission, GradedWorksheetResult, LatestPlacementRef, PdfExportKind, PlacementItemStatus,
-    PlacementResultDetail, PlacementResultItem, PlacementStageSummary, PrintableQuestion,
-    PrintableWorksheet, SessionOrigin, Setting, SnapshotAnswer, StoredPlacementGrading,
-    StoredPlacementGradingItem, StudentProgressRecord, WorksheetKind, WorksheetRecord,
-    WorksheetReviewItem, WorksheetSnapshot, WorksheetSnapshotItem, WorksheetStatus,
-    WorksheetSummary,
+    GradeSubmission, GradedWorksheetResult, LatestPlacementRef, PaperPlan, PaperPlanSource,
+    PaperPlanTrack, PdfExportKind, PendingTodayWorksheet, PlacementItemStatus,
+    PlacementResultDetail, PlacementResultItem, PlacementStageSummary, PrepareTodaySheetsResult,
+    PrintableQuestion, PrintableWorksheet, SessionOrigin, Setting, SnapshotAnswer,
+    StoredPlacementGrading, StoredPlacementGradingItem, StudentProgressRecord, WorksheetKind,
+    WorksheetRecord, WorksheetReviewItem, WorksheetSnapshot, WorksheetSnapshotItem,
+    WorksheetStatus, WorksheetSummary,
 };
 use crate::engine::prng::SplitMix64;
 use crate::engine::{
@@ -16,18 +17,27 @@ use crate::error::{CoreError, Result};
 use crate::levels::{self, PrintStyle};
 use crate::print::print_parts;
 use crate::progress::{
-    evaluate_block_with_pace, evaluate_fixed_placement, BlockInput, PlacementResult, ProgressState,
-    StageSample, FIXED_QUESTIONS_PER_STAGE,
+    evaluate_block_with_pace, evaluate_fixed_placement, BlockInput, Outcome, PlacementResult,
+    ProgressState, StageSample, FIXED_QUESTIONS_PER_STAGE,
 };
-use crate::services::clock::{format_utc_rfc3339, validate_tz_offset};
-use crate::services::daily::get_or_create_daily_session;
+use crate::services::clock::{
+    format_utc_rfc3339, local_day_from_rfc3339, local_day_from_unix, parse_rfc3339_unix,
+    validate_tz_offset,
+};
+use crate::services::daily::{
+    allocate_auto_paper_sheets, count_allocated_sheets, get_or_create_daily_session,
+    AutoTrackAllocationInput,
+};
 use crate::services::CoreServices;
 use crate::store::{run_in_tx, TransactionPolicy};
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 use uuid::Uuid;
 
 pub const SETTING_PLACEMENT_GRADING_PREFIX: &str = "placement_grading:";
 pub const SETTING_PDF_EXPORT_DIR: &str = "pdf_export_dir";
+pub const SETTING_SHEETS_PER_DAY_PREFIX: &str = "sheets_per_day:";
+pub const MAX_SHEETS_PER_DAY_OVERRIDE: u32 = 5;
 pub const WORKSHEET_MIN_BATCH_COUNT: u32 = 1;
 pub const WORKSHEET_MAX_BATCH_COUNT: u32 = 5;
 pub const WORKSHEET_PRACTICE_QUESTION_COUNT: usize = 20;
@@ -38,6 +48,14 @@ const PLACEMENT_DEDUP_SEED_STEP: u64 = 0x9E37_79B9_7F4A_7C15;
 
 pub fn placement_grading_setting_key(worksheet_id: &str) -> String {
     format!("{SETTING_PLACEMENT_GRADING_PREFIX}{worksheet_id}")
+}
+
+/// Chave em `setting` para o override manual dos pais de folhas/dia por aluno e trilha (ADR-0019).
+pub fn sheets_per_day_setting_key(student_id: &str, track: Track) -> String {
+    format!(
+        "{SETTING_SHEETS_PER_DAY_PREFIX}{student_id}:{}",
+        track.as_str()
+    )
 }
 
 /// Nome ASCII canônico da operação para composição do nome de arquivo PDF (ADR-0018).
@@ -1534,5 +1552,554 @@ impl CoreServices {
         }
 
         Ok(out)
+    }
+
+    /// Lê o override manual dos pais (`sheets_per_day:<student_id>:<track>`), se configurado e válido (0..=5).
+    async fn read_track_sheets_override(
+        &self,
+        student_id: &str,
+        track: Track,
+    ) -> Result<Option<u32>> {
+        let key = sheets_per_day_setting_key(student_id, track);
+        let Some(setting) = self.stores.settings.get(&key).await? else {
+            return Ok(None);
+        };
+        match setting.setting_value.trim().parse::<u32>() {
+            Ok(v) if v <= MAX_SHEETS_PER_DAY_OVERRIDE => Ok(Some(v)),
+            _ => Ok(None),
+        }
+    }
+
+    /// Define ou limpa (quando `sheets` é `None`, voltando ao modo Automático) o override manual
+    /// de folhas/dia de uma trilha no Painel dos pais (ADR-0019).
+    pub async fn set_track_sheets_per_day(
+        &self,
+        token: &str,
+        student_id: &str,
+        track: Track,
+        sheets: Option<u32>,
+    ) -> Result<Option<u32>> {
+        self.validate_and_touch_panel_token(token)?;
+        let sid = self.ensure_student_exists_for_panel(student_id).await?;
+        if let Some(count) = sheets {
+            if count > MAX_SHEETS_PER_DAY_OVERRIDE {
+                return Err(CoreError::Validation(format!(
+                    "A quantidade de folhas por trilha deve estar entre 0 e {MAX_SHEETS_PER_DAY_OVERRIDE}."
+                )));
+            }
+        }
+
+        let key = sheets_per_day_setting_key(&sid, track);
+        let now_iso = format_utc_rfc3339(self.clock.now_unix_seconds());
+        let (action, setting_opt) = match sheets {
+            Some(count) => (
+                "paper_plan.override_set",
+                Some(Setting {
+                    id: Uuid::now_v7().to_string(),
+                    setting_key: key.clone(),
+                    setting_value: count.to_string(),
+                    created_at: now_iso.clone(),
+                    updated_at: now_iso,
+                }),
+            ),
+            None => ("paper_plan.override_cleared", None),
+        };
+
+        if let Some(tx_manager) = &self.stores.tx_manager {
+            let key_c = key.clone();
+            let sid_c = sid.clone();
+            let setting_c = setting_opt.clone();
+            run_in_tx(
+                tx_manager.as_ref(),
+                &TransactionPolicy::default(),
+                move |tx| {
+                    let key_c = key_c.clone();
+                    let sid_c = sid_c.clone();
+                    let setting_c = setting_c.clone();
+                    Box::pin(async move {
+                        match setting_c {
+                            Some(s) => {
+                                tx.settings().set(&s).await?;
+                            }
+                            None => {
+                                tx.settings().delete(&key_c).await?;
+                            }
+                        }
+                        tx.audit()
+                            .record(&CreateAuditLogInput {
+                                action: action.to_string(),
+                                entity: "student".to_string(),
+                                entity_id: Some(sid_c),
+                            })
+                            .await?;
+                        Ok(())
+                    })
+                },
+            )
+            .await?;
+        } else {
+            match setting_opt {
+                Some(s) => {
+                    self.stores.settings.set(&s).await?;
+                }
+                None => {
+                    self.stores.settings.delete(&key).await?;
+                }
+            }
+            self.stores
+                .audit
+                .record(&CreateAuditLogInput {
+                    action: action.to_string(),
+                    entity: "student".to_string(),
+                    entity_id: Some(sid),
+                })
+                .await?;
+        }
+
+        Ok(sheets)
+    }
+
+    /// Calcula o plano diário de folhas para cada trilha do catálogo (ADR-0019).
+    pub async fn get_paper_plan(
+        &self,
+        student_id: &str,
+        tz_offset_minutes: i32,
+    ) -> Result<PaperPlan> {
+        let student = self
+            .require_active_student_for_worksheet(student_id)
+            .await?;
+        let now_unix = self.clock.now_unix_seconds();
+        let local_day = local_day_from_unix(now_unix, tz_offset_minutes)?;
+        let daily_block_count = self.get_daily_block_count().await?;
+        let pace_percent = self.get_student_pace_internal(&student.id).await?;
+
+        let catalog = levels::track_catalog();
+        let track_statuses = self.get_track_status(&student.id).await?;
+        let unlocked_by_track: HashMap<Track, bool> = track_statuses
+            .into_iter()
+            .map(|s| (s.track, s.unlocked))
+            .collect();
+
+        let stored_progress = self.stores.progress.list_by_student(&student.id).await?;
+        let mut progress_by_track: HashMap<Track, StudentProgressRecord> =
+            HashMap::with_capacity(catalog.len());
+        for rec in stored_progress {
+            progress_by_track.insert(rec.track, rec);
+        }
+
+        let all_blocks = self.stores.blocks.list_all_by_student(&student.id).await?;
+        let mut completed_blocks_today: u32 = 0;
+        let mut last_track_today: Option<Track> = None;
+        let mut latest_block_by_track: HashMap<Track, &BlockResultRecord> =
+            HashMap::with_capacity(catalog.len());
+        for block in &all_blocks {
+            let block_day = local_day_from_rfc3339(&block.created_at, tz_offset_minutes)?;
+            if block_day == local_day {
+                completed_blocks_today = completed_blocks_today.saturating_add(1);
+                if last_track_today.is_none() {
+                    last_track_today = Some(block.track);
+                }
+            }
+            latest_block_by_track.entry(block.track).or_insert(block);
+        }
+
+        let pending_all = self
+            .stores
+            .worksheets
+            .list_by_student(&student.id, Some(WorksheetStatus::Pending))
+            .await?;
+
+        struct TrackSnapshot {
+            track: Track,
+            unlocked: bool,
+            has_progress: bool,
+            track_completed: bool,
+            current_stage: StageId,
+            time_goal_tightened: bool,
+            manual_sheets: Option<u32>,
+        }
+
+        let mut snapshots = Vec::with_capacity(catalog.len());
+        let mut auto_inputs: Vec<AutoTrackAllocationInput> = Vec::new();
+
+        for info in catalog {
+            let track = info.track;
+            let unlocked = unlocked_by_track.get(&track).copied().unwrap_or(false);
+            let progress = progress_by_track.get(&track);
+            let has_progress = progress.is_some();
+            let current_stage = progress
+                .map(|p| p.current_stage_id.clone())
+                .unwrap_or_else(|| levels::first_stage(track));
+            let time_goal_tightened = progress.is_some_and(|p| p.time_goal_tightened);
+            let last_block = latest_block_by_track.get(&track).copied();
+            let track_completed = has_progress
+                && current_stage == levels::last_stage(track)
+                && last_block
+                    .is_some_and(|b| b.stage_id == current_stage && b.outcome == Outcome::Advance);
+            let manual_sheets = self.read_track_sheets_override(&student.id, track).await?;
+
+            if unlocked && has_progress && !track_completed {
+                let stage_meta = levels::stage_info(&current_stage)?;
+                let last_practice = match last_block {
+                    Some(b) => Some((parse_rfc3339_unix(&b.created_at)?, b.id.clone())),
+                    None => None,
+                };
+                auto_inputs.push(AutoTrackAllocationInput {
+                    track,
+                    stage_index: stage_meta.index,
+                    last_practice,
+                });
+            }
+
+            snapshots.push(TrackSnapshot {
+                track,
+                unlocked,
+                has_progress,
+                track_completed,
+                current_stage,
+                time_goal_tightened,
+                manual_sheets,
+            });
+        }
+
+        let remaining_blocks = daily_block_count.saturating_sub(completed_blocks_today);
+        let auto_seq = allocate_auto_paper_sheets(remaining_blocks, last_track_today, &auto_inputs);
+        let auto_counts = count_allocated_sheets(&auto_seq);
+        let has_eligible_tracks = !auto_inputs.is_empty();
+
+        let mut tracks = Vec::with_capacity(snapshots.len());
+        for snap in snapshots {
+            let target_seconds = compute_worksheet_target_seconds(
+                &snap.current_stage,
+                snap.time_goal_tightened,
+                pace_percent,
+                WORKSHEET_PRACTICE_QUESTION_COUNT as u32,
+            )?;
+            let estimated_minutes_per_sheet = target_minutes_from_seconds(target_seconds);
+
+            let (suggested_sheets, source) = if !snap.unlocked {
+                (
+                    0,
+                    if snap.manual_sheets.is_some() {
+                        PaperPlanSource::Parent
+                    } else {
+                        PaperPlanSource::Auto
+                    },
+                )
+            } else if let Some(manual) = snap.manual_sheets {
+                (manual, PaperPlanSource::Parent)
+            } else {
+                (
+                    auto_counts.get(&snap.track).copied().unwrap_or(0),
+                    PaperPlanSource::Auto,
+                )
+            };
+
+            let mut matching_pending: Vec<&WorksheetRecord> = Vec::new();
+            for ws in &pending_all {
+                if ws.kind != WorksheetKind::Practice
+                    || ws.track != snap.track
+                    || ws.stage_id.as_ref() != Some(&snap.current_stage)
+                {
+                    continue;
+                }
+                let ws_day = local_day_from_rfc3339(&ws.created_at, tz_offset_minutes)?;
+                if ws_day == local_day {
+                    matching_pending.push(ws);
+                }
+            }
+            matching_pending.sort_by(|a, b| {
+                a.created_at
+                    .cmp(&b.created_at)
+                    .then_with(|| a.short_code.cmp(&b.short_code))
+                    .then_with(|| a.id.cmp(&b.id))
+            });
+            let pending_today = matching_pending
+                .into_iter()
+                .map(|ws| PendingTodayWorksheet {
+                    worksheet_id: ws.id.clone(),
+                    short_code: ws.short_code.clone(),
+                })
+                .collect();
+
+            tracks.push(PaperPlanTrack {
+                track: snap.track,
+                unlocked: snap.unlocked,
+                has_progress: snap.has_progress,
+                track_completed: snap.track_completed,
+                current_stage: snap.current_stage,
+                suggested_sheets,
+                source,
+                manual_sheets: snap.manual_sheets,
+                estimated_minutes_per_sheet,
+                pending_today,
+            });
+        }
+
+        Ok(PaperPlan {
+            local_day,
+            daily_block_count,
+            completed_blocks_today,
+            has_eligible_tracks,
+            tracks,
+        })
+    }
+
+    /// Prepara as folhas de hoje para uma trilha em UMA transação (ADR-0019):
+    /// - Reaproveita até `n` folhas pendentes de hoje na mesma trilha e etapa atual (mais antigas primeiro)
+    ///   e cria apenas a diferença (`n - reused`).
+    /// - Quando `force_new == true`, cria `n` folhas novas sem reaproveitar pendentes.
+    /// - Quando `count` é `None`, usa `suggested_sheets` da trilha (ou `1` se for `0`, ex.: "Imprimir 1 extra"),
+    ///   limitado a `1..=5`.
+    pub async fn prepare_today_sheets(
+        &self,
+        student_id: &str,
+        track: Track,
+        tz_offset_minutes: i32,
+        count: Option<u32>,
+        force_new: bool,
+    ) -> Result<PrepareTodaySheetsResult> {
+        validate_tz_offset(tz_offset_minutes)?;
+        let student = self
+            .require_active_student_for_worksheet(student_id)
+            .await?;
+        self.require_track_unlocked(&student.id, track).await?;
+
+        let desired_count: usize = match count {
+            Some(c) => {
+                if !(WORKSHEET_MIN_BATCH_COUNT..=WORKSHEET_MAX_BATCH_COUNT).contains(&c) {
+                    return Err(CoreError::Validation(format!(
+                        "A quantidade de folhas deve estar entre {WORKSHEET_MIN_BATCH_COUNT} e {WORKSHEET_MAX_BATCH_COUNT}."
+                    )));
+                }
+                c as usize
+            }
+            None => {
+                let plan = self.get_paper_plan(&student.id, tz_offset_minutes).await?;
+                let suggested = plan
+                    .tracks
+                    .iter()
+                    .find(|t| t.track == track)
+                    .map(|t| t.suggested_sheets)
+                    .unwrap_or(1);
+                let effective = if suggested == 0 {
+                    1
+                } else {
+                    suggested.min(WORKSHEET_MAX_BATCH_COUNT)
+                };
+                effective as usize
+            }
+        };
+
+        let progress_rec = self
+            .stores
+            .progress
+            .get_by_student_and_track(&student.id, track)
+            .await?;
+        let target_stage = progress_rec
+            .as_ref()
+            .map(|r| r.current_stage_id.clone())
+            .unwrap_or_else(|| levels::first_stage(track));
+        let time_goal_tightened = progress_rec.as_ref().is_some_and(|r| r.time_goal_tightened);
+        let pace_percent = self.get_student_pace_internal(&student.id).await?;
+        let target_seconds = compute_worksheet_target_seconds(
+            &target_stage,
+            time_goal_tightened,
+            pace_percent,
+            WORKSHEET_PRACTICE_QUESTION_COUNT as u32,
+        )?;
+
+        let now_unix = self.clock.now_unix_seconds();
+        let local_day = local_day_from_unix(now_unix, tz_offset_minutes)?;
+        let now_iso = format_utc_rfc3339(now_unix);
+
+        let build_snapshot = |seed: u64, stg: &StageId, tgt_sec: u32| -> Result<String> {
+            let questions = generate_block(stg, seed, WORKSHEET_PRACTICE_QUESTION_COUNT)?;
+            let items: Vec<WorksheetSnapshotItem> = questions
+                .into_iter()
+                .enumerate()
+                .map(|(idx, q)| WorksheetSnapshotItem {
+                    position: (idx + 1) as u32,
+                    stage_id: q.stage_id,
+                    prompt: q.prompt,
+                    answer: SnapshotAnswer::from_engine_answer(&q.answer),
+                    error_tags: q.error_tags,
+                    layout: q.layout,
+                })
+                .collect();
+            let snapshot = WorksheetSnapshot {
+                engine_version: ENGINE_VERSION,
+                stage_id: Some(stg.clone()),
+                target_seconds: Some(tgt_sec),
+                items,
+            };
+            serde_json::to_string(&snapshot)
+                .map_err(|e| CoreError::Database(format!("Falha ao serializar snapshot: {e}")))
+        };
+
+        let worksheet_ids = if let Some(tx_manager) = &self.stores.tx_manager {
+            let sid = student.id.clone();
+            let stg = target_stage.clone();
+            let ts = now_iso.clone();
+            let seed_source = Arc::clone(&self.seed_source);
+            run_in_tx(
+                tx_manager.as_ref(),
+                &TransactionPolicy::default(),
+                move |tx| {
+                    let sid = sid.clone();
+                    let stg = stg.clone();
+                    let ts = ts.clone();
+                    let seed_source = Arc::clone(&seed_source);
+                    Box::pin(async move {
+                        let mut result_ids: Vec<String> = Vec::with_capacity(desired_count);
+                        if !force_new {
+                            let pending = tx
+                                .worksheets()
+                                .list_by_student(&sid, Some(WorksheetStatus::Pending))
+                                .await?;
+                            let mut matching: Vec<WorksheetRecord> = Vec::new();
+                            for ws in pending {
+                                if ws.kind != WorksheetKind::Practice
+                                    || ws.track != track
+                                    || ws.stage_id.as_ref() != Some(&stg)
+                                {
+                                    continue;
+                                }
+                                let ws_day =
+                                    local_day_from_rfc3339(&ws.created_at, tz_offset_minutes)?;
+                                if ws_day == local_day {
+                                    matching.push(ws);
+                                }
+                            }
+                            matching.sort_by(|a, b| {
+                                a.created_at
+                                    .cmp(&b.created_at)
+                                    .then_with(|| a.short_code.cmp(&b.short_code))
+                                    .then_with(|| a.id.cmp(&b.id))
+                            });
+                            for ws in matching.into_iter().take(desired_count) {
+                                result_ids.push(ws.id);
+                            }
+                        }
+
+                        let to_create = desired_count.saturating_sub(result_ids.len());
+                        if to_create > 0 {
+                            let mut next_num = tx.worksheets().next_short_number().await?;
+                            for _ in 0..to_create {
+                                let seed = seed_source.next_seed();
+                                let items_json = build_snapshot(seed, &stg, target_seconds)?;
+                                let short_code = format_short_code(next_num);
+                                next_num = next_num.saturating_add(1);
+                                let record = WorksheetRecord {
+                                    id: Uuid::now_v7().to_string(),
+                                    short_code,
+                                    student_id: sid.clone(),
+                                    track,
+                                    stage_id: Some(stg.clone()),
+                                    kind: WorksheetKind::Practice,
+                                    question_count: WORKSHEET_PRACTICE_QUESTION_COUNT as u32,
+                                    seed: seed.to_string(),
+                                    engine_version: ENGINE_VERSION,
+                                    items_json,
+                                    status: WorksheetStatus::Pending,
+                                    printed_count: 0,
+                                    graded_at: None,
+                                    total_seconds: None,
+                                    created_at: ts.clone(),
+                                    updated_at: ts.clone(),
+                                    deleted_at: None,
+                                };
+                                let saved = tx.worksheets().insert(&record).await?;
+                                tx.audit()
+                                    .record(&CreateAuditLogInput {
+                                        action: "worksheet.created".to_string(),
+                                        entity: "worksheet".to_string(),
+                                        entity_id: Some(saved.id.clone()),
+                                    })
+                                    .await?;
+                                result_ids.push(saved.id);
+                            }
+                        }
+
+                        Ok(result_ids)
+                    })
+                },
+            )
+            .await?
+        } else {
+            let mut result_ids: Vec<String> = Vec::with_capacity(desired_count);
+            if !force_new {
+                let pending = self
+                    .stores
+                    .worksheets
+                    .list_by_student(&student.id, Some(WorksheetStatus::Pending))
+                    .await?;
+                let mut matching: Vec<WorksheetRecord> = Vec::new();
+                for ws in pending {
+                    if ws.kind != WorksheetKind::Practice
+                        || ws.track != track
+                        || ws.stage_id.as_ref() != Some(&target_stage)
+                    {
+                        continue;
+                    }
+                    let ws_day = local_day_from_rfc3339(&ws.created_at, tz_offset_minutes)?;
+                    if ws_day == local_day {
+                        matching.push(ws);
+                    }
+                }
+                matching.sort_by(|a, b| {
+                    a.created_at
+                        .cmp(&b.created_at)
+                        .then_with(|| a.short_code.cmp(&b.short_code))
+                        .then_with(|| a.id.cmp(&b.id))
+                });
+                for ws in matching.into_iter().take(desired_count) {
+                    result_ids.push(ws.id);
+                }
+            }
+
+            let to_create = desired_count.saturating_sub(result_ids.len());
+            if to_create > 0 {
+                let mut next_num = self.stores.worksheets.next_short_number().await?;
+                for _ in 0..to_create {
+                    let seed = self.seed_source.next_seed();
+                    let items_json = build_snapshot(seed, &target_stage, target_seconds)?;
+                    let short_code = format_short_code(next_num);
+                    next_num = next_num.saturating_add(1);
+                    let record = WorksheetRecord {
+                        id: Uuid::now_v7().to_string(),
+                        short_code,
+                        student_id: student.id.clone(),
+                        track,
+                        stage_id: Some(target_stage.clone()),
+                        kind: WorksheetKind::Practice,
+                        question_count: WORKSHEET_PRACTICE_QUESTION_COUNT as u32,
+                        seed: seed.to_string(),
+                        engine_version: ENGINE_VERSION,
+                        items_json,
+                        status: WorksheetStatus::Pending,
+                        printed_count: 0,
+                        graded_at: None,
+                        total_seconds: None,
+                        created_at: now_iso.clone(),
+                        updated_at: now_iso.clone(),
+                        deleted_at: None,
+                    };
+                    let saved = self.stores.worksheets.insert(&record).await?;
+                    self.stores
+                        .audit
+                        .record(&CreateAuditLogInput {
+                            action: "worksheet.created".to_string(),
+                            entity: "worksheet".to_string(),
+                            entity_id: Some(saved.id.clone()),
+                        })
+                        .await?;
+                    result_ids.push(saved.id);
+                }
+            }
+            result_ids
+        };
+
+        Ok(PrepareTodaySheetsResult { worksheet_ids })
     }
 }

@@ -7,7 +7,9 @@
     CheckCircle2,
     ClipboardCheck,
     Compass,
+    Copy,
     Divide,
+    FileDown,
     FileText,
     Layers,
     Lock,
@@ -36,6 +38,9 @@
     isParentAuthError,
     type BackupStatus,
     type DailyPlan,
+    type PaperPlan,
+    type PaperPlanTrack,
+    type PdfExportResult,
     type Prerequisite,
     type RestoreNotice,
     type Student,
@@ -61,10 +66,15 @@
   let currentStudent = $state<Student | null>(null);
   let overview = $state<StudentProgressOverview | null>(null);
   let dailyPlan = $state<DailyPlan | null>(null);
+  let paperPlan = $state<PaperPlan | null>(null);
   let trackCatalog = $state<TrackInfo[]>([]);
   let trackStatuses = $state<TrackStatusItem[]>([]);
   let pendingWorksheetsCount = $state(0);
   let creatingPaperPlacement = $state<Track | null>(null);
+  let preparingTodayTrack = $state<Track | null>(null);
+  let exportingPdfTrack = $state<Track | null>(null);
+  let homePdfSaved = $state<PdfExportResult | null>(null);
+  let homePdfError = $state<string | null>(null);
   let backupStatus = $state<BackupStatus | null>(null);
   let restoreNotice = $state<RestoreNotice | null>(null);
   let restoreNoticeOpen = $state(false);
@@ -108,18 +118,26 @@
     const worksheetRepo = getWorksheetRepository();
     const catalogRepo = getCatalogRepository();
     const tzOffset = getLocalTzOffsetMinutes();
-    const [prog, plan, pendingWs, catalog, statuses] = await Promise.all([
-      progressRepo.getProgress(studentId),
-      dailyRepo.getDailyPlan(studentId, tzOffset),
-      worksheetRepo.listWorksheets(studentId, "pending"),
-      catalogRepo.listTrackCatalog(),
-      catalogRepo.getTrackStatus(studentId),
-    ]);
+    const [prog, plan, pPlan, pendingWs, catalog, statuses] = await Promise.all(
+      [
+        progressRepo.getProgress(studentId),
+        dailyRepo.getDailyPlan(studentId, tzOffset),
+        worksheetRepo.getPaperPlan(studentId, tzOffset),
+        worksheetRepo.listWorksheets(studentId, "pending"),
+        catalogRepo.listTrackCatalog(),
+        catalogRepo.getTrackStatus(studentId),
+      ],
+    );
     overview = prog;
     dailyPlan = plan;
+    paperPlan = pPlan;
     pendingWorksheetsCount = pendingWs.length;
     trackCatalog = catalog;
     trackStatuses = statuses;
+  }
+
+  function paperPlanForTrack(track: Track): PaperPlanTrack | undefined {
+    return paperPlan?.tracks.find((t) => t.track === track);
   }
 
   function statusForTrack(track: Track): TrackStatusItem | undefined {
@@ -327,16 +345,20 @@
     await executeArchive();
   }
 
-  async function handleChangeDailyCount(count: 2 | 3) {
+  async function handleChangeDailyCount(count: number) {
     if (!currentStudent) return;
     updatingDailyCount = true;
     try {
       const dailyRepo = getDailyRepository();
+      const wsRepo = getWorksheetRepository();
+      const tzOffset = getLocalTzOffsetMinutes();
       await dailyRepo.setDailyBlockCount(count);
-      dailyPlan = await dailyRepo.getDailyPlan(
-        currentStudent.id,
-        getLocalTzOffsetMinutes(),
-      );
+      const [plan, pPlan] = await Promise.all([
+        dailyRepo.getDailyPlan(currentStudent.id, tzOffset),
+        wsRepo.getPaperPlan(currentStudent.id, tzOffset),
+      ]);
+      dailyPlan = plan;
+      paperPlan = pPlan;
     } catch (err) {
       toastStore.push(
         err instanceof Error ? err.message : String(err),
@@ -344,6 +366,79 @@
       );
     } finally {
       updatingDailyCount = false;
+    }
+  }
+
+  async function handleTodaySheetAction(track: Track, forceNew = false) {
+    if (!currentStudent) return;
+    preparingTodayTrack = track;
+    homePdfError = null;
+    try {
+      const wsRepo = getWorksheetRepository();
+      const tzOffset = getLocalTzOffsetMinutes();
+      const prepared = await wsRepo.prepareTodaySheets(
+        currentStudent.id,
+        track,
+        tzOffset,
+        null,
+        forceNew,
+      );
+      const params = new URLSearchParams({
+        printIds: prepared.worksheet_ids.join(","),
+      });
+      await goto(`/worksheets?${params.toString()}`);
+    } catch (err) {
+      toastStore.push(
+        err instanceof Error ? err.message : String(err),
+        "gentle",
+      );
+    } finally {
+      preparingTodayTrack = null;
+    }
+  }
+
+  async function handleTodayPdfAction(track: Track) {
+    if (!currentStudent) return;
+    exportingPdfTrack = track;
+    homePdfError = null;
+    homePdfSaved = null;
+    try {
+      const wsRepo = getWorksheetRepository();
+      const tzOffset = getLocalTzOffsetMinutes();
+      const prepared = await wsRepo.prepareTodaySheets(
+        currentStudent.id,
+        track,
+        tzOffset,
+        null,
+        false,
+      );
+      const exported = await wsRepo.exportWorksheetPdfs(
+        prepared.worksheet_ids,
+        "sheet",
+      );
+      const [pPlan, pendingWs] = await Promise.all([
+        wsRepo.getPaperPlan(currentStudent.id, tzOffset),
+        wsRepo.listWorksheets(currentStudent.id, "pending"),
+      ]);
+      paperPlan = pPlan;
+      pendingWorksheetsCount = pendingWs.length;
+      if (exported) {
+        homePdfSaved = exported;
+      }
+    } catch (err) {
+      homePdfError = err instanceof Error ? err.message : String(err);
+    } finally {
+      exportingPdfTrack = null;
+    }
+  }
+
+  async function handleCopyHomePdfFolder() {
+    if (!homePdfSaved) return;
+    try {
+      await navigator.clipboard.writeText(homePdfSaved.folder);
+      toastStore.push($_("home.todayPdfPathCopied"), "success");
+    } catch {
+      toastStore.push(homePdfSaved.folder, "info");
     }
   }
 
@@ -637,6 +732,42 @@
         title={$_("home.freePracticeTitle")}
         subtitle={$_("home.freePracticeSubtitle")}
       >
+        {#if homePdfSaved}
+          <div
+            class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-success/35 bg-success-subtle/60 px-4 py-3 text-sm text-text"
+            role="status"
+            data-testid="home-pdf-saved-banner"
+          >
+            <span>
+              {$_("home.todayPdfSaved", {
+                values: {
+                  folder: homePdfSaved.folder,
+                  files: homePdfSaved.files.map((f) => f.file_name).join(", "),
+                },
+              })}
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              data-testid="home-pdf-copy-path-btn"
+              onclick={handleCopyHomePdfFolder}
+            >
+              <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{$_("home.todayPdfCopyPath")}</span>
+            </Button>
+          </div>
+        {/if}
+
+        {#if homePdfError}
+          <div
+            class="mb-4 rounded-lg border border-warning/35 bg-warning-subtle/50 px-4 py-3 text-sm text-text"
+            role="alert"
+            data-testid="home-pdf-error-banner"
+          >
+            {homePdfError}
+          </div>
+        {/if}
+
         <div class="grid gap-4 sm:grid-cols-2">
           {#each overview.tracks as item (item.track)}
             {@const planTrack = dailyPlan.tracks.find(
@@ -644,6 +775,12 @@
             )}
             {@const trackStatus = statusForTrack(item.track)}
             {@const isUnlocked = trackStatus?.unlocked ?? item.unlocked ?? true}
+            {@const pTrack = paperPlanForTrack(item.track)}
+            {@const isManualZero =
+              pTrack?.source === "parent" && pTrack.suggested_sheets === 0}
+            {@const noEligibleAuto =
+              Boolean(paperPlan && !paperPlan.has_eligible_tracks) &&
+              pTrack?.source !== "parent"}
             <article
               data-testid={`track-card-${item.track}`}
               data-locked={isUnlocked ? "false" : "true"}
@@ -770,25 +907,114 @@
                         </a>
                       </p>
                     {/if}
+                    {#if pTrack}
+                      <p
+                        class="pt-1 text-xs font-medium text-text tabular-nums"
+                        data-testid={`track-today-plan-${item.track}`}
+                      >
+                        {#if isManualZero}
+                          {$_("home.todayPlanZeroParent")}
+                        {:else if noEligibleAuto}
+                          {$_("home.todayPlanNoEligible")}
+                        {:else if pTrack.suggested_sheets === 0}
+                          {$_("home.todayPlanZeroAuto")}
+                        {:else if pTrack.suggested_sheets === 1}
+                          {$_("home.todayPlanSingle", {
+                            values: {
+                              minutes: pTrack.estimated_minutes_per_sheet,
+                            },
+                          })}
+                        {:else}
+                          {$_("home.todayPlanMultiple", {
+                            values: {
+                              count: pTrack.suggested_sheets,
+                              minutes:
+                                pTrack.suggested_sheets *
+                                pTrack.estimated_minutes_per_sheet,
+                            },
+                          })}
+                        {/if}
+                      </p>
+                    {/if}
                   </div>
                 {/if}
               </div>
 
-              <Button
-                variant={isUnlocked ? "primary" : "secondary"}
-                class="w-full"
-                disabled={!isUnlocked}
-                data-testid={`start-track-${item.track}`}
-                onclick={() => handleStartFreeTrack(item.track)}
-              >
+              <div class="space-y-2">
+                <Button
+                  variant={isUnlocked ? "primary" : "secondary"}
+                  class="w-full"
+                  disabled={!isUnlocked}
+                  data-testid={`start-track-${item.track}`}
+                  onclick={() => handleStartFreeTrack(item.track)}
+                >
+                  {#if isUnlocked}
+                    <Play class="h-4 w-4" aria-hidden="true" />
+                    <span>{$_("home.startBlockButton")}</span>
+                  {:else}
+                    <Lock class="h-4 w-4" aria-hidden="true" />
+                    <span>{$_("home.trackLockedBadge")}</span>
+                  {/if}
+                </Button>
+
                 {#if isUnlocked}
-                  <Play class="h-4 w-4" aria-hidden="true" />
-                  <span>{$_("home.startBlockButton")}</span>
-                {:else}
-                  <Lock class="h-4 w-4" aria-hidden="true" />
-                  <span>{$_("home.trackLockedBadge")}</span>
+                  <div class="grid grid-cols-2 gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      class="w-full"
+                      loading={preparingTodayTrack === item.track}
+                      disabled={exportingPdfTrack === item.track}
+                      data-testid={`today-sheet-${item.track}`}
+                      onclick={() => handleTodaySheetAction(item.track, false)}
+                    >
+                      <Printer class="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {isManualZero
+                          ? $_("home.todaySheetExtraButton")
+                          : $_("home.todaySheetButton")}
+                      </span>
+                    </Button>
+
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      class="w-full"
+                      loading={exportingPdfTrack === item.track}
+                      disabled={preparingTodayTrack === item.track}
+                      data-testid={`today-pdf-${item.track}`}
+                      onclick={() => handleTodayPdfAction(item.track)}
+                    >
+                      <FileDown class="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{$_("home.todayPdfButton")}</span>
+                    </Button>
+                  </div>
+
+                  <details
+                    class="text-xs text-text-muted"
+                    data-testid={`track-more-options-${item.track}`}
+                  >
+                    <summary
+                      class="cursor-pointer select-none font-medium hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {$_("home.todayMoreOptions")}
+                    </summary>
+                    <div class="pt-1.5">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        class="w-full"
+                        loading={preparingTodayTrack === item.track}
+                        data-testid={`force-new-sheet-${item.track}`}
+                        onclick={() => handleTodaySheetAction(item.track, true)}
+                      >
+                        <FileText class="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{$_("home.generateNewSheetButton")}</span>
+                      </Button>
+                    </div>
+                  </details>
                 {/if}
-              </Button>
+              </div>
             </article>
           {/each}
         </div>

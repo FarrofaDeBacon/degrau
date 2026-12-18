@@ -1,0 +1,33 @@
+{
+  "command": "get_paper_plan",
+  "has_return_value": true,
+  "sample_output": {
+    "local_day": 20450,
+    "daily_block_count": 3,
+    "completed_blocks_today": 0,
+    "has_eligible_tracks": true,
+    "tracks": [
+      {
+        "track": "addition",
+        "unlocked": true,
+        "has_progress": true,
+        "track_completed": false,
+        "current_stage": "addition.05",
+        "suggested_sheets": 2,
+        "source": "auto",
+        "manual_sheets": null,
+        "estimated_minutes_per_sheet": 4,
+        "pending_today": [
+          {
+            "worksheet_id": "01955555-0000-7000-8000-000000000090",
+            "short_code": "F-0012"
+          }
+        ]
+      }
+    ]
+  },
+  "sample_errors": {
+    "invalid_student": "Entrada inválida: Aluno inexistente ou arquivado.",
+    "invalid_tz": "Entrada inválida: Fuso horário fora da faixa permitida."
+  }
+}

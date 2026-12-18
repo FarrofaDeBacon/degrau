@@ -575,7 +575,7 @@ async fn streak_daily_session_and_daily_block_count_rules() {
         .await
         .expect("create");
 
-    // daily_block_count: padrão 3, aceita 2 e 3, rejeita outros
+    // daily_block_count: padrão 3, aceita 1..=6 (ADR-0019), rejeita 0 e >= 7
     let plan0 = services
         .get_daily_plan(&student.id, TZ_BRT)
         .await
@@ -585,22 +585,27 @@ async fn streak_daily_session_and_daily_block_count_rules() {
     assert!(!plan0.practiced_today);
     assert_eq!(plan0.next_track, None);
 
-    assert_eq!(services.set_daily_block_count(2).await.expect("set 2"), 2);
-    assert_eq!(
-        services
-            .get_daily_plan(&student.id, TZ_BRT)
-            .await
-            .expect("plan2")
-            .planned_blocks,
-        2
-    );
+    for valid in 1..=6 {
+        assert_eq!(
+            services.set_daily_block_count(valid).await.expect("set"),
+            valid
+        );
+        assert_eq!(
+            services
+                .get_daily_plan(&student.id, TZ_BRT)
+                .await
+                .expect("plan")
+                .planned_blocks,
+            valid
+        );
+    }
     assert_eq!(services.set_daily_block_count(3).await.expect("set 3"), 3);
     assert!(matches!(
-        services.set_daily_block_count(1).await,
+        services.set_daily_block_count(0).await,
         Err(CoreError::Validation(_))
     ));
     assert!(matches!(
-        services.set_daily_block_count(4).await,
+        services.set_daily_block_count(7).await,
         Err(CoreError::Validation(_))
     ));
 

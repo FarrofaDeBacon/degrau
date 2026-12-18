@@ -1077,3 +1077,49 @@ pub struct AttemptReportRow {
     pub is_correct: bool,
     pub error_tag: Option<String>,
 }
+
+/// Origem da sugestão diária de folhas para uma trilha (ADR-0019).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PaperPlanSource {
+    Auto,
+    Parent,
+}
+
+/// Referência resumida de uma folha pendente gerada hoje na mesma trilha e etapa atual.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PendingTodayWorksheet {
+    pub worksheet_id: String,
+    pub short_code: String,
+}
+
+/// Plano de folhas do dia para uma trilha específica (ADR-0019).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PaperPlanTrack {
+    pub track: Track,
+    pub unlocked: bool,
+    pub has_progress: bool,
+    pub track_completed: bool,
+    pub current_stage: StageId,
+    pub suggested_sheets: u32,
+    pub source: PaperPlanSource,
+    pub manual_sheets: Option<u32>,
+    pub estimated_minutes_per_sheet: u32,
+    pub pending_today: Vec<PendingTodayWorksheet>,
+}
+
+/// Plano diário completo de folhas para um aluno (ADR-0019).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PaperPlan {
+    pub local_day: i64,
+    pub daily_block_count: u32,
+    pub completed_blocks_today: u32,
+    pub has_eligible_tracks: bool,
+    pub tracks: Vec<PaperPlanTrack>,
+}
+
+/// Resultado da preparação de folhas do dia (reuso de pendentes + criação da diferença).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PrepareTodaySheetsResult {
+    pub worksheet_ids: Vec<String>,
+}
