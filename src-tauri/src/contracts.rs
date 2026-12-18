@@ -113,6 +113,18 @@ pub const COMMAND_REGISTRY: &[CommandDef] = &[
         has_return_value: true,
     },
     CommandDef {
+        name: "get_paper_plan",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "prepare_today_sheets",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "set_track_sheets_per_day",
+        has_return_value: true,
+    },
+    CommandDef {
         name: "get_pdf_export_folder",
         has_return_value: true,
     },
@@ -622,6 +634,25 @@ mod tests {
                         "sample_output de set_track_unlocked deve desserializar em TrackStatusItem",
                     );
                     assert!(parsed.unlocked);
+                }
+                "get_paper_plan" => {
+                    let parsed: degrau_core::PaperPlan = serde_json::from_value(
+                        fixture.sample_output,
+                    )
+                    .expect("sample_output de get_paper_plan deve desserializar em PaperPlan");
+                    assert!(!parsed.tracks.is_empty());
+                }
+                "prepare_today_sheets" => {
+                    let parsed: degrau_core::PrepareTodaySheetsResult =
+                        serde_json::from_value(fixture.sample_output).expect(
+                            "sample_output de prepare_today_sheets deve desserializar em PrepareTodaySheetsResult",
+                        );
+                    assert!(!parsed.worksheet_ids.is_empty());
+                }
+                "set_track_sheets_per_day" => {
+                    let parsed: Option<u32> = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de set_track_sheets_per_day deve desserializar em Option<u32>");
+                    assert!(parsed.is_none_or(|v| v <= degrau_core::MAX_SHEETS_PER_DAY_OVERRIDE));
                 }
                 other => panic!("Validação de schema ausente para comando {other}"),
             }

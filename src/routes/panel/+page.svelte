@@ -21,15 +21,18 @@
   import {
     extractPanelLockedSeconds,
     getCatalogRepository,
+    getDailyRepository,
     getLocalTzOffsetMinutes,
     getPanelRepository,
     getReportRepository,
+    getWorksheetRepository,
     isPanelSessionExpiredError,
     type BlockDetailAttempt,
     type BlockHistoryItem,
     type CommonErrorsReport,
     type DailyActivityDay,
     type PanelStudent,
+    type PaperPlan,
     type Prerequisite,
     type ReportRangeDays,
     type StreakSummary,
@@ -111,6 +114,9 @@
   let loadingMoreHistory = $state(false);
   let studentPace = $state<StudentPacePercent>(100);
   let updatingPace = $state(false);
+  let paperPlan = $state<PaperPlan | null>(null);
+  let updatingDailyBlocks = $state(false);
+  let updatingTrackSheets = $state<Track | null>(null);
   let trackCatalog = $state<TrackInfo[]>([]);
   let trackStatuses = $state<TrackStatusItem[]>([]);
   let updatingTrackAccess = $state<Track | null>(null);
@@ -232,7 +238,10 @@
       const reportRepo = getReportRepository();
       const panelRepo = getPanelRepository();
       const catalogRepo = getCatalogRepository();
-      const [ov, daily, st, errors, history, pace, catalog, statuses] =
+      const wsRepo = getWorksheetRepository();
+      const selectedStudentObj = students.find((s) => s.id === studentId);
+      const isArchivedStudent = Boolean(selectedStudentObj?.archived);
+      const [ov, daily, st, errors, history, pace, catalog, statuses, pPlan] =
         await Promise.all([
           reportRepo.getStudentOverview(token, studentId, range, tzOffset),
           reportRepo.getDailyActivity(token, studentId, range, tzOffset),
@@ -242,6 +251,9 @@
           panelRepo.getStudentPace(token, studentId),
           catalogRepo.listTrackCatalog(),
           catalogRepo.getTrackStatus(studentId),
+          isArchivedStudent
+            ? Promise.resolve(null)
+            : wsRepo.getPaperPlan(studentId, tzOffset).catch(() => null),
         ]);
 
       overview = ov;
@@ -253,6 +265,7 @@
       studentPace = pace;
       trackCatalog = catalog;
       trackStatuses = statuses;
+      paperPlan = pPlan;
       panelSession.selectedStudentId = studentId;
       panelSession.selectedRangeDays = range;
       panelSession.touch();
@@ -532,6 +545,11 @@
       );
       studentPace = saved;
       panelSession.touch();
+      if (paperPlan) {
+        paperPlan = await getWorksheetRepository()
+          .getPaperPlan(selectedStudentId, getLocalTzOffsetMinutes())
+          .catch(() => paperPlan);
+      }
       toastStore.push(
         $_("panel.pace.savedToast", { values: { percent: saved } }),
         "success",
@@ -547,6 +565,85 @@
       }
     } finally {
       updatingPace = false;
+    }
+  }
+
+  async function handlePanelDailyBlockCountChange(nextCount: number) {
+    if (
+      !selectedStudentId ||
+      !panelSession.token ||
+      updatingDailyBlocks ||
+      paperPlan?.daily_block_count === nextCount
+    ) {
+      return;
+    }
+    updatingDailyBlocks = true;
+    try {
+      await getDailyRepository().setDailyBlockCount(nextCount);
+      paperPlan = await getWorksheetRepository().getPaperPlan(
+        selectedStudentId,
+        getLocalTzOffsetMinutes(),
+      );
+      panelSession.touch();
+      toastStore.push(
+        $_("panel.paperPlan.dailyBlocksSavedToast", {
+          values: { count: nextCount },
+        }),
+        "success",
+      );
+    } catch (err) {
+      if (isPanelSessionExpiredError(err)) {
+        handleSessionExpired();
+      } else {
+        toastStore.push(
+          err instanceof Error ? err.message : String(err),
+          "gentle",
+        );
+      }
+    } finally {
+      updatingDailyBlocks = false;
+    }
+  }
+
+  async function handleTrackSheetsPerDayChange(track: Track, rawValue: string) {
+    if (!selectedStudentId || !panelSession.token || updatingTrackSheets) {
+      return;
+    }
+    const sheets = rawValue === "" ? null : Number.parseInt(rawValue, 10);
+    updatingTrackSheets = track;
+    try {
+      await getWorksheetRepository().setTrackSheetsPerDay(
+        panelSession.token,
+        selectedStudentId,
+        track,
+        sheets,
+      );
+      paperPlan = await getWorksheetRepository().getPaperPlan(
+        selectedStudentId,
+        getLocalTzOffsetMinutes(),
+      );
+      panelSession.touch();
+      toastStore.push(
+        sheets === null
+          ? $_("panel.paperPlan.trackSavedAutoToast", {
+              values: { track: $_(`track.${track}`) },
+            })
+          : $_("panel.paperPlan.trackSavedManualToast", {
+              values: { track: $_(`track.${track}`), count: sheets },
+            }),
+        "success",
+      );
+    } catch (err) {
+      if (isPanelSessionExpiredError(err)) {
+        handleSessionExpired();
+      } else {
+        toastStore.push(
+          err instanceof Error ? err.message : String(err),
+          "gentle",
+        );
+      }
+    } finally {
+      updatingTrackSheets = null;
     }
   }
 
@@ -1285,6 +1382,107 @@
                     {$_("panel.pace.optionLabel", { values: { percent: pct } })}
                   </button>
                 {/each}
+              </div>
+            </div>
+          {/if}
+
+          {#if selectedStudentId && paperPlan}
+            <div
+              class="mt-4 space-y-4 border-t border-border pt-4"
+              data-testid="panel-paper-plan-section"
+            >
+              <div class="space-y-0.5">
+                <p
+                  class="text-xs font-semibold uppercase tracking-wide text-text-muted"
+                >
+                  {$_("panel.paperPlan.sectionTitle")}
+                </p>
+                <p class="text-xs text-text-muted">
+                  {$_("panel.paperPlan.sectionSubtitle")}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="text-sm font-semibold text-text">
+                  {$_("panel.paperPlan.dailyBlocksLabel")}
+                </span>
+                <div
+                  class="inline-flex rounded-md border border-border bg-surface-subtle p-1"
+                  role="group"
+                  aria-label={$_("panel.paperPlan.dailyBlocksLabel")}
+                >
+                  {#each [1, 2, 3, 4, 5, 6] as count (count)}
+                    <button
+                      type="button"
+                      disabled={updatingDailyBlocks}
+                      onclick={() => handlePanelDailyBlockCountChange(count)}
+                      aria-pressed={paperPlan.daily_block_count === count}
+                      data-testid={`panel-daily-blocks-${count}`}
+                      class={`cursor-pointer rounded px-3 py-1.5 text-sm font-semibold tabular-nums transition-colors disabled:opacity-50 ${
+                        paperPlan.daily_block_count === count
+                          ? "bg-primary text-primary-foreground"
+                          : "text-text-muted hover:text-text"
+                      }`}
+                    >
+                      {$_("panel.paperPlan.dailyBlocksOption", {
+                        values: { count },
+                      })}
+                    </button>
+                  {/each}
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <p
+                  class="text-xs font-semibold uppercase tracking-wide text-text-muted"
+                >
+                  {$_("panel.paperPlan.perTrackLabel")}
+                </p>
+                <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {#each paperPlan.tracks as pt (pt.track)}
+                    <div
+                      class="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-subtle/40 px-3 py-2"
+                      data-testid={`panel-paper-track-${pt.track}`}
+                    >
+                      <span class="text-sm font-medium text-text">
+                        {$_(`track.${pt.track}`)}
+                      </span>
+                      <select
+                        aria-label={$_("panel.paperPlan.trackSelectAria", {
+                          values: { track: $_(`track.${pt.track}`) },
+                        })}
+                        value={pt.manual_sheets === null
+                          ? ""
+                          : String(pt.manual_sheets)}
+                        disabled={updatingTrackSheets === pt.track}
+                        onchange={(e) =>
+                          handleTrackSheetsPerDayChange(
+                            pt.track,
+                            (e.currentTarget as HTMLSelectElement).value,
+                          )}
+                        data-testid={`panel-track-sheets-${pt.track}`}
+                        class="h-9 rounded-md border border-input bg-surface px-2.5 text-xs font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+                      >
+                        <option value="">
+                          {$_("panel.paperPlan.optionAuto")}
+                        </option>
+                        <option value="0">
+                          {$_("panel.paperPlan.optionZero")}
+                        </option>
+                        <option value="1">
+                          {$_("panel.paperPlan.optionSingle")}
+                        </option>
+                        {#each [2, 3, 4, 5] as n (n)}
+                          <option value={String(n)}>
+                            {$_("panel.paperPlan.optionMultiple", {
+                              values: { count: n },
+                            })}
+                          </option>
+                        {/each}
+                      </select>
+                    </div>
+                  {/each}
+                </div>
               </div>
             </div>
           {/if}

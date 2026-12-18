@@ -3,10 +3,12 @@ import type {
   AnswerKey,
   GradeSubmission,
   GradedWorksheetResult,
+  PaperPlan,
   PdfExportKind,
   PdfExportResult,
   PlacementResult,
   PlacementResultDetail,
+  PrepareTodaySheetsResult,
   PrintableWorksheet,
   Track,
   WorksheetStatus,
@@ -131,6 +133,52 @@ export class TauriWorksheetRepository implements WorksheetRepository {
       payload: {
         worksheet_ids: worksheetIds,
         kind,
+      },
+    });
+  }
+
+  async getPaperPlan(
+    studentId: string,
+    tzOffsetMinutes: number,
+  ): Promise<PaperPlan> {
+    return invoke<PaperPlan>("get_paper_plan", {
+      payload: {
+        student_id: studentId,
+        tz_offset_minutes: tzOffsetMinutes,
+      },
+    });
+  }
+
+  async prepareTodaySheets(
+    studentId: string,
+    track: Track,
+    tzOffsetMinutes: number,
+    count: number | null = null,
+    forceNew = false,
+  ): Promise<PrepareTodaySheetsResult> {
+    return invoke<PrepareTodaySheetsResult>("prepare_today_sheets", {
+      payload: {
+        student_id: studentId,
+        track,
+        tz_offset_minutes: tzOffsetMinutes,
+        ...(count !== null ? { count } : {}),
+        force_new: forceNew,
+      },
+    });
+  }
+
+  async setTrackSheetsPerDay(
+    token: string,
+    studentId: string,
+    track: Track,
+    sheets: number | null,
+  ): Promise<number | null> {
+    return invoke<number | null>("set_track_sheets_per_day", {
+      payload: {
+        token,
+        student_id: studentId,
+        track,
+        sheets,
       },
     });
   }

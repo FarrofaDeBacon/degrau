@@ -87,10 +87,11 @@ Para o passo a passo completo voltado à família, consulte [`docs/guia-de-uso.m
 1. **Conferência inicial**: abra o Degrau, acesse **Configurações → Sobre** e confirme **`Canal: produção`** (versão `0.15.0`).
 2. **Criar aluno e PIN**: cadastre o perfil do aluno na tela inicial; depois abra o **Painel dos Pais**, crie um PIN de 4–6 dígitos e **anote o código de recuperação de 12 caracteres** em local seguro. Se desejar, ajuste o **Ritmo de tempo** (`100%`, `125%`, `150%` ou `200%`).
 3. **Nivelamento inicial (tela ou papel)**: comece pelo nivelamento das trilhas base (Soma, Subtração, Multiplicação, Divisão) para posicionar o aluno no degrau certo. As demais trilhas (Múltiplos e Divisores, Frações, Decimais, Porcentagem, Potências e Raízes — total de **9 trilhas / 97 etapas**) desbloqueiam automaticamente conforme o avanço ou podem ser liberadas manualmente no Painel dos Pais.
-4. **Como imprimir limpo em A4**:
+4. **Como imprimir limpo em A4, salvar PDFs e usar a "Folha de hoje"**:
+   - Na tela inicial, cada cartão de trilha liberada exibe a sugestão diária (`Hoje: n folha(s) · ≈ X min`) e os botões **Folha de hoje** (reaproveitando folhas pendentes do dia na mesma etapa para evitar duplicatas), **PDF** (exportação direta em A4 sem cabeçalho do navegador e com nome automático, como `Soma_Nivel05_F-0012.pdf`, gabarito sempre separado) e **Mais opções → Gerar nova folha**.
    - Todas as folhas do aluno, gabaritos, lembretes e relatórios usam **A4 Retrato (`210 × 297 mm`, preto e branco)**: 20 questões por folha de treino (`2×10` em linha, `4×5` em contas armadas e chave de divisão); nivelamentos misturam contas em linha, armadas e na chave conforme a etapa; trilhas com exemplos oferecem também a **Folha de lembretes**.
    - No diálogo de impressão do Windows, use: **A4, Retrato, Escala 100%, Margens Nenhuma**, e desmarque **Cabeçalhos e rodapés** (em _Mais configurações_).
-   - Na correção de folhas de nivelamento, o botão **Parou aqui** marca todas as questões seguintes como não feitas sem exigir digitar o restante; ao salvar, o **Resultado do nivelamento** mostra a tabela por etapa (`dominada`, `para treinar`, `parou aqui`), a lista **Contas para rever** e permite imprimir o resumo em 1 página A4 (também acessível em _Ver folhas_, na _Home_ e no _Painel dos Pais_).
+   - Na correção de folhas, o campo **Tempo total** fica no topo (obrigatório em treino e opcional em nivelamento) e divisões com resto oferecem campos separados `[quociente] r [resto]`; no nivelamento, **Parou aqui** marca todas as seguintes como não feitas e o **Resultado do nivelamento** mostra tabela por etapa, lista **Contas para rever** e resumo imprimível em 1 página A4.
 
 ## Backup e Restauração
 
@@ -118,7 +119,7 @@ O **Painel dos Pais** (acessível pelo botão discreto na tela inicial) concentr
 
 - **PIN e código de recuperação**: no primeiro acesso, crie um PIN de 4 a 6 dígitos numéricos. O Degrau gera um **código de recuperação de 12 caracteres** exibido **uma única vez** — anote-o e guarde-o em local seguro. Caso esqueça o PIN, use **Esqueci o PIN** para definir um novo PIN com esse código (um novo código é gerado a cada troca ou redefinição).
 - **Proteção de ações destrutivas**: quando o PIN está configurado, **Arquivar aluno** e **Restaurar backup** também solicitam o PIN em um diálogo antes de prosseguir. Exportar backup, criar/trocar aluno e todas as atividades de treino continuam livres.
-- **Ritmo de tempo por aluno**: no painel, os pais podem escolher `100%`, `125%`, `150%` ou `200%` para ajustar a meta de tempo por questão de cada aluno sem mudar as demais regras de maestria (veja `docs/03-regras-negocio.md`, seção 17).
+- **Ritmo de tempo e folhas por dia**: no painel, os pais podem escolher o **Ritmo de tempo** (`100%`, `125%`, `150%` ou `200%`), definir de **1 a 6 blocos por dia** e escolher, por operação, **Automático** ou de **0 a 5 folhas por dia** (persistidos em `setting` e preservados no backup; veja [`ADR-0019`](docs/decisions/0019-plano-folhas-do-dia.md)).
 - **Diagnóstico para suporte**: em **Configurações → Sobre**, o botão **Copiar informações para suporte** copia apenas versão do app/esquema/sistema, contagens agregadas, data do último backup e pasta de logs — sem nomes de alunos, respostas, PIN ou tokens.
 - **Bloqueio progressivo e inatividade**: após 5 tentativas incorretas seguidas, o acesso é bloqueado progressivamente (1 min → 5 min → 15 min → 60 min), persistido mesmo se o programa for fechado. A sessão do painel expira automaticamente após 10 minutos sem uso.
 - **Modelo de ameaça ([`ADR-0007`](docs/decisions/0007-hash-pin-argon2id-e-modelo-de-ameaca.md))**: o PIN impede que uma criança abra o painel pela interface, mas **não criptografa os dados em repouso** — o arquivo `degrau.db` e os backups `.db` permanecem em SQLite padrão sem criptografia.
@@ -143,5 +144,5 @@ No instalador oficial em execução no Windows (`Canal: produção`), o banco SQ
 - [`#instalação-para-usuário-final-windows`](#instalação-para-usuário-final-windows) — guia de instalação no Windows (`0.15.0`)
 - [`AGENTS.md`](AGENTS.md) — regras permanentes de engenharia
 - [`docs/00-visao.md`](docs/00-visao.md) a [`docs/05-roadmap.md`](docs/05-roadmap.md) — visão, arquitetura, dados, regras de negócio, design system e roadmap
-- [`docs/decisions/`](docs/decisions/) — ADRs (`0001` a `0017`)
+- [`docs/decisions/`](docs/decisions/) — ADRs (`0001` a `0019`)
 - [`docs/relatorios/`](docs/relatorios/) — relatórios por fase e release (`0.15.0`)

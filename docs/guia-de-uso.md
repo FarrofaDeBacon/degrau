@@ -49,12 +49,15 @@ Na tela **Resultado do nivelamento**, você encontra:
 
 ---
 
-## 3. Como Imprimir Limpo em A4
+## 3. Como Imprimir ou Salvar PDF e Usar a "Folha de Hoje"
 
 Todas as folhas do Degrau são geradas prontas para papel **A4 em pé (Retrato)**, em preto e branco:
+- **Direto na tela inicial (cartões de trilha):** em cada operação liberada, o cartão mostra quantas folhas estão sugeridas para hoje e o tempo estimado (`Hoje: 2 folhas · ≈ 8 min`), com botões **Folha de hoje** (abre pronto para imprimir) e **PDF** (salva o arquivo PDF com nome automático, ex.: `Soma_Nivel05_F-0012.pdf`, sem cabeçalho de navegador). Se já houver folha pendente de hoje na mesma etapa, o Degrau reaproveita a mesma folha para não acumular duplicatas; para criar outra folha nova, abra **Mais opções → Gerar nova folha**.
+- **Ajustar a quantidade no Painel dos Pais:** em **Painel dos pais → Folhas e blocos por dia**, você define de **1 a 6 blocos por dia** e escolhe, por operação, **Automático** ou um número fixo de **0 a 5 folhas** (com `0`, o cartão mostra *"Sem folha hoje (definido pelos pais)"* e oferece **Imprimir 1 extra**).
+- **Pasta de PDFs:** na primeira vez que clicar em **Salvar PDF** ou **PDF**, escolha a pasta onde os arquivos ficarão salvos (você pode trocar depois em **Configurações → PDFs**). O gabarito sempre é salvo em arquivo separado (`..._Gabarito.pdf`).
 - **Folhas de treino**: 20 questões em **1 única página A4** (`2×10` em contas em linha; `4×5` em contas armadas e chave de divisão com caixinha `resto` quando houver).
 - **Folha de lembretes**: 1 a 2 páginas A4 com o nome e o exemplo de cada etapa (nas 5 trilhas que têm exemplos).
-- **Gabarito**: impresso em documento separado para conferência dos pais.
+- **Gabarito**: impresso ou salvo em PDF em documento separado para conferência dos pais.
 
 Na tela de prévia, clique em **Imprimir** e confira no diálogo do Windows:
 - **Tamanho do papel:** `A4`

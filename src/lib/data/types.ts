@@ -406,6 +406,38 @@ export interface DailyPlan {
   tracks: DailyPlanTrack[];
 }
 
+export type PaperPlanSource = "auto" | "parent";
+
+export interface PendingTodayWorksheet {
+  worksheet_id: string;
+  short_code: string;
+}
+
+export interface PaperPlanTrack {
+  track: Track;
+  unlocked: boolean;
+  has_progress: boolean;
+  track_completed: boolean;
+  current_stage: string;
+  suggested_sheets: number;
+  source: PaperPlanSource;
+  manual_sheets: number | null;
+  estimated_minutes_per_sheet: number;
+  pending_today: PendingTodayWorksheet[];
+}
+
+export interface PaperPlan {
+  local_day: number;
+  daily_block_count: number;
+  completed_blocks_today: number;
+  has_eligible_tracks: boolean;
+  tracks: PaperPlanTrack[];
+}
+
+export interface PrepareTodaySheetsResult {
+  worksheet_ids: string[];
+}
+
 export type BackupValidationReason =
   | "not_sqlite"
   | "corrupt"

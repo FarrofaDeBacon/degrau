@@ -17,6 +17,8 @@ import {
   type IncorrectReason,
   type LatestPlacementRef,
   type Outcome,
+  type PaperPlan,
+  type PaperPlanTrack,
   type PdfExportKind,
   type PdfExportResult,
   type PlacementItemStatus,
@@ -25,6 +27,7 @@ import {
   type PlacementResultItem,
   type PlacementStageSummary,
   type PlacementStep,
+  type PrepareTodaySheetsResult,
   type Prerequisite,
   type PrintableWorksheet,
   type ProgressState,
@@ -198,10 +201,11 @@ const worksheets: MockWorksheetRecord[] = [];
 const placementGradings = new Map<string, MockStoredPlacementGrading>();
 const manualTrackUnlocks = new Set<string>();
 const seenStageIntros = new Set<string>();
+const sheetsPerDayOverrides = new Map<string, number>();
 let mockPdfExportFolder: string | null = null;
 let nextWorksheetShortNumber = 1;
 let currentStudentId: string | null = null;
-let dailyBlockCount: 2 | 3 = 3;
+let dailyBlockCount = 3;
 let nextIdCounter = 1;
 
 function nextMockUuid(): string {
@@ -219,6 +223,7 @@ export function resetMockBackendState(): void {
   placementGradings.clear();
   manualTrackUnlocks.clear();
   seenStageIntros.clear();
+  sheetsPerDayOverrides.clear();
   mockPdfExportFolder = null;
   nextWorksheetShortNumber = 1;
   currentStudentId = null;
@@ -1681,9 +1686,9 @@ export function mockAbortPlacement(placementId: string): void {
   }
 }
 
-export function mockSetDailyBlockCount(count: 2 | 3): number {
-  if (count !== 2 && count !== 3) {
-    throw new Error("A quantidade diária de blocos deve ser 2 ou 3.");
+export function mockSetDailyBlockCount(count: number): number {
+  if (!Number.isInteger(count) || count < 1 || count > 6) {
+    throw new Error("A quantidade diária de blocos deve estar entre 1 e 6.");
   }
   dailyBlockCount = count;
   return dailyBlockCount;
@@ -2449,5 +2454,245 @@ export function mockExportWorksheetPdfs(
   return {
     folder: mockPdfExportFolder,
     files,
+  };
+}
+
+export function mockSetTrackSheetsPerDay(
+  studentId: string,
+  track: Track,
+  sheets: number | null,
+): number | null {
+  requireActiveStudent(studentId);
+  if (sheets !== null) {
+    if (!Number.isInteger(sheets) || sheets < 0 || sheets > 5) {
+      throw new Error(
+        "A quantidade de folhas por trilha deve estar entre 0 e 5.",
+      );
+    }
+    sheetsPerDayOverrides.set(`${studentId}:${track}`, sheets);
+    return sheets;
+  }
+  sheetsPerDayOverrides.delete(`${studentId}:${track}`);
+  return null;
+}
+
+export function mockGetPaperPlan(
+  studentId: string,
+  tzOffsetMinutes: number,
+): PaperPlan {
+  requireActiveStudent(studentId);
+  validateTzOffset(tzOffsetMinutes);
+  const nowUnix = Math.floor(Date.now() / 1000);
+  const localDay = localDayFromUnix(nowUnix, tzOffsetMinutes);
+  const statuses = mockGetTrackStatus(studentId);
+  const unlockedByTrack = new Map<Track, boolean>(
+    statuses.map((s) => [s.track, s.unlocked]),
+  );
+
+  const studentBlocks = blocksHistory
+    .filter((b) => b.student_id === studentId)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+  let completedBlocksToday = 0;
+  let lastTrackToday: Track | null = null;
+  const latestBlockByTrack = new Map<Track, BlockResultRecord>();
+  for (const b of studentBlocks) {
+    const bDay = localDayFromIso(b.created_at, tzOffsetMinutes);
+    if (bDay === localDay) {
+      completedBlocksToday += 1;
+      if (lastTrackToday === null) {
+        lastTrackToday = b.track;
+      }
+    }
+    if (!latestBlockByTrack.has(b.track)) {
+      latestBlockByTrack.set(b.track, b);
+    }
+  }
+
+  interface AutoCandidate {
+    track: Track;
+    stageIndex: number;
+    lastPracticeTs: number | null;
+    fixedOrder: number;
+  }
+
+  const autoCandidates: AutoCandidate[] = [];
+  const snapshots = ALL_TRACKS.map((track, fixedOrder) => {
+    const unlocked = unlockedByTrack.get(track) ?? false;
+    const prog = progressMap.get(progressKey(studentId, track));
+    const hasProgress = prog !== undefined;
+    const currentStage = prog?.current_stage ?? formatStageId(track, 1);
+    const maxStage = TRACK_MAX_STAGE[track];
+    const lastStage = formatStageId(track, maxStage);
+    const lastBlock = latestBlockByTrack.get(track) ?? null;
+    const trackCompleted =
+      hasProgress &&
+      currentStage === lastStage &&
+      lastBlock !== null &&
+      lastBlock.stage_id === currentStage &&
+      lastBlock.outcome === "advance";
+    const manualSheets =
+      sheetsPerDayOverrides.get(`${studentId}:${track}`) ?? null;
+
+    if (unlocked && hasProgress && !trackCompleted) {
+      autoCandidates.push({
+        track,
+        stageIndex: parseStageNumber(currentStage),
+        lastPracticeTs: lastBlock
+          ? Math.floor(Date.parse(lastBlock.created_at) / 1000)
+          : null,
+        fixedOrder,
+      });
+    }
+
+    return {
+      track,
+      unlocked,
+      hasProgress,
+      trackCompleted,
+      currentStage,
+      tightened: prog?.time_goal_tightened ?? false,
+      manualSheets,
+    };
+  });
+
+  const remaining = Math.max(0, dailyBlockCount - completedBlocksToday);
+  const autoCounts = new Map<Track, number>();
+  if (remaining > 0 && autoCandidates.length > 0) {
+    const working = autoCandidates.map((c) => ({ ...c }));
+    let virtualTs =
+      working.reduce(
+        (acc, c) =>
+          c.lastPracticeTs !== null && c.lastPracticeTs > acc
+            ? c.lastPracticeTs
+            : acc,
+        0,
+      ) + 1;
+    let prevChosen: Track | null = lastTrackToday;
+    for (let step = 0; step < remaining; step += 1) {
+      let pool =
+        working.length >= 2 && prevChosen !== null
+          ? working.filter((c) => c.track !== prevChosen)
+          : [...working];
+      if (pool.length === 0) pool = [...working];
+      pool.sort((a, b) => {
+        if (a.stageIndex !== b.stageIndex) return a.stageIndex - b.stageIndex;
+        if (a.lastPracticeTs === null && b.lastPracticeTs !== null) return -1;
+        if (a.lastPracticeTs !== null && b.lastPracticeTs === null) return 1;
+        if (
+          a.lastPracticeTs !== null &&
+          b.lastPracticeTs !== null &&
+          a.lastPracticeTs !== b.lastPracticeTs
+        ) {
+          return a.lastPracticeTs - b.lastPracticeTs;
+        }
+        return a.fixedOrder - b.fixedOrder;
+      });
+      const chosen = pool[0];
+      autoCounts.set(chosen.track, (autoCounts.get(chosen.track) ?? 0) + 1);
+      prevChosen = chosen.track;
+      chosen.lastPracticeTs = virtualTs++;
+    }
+  }
+
+  const tracks: PaperPlanTrack[] = snapshots.map((snap) => {
+    const goalPerQ = goalSecondsFor(
+      snap.track,
+      parseStageNumber(snap.currentStage),
+      snap.tightened,
+    );
+    const estimatedMinutes = Math.ceil((goalPerQ * 20) / 60);
+    const source = snap.manualSheets !== null ? "parent" : "auto";
+    const suggested = !snap.unlocked
+      ? 0
+      : snap.manualSheets !== null
+        ? snap.manualSheets
+        : (autoCounts.get(snap.track) ?? 0);
+
+    const pendingToday = worksheets
+      .filter(
+        (w) =>
+          w.studentId === studentId &&
+          w.status === "pending" &&
+          w.kind === "practice" &&
+          w.track === snap.track &&
+          w.stageId === snap.currentStage &&
+          localDayFromIso(w.createdAt, tzOffsetMinutes) === localDay,
+      )
+      .sort(
+        (a, b) =>
+          a.createdAt.localeCompare(b.createdAt) ||
+          a.shortCode.localeCompare(b.shortCode) ||
+          a.id.localeCompare(b.id),
+      )
+      .map((w) => ({ worksheet_id: w.id, short_code: w.shortCode }));
+
+    return {
+      track: snap.track,
+      unlocked: snap.unlocked,
+      has_progress: snap.hasProgress,
+      track_completed: snap.trackCompleted,
+      current_stage: snap.currentStage,
+      suggested_sheets: suggested,
+      source,
+      manual_sheets: snap.manualSheets,
+      estimated_minutes_per_sheet: estimatedMinutes,
+      pending_today: pendingToday,
+    };
+  });
+
+  return {
+    local_day: localDay,
+    daily_block_count: dailyBlockCount,
+    completed_blocks_today: completedBlocksToday,
+    has_eligible_tracks: autoCandidates.length > 0,
+    tracks,
+  };
+}
+
+export function mockPrepareTodaySheets(
+  studentId: string,
+  track: Track,
+  tzOffsetMinutes: number,
+  count: number | null = null,
+  forceNew = false,
+): PrepareTodaySheetsResult {
+  requireActiveStudent(studentId);
+  validateTzOffset(tzOffsetMinutes);
+  const status = mockGetTrackStatus(studentId).find((s) => s.track === track);
+  if (!status?.unlocked) {
+    throw new TrackLockedError(track);
+  }
+  const plan = mockGetPaperPlan(studentId, tzOffsetMinutes);
+  const planTrack = plan.tracks.find((t) => t.track === track);
+  let desiredCount: number;
+  if (count !== null) {
+    if (!Number.isInteger(count) || count < 1 || count > 5) {
+      throw new Error("A quantidade de folhas deve estar entre 1 e 5.");
+    }
+    desiredCount = count;
+  } else {
+    const suggested = planTrack?.suggested_sheets ?? 1;
+    desiredCount = suggested === 0 ? 1 : Math.min(5, suggested);
+  }
+
+  const reused = forceNew
+    ? []
+    : (planTrack?.pending_today ?? [])
+        .slice(0, desiredCount)
+        .map((p) => p.worksheet_id);
+  const toCreate = Math.max(0, desiredCount - reused.length);
+  const createdIds =
+    toCreate > 0
+      ? mockCreateWorksheets(
+          studentId,
+          track,
+          planTrack?.current_stage ?? formatStageId(track, 1),
+          toCreate,
+        ).map((w) => w.worksheet_id)
+      : [];
+
+  return {
+    worksheet_ids: [...reused, ...createdIds],
   };
 }

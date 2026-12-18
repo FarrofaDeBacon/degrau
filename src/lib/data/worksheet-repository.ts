@@ -2,10 +2,12 @@ import type {
   AnswerKey,
   GradeSubmission,
   GradedWorksheetResult,
+  PaperPlan,
   PdfExportKind,
   PdfExportResult,
   PlacementResult,
   PlacementResultDetail,
+  PrepareTodaySheetsResult,
   PrintableWorksheet,
   Track,
   WorksheetStatus,
@@ -50,4 +52,18 @@ export interface WorksheetRepository {
     worksheetIds: string[],
     kind: PdfExportKind,
   ): Promise<PdfExportResult | null>;
+  getPaperPlan(studentId: string, tzOffsetMinutes: number): Promise<PaperPlan>;
+  prepareTodaySheets(
+    studentId: string,
+    track: Track,
+    tzOffsetMinutes: number,
+    count?: number | null,
+    forceNew?: boolean,
+  ): Promise<PrepareTodaySheetsResult>;
+  setTrackSheetsPerDay(
+    token: string,
+    studentId: string,
+    track: Track,
+    sheets: number | null,
+  ): Promise<number | null>;
 }

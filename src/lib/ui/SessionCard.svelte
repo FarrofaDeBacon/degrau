@@ -11,7 +11,7 @@
     plan: DailyPlan;
     updatingCount?: boolean;
     onStartTrack: (track: Track) => void;
-    onChangeDailyCount: (count: 2 | 3) => void;
+    onChangeDailyCount: (count: number) => void;
   }
 
   let {

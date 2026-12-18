@@ -62,9 +62,9 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 11)", () => {
     resetMockPanelState();
   });
 
-  it("contém todas as 55 fixtures dos comandos registrados", () => {
+  it("contém todas as 58 fixtures dos comandos registrados", () => {
     const keys = Object.keys(fixtureModules);
-    expect(keys.length).toBe(55);
+    expect(keys.length).toBe(58);
   });
 
   it("cada fixture segue a estrutura canônica e start_block/start_placement/get_worksheet_for_print não vazam gabarito", () => {

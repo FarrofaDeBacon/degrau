@@ -15,7 +15,7 @@ export class TauriDailyRepository implements DailyRepository {
     });
   }
 
-  async setDailyBlockCount(count: 2 | 3): Promise<number> {
+  async setDailyBlockCount(count: number): Promise<number> {
     return invoke<number>("set_daily_block_count", {
       payload: { count },
     });
