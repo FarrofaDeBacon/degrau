@@ -17,6 +17,8 @@ import {
   type IncorrectReason,
   type LatestPlacementRef,
   type Outcome,
+  type PdfExportKind,
+  type PdfExportResult,
   type PlacementItemStatus,
   type PlacementResult,
   type PlacementResultDetail,
@@ -179,6 +181,7 @@ interface MockWorksheetRecord {
 interface MockStoredPlacementGrading {
   mode: string;
   graded_at: string;
+  total_seconds?: number;
   items: Array<{
     position: number;
     status: PlacementItemStatus;
@@ -195,6 +198,7 @@ const worksheets: MockWorksheetRecord[] = [];
 const placementGradings = new Map<string, MockStoredPlacementGrading>();
 const manualTrackUnlocks = new Set<string>();
 const seenStageIntros = new Set<string>();
+let mockPdfExportFolder: string | null = null;
 let nextWorksheetShortNumber = 1;
 let currentStudentId: string | null = null;
 let dailyBlockCount: 2 | 3 = 3;
@@ -215,6 +219,7 @@ export function resetMockBackendState(): void {
   placementGradings.clear();
   manualTrackUnlocks.clear();
   seenStageIntros.clear();
+  mockPdfExportFolder = null;
   nextWorksheetShortNumber = 1;
   currentStudentId = null;
   dailyBlockCount = 3;
@@ -2180,7 +2185,11 @@ export function mockGradePlacementWorksheet(
   studentId: string,
   worksheetId: string,
   submission: GradeSubmission,
+  totalSeconds: number | null = null,
 ): PlacementResult {
+  if (totalSeconds !== null && (totalSeconds < 1 || totalSeconds > 7200)) {
+    throw new Error("Tempo total deve estar entre 1 e 7200 segundos.");
+  }
   requireActiveStudent(studentId);
   const ws = worksheets.find((w) => w.id === worksheetId);
   if (!ws) throw new Error("Folha não encontrada.");
@@ -2264,6 +2273,7 @@ export function mockGradePlacementWorksheet(
   placementGradings.set(ws.id, {
     mode: submission.mode,
     graded_at: now,
+    ...(totalSeconds !== null ? { total_seconds: totalSeconds } : {}),
     items: storedItems,
   });
 
@@ -2362,6 +2372,9 @@ export function mockGetPlacementResult(
     track: ws.track,
     graded_at: stored.graded_at || ws.gradedAt,
     mode: stored.mode,
+    ...(stored.total_seconds !== undefined
+      ? { total_seconds: stored.total_seconds }
+      : {}),
     placed_stage: formatStageId(ws.track, placedNum),
     last_mastered:
       lastMasteredNum !== null
@@ -2371,5 +2384,70 @@ export function mockGetPlacementResult(
     stages,
     items,
     details_available: true,
+  };
+}
+
+const MOCK_PDF_TRACK_SLUG: Record<Track, string> = {
+  addition: "Soma",
+  subtraction: "Subtracao",
+  multiplication: "Multiplicacao",
+  division: "Divisao",
+  factors: "Multiplos-e-Divisores",
+  fractions: "Fracoes",
+  decimals: "Decimais",
+  percent: "Porcentagem",
+  powers: "Potencias-e-Raizes",
+};
+
+function mockPdfFileName(ws: MockWorksheetRecord, kind: PdfExportKind): string {
+  const op = MOCK_PDF_TRACK_SLUG[ws.track];
+  const suffix = kind === "answer_key" ? "_Gabarito" : "";
+  if (ws.kind === "practice") {
+    const num = parseStageNumber(ws.stageId ?? formatStageId(ws.track, 1));
+    return `${op}_Nivel${String(num).padStart(2, "0")}_${ws.shortCode}${suffix}.pdf`;
+  }
+  return `Nivelamento_${op}_${ws.shortCode}${suffix}.pdf`;
+}
+
+export function mockGetPdfExportFolder(): string | null {
+  return mockPdfExportFolder;
+}
+
+export function mockChoosePdfExportFolder(): string | null {
+  mockPdfExportFolder =
+    mockPdfExportFolder === "C:\\Degrau-PDFs"
+      ? "C:\\Degrau-PDFs-Familia"
+      : "C:\\Degrau-PDFs";
+  return mockPdfExportFolder;
+}
+
+export function mockExportWorksheetPdfs(
+  worksheetIds: string[],
+  kind: PdfExportKind,
+): PdfExportResult | null {
+  if (worksheetIds.length === 0) {
+    throw new Error("Selecione ao menos uma folha para exportar em PDF.");
+  }
+  if (!mockPdfExportFolder) {
+    mockPdfExportFolder = "C:\\Degrau-PDFs";
+  }
+  const files = [];
+  const seen = new Set<string>();
+  for (const rawId of worksheetIds) {
+    const id = rawId.trim();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const ws = worksheets.find((w) => w.id === id);
+    if (!ws) {
+      throw new Error(`Folha '${id}' não encontrada.`);
+    }
+    files.push({
+      file_name: mockPdfFileName(ws, kind),
+      size_bytes: 42_150 + ws.questionCount * 320,
+    });
+  }
+  return {
+    folder: mockPdfExportFolder,
+    files,
   };
 }

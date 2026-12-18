@@ -3,6 +3,7 @@ pub mod blocks;
 pub mod catalog;
 pub mod daily;
 pub mod panel;
+pub mod pdf;
 pub mod placement;
 pub mod reports;
 pub mod students;

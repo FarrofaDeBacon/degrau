@@ -1,0 +1,18 @@
+{
+  "command": "export_worksheet_pdfs",
+  "has_return_value": true,
+  "sample_output": {
+    "folder": "C:\\Users\\Familia\\Documentos\\Degrau-PDFs",
+    "files": [
+      {
+        "file_name": "Soma_Nivel05_F-0012.pdf",
+        "size_bytes": 48210
+      }
+    ]
+  },
+  "sample_errors": {
+    "unsupported": "[pdf:pdf_export_unsupported] A exportação direta de PDF está disponível apenas no Windows.",
+    "empty": "Entrada inválida: Selecione ao menos uma folha para exportar em PDF.",
+    "not_found": "Recurso não encontrado: Folha 'ws-inexistente' não encontrada."
+  }
+}

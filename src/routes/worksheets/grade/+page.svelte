@@ -154,6 +154,7 @@
           currentStudent.id,
           wsId,
           submission,
+          totalSeconds,
         );
         gradedPlacementWorksheetId = wsId;
       } else {

@@ -4,6 +4,7 @@
   import { ModeWatcher, mode, toggleMode } from "mode-watcher";
   import { Lock, Monitor, Moon, Settings, Sun, WifiOff } from "lucide-svelte";
   import { goto } from "$app/navigation";
+  import { page } from "$app/state";
   import { setupI18n, _ } from "$lib/i18n";
   import { isTauriRuntime } from "$lib/data";
   import { Badge, Button, ToastContainer } from "$lib/ui";
@@ -18,6 +19,9 @@
 
   const isTauri = isTauriRuntime();
   const isUnsupportedProductionWeb = !isTauri && !import.meta.env.DEV;
+  let isPdfRenderRoute = $derived(
+    page.url.pathname === "/worksheets/pdf-render",
+  );
 </script>
 
 <svelte:head>
@@ -27,7 +31,9 @@
 <ModeWatcher defaultMode="light" />
 <ToastContainer />
 
-{#if isUnsupportedProductionWeb}
+{#if isPdfRenderRoute}
+  {@render children()}
+{:else if isUnsupportedProductionWeb}
   <main
     class="flex min-h-screen w-full items-center justify-center bg-background p-6 text-center text-text"
   >

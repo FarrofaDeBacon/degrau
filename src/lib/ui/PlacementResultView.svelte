@@ -37,6 +37,29 @@
     return `${dd}/${mm}/${yyyy}`;
   }
 
+  function formatDurationPtBr(
+    totalSeconds: number | null | undefined,
+  ): string | null {
+    if (
+      totalSeconds === null ||
+      totalSeconds === undefined ||
+      totalSeconds <= 0
+    ) {
+      return null;
+    }
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    if (mins > 0 && secs > 0) {
+      return `${mins} min ${secs} s`;
+    }
+    if (mins > 0) {
+      return `${mins} min`;
+    }
+    return `${secs} s`;
+  }
+
+  let formattedDuration = $derived(formatDurationPtBr(result.total_seconds));
+
   let placedStageNumber = $derived(parseStageNumber(result.placed_stage));
 
   let stoppedStageId = $derived.by<string | null>(() => {
@@ -124,6 +147,15 @@
             <span data-testid="placement-result-date">
               {$_("placementResult.dateLabel", {
                 values: { date: formatDateBr(result.graded_at) },
+              })}
+            </span>
+          </Badge>
+        {/if}
+        {#if formattedDuration}
+          <Badge variant="info">
+            <span data-testid="placement-result-duration">
+              {$_("placementResult.durationLabel", {
+                values: { duration: formattedDuration },
               })}
             </span>
           </Badge>
@@ -434,6 +466,13 @@
     <div class="text-right text-xs">
       <p class="font-bold">{result.short_code}</p>
       <p>{formatDateBr(result.graded_at)}</p>
+      {#if formattedDuration}
+        <p data-testid="placement-result-print-duration">
+          {$_("placementResult.durationLabel", {
+            values: { duration: formattedDuration },
+          })}
+        </p>
+      {/if}
       {#if result.details_available && result.not_done_count > 0}
         <p>
           {result.not_done_count === 1

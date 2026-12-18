@@ -23,3 +23,4 @@ Um relatório por fase, no padrão de `TEMPLATE.md`. Atualizar esta lista a cada
 - [Correção de Integridade — `SIGBUS` e `.pre-restore` em Backup/Restauração](fix-backup-sigbus.md) (`0.14.0`, PR #20)
 - [Resultado do Nivelamento (ADR-0017)](resultado-nivelamento.md) (`0.14.0`, PR #22)
 - [Release `0.15.0` — Estado Final (9 trilhas, 97 etapas, Impressão A4, Contas Armadas, Lembretes, Resultado do Nivelamento e Backup)](release-0.15.0.md) (`v0.15.0`)
+- [PR A — Exportação de Folhas em PDF, Tempo na Correção e Campos `[quociente] r [resto]`](pdf-folhas.md) (`0.15.0`, `feat/pdf-folhas`)

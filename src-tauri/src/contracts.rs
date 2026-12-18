@@ -113,6 +113,18 @@ pub const COMMAND_REGISTRY: &[CommandDef] = &[
         has_return_value: true,
     },
     CommandDef {
+        name: "get_pdf_export_folder",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "choose_pdf_export_folder",
+        has_return_value: true,
+    },
+    CommandDef {
+        name: "export_worksheet_pdfs",
+        has_return_value: true,
+    },
+    CommandDef {
         name: "export_backup",
         has_return_value: true,
     },
@@ -232,11 +244,11 @@ mod tests {
     use degrau_core::{
         AnswerKey, AppStatus, BackupCandidate, BackupResult, BackupStatus, BlockDetailAttempt,
         BlockHistoryPage, CommonErrorsReport, DailyActivityDay, DailyPlan, GradedWorksheetResult,
-        PanelStatus, PanelStudent, PanelUnlockResult, PinResetResult, PinSetupResult,
-        PlacementResult, PlacementResultDetail, PlacementStep, PrintableWorksheet, RestoreStaged,
-        Setting, StartedBlock, StorageInfo, StreakSummary, Student, StudentOverviewReport,
-        StudentProgressOverview, SubmittedBlock, SupportInfo, TrackInfo, TrackStatusItem,
-        WorksheetSummary,
+        PanelStatus, PanelStudent, PanelUnlockResult, PdfExportResult, PinResetResult,
+        PinSetupResult, PlacementResult, PlacementResultDetail, PlacementStep, PrintableWorksheet,
+        RestoreStaged, Setting, StartedBlock, StorageInfo, StreakSummary, Student,
+        StudentOverviewReport, StudentProgressOverview, SubmittedBlock, SupportInfo, TrackInfo,
+        TrackStatusItem, WorksheetSummary,
     };
     use std::collections::HashSet;
     use std::path::PathBuf;
@@ -430,6 +442,21 @@ mod tests {
                     assert!(parsed.short_code.starts_with("F-"));
                     assert!(parsed.details_available);
                     assert!(!parsed.stages.is_empty());
+                }
+                "get_pdf_export_folder" | "choose_pdf_export_folder" => {
+                    let parsed: Option<String> = serde_json::from_value(fixture.sample_output)
+                        .expect("sample_output de pasta PDF deve desserializar em Option<String>");
+                    assert!(parsed.is_some());
+                }
+                "export_worksheet_pdfs" => {
+                    let parsed: Option<PdfExportResult> =
+                        serde_json::from_value(fixture.sample_output).expect(
+                            "sample_output de export_worksheet_pdfs deve desserializar em Option<PdfExportResult>",
+                        );
+                    let res = parsed.expect("sample_output deve conter PdfExportResult");
+                    assert!(!res.folder.is_empty());
+                    assert!(!res.files.is_empty());
+                    assert!(res.files[0].file_name.ends_with(".pdf"));
                 }
                 "export_backup" => {
                     let raw_output =

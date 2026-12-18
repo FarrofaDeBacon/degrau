@@ -19,6 +19,7 @@
     extractBackupValidationReason,
     getBackupRepository,
     getLocalTzOffsetMinutes,
+    getWorksheetRepository,
     isParentAuthError,
     type BackupCandidate,
     type BackupResult,
@@ -60,6 +61,9 @@
   let copyingSupportInfo = $state(false);
   let supportCopied = $state(false);
 
+  let pdfExportFolder = $state<string | null>(null);
+  let choosingPdfFolder = $state(false);
+
   function formatBytes(bytes: number): string {
     if (bytes < 1024) {
       return `${bytes} B`;
@@ -89,17 +93,53 @@
     loadError = false;
     try {
       const repo = getBackupRepository();
+      const wsRepo = getWorksheetRepository();
       const tzOffset = getLocalTzOffsetMinutes();
-      const [status, storage] = await Promise.all([
+      const [status, storage, pdfDir] = await Promise.all([
         repo.getBackupStatus(tzOffset),
         repo.getStorageInfo(),
+        wsRepo.getPdfExportFolder().catch(() => null),
       ]);
       backupStatus = status;
       storageInfo = storage;
+      pdfExportFolder = pdfDir;
     } catch {
       loadError = true;
     } finally {
       loading = false;
+    }
+  }
+
+  async function handleChoosePdfFolder() {
+    choosingPdfFolder = true;
+    try {
+      const wsRepo = getWorksheetRepository();
+      const chosen = await wsRepo.choosePdfExportFolder();
+      if (chosen) {
+        pdfExportFolder = chosen;
+        toastStore.push($_("settings.pdfFolderUpdatedToast"), "success");
+      }
+    } catch (err) {
+      toastStore.push(
+        err instanceof Error ? err.message : $_("settings.errors.generic"),
+        "gentle",
+      );
+    } finally {
+      choosingPdfFolder = false;
+    }
+  }
+
+  async function handleCopyPdfFolder() {
+    if (!pdfExportFolder) return;
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(pdfExportFolder);
+        toastStore.push($_("settings.pdfFolderCopiedToast"), "success");
+        return;
+      }
+      toastStore.push($_("worksheets.pdfCopyFallback"), "info");
+    } catch {
+      toastStore.push($_("worksheets.pdfCopyFallback"), "info");
     }
   }
 
@@ -589,6 +629,63 @@
               </div>
             </div>
           </dl>
+        </div>
+      </Card>
+
+      <!-- 3.5. PDFs -->
+      <Card>
+        <div class="space-y-4" data-testid="settings-pdf-section">
+          <div
+            class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+          >
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 text-primary">
+                <FolderOpen class="h-5 w-5" aria-hidden="true" />
+                <h2 class="text-lg font-bold tracking-tight text-text">
+                  {$_("settings.pdfSectionTitle")}
+                </h2>
+              </div>
+              <p class="text-sm text-text-muted">
+                {$_("settings.pdfSectionSubtitle")}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={choosingPdfFolder}
+                data-testid="settings-choose-pdf-folder-btn"
+                onclick={() => void handleChoosePdfFolder()}
+              >
+                <FolderOpen class="h-4 w-4" aria-hidden="true" />
+                <span>{$_("settings.pdfChangeFolderButton")}</span>
+              </Button>
+              {#if pdfExportFolder}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  data-testid="settings-copy-pdf-folder-btn"
+                  onclick={() => void handleCopyPdfFolder()}
+                >
+                  <Copy class="h-4 w-4" aria-hidden="true" />
+                  <span>{$_("settings.pdfCopyFolderButton")}</span>
+                </Button>
+              {/if}
+            </div>
+          </div>
+
+          <div class="rounded-md border border-border bg-surface-muted p-3">
+            <p class="text-xs font-medium text-text-muted">
+              {$_("settings.pdfFolderLabel")}
+            </p>
+            <p
+              class="mt-1 break-all font-mono text-xs text-text"
+              data-testid="settings-pdf-folder-path"
+            >
+              {pdfExportFolder ?? $_("settings.pdfFolderUnset")}
+            </p>
+          </div>
         </div>
       </Card>
 

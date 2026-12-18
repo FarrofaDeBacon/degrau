@@ -8,6 +8,8 @@
     ChevronDown,
     ChevronUp,
     ClipboardCheck,
+    Copy,
+    Download,
     FileKey2,
     FilePlus2,
     FileText,
@@ -21,8 +23,11 @@
     getProgressRepository,
     getStudentRepository,
     getWorksheetRepository,
+    isPdfExportUnsupportedError,
     stagesForTrack,
     type AnswerKey,
+    type PdfExportKind,
+    type PdfExportResult,
     type PrintableWorksheet,
     type Student,
     type StudentProgressOverview,
@@ -54,6 +59,9 @@
   let loading = $state(true);
   let loadError = $state(false);
   let generating = $state(false);
+  let exportingPdfKey = $state<string | null>(null);
+  let lastPdfExport = $state<PdfExportResult | null>(null);
+  let pdfExportError = $state<string | null>(null);
 
   let activeTab = $state<ActiveTab>("list");
   let selectedTrack = $state<Track>("addition");
@@ -305,6 +313,57 @@
     }
   }
 
+  async function handleExportPdf(
+    worksheetIds: string[],
+    kind: PdfExportKind,
+    busyKey: string,
+  ) {
+    if (exportingPdfKey !== null || worksheetIds.length === 0) return;
+    exportingPdfKey = busyKey;
+    pdfExportError = null;
+    try {
+      const wsRepo = getWorksheetRepository();
+      const result = await wsRepo.exportWorksheetPdfs(worksheetIds, kind);
+      if (!result) {
+        toastStore.push($_("worksheets.pdfCanceledToast"), "info");
+        return;
+      }
+      lastPdfExport = result;
+      toastStore.push(
+        $_("worksheets.pdfSavedBanner", {
+          values: {
+            folder: result.folder,
+            files: result.files.map((f) => f.file_name).join(", "),
+          },
+        }),
+        "success",
+      );
+    } catch (err) {
+      const message = isPdfExportUnsupportedError(err)
+        ? $_("worksheets.pdfUnsupportedError")
+        : err instanceof Error && err.message.trim().length > 0
+          ? err.message
+          : $_("worksheets.pdfGenericError");
+      pdfExportError = message;
+      toastStore.push(message, "gentle");
+    } finally {
+      exportingPdfKey = null;
+    }
+  }
+
+  async function handleCopyPdfPath(folder: string) {
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(folder);
+        toastStore.push($_("worksheets.pdfPathCopiedToast"), "success");
+        return;
+      }
+      toastStore.push($_("worksheets.pdfCopyFallback"), "info");
+    } catch {
+      toastStore.push($_("worksheets.pdfCopyFallback"), "info");
+    }
+  }
+
   onMount(() => {
     void loadPage();
   });
@@ -345,6 +404,42 @@
       </Button>
     </div>
   </div>
+
+  {#if lastPdfExport}
+    <div
+      class="no-print flex flex-wrap items-center justify-between gap-3 rounded-lg border border-success/30 bg-success-subtle/40 px-4 py-3 text-sm text-text"
+      role="status"
+      data-testid="pdf-saved-banner"
+    >
+      <p class="break-all">
+        {$_("worksheets.pdfSavedBanner", {
+          values: {
+            folder: lastPdfExport.folder,
+            files: lastPdfExport.files.map((f) => f.file_name).join(", "),
+          },
+        })}
+      </p>
+      <Button
+        variant="secondary"
+        size="sm"
+        data-testid="pdf-copy-path-btn"
+        onclick={() => void handleCopyPdfPath(lastPdfExport!.folder)}
+      >
+        <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>{$_("worksheets.pdfCopyPathButton")}</span>
+      </Button>
+    </div>
+  {/if}
+
+  {#if pdfExportError}
+    <div
+      class="no-print rounded-lg border border-gentle/40 bg-gentle-subtle/50 px-4 py-3 text-sm text-text"
+      role="alert"
+      data-testid="pdf-export-error"
+    >
+      {pdfExportError}
+    </div>
+  {/if}
 
   {#if loading}
     <StateView kind="loading" title={$_("app.initializing")} />
@@ -412,6 +507,37 @@
                 {:else}
                   <ChevronDown class="h-4 w-4" aria-hidden="true" />
                 {/if}
+              </Button>
+            {/if}
+            {#if !printRemindersTrack}
+              <Button
+                variant="secondary"
+                size="md"
+                loading={exportingPdfKey === "preview"}
+                disabled={exportingPdfKey !== null}
+                data-testid="save-pdf-preview-btn"
+                onclick={() => {
+                  if (printAnswerKey) {
+                    void handleExportPdf(
+                      [printAnswerKey.worksheet_id],
+                      "answer_key",
+                      "preview",
+                    );
+                  } else if (printSheets.length > 0) {
+                    void handleExportPdf(
+                      printSheets.map((s) => s.worksheet_id),
+                      "sheet",
+                      "preview",
+                    );
+                  }
+                }}
+              >
+                <Download class="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {exportingPdfKey === "preview"
+                    ? $_("worksheets.savingPdfButton")
+                    : $_("worksheets.savePdfButton")}
+                </span>
               </Button>
             {/if}
             <Button
@@ -680,6 +806,24 @@
                         </Button>
 
                         <Button
+                          variant="secondary"
+                          size="sm"
+                          loading={exportingPdfKey ===
+                            `sheet-${ws.worksheet_id}`}
+                          disabled={exportingPdfKey !== null}
+                          data-testid={`save-pdf-btn-${ws.short_code}`}
+                          onclick={() =>
+                            void handleExportPdf(
+                              [ws.worksheet_id],
+                              "sheet",
+                              `sheet-${ws.worksheet_id}`,
+                            )}
+                        >
+                          <Download class="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{$_("worksheets.savePdfButton")}</span>
+                        </Button>
+
+                        <Button
                           variant="ghost"
                           size="sm"
                           data-testid={`answer-key-btn-${ws.short_code}`}
@@ -687,6 +831,23 @@
                         >
                           <FileKey2 class="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{$_("worksheets.printAnswerKeyButton")}</span>
+                        </Button>
+
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          loading={exportingPdfKey === `key-${ws.worksheet_id}`}
+                          disabled={exportingPdfKey !== null}
+                          data-testid={`save-answer-key-pdf-btn-${ws.short_code}`}
+                          onclick={() =>
+                            void handleExportPdf(
+                              [ws.worksheet_id],
+                              "answer_key",
+                              `key-${ws.worksheet_id}`,
+                            )}
+                        >
+                          <Download class="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{$_("worksheets.saveAnswerKeyPdfButton")}</span>
                         </Button>
 
                         {#if ws.status === "pending"}
