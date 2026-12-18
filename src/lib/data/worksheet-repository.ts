@@ -2,6 +2,8 @@ import type {
   AnswerKey,
   GradeSubmission,
   GradedWorksheetResult,
+  PdfExportKind,
+  PdfExportResult,
   PlacementResult,
   PlacementResultDetail,
   PrintableWorksheet,
@@ -39,6 +41,13 @@ export interface WorksheetRepository {
     studentId: string,
     worksheetId: string,
     submission: GradeSubmission,
+    totalSeconds?: number | null,
   ): Promise<PlacementResult>;
   getPlacementResult(worksheetId: string): Promise<PlacementResultDetail>;
+  getPdfExportFolder(): Promise<string | null>;
+  choosePdfExportFolder(): Promise<string | null>;
+  exportWorksheetPdfs(
+    worksheetIds: string[],
+    kind: PdfExportKind,
+  ): Promise<PdfExportResult | null>;
 }

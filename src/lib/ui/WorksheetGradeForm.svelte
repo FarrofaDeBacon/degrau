@@ -12,6 +12,11 @@
   import Card from "./Card.svelte";
   import Dialog from "./Dialog.svelte";
   import FractionText from "./FractionText.svelte";
+  import {
+    composeQuotientRemainder,
+    parsePastedQuotientRemainder,
+    sanitizeDigitsOnly,
+  } from "./quotient-remainder";
 
   interface Props {
     worksheet: PrintableWorksheet;
@@ -38,6 +43,8 @@
 
   let mode = $state<"answers" | "marks">("answers");
   let answerValues = $state<string[]>([]);
+  let quotientValues = $state<string[]>([]);
+  let remainderValues = $state<string[]>([]);
   let markValues = $state<Array<boolean | null>>([]);
   let stoppedAfterIndex = $state<number | null>(null);
   let minutesText = $state("");
@@ -46,6 +53,8 @@
   let activeMarkIndex = $state(0);
 
   let answerInputRefs = $state<Array<HTMLInputElement | null>>([]);
+  let quotientInputRefs = $state<Array<HTMLInputElement | null>>([]);
+  let remainderInputRefs = $state<Array<HTMLInputElement | null>>([]);
   let markRowRefs = $state<Array<HTMLDivElement | null>>([]);
   let minutesInputRef = $state<HTMLInputElement | null>(null);
 
@@ -56,6 +65,8 @@
       lastWorksheetId = worksheet.worksheet_id;
       const n = worksheet.questions.length;
       answerValues = Array.from({ length: n }, () => "");
+      quotientValues = Array.from({ length: n }, () => "");
+      remainderValues = Array.from({ length: n }, () => "");
       markValues = Array.from({ length: n }, () => null);
       stoppedAfterIndex = null;
       minutesText = "";
@@ -75,11 +86,17 @@
     return map;
   });
 
+  let hasTimeInput = $derived(
+    minutesText.trim().length > 0 || secondsText.trim().length > 0,
+  );
+
   let parsedTotalSeconds = $derived.by<number | null>(() => {
-    if (worksheet.kind === "placement") return null;
     const mRaw = minutesText.trim();
     const sRaw = secondsText.trim();
     if (!mRaw && !sRaw) return null;
+    if (!/^\d*$/.test(mRaw) || !/^\d*$/.test(sRaw)) {
+      return null;
+    }
     const mins = mRaw ? Number.parseInt(mRaw, 10) : 0;
     const secs = sRaw ? Number.parseInt(sRaw, 10) : 0;
     if (Number.isNaN(mins) || Number.isNaN(secs) || mins < 0 || secs < 0) {
@@ -90,6 +107,8 @@
     if (total < 1 || total > 7200) return null;
     return total;
   });
+
+  let timeInputInvalid = $derived(hasTimeInput && parsedTotalSeconds === null);
 
   let isPlacement = $derived(worksheet.kind === "placement");
 
@@ -118,6 +137,8 @@
     stoppedAfterIndex = idx;
     for (let i = idx + 1; i < answerValues.length; i += 1) {
       answerValues[i] = "";
+      quotientValues[i] = "";
+      remainderValues[i] = "";
     }
   }
 
@@ -128,6 +149,9 @@
 
   let canSubmit = $derived.by(() => {
     if (worksheet.kind === "practice" && parsedTotalSeconds === null) {
+      return false;
+    }
+    if (worksheet.kind === "placement" && timeInputInvalid) {
       return false;
     }
     if (mode === "marks") {
@@ -192,12 +216,75 @@
     answerValues[idx] = cleaned;
   }
 
+  function focusFirstInputOfQuestion(idx: number) {
+    if (idx < effectiveLimit) {
+      const nextQ = worksheet.questions[idx];
+      if (nextQ?.answer_kind === "quotient_remainder") {
+        quotientInputRefs[idx]?.focus();
+      } else {
+        answerInputRefs[idx]?.focus();
+      }
+    }
+  }
+
   function handleAnswerKeydown(idx: number, event: KeyboardEvent) {
     if (event.key === "Enter") {
       event.preventDefault();
       if (idx + 1 < effectiveLimit) {
-        answerInputRefs[idx + 1]?.focus();
-      } else if (worksheet.kind === "practice") {
+        focusFirstInputOfQuestion(idx + 1);
+      } else if (worksheet.kind === "practice" && parsedTotalSeconds === null) {
+        minutesInputRef?.focus();
+      }
+    }
+  }
+
+  function handleQuotientInput(idx: number, event: Event) {
+    const target = event.currentTarget as HTMLInputElement;
+    const cleaned = sanitizeDigitsOnly(target.value);
+    if (target.value !== cleaned) {
+      target.value = cleaned;
+    }
+    quotientValues[idx] = cleaned;
+  }
+
+  function handleRemainderInput(idx: number, event: Event) {
+    const target = event.currentTarget as HTMLInputElement;
+    const cleaned = sanitizeDigitsOnly(target.value);
+    if (target.value !== cleaned) {
+      target.value = cleaned;
+    }
+    remainderValues[idx] = cleaned;
+  }
+
+  function handleQuotientKeydown(idx: number, event: KeyboardEvent) {
+    if (
+      event.key === "r" ||
+      event.key === "R" ||
+      event.key === " " ||
+      event.key === "Enter"
+    ) {
+      event.preventDefault();
+      remainderInputRefs[idx]?.focus();
+    }
+  }
+
+  function handleQuotientPaste(idx: number, event: ClipboardEvent) {
+    const text = event.clipboardData?.getData("text") ?? "";
+    const parsed = parsePastedQuotientRemainder(text);
+    if (parsed) {
+      event.preventDefault();
+      quotientValues[idx] = parsed.quotient;
+      remainderValues[idx] = parsed.remainder;
+      remainderInputRefs[idx]?.focus();
+    }
+  }
+
+  function handleRemainderKeydown(idx: number, event: KeyboardEvent) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (idx + 1 < effectiveLimit) {
+        focusFirstInputOfQuestion(idx + 1);
+      } else if (worksheet.kind === "practice" && parsedTotalSeconds === null) {
         minutesInputRef?.focus();
       }
     }
@@ -237,7 +324,12 @@
               position: q.position,
               given_answer: isNotDoneIndex(idx)
                 ? ""
-                : (answerValues[idx] ?? ""),
+                : q.answer_kind === "quotient_remainder"
+                  ? composeQuotientRemainder(
+                      quotientValues[idx] ?? "",
+                      remainderValues[idx] ?? "",
+                    )
+                  : (answerValues[idx] ?? ""),
             })),
           }
         : {
@@ -257,6 +349,89 @@
 </script>
 
 <div class="space-y-6" data-testid="worksheet-grade-form">
+  <Card>
+    <div class="space-y-3" data-testid="grade-time-section">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-text">
+              {worksheet.kind === "practice"
+                ? $_("grade.timeSectionTitle")
+                : $_("grade.timePlacementTitle")}
+            </h2>
+            <Badge
+              variant={worksheet.kind === "practice" ? "primary" : "default"}
+            >
+              <span data-testid="grade-time-requirement-badge">
+                {worksheet.kind === "practice"
+                  ? $_("grade.timeRequiredBadge")
+                  : $_("grade.timeOptionalBadge")}
+              </span>
+            </Badge>
+          </div>
+          <p class="text-sm text-text-muted">
+            {worksheet.kind === "practice"
+              ? $_("grade.timeHint")
+              : $_("grade.timePlacementHint")}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1.5">
+          <label
+            for="grade-time-minutes"
+            class="block text-sm font-semibold text-text"
+          >
+            {$_("grade.timeMinutesLabel")}
+          </label>
+          <input
+            id="grade-time-minutes"
+            type="text"
+            inputmode="numeric"
+            maxlength={3}
+            autocomplete="off"
+            bind:this={minutesInputRef}
+            bind:value={minutesText}
+            data-testid="grade-time-minutes"
+            placeholder="0"
+            class="tabular-nums h-11 w-28 rounded-md border border-input bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label
+            for="grade-time-seconds"
+            class="block text-sm font-semibold text-text"
+          >
+            {$_("grade.timeSecondsLabel")}
+          </label>
+          <input
+            id="grade-time-seconds"
+            type="text"
+            inputmode="numeric"
+            maxlength={2}
+            autocomplete="off"
+            bind:value={secondsText}
+            data-testid="grade-time-seconds"
+            placeholder="0"
+            class="tabular-nums h-11 w-28 rounded-md border border-input bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          />
+        </div>
+      </div>
+
+      {#if timeInputInvalid}
+        <p
+          role="alert"
+          class="text-sm font-medium text-gentle"
+          data-testid="grade-time-invalid-error"
+        >
+          {$_("grade.timeInvalidError")}
+        </p>
+      {/if}
+    </div>
+  </Card>
+
   <Card>
     <div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -357,7 +532,9 @@
               }`}
             >
               <label
-                for={`grade-ans-${q.position}`}
+                for={q.answer_kind === "quotient_remainder"
+                  ? `grade-ans-q-${q.position}`
+                  : `grade-ans-${q.position}`}
                 class="tabular-nums flex items-center gap-2 text-base font-semibold text-text"
               >
                 <span class="text-xs font-bold text-text-muted">
@@ -378,6 +555,47 @@
                       {$_("grade.notDoneBadge")}
                     </span>
                   </Badge>
+                {:else if q.answer_kind === "quotient_remainder"}
+                  <div
+                    class="flex items-center gap-1.5"
+                    data-testid={`grade-ans-qr-group-${q.position}`}
+                  >
+                    <input
+                      id={`grade-ans-q-${q.position}`}
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      aria-label={$_("grade.quotientAriaLabel")}
+                      value={quotientValues[idx] ?? ""}
+                      bind:this={quotientInputRefs[idx]}
+                      data-testid={`grade-ans-q-${q.position}`}
+                      placeholder={$_("grade.quotientPlaceholder")}
+                      oninput={(e) => handleQuotientInput(idx, e)}
+                      onkeydown={(e) => handleQuotientKeydown(idx, e)}
+                      onpaste={(e) => handleQuotientPaste(idx, e)}
+                      class="tabular-nums h-10 w-20 min-w-[5.25rem] rounded-md border border-input bg-surface px-2.5 text-right text-base font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    />
+                    <span
+                      class="text-sm font-bold text-text-muted select-none"
+                      aria-hidden="true"
+                    >
+                      r
+                    </span>
+                    <input
+                      id={`grade-ans-r-${q.position}`}
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      aria-label={$_("grade.remainderAriaLabel")}
+                      value={remainderValues[idx] ?? ""}
+                      bind:this={remainderInputRefs[idx]}
+                      data-testid={`grade-ans-r-${q.position}`}
+                      placeholder={$_("grade.remainderPlaceholder")}
+                      oninput={(e) => handleRemainderInput(idx, e)}
+                      onkeydown={(e) => handleRemainderKeydown(idx, e)}
+                      class="tabular-nums h-10 w-20 min-w-[5.25rem] rounded-md border border-input bg-surface px-2.5 text-right text-base font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    />
+                  </div>
                 {:else}
                   <input
                     id={`grade-ans-${q.position}`}
@@ -391,15 +609,13 @@
                     value={answerValues[idx] ?? ""}
                     bind:this={answerInputRefs[idx]}
                     data-testid={`grade-ans-input-${q.position}`}
-                    placeholder={q.answer_kind === "quotient_remainder"
-                      ? "q r resto"
-                      : q.answer_kind === "decimal"
-                        ? "1,25"
-                        : q.answer_kind === "mixed"
-                          ? "1 3/4"
-                          : q.answer_kind === "fraction"
-                            ? "3/4"
-                            : ""}
+                    placeholder={q.answer_kind === "decimal"
+                      ? "1,25"
+                      : q.answer_kind === "mixed"
+                        ? "1 3/4"
+                        : q.answer_kind === "fraction"
+                          ? "3/4"
+                          : ""}
                     oninput={(e) => handleAnswerInput(idx, q.answer_kind, e)}
                     onkeydown={(e) => handleAnswerKeydown(idx, e)}
                     class="tabular-nums h-10 w-28 rounded-md border border-input bg-surface px-3 text-right text-base font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -527,53 +743,6 @@
       {/if}
     </div>
   </Card>
-
-  {#if worksheet.kind === "practice"}
-    <Card title={$_("grade.timeSectionTitle")} subtitle={$_("grade.timeHint")}>
-      <div class="flex flex-wrap items-end gap-4">
-        <div class="space-y-1.5">
-          <label
-            for="grade-time-minutes"
-            class="block text-sm font-semibold text-text"
-          >
-            {$_("grade.timeMinutesLabel")}
-          </label>
-          <input
-            id="grade-time-minutes"
-            type="text"
-            inputmode="numeric"
-            maxlength={3}
-            autocomplete="off"
-            bind:this={minutesInputRef}
-            bind:value={minutesText}
-            data-testid="grade-time-minutes"
-            placeholder="0"
-            class="tabular-nums h-11 w-28 rounded-md border border-input bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          />
-        </div>
-
-        <div class="space-y-1.5">
-          <label
-            for="grade-time-seconds"
-            class="block text-sm font-semibold text-text"
-          >
-            {$_("grade.timeSecondsLabel")}
-          </label>
-          <input
-            id="grade-time-seconds"
-            type="text"
-            inputmode="numeric"
-            maxlength={2}
-            autocomplete="off"
-            bind:value={secondsText}
-            data-testid="grade-time-seconds"
-            placeholder="0"
-            class="tabular-nums h-11 w-28 rounded-md border border-input bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          />
-        </div>
-      </div>
-    </Card>
-  {/if}
 
   <div class="flex justify-end">
     <Button

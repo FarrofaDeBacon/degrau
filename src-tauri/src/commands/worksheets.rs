@@ -45,6 +45,8 @@ pub struct GradePlacementWorksheetPayload {
     pub student_id: String,
     pub worksheet_id: String,
     pub submission: GradeSubmission,
+    #[serde(default)]
+    pub total_seconds: Option<u32>,
 }
 
 #[tauri::command]
@@ -149,10 +151,11 @@ pub async fn grade_placement_worksheet(
 ) -> Result<PlacementResult, String> {
     state
         .services
-        .grade_placement_worksheet(
+        .grade_placement_worksheet_with_time(
             &payload.student_id,
             &payload.worksheet_id,
             &payload.submission,
+            payload.total_seconds,
         )
         .await
         .map_err(map_core_err)

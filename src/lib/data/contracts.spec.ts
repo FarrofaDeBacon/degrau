@@ -62,9 +62,9 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 11)", () => {
     resetMockPanelState();
   });
 
-  it("contém todas as 52 fixtures dos comandos registrados", () => {
+  it("contém todas as 55 fixtures dos comandos registrados", () => {
     const keys = Object.keys(fixtureModules);
-    expect(keys.length).toBe(52);
+    expect(keys.length).toBe(55);
   });
 
   it("cada fixture segue a estrutura canônica e start_block/start_placement/get_worksheet_for_print não vazam gabarito", () => {
@@ -266,12 +266,14 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 11)", () => {
           given_answer: idx < 4 ? it.expected_display : idx === 4 ? "999" : "",
         })),
       },
+      425,
     );
     expect(pRes.placed_stage).toBe("addition.01");
 
     const detail = await wsRepo.getPlacementResult(placementWs.worksheet_id);
     expect(detail.details_available).toBe(true);
     expect(detail.short_code).toBe(placementWs.short_code);
+    expect(detail.total_seconds).toBe(425);
     expect(detail.placed_stage).toBe("addition.01");
     expect(detail.last_mastered).toBe("addition.01");
     expect(detail.not_done_count).toBe(pKey.items.length - 5);
@@ -280,6 +282,34 @@ describe("Contratos IPC Rust <-> TypeScript (Fases 0 a 11)", () => {
     expect(detail.items[4]?.status).toBe("wrong");
     expect(detail.items[4]?.given_answer).toBe("999");
     expect(detail.items[5]?.status).toBe("not_done");
+
+    // Exportação de PDF (folha de treino, gabarito e nivelamento) + pasta
+    expect(await wsRepo.getPdfExportFolder()).toBeNull();
+    const chosenFolder = await wsRepo.choosePdfExportFolder();
+    expect(chosenFolder).toBeTruthy();
+    expect(await wsRepo.getPdfExportFolder()).toBe(chosenFolder);
+
+    const exportedSheet = await wsRepo.exportWorksheetPdfs(
+      [created[0].worksheet_id],
+      "sheet",
+    );
+    expect(exportedSheet?.files[0]?.file_name).toBe("Soma_Nivel01_F-0001.pdf");
+
+    const exportedKey = await wsRepo.exportWorksheetPdfs(
+      [created[0].worksheet_id],
+      "answer_key",
+    );
+    expect(exportedKey?.files[0]?.file_name).toBe(
+      "Soma_Nivel01_F-0001_Gabarito.pdf",
+    );
+
+    const exportedPlacement = await wsRepo.exportWorksheetPdfs(
+      [placementWs.worksheet_id],
+      "sheet",
+    );
+    expect(exportedPlacement?.files[0]?.file_name).toBe(
+      `Nivelamento_Soma_${placementWs.short_code}.pdf`,
+    );
   });
 
   it("BackupRepository cumpre exportação, inspeção, restauração em duas etapas e armazenamento", async () => {

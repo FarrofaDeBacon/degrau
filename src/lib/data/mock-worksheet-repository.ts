@@ -1,7 +1,10 @@
 import {
+  mockChoosePdfExportFolder,
   mockCreatePlacementWorksheet,
   mockCreateWorksheets,
+  mockExportWorksheetPdfs,
   mockGetAnswerKey,
+  mockGetPdfExportFolder,
   mockGetPlacementResult,
   mockGetWorksheetForPrint,
   mockGradePlacementWorksheet,
@@ -13,6 +16,8 @@ import type {
   AnswerKey,
   GradeSubmission,
   GradedWorksheetResult,
+  PdfExportKind,
+  PdfExportResult,
   PlacementResult,
   PlacementResultDetail,
   PrintableWorksheet,
@@ -78,13 +83,34 @@ export class MockWorksheetRepository implements WorksheetRepository {
     studentId: string,
     worksheetId: string,
     submission: GradeSubmission,
+    totalSeconds: number | null = null,
   ): Promise<PlacementResult> {
-    return mockGradePlacementWorksheet(studentId, worksheetId, submission);
+    return mockGradePlacementWorksheet(
+      studentId,
+      worksheetId,
+      submission,
+      totalSeconds,
+    );
   }
 
   async getPlacementResult(
     worksheetId: string,
   ): Promise<PlacementResultDetail> {
     return mockGetPlacementResult(worksheetId);
+  }
+
+  async getPdfExportFolder(): Promise<string | null> {
+    return mockGetPdfExportFolder();
+  }
+
+  async choosePdfExportFolder(): Promise<string | null> {
+    return mockChoosePdfExportFolder();
+  }
+
+  async exportWorksheetPdfs(
+    worksheetIds: string[],
+    kind: PdfExportKind,
+  ): Promise<PdfExportResult | null> {
+    return mockExportWorksheetPdfs(worksheetIds, kind);
   }
 }

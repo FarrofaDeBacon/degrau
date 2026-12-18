@@ -197,12 +197,30 @@ export interface PlacementResultDetail {
   track: Track;
   graded_at: string | null;
   mode: string | null;
+  total_seconds?: number | null;
   placed_stage: string;
   last_mastered: string | null;
   not_done_count: number;
   stages: PlacementStageSummary[];
   items: PlacementResultItem[];
   details_available: boolean;
+}
+
+export type PdfExportKind = "sheet" | "answer_key";
+
+export interface ExportedPdfFile {
+  file_name: string;
+  size_bytes: number;
+}
+
+export interface PdfExportResult {
+  folder: string;
+  files: ExportedPdfFile[];
+}
+
+export function isPdfExportUnsupportedError(err: unknown): boolean {
+  const text = err instanceof Error ? err.message : String(err);
+  return text.includes("[pdf:pdf_export_unsupported]");
 }
 
 export type Outcome = "advance" | "repeat" | "regress";

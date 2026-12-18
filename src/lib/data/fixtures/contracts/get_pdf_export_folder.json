@@ -1,0 +1,6 @@
+{
+  "command": "get_pdf_export_folder",
+  "has_return_value": true,
+  "sample_output": "C:\\Users\\Familia\\Documentos\\Degrau-PDFs",
+  "sample_errors": {}
+}

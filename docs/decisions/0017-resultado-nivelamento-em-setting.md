@@ -18,6 +18,7 @@ Por decisão do Diretor, esse recurso entra antes do release `0.15.0` **sem nova
      {
        "mode": "answers",
        "graded_at": "2026-12-10T12:00:00Z",
+       "total_seconds": 720,
        "items": [
          { "position": 1, "status": "correct", "given_answer": "5" },
          { "position": 2, "status": "wrong", "given_answer": "6" },
@@ -25,6 +26,7 @@ Por decisão do Diretor, esse recurso entra antes do release `0.15.0` **sem nova
        ]
      }
      ```
+   - `total_seconds` (adicionado em `feat/pdf-folhas`, PR A) é **opcional** (`#[serde(default, skip_serializing_if = "Option::is_none")]`): quando informado na correção do nivelamento (1 a 7200 s), é exibido apenas de forma informativa no resultado do nivelamento e preservado em backup/restauração. **Não participa de nenhuma regra** de avaliação, maestria ou progressão. Resultados antigos gravados sem `total_seconds` permanecem 100% válidos.
    - `given_answer` só é gravado no modo `answers` quando o aluno respondeu (omitido em `marks` e em `not_done`). **Nenhum** texto de resposta do aluno é registrado em logs (`tracing`).
    - Dados estáticos da folha (`prompt`, resposta esperada, `stage_id` por questão) **não são duplicados**: já existem no snapshot `worksheet.items_json`.
    - Em `GradeMarkItem` (modo `marks`), o campo aditivo opcional `not_done: bool` (`#[serde(default)]`) diferencia marcação de erro (`wrong`) de questão não feita via `"Parou aqui"` (`not_done`), sem alterar o cálculo de `evaluate_fixed_placement` (`correct = false` em ambos).

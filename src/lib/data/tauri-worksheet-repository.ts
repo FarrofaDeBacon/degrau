@@ -3,6 +3,8 @@ import type {
   AnswerKey,
   GradeSubmission,
   GradedWorksheetResult,
+  PdfExportKind,
+  PdfExportResult,
   PlacementResult,
   PlacementResultDetail,
   PrintableWorksheet,
@@ -93,12 +95,14 @@ export class TauriWorksheetRepository implements WorksheetRepository {
     studentId: string,
     worksheetId: string,
     submission: GradeSubmission,
+    totalSeconds: number | null = null,
   ): Promise<PlacementResult> {
     return invoke<PlacementResult>("grade_placement_worksheet", {
       payload: {
         student_id: studentId,
         worksheet_id: worksheetId,
         submission,
+        ...(totalSeconds !== null ? { total_seconds: totalSeconds } : {}),
       },
     });
   }
@@ -108,6 +112,26 @@ export class TauriWorksheetRepository implements WorksheetRepository {
   ): Promise<PlacementResultDetail> {
     return invoke<PlacementResultDetail>("get_placement_result", {
       payload: { worksheet_id: worksheetId },
+    });
+  }
+
+  async getPdfExportFolder(): Promise<string | null> {
+    return invoke<string | null>("get_pdf_export_folder");
+  }
+
+  async choosePdfExportFolder(): Promise<string | null> {
+    return invoke<string | null>("choose_pdf_export_folder");
+  }
+
+  async exportWorksheetPdfs(
+    worksheetIds: string[],
+    kind: PdfExportKind,
+  ): Promise<PdfExportResult | null> {
+    return invoke<PdfExportResult | null>("export_worksheet_pdfs", {
+      payload: {
+        worksheet_ids: worksheetIds,
+        kind,
+      },
     });
   }
 }

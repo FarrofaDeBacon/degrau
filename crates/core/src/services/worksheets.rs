@@ -1,6 +1,6 @@
 use crate::domain::{
     AnswerKey, AnswerKeyItem, AttemptRecord, BlockOrigin, BlockResultRecord, CreateAuditLogInput,
-    GradeSubmission, GradedWorksheetResult, LatestPlacementRef, PlacementItemStatus,
+    GradeSubmission, GradedWorksheetResult, LatestPlacementRef, PdfExportKind, PlacementItemStatus,
     PlacementResultDetail, PlacementResultItem, PlacementStageSummary, PrintableQuestion,
     PrintableWorksheet, SessionOrigin, Setting, SnapshotAnswer, StoredPlacementGrading,
     StoredPlacementGradingItem, StudentProgressRecord, WorksheetKind, WorksheetRecord,
@@ -27,6 +27,7 @@ use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
 pub const SETTING_PLACEMENT_GRADING_PREFIX: &str = "placement_grading:";
+pub const SETTING_PDF_EXPORT_DIR: &str = "pdf_export_dir";
 pub const WORKSHEET_MIN_BATCH_COUNT: u32 = 1;
 pub const WORKSHEET_MAX_BATCH_COUNT: u32 = 5;
 pub const WORKSHEET_PRACTICE_QUESTION_COUNT: usize = 20;
@@ -37,6 +38,60 @@ const PLACEMENT_DEDUP_SEED_STEP: u64 = 0x9E37_79B9_7F4A_7C15;
 
 pub fn placement_grading_setting_key(worksheet_id: &str) -> String {
     format!("{SETTING_PLACEMENT_GRADING_PREFIX}{worksheet_id}")
+}
+
+/// Nome ASCII canônico da operação para composição do nome de arquivo PDF (ADR-0018).
+const fn pdf_track_slug(track: Track) -> &'static str {
+    match track {
+        Track::Addition => "Soma",
+        Track::Subtraction => "Subtracao",
+        Track::Multiplication => "Multiplicacao",
+        Track::Division => "Divisao",
+        Track::Factors => "Multiplos-e-Divisores",
+        Track::Fractions => "Fracoes",
+        Track::Decimals => "Decimais",
+        Track::Percent => "Porcentagem",
+        Track::Powers => "Potencias-e-Raizes",
+    }
+}
+
+/// Gera o nome padronizado do arquivo PDF para uma folha ou gabarito (ADR-0018).
+///
+/// Regras:
+/// - ASCII puro, sem espaços, sem acentos e sem nome do aluno.
+/// - Treino: `<Operacao>_Nivel<NN>_<F-xxxx>.pdf` (ex.: `Soma_Nivel05_F-0012.pdf`).
+/// - Nivelamento: `Nivelamento_<Operacao>_<F-xxxx>.pdf` (ex.: `Nivelamento_Fracoes_F-0094.pdf`).
+/// - Gabarito: mesmo nome com sufixo `_Gabarito` antes de `.pdf`.
+pub fn pdf_file_name(
+    worksheet_kind: WorksheetKind,
+    track: Track,
+    stage_id: Option<&StageId>,
+    short_code: &str,
+    export_kind: PdfExportKind,
+) -> String {
+    let op = pdf_track_slug(track);
+    let clean_code: String = short_code
+        .trim()
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .collect();
+    let code = if clean_code.is_empty() {
+        "F-0000"
+    } else {
+        clean_code.as_str()
+    };
+    let suffix = match export_kind {
+        PdfExportKind::Sheet => "",
+        PdfExportKind::AnswerKey => "_Gabarito",
+    };
+
+    match worksheet_kind {
+        WorksheetKind::Practice => {
+            let stage_num = stage_id.map(|s| s.number).unwrap_or(1);
+            format!("{op}_Nivel{stage_num:02}_{code}{suffix}.pdf")
+        }
+        WorksheetKind::Placement => format!("Nivelamento_{op}_{code}{suffix}.pdf"),
+    }
 }
 
 pub fn format_short_code(number: u64) -> String {
@@ -994,6 +1049,24 @@ impl CoreServices {
         worksheet_id: &str,
         submission: &GradeSubmission,
     ) -> Result<PlacementResult> {
+        self.grade_placement_worksheet_with_time(student_id, worksheet_id, submission, None)
+            .await
+    }
+
+    pub async fn grade_placement_worksheet_with_time(
+        &self,
+        student_id: &str,
+        worksheet_id: &str,
+        submission: &GradeSubmission,
+        total_seconds: Option<u32>,
+    ) -> Result<PlacementResult> {
+        if let Some(secs) = total_seconds {
+            if !(WORKSHEET_MIN_TOTAL_SECONDS..=WORKSHEET_MAX_TOTAL_SECONDS).contains(&secs) {
+                return Err(CoreError::Validation(format!(
+                    "Tempo total deve estar entre {WORKSHEET_MIN_TOTAL_SECONDS} e {WORKSHEET_MAX_TOTAL_SECONDS} segundos."
+                )));
+            }
+        }
         let student = self
             .require_active_student_for_worksheet(student_id)
             .await?;
@@ -1108,6 +1181,7 @@ impl CoreServices {
         let stored_grading = StoredPlacementGrading {
             mode: mode_str.to_string(),
             graded_at: now.clone(),
+            total_seconds,
             items: stored_items,
         };
         let grading_key = placement_grading_setting_key(&ws.id);
@@ -1233,6 +1307,7 @@ impl CoreServices {
                 track: ws.track,
                 graded_at: ws.graded_at,
                 mode: None,
+                total_seconds: None,
                 placed_stage: current_stage,
                 last_mastered: None,
                 not_done_count: 0,
@@ -1329,6 +1404,7 @@ impl CoreServices {
             track: ws.track,
             graded_at: Some(stored.graded_at),
             mode: Some(stored.mode),
+            total_seconds: stored.total_seconds,
             placed_stage: eval.placed_stage,
             last_mastered: eval.last_mastered,
             not_done_count,
@@ -1336,6 +1412,76 @@ impl CoreServices {
             items,
             details_available: true,
         })
+    }
+
+    /// Retorna a pasta padrão configurada para exportação de PDFs (`setting["pdf_export_dir"]`).
+    pub async fn get_pdf_export_folder(&self) -> Result<Option<String>> {
+        let existing = self.stores.settings.get(SETTING_PDF_EXPORT_DIR).await?;
+        Ok(existing
+            .map(|s| s.setting_value.trim().to_string())
+            .filter(|v| !v.is_empty()))
+    }
+
+    /// Persiste a pasta padrão escolhida para exportação de PDFs (`setting["pdf_export_dir"]`).
+    pub async fn set_pdf_export_folder(&self, folder: &str) -> Result<String> {
+        let trimmed = folder.trim();
+        if trimmed.is_empty() {
+            return Err(CoreError::Validation(
+                "Pasta de exportação de PDF não pode ser vazia.".to_string(),
+            ));
+        }
+        let now = format_utc_rfc3339(self.clock.now_unix_seconds());
+        let setting = Setting {
+            id: Uuid::now_v7().to_string(),
+            setting_key: SETTING_PDF_EXPORT_DIR.to_string(),
+            setting_value: trimmed.to_string(),
+            created_at: now.clone(),
+            updated_at: now,
+        };
+        self.stores.settings.set(&setting).await?;
+        Ok(trimmed.to_string())
+    }
+
+    /// Valida os identificadores e gera os nomes padronizados dos arquivos PDF a exportar (ADR-0018).
+    /// Retorna lista `(worksheet_id, file_name)` preservando a ordem solicitada.
+    pub async fn plan_pdf_export(
+        &self,
+        worksheet_ids: &[String],
+        export_kind: PdfExportKind,
+    ) -> Result<Vec<(String, String)>> {
+        if worksheet_ids.is_empty() {
+            return Err(CoreError::Validation(
+                "Selecione ao menos uma folha para exportar em PDF.".to_string(),
+            ));
+        }
+        let mut plan = Vec::with_capacity(worksheet_ids.len());
+        let mut seen = HashSet::with_capacity(worksheet_ids.len());
+        for raw_id in worksheet_ids {
+            let id = raw_id.trim();
+            if id.is_empty() {
+                return Err(CoreError::Validation(
+                    "Identificador de folha inválido para exportação em PDF.".to_string(),
+                ));
+            }
+            if !seen.insert(id.to_string()) {
+                continue;
+            }
+            let ws = self
+                .stores
+                .worksheets
+                .find_by_id(id)
+                .await?
+                .ok_or_else(|| CoreError::NotFound(format!("Folha '{id}' não encontrada.")))?;
+            let file_name = pdf_file_name(
+                ws.kind,
+                ws.track,
+                ws.stage_id.as_ref(),
+                &ws.short_code,
+                export_kind,
+            );
+            plan.push((ws.id, file_name));
+        }
+        Ok(plan)
     }
 
     /// Retorna, para cada trilha que possui ao menos uma folha de nivelamento corrigida,

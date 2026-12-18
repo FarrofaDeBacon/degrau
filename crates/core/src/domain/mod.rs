@@ -731,6 +731,8 @@ pub struct StoredPlacementGradingItem {
 pub struct StoredPlacementGrading {
     pub mode: String,
     pub graded_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_seconds: Option<u32>,
     pub items: Vec<StoredPlacementGradingItem>,
 }
 
@@ -761,12 +763,33 @@ pub struct PlacementResultDetail {
     pub track: Track,
     pub graded_at: Option<String>,
     pub mode: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_seconds: Option<u32>,
     pub placed_stage: StageId,
     pub last_mastered: Option<StageId>,
     pub not_done_count: u32,
     pub stages: Vec<PlacementStageSummary>,
     pub items: Vec<PlacementResultItem>,
     pub details_available: bool,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PdfExportKind {
+    Sheet,
+    AnswerKey,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ExportedPdfFile {
+    pub file_name: String,
+    pub size_bytes: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PdfExportResult {
+    pub folder: String,
+    pub files: Vec<ExportedPdfFile>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
