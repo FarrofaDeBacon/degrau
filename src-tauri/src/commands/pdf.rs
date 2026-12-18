@@ -4,23 +4,21 @@ use serde::Deserialize;
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
+use std::path::{Path, PathBuf};
+use uuid::Uuid;
+
 #[cfg(windows)]
 use crate::{is_prod_channel, BUILD_CHANNEL_RAW};
 #[cfg(windows)]
 use degrau_core::ExportedPdfFile;
-#[cfg(windows)]
-use std::path::PathBuf;
 #[cfg(windows)]
 use std::sync::{Arc, Mutex};
 #[cfg(windows)]
 use std::time::Duration;
 #[cfg(windows)]
 use tauri::{Listener, WebviewUrl, WebviewWindowBuilder};
-#[cfg(windows)]
-use uuid::Uuid;
 
-#[cfg(windows)]
-const ENV_DEGRAU_PDF_EXPORT_DIR: &str = "DEGRAU_PDF_EXPORT_DIR";
+pub const ENV_DEGRAU_PDF_EXPORT_DIR: &str = "DEGRAU_PDF_EXPORT_DIR";
 
 #[cfg(windows)]
 const A4_WIDTH_INCHES: f64 = 210.0 / 25.4;
@@ -114,12 +112,16 @@ pub async fn export_worksheet_pdfs(
     )
 }
 
-#[cfg(windows)]
-fn resolve_test_channel_pdf_dir_override() -> Result<Option<PathBuf>, String> {
-    if is_prod_channel(BUILD_CHANNEL_RAW, cfg!(debug_assertions)) {
+/// Resolve o override `DEGRAU_PDF_EXPORT_DIR` **exclusivamente** no canal de teste.
+/// Em builds `prod` (`is_prod == true`), devolve sempre `Ok(None)`, ignorando a variável.
+pub fn resolve_test_channel_pdf_dir_override_for(
+    is_prod: bool,
+    raw_env: Option<&str>,
+) -> Result<Option<PathBuf>, String> {
+    if is_prod {
         return Ok(None);
     }
-    let Ok(raw) = std::env::var(ENV_DEGRAU_PDF_EXPORT_DIR) else {
+    let Some(raw) = raw_env else {
         return Ok(None);
     };
     let trimmed = raw.trim();
@@ -139,6 +141,48 @@ fn resolve_test_channel_pdf_dir_override() -> Result<Option<PathBuf>, String> {
         )
     })?;
     Ok(Some(dir))
+}
+
+#[cfg(windows)]
+fn resolve_test_channel_pdf_dir_override() -> Result<Option<PathBuf>, String> {
+    let raw = std::env::var(ENV_DEGRAU_PDF_EXPORT_DIR).ok();
+    resolve_test_channel_pdf_dir_override_for(
+        is_prod_channel(BUILD_CHANNEL_RAW, cfg!(debug_assertions)),
+        raw.as_deref(),
+    )
+}
+
+/// Valida que a pasta de destino existe, é um diretório e aceita gravação de arquivos
+/// antes de abrir qualquer janela oculta de renderização. Falha com mensagem calma
+/// caso a pasta não exista, aponte para arquivo, não tenha permissão ou não tenha espaço.
+pub fn validate_export_target_dir(dir: &Path) -> Result<(), String> {
+    if !dir.exists() {
+        return Err(format!(
+            "A pasta escolhida para salvar PDFs não existe mais ({}). Escolha outra pasta em Configurações.",
+            dir.display()
+        ));
+    }
+    if !dir.is_dir() {
+        return Err(format!(
+            "O caminho escolhido para salvar PDFs não é uma pasta válida ({}). Escolha outra pasta em Configurações.",
+            dir.display()
+        ));
+    }
+    let probe_path = dir.join(format!(".degrau-pdf-write-check-{}.tmp", Uuid::now_v7()));
+    match std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&probe_path)
+    {
+        Ok(_) => {
+            let _ = std::fs::remove_file(&probe_path);
+            Ok(())
+        }
+        Err(err) => Err(format!(
+            "Não foi possível gravar na pasta escolhida ({}). Verifique permissões ou espaço em disco e tente outra pasta. Detalhe: {err}",
+            dir.display()
+        )),
+    }
 }
 
 #[cfg(windows)]
@@ -403,6 +447,8 @@ pub async fn export_worksheet_pdfs(
         }
     };
 
+    validate_export_target_dir(&target_dir)?;
+
     let kind_param = match payload.kind {
         PdfExportKind::Sheet => "sheet",
         PdfExportKind::AnswerKey => "answer_key",
@@ -425,4 +471,76 @@ pub async fn export_worksheet_pdfs(
         folder: target_dir.to_string_lossy().to_string(),
         files: exported_files,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::is_prod_channel;
+
+    #[test]
+    fn pdf_export_dir_override_is_strictly_ignored_in_prod_channel() {
+        let tmp = std::env::temp_dir().join(format!("degrau-prod-ignore-{}", Uuid::now_v7()));
+        let tmp_str = tmp.to_string_lossy().to_string();
+
+        // Em canal prod (release + DEGRAU_CHANNEL="prod"), nunca aceita override nem cria pasta.
+        assert!(is_prod_channel(Some("prod"), false));
+        let prod_res = resolve_test_channel_pdf_dir_override_for(
+            is_prod_channel(Some("prod"), false),
+            Some(&tmp_str),
+        );
+        assert_eq!(prod_res, Ok(None));
+        assert!(!tmp.exists(), "prod não deve criar a pasta do override");
+
+        // No canal teste (DEGRAU_CHANNEL ausente ou debug), rejeita caminho relativo e aceita absoluto.
+        assert!(!is_prod_channel(None, false));
+        let rel_err = resolve_test_channel_pdf_dir_override_for(
+            is_prod_channel(None, false),
+            Some("pasta/relativa"),
+        );
+        assert!(rel_err.is_err());
+
+        let blank_res =
+            resolve_test_channel_pdf_dir_override_for(is_prod_channel(None, false), Some("   "));
+        assert_eq!(blank_res, Ok(None));
+
+        let test_ok =
+            resolve_test_channel_pdf_dir_override_for(is_prod_channel(None, false), Some(&tmp_str))
+                .expect("canal teste deve aceitar caminho absoluto");
+        assert_eq!(test_ok.as_deref(), Some(tmp.as_path()));
+        assert!(tmp.is_dir());
+
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn validate_export_target_dir_handles_missing_file_and_writable_dir_calmly() {
+        let root = std::env::temp_dir().join(format!("degrau-pdf-dir-check-{}", Uuid::now_v7()));
+        std::fs::create_dir_all(&root).unwrap();
+
+        // Pasta inexistente -> erro calmo
+        let missing = root.join("nao-existe");
+        let err_missing = validate_export_target_dir(&missing).unwrap_err();
+        assert!(err_missing.contains("não existe mais"));
+
+        // Caminho apontando para arquivo comum -> erro calmo
+        let file_path = root.join("arquivo.txt");
+        std::fs::write(&file_path, b"oi").unwrap();
+        let err_file = validate_export_target_dir(&file_path).unwrap_err();
+        assert!(err_file.contains("não é uma pasta válida"));
+
+        // Pasta válida gravável -> Ok e sem arquivo temporário residual
+        validate_export_target_dir(&root).expect("pasta gravável deve passar");
+        let entries: Vec<_> = std::fs::read_dir(&root)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .collect();
+        assert_eq!(
+            entries.len(),
+            1,
+            "arquivo de sonda temporário deve ser removido"
+        );
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }

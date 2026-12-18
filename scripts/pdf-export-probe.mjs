@@ -8,14 +8,22 @@
  * - WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9222"
  *   (variável de ambiente apenas — nunca em tauri.conf.json nem em prod)
  *
- * Conecta via chromium.connectOverCDP, cria aluno e folhas pelo backend real do app,
- * invoca o comando Rust `export_worksheet_pdfs` (WebView2 PrintToPdf) para:
- *   1. Folha de treino (`Soma_Nivel01_F-0001.pdf`, 1 página A4)
- *   2. Gabarito separado (`Soma_Nivel01_F-0001_Gabarito.pdf`, 1 página A4)
- *   3. Folha de nivelamento (`Nivelamento_Soma_F-0002.pdf`, 2 páginas A4)
- * e valida: nomes exatos, cabeçalho `%PDF-`, MediaBox A4 (595,28 × 841,89 pt ± 1 pt),
- * número de páginas e ausência de `"tauri.localhost"` e cabeçalho/rodapé de navegador
- * nos streams descomprimidos do PDF.
+ * Conecta via chromium.connectOverCDP e valida no WebView2 real:
+ * 1. Sete tipos de PDF:
+ *    - Treino em linha (`addition.01`, 1 pág. A4)
+ *    - Treino armada (`addition.06`, 1 pág. A4)
+ *    - Treino chave de divisão (`division.03`, 1 pág. A4)
+ *    - Frações (`fractions.05`, 1 pág. A4)
+ *    - Potências e raízes (`powers.12`, 1 pág. A4 — valida fontes embutidas + glifo √)
+ *    - Nivelamento (`addition`, 2 págs. A4)
+ *    - Gabarito separado (`addition.06`, 1 pág. A4)
+ * 2. Cabeçalho `%PDF-`, MediaBox A4 (595,28 × 841,89 pt ± 1 pt), nº de páginas,
+ *    texto extraível via decodificação ToUnicode CMap, fontes embutidas,
+ *    ausência de `"tauri.localhost"` e de data/hora do navegador.
+ * 3. Folha do aluno nunca contém respostas do gabarito (nem "Gabarito").
+ * 4. Exportação de 5 folhas seguidas sem vazamento de janelas/targets nem de
+ *    processos `msedgewebview2` (contagem antes e depois).
+ * 5. Zero requisições de rede externas.
  */
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -83,6 +91,16 @@ async function waitForCdp(port, timeoutMs = 25_000) {
   );
 }
 
+function countProbeWebViewProcesses(webviewDir) {
+  const escaped = webviewDir.replace(/'/g, "''");
+  const psCmd = `(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf('${escaped}', [System.StringComparison]::OrdinalIgnoreCase) -ge 0 } | Measure-Object).Count`;
+  const res = spawnSync("powershell.exe", ["-NoProfile", "-Command", psCmd], {
+    encoding: "utf-8",
+  });
+  const parsed = Number.parseInt((res.stdout ?? "").trim(), 10);
+  return Number.isFinite(parsed) ? parsed : -1;
+}
+
 function countPdfPages(buffer) {
   const raw = buffer.toString("latin1");
   const matches = raw.match(/\/Type\s*\/Page\b(?!s)/g);
@@ -108,13 +126,19 @@ function extractPdfMediaBoxes(buffer) {
   return boxes;
 }
 
-/**
- * Extrai todo texto bruto + conteúdo descomprimido de streams FlateDecode do PDF
- * para conferir ausência de URL (`tauri.localhost`) e cabeçalho/rodapé do navegador.
- */
-function extractSearchablePdfText(buffer) {
+function extractEmbeddedFonts(buffer) {
   const raw = buffer.toString("latin1");
-  const chunks = [raw];
+  const fonts = new Set();
+  const regex = /\/BaseFont\s*\/([^\s/[\]()<>]+)/g;
+  let m;
+  while ((m = regex.exec(raw)) !== null) {
+    fonts.add(m[1]);
+  }
+  return Array.from(fonts).sort();
+}
+
+function inflateAllPdfStreams(buffer) {
+  const streams = [];
   const streamToken = Buffer.from("stream");
   const endstreamToken = Buffer.from("endstream");
 
@@ -143,17 +167,183 @@ function extractSearchablePdfText(buffer) {
     const slice = buffer.subarray(dataStart, dataEnd);
     try {
       const inflated = zlib.inflateSync(slice);
-      chunks.push(inflated.toString("latin1"));
+      streams.push(inflated.toString("latin1"));
     } catch {
-      // Nem todo stream usa FlateDecode; ignora streams não comprimidos/fontes
+      // Ignora streams de fontes binárias/não-FlateDecode
     }
     cursor = endIdx + endstreamToken.length;
   }
-
-  return chunks.join("\n");
+  return streams;
 }
 
-function validatePdfFile(filePath, expectedPages) {
+function hexToUtf16String(hex) {
+  let out = "";
+  for (let i = 0; i + 3 < hex.length; i += 4) {
+    const code = Number.parseInt(hex.slice(i, i + 4), 16);
+    if (Number.isFinite(code)) {
+      out += String.fromCharCode(code);
+    }
+  }
+  return out;
+}
+
+/**
+ * Decodifica ToUnicode CMaps e operadores Tj/TJ de PDFs gerados pelo Skia/Chromium
+ * para extrair o texto real legível (UTF-8) de cada página.
+ */
+function extractPdfReadableText(buffer) {
+  const raw = buffer.toString("latin1");
+  const streams = inflateAllPdfStreams(buffer);
+
+  // Mapeia cada objeto `N 0 obj ... /ToUnicode M 0 R` e associa aos nomes de fonte `/F1 -> cmap`
+  const objStreams = new Map();
+  const objRegex = /(\d+)\s+0\s+obj\b([\s\S]*?)endobj/g;
+  let objMatch;
+  while ((objMatch = objRegex.exec(raw)) !== null) {
+    const objId = objMatch[1];
+    const body = objMatch[2];
+    const streamIdx = body.indexOf("stream");
+    if (streamIdx !== -1) {
+      let dataStart = streamIdx + 6;
+      if (body[dataStart] === "\r" && body[dataStart + 1] === "\n") {
+        dataStart += 2;
+      } else if (body[dataStart] === "\n") {
+        dataStart += 1;
+      }
+      const endIdx = body.indexOf("endstream", dataStart);
+      if (endIdx !== -1) {
+        let dataEnd = endIdx;
+        while (
+          dataEnd > dataStart &&
+          (body[dataEnd - 1] === "\n" || body[dataEnd - 1] === "\r")
+        ) {
+          dataEnd -= 1;
+        }
+        const rawSlice = Buffer.from(body.slice(dataStart, dataEnd), "latin1");
+        try {
+          objStreams.set(objId, zlib.inflateSync(rawSlice).toString("latin1"));
+        } catch {
+          objStreams.set(objId, rawSlice.toString("latin1"));
+        }
+      }
+    }
+  }
+
+  function parseCmap(cmapText) {
+    const map = new Map();
+    const bfcharBlocks = cmapText.matchAll(/beginbfchar([\s\S]*?)endbfchar/g);
+    for (const block of bfcharBlocks) {
+      for (const line of block[1].matchAll(
+        /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g,
+      )) {
+        map.set(line[1].toUpperCase(), hexToUtf16String(line[2]));
+      }
+    }
+    const bfrangeBlocks = cmapText.matchAll(
+      /beginbfrange([\s\S]*?)endbfrange/g,
+    );
+    for (const block of bfrangeBlocks) {
+      // Forma 1: <lo> <hi> <targetStart>
+      for (const line of block[1].matchAll(
+        /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g,
+      )) {
+        const start = Number.parseInt(line[1], 16);
+        const end = Number.parseInt(line[2], 16);
+        const targetStart = Number.parseInt(line[3], 16);
+        const width = line[1].length;
+        for (let code = start; code <= end; code += 1) {
+          const key = code.toString(16).toUpperCase().padStart(width, "0");
+          const ch = String.fromCodePoint(targetStart + (code - start));
+          map.set(key, ch);
+        }
+      }
+      // Forma 2: <lo> <hi> [ <u1> <u2> ... ]
+      for (const line of block[1].matchAll(
+        /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*\[([^\]]+)\]/g,
+      )) {
+        const start = Number.parseInt(line[1], 16);
+        const end = Number.parseInt(line[2], 16);
+        const width = line[1].length;
+        const targets = [...line[3].matchAll(/<([0-9A-Fa-f]+)>/g)].map(
+          (m) => m[1],
+        );
+        for (let code = start; code <= end; code += 1) {
+          const idx = code - start;
+          if (idx < targets.length) {
+            const key = code.toString(16).toUpperCase().padStart(width, "0");
+            map.set(key, hexToUtf16String(targets[idx]));
+          }
+        }
+      }
+    }
+    return map;
+  }
+
+  // Descobre objetos de fonte -> ToUnicode CMap
+  const fontObjToCmap = new Map();
+  for (const m of raw.matchAll(/(\d+)\s+0\s+obj\b([\s\S]*?)endobj/g)) {
+    const objId = m[1];
+    const body = m[2];
+    const toUni = body.match(/\/ToUnicode\s+(\d+)\s+0\s+R/);
+    if (toUni && objStreams.has(toUni[1])) {
+      fontObjToCmap.set(objId, parseCmap(objStreams.get(toUni[1])));
+    }
+  }
+
+  // Descobre nomes locais de fonte (/F1, /F4, /f-0-0...) -> CMap
+  const fontNameToCmap = new Map();
+  for (const m of raw.matchAll(
+    /\/([A-Za-z][A-Za-z0-9_.-]*)\s+(\d+)\s+0\s+R/g,
+  )) {
+    const fontName = m[1];
+    const objId = m[2];
+    if (fontObjToCmap.has(objId)) {
+      fontNameToCmap.set(fontName, fontObjToCmap.get(objId));
+    }
+  }
+
+  // Decodifica operadores BT ... ET dos streams de conteúdo
+  const decodedParts = [];
+  for (const stream of streams) {
+    if (!stream.includes("BT") || !stream.includes("ET")) continue;
+    let currentCmap = null;
+    const tokenRegex =
+      /\/([A-Za-z][A-Za-z0-9_.-]*)\s+[\d.]+\s+Tf|<([0-9A-Fa-f]+)>|\(([^()]*(?:\\.[^()]*)*)\)|ET/g;
+    let tok;
+    while ((tok = tokenRegex.exec(stream)) !== null) {
+      if (tok[1]) {
+        currentCmap = fontNameToCmap.get(tok[1]) ?? null;
+      } else if (tok[2]) {
+        const hex = tok[2].toUpperCase();
+        if (currentCmap && hex.length >= 4 && hex.length % 4 === 0) {
+          let chunk = "";
+          for (let i = 0; i < hex.length; i += 4) {
+            const k = hex.slice(i, i + 4);
+            chunk += currentCmap.get(k) ?? "";
+          }
+          if (chunk) decodedParts.push(chunk);
+        } else if (currentCmap && hex.length >= 2 && hex.length % 2 === 0) {
+          let chunk = "";
+          for (let i = 0; i < hex.length; i += 2) {
+            const k = hex.slice(i, i + 2);
+            chunk += currentCmap.get(k) ?? "";
+          }
+          if (chunk) decodedParts.push(chunk);
+        }
+      } else if (tok[3]) {
+        decodedParts.push(tok[3].replace(/\\([()\\])/g, "$1"));
+      } else if (tok[0] === "ET") {
+        decodedParts.push("\n");
+      }
+    }
+  }
+
+  const decodedText = decodedParts.join("");
+  const rawSearchable = [raw, ...streams, decodedText].join("\n");
+  return { decodedText, rawSearchable };
+}
+
+function validatePdfFile(filePath, expectedPages, opts = {}) {
   if (!fs.existsSync(filePath)) {
     throw new Error(`Arquivo PDF não encontrado: ${filePath}`);
   }
@@ -187,21 +377,32 @@ function validatePdfFile(filePath, expectedPages) {
     }
   }
 
-  const searchable = extractSearchablePdfText(buf);
-  if (/tauri\.localhost/i.test(searchable)) {
+  const fonts = extractEmbeddedFonts(buf);
+  if (fonts.length === 0) {
+    throw new Error(
+      `${path.basename(filePath)}: nenhuma fonte embutida encontrada`,
+    );
+  }
+
+  const { decodedText, rawSearchable } = extractPdfReadableText(buf);
+  if (decodedText.trim().length < 20) {
+    throw new Error(
+      `${path.basename(filePath)}: texto extraível vazio ou muito curto (${decodedText.trim().length} chars)`,
+    );
+  }
+  if (/tauri\.localhost/i.test(rawSearchable)) {
     throw new Error(
       `${path.basename(filePath)}: encontrou URL 'tauri.localhost' no PDF`,
     );
   }
-  if (/http:\/\/localhost/i.test(searchable)) {
+  if (/http:\/\/localhost/i.test(rawSearchable)) {
     throw new Error(
       `${path.basename(filePath)}: encontrou 'http://localhost' no PDF`,
     );
   }
-  // Formato típico de data/hora de cabeçalho do Chromium/WebView2 (ex.: "12/18/26, 2:30 PM" ou "18/12/2026, 14:30")
   if (
     /\b\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}(\s*[AP]M)?\b/i.test(
-      searchable,
+      rawSearchable,
     )
   ) {
     throw new Error(
@@ -209,11 +410,36 @@ function validatePdfFile(filePath, expectedPages) {
     );
   }
 
+  for (const mustContain of opts.mustContain ?? []) {
+    if (!decodedText.includes(mustContain)) {
+      throw new Error(
+        `${path.basename(filePath)}: texto extraível não contém ${JSON.stringify(mustContain)} (amostra: ${JSON.stringify(decodedText.slice(0, 240))})`,
+      );
+    }
+  }
+  for (const mustNotContain of opts.mustNotContain ?? []) {
+    if (decodedText.includes(mustNotContain)) {
+      throw new Error(
+        `${path.basename(filePath)}: texto extraível contém trecho proibido ${JSON.stringify(mustNotContain)}`,
+      );
+    }
+  }
+  for (const fontSubstr of opts.mustEmbedFontMatching ?? []) {
+    if (!fonts.some((f) => f.includes(fontSubstr))) {
+      throw new Error(
+        `${path.basename(filePath)}: fonte embutida contendo ${JSON.stringify(fontSubstr)} não encontrada em ${JSON.stringify(fonts)}`,
+      );
+    }
+  }
+
   return {
     fileName: path.basename(filePath),
     sizeBytes: buf.length,
     pages,
     mediaBox: boxes[0],
+    extractedChars: decodedText.trim().length,
+    embeddedFonts: fonts,
+    hasSqrtGlyph: decodedText.includes("√"),
   };
 }
 
@@ -250,6 +476,7 @@ async function main() {
     const versionInfo = await waitForCdp(DEBUG_PORT);
     browser = await chromium.connectOverCDP(`http://127.0.0.1:${DEBUG_PORT}`);
 
+    const externalRequests = [];
     let page = null;
     for (let i = 0; i < 40; i += 1) {
       for (const ctx of browser.contexts()) {
@@ -270,6 +497,20 @@ async function main() {
       );
     }
 
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://tauri.localhost") &&
+        !url.startsWith("https://tauri.localhost") &&
+        !url.startsWith("http://ipc.localhost") &&
+        !url.startsWith("ipc:") &&
+        !url.startsWith("data:") &&
+        !url.startsWith("blob:")
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
     await page.waitForFunction(
       () =>
         typeof window !== "undefined" &&
@@ -278,7 +519,8 @@ async function main() {
       { timeout: 20_000 },
     );
 
-    const probeResult = await page.evaluate(async () => {
+    // Prepara aluno, libera frações e potências pelo painel real e cria as 6 folhas-base
+    const setupData = await page.evaluate(async () => {
       const invoke = window.__TAURI_INTERNALS__.invoke;
       const student = await invoke("create_student", {
         payload: { name: "SondaPDF", birth_year: 2016 },
@@ -286,8 +528,24 @@ async function main() {
       await invoke("set_current_student", {
         payload: { student_id: student.id },
       });
+      await invoke("setup_parent_pin", {
+        payload: { pin: "2468", pin_confirm: "2468" },
+      });
+      const unlocked = await invoke("unlock_parent_panel", {
+        payload: { pin: "2468" },
+      });
+      for (const track of ["fractions", "powers"]) {
+        await invoke("set_track_unlocked", {
+          payload: {
+            token: unlocked.token,
+            student_id: student.id,
+            track,
+            unlocked: true,
+          },
+        });
+      }
 
-      const practiceList = await invoke("create_worksheets", {
+      const [wsHorizontal] = await invoke("create_worksheets", {
         payload: {
           student_id: student.id,
           track: "addition",
@@ -295,70 +553,240 @@ async function main() {
           count: 1,
         },
       });
-      const placementWs = await invoke("create_placement_worksheet", {
+      const [wsStacked] = await invoke("create_worksheets", {
+        payload: {
+          student_id: student.id,
+          track: "addition",
+          stage_id: "addition.09",
+          count: 1,
+        },
+      });
+      const [wsDivision] = await invoke("create_worksheets", {
+        payload: {
+          student_id: student.id,
+          track: "division",
+          stage_id: "division.03",
+          count: 1,
+        },
+      });
+      const [wsFractions] = await invoke("create_worksheets", {
+        payload: {
+          student_id: student.id,
+          track: "fractions",
+          stage_id: "fractions.05",
+          count: 1,
+        },
+      });
+      const [wsPowers] = await invoke("create_worksheets", {
+        payload: {
+          student_id: student.id,
+          track: "powers",
+          stage_id: "powers.12",
+          count: 1,
+        },
+      });
+      const wsPlacement = await invoke("create_placement_worksheet", {
         payload: {
           student_id: student.id,
           track: "addition",
         },
       });
 
-      const expPractice = await invoke("export_worksheet_pdfs", {
-        payload: {
-          worksheet_ids: [practiceList[0].worksheet_id],
-          kind: "sheet",
-        },
+      const stackedPrint = await invoke("get_worksheet_for_print", {
+        payload: { worksheet_id: wsStacked.worksheet_id },
       });
-      const expKey = await invoke("export_worksheet_pdfs", {
-        payload: {
-          worksheet_ids: [practiceList[0].worksheet_id],
-          kind: "answer_key",
-        },
-      });
-      const expPlacement = await invoke("export_worksheet_pdfs", {
-        payload: {
-          worksheet_ids: [placementWs.worksheet_id],
-          kind: "sheet",
-        },
+      const stackedKey = await invoke("get_answer_key", {
+        payload: { worksheet_id: wsStacked.worksheet_id },
       });
 
       return {
-        practiceCode: practiceList[0].short_code,
-        placementCode: placementWs.short_code,
-        expPractice,
-        expKey,
-        expPlacement,
+        wsHorizontal,
+        wsStacked,
+        wsDivision,
+        wsFractions,
+        wsPowers,
+        wsPlacement,
+        stackedPrint,
+        stackedKey,
       };
     });
 
-    const expectedPracticeName = `Soma_Nivel01_${probeResult.practiceCode}.pdf`;
-    const expectedKeyName = `Soma_Nivel01_${probeResult.practiceCode}_Gabarito.pdf`;
-    const expectedPlacementName = `Nivelamento_Soma_${probeResult.placementCode}.pdf`;
+    // Mede processos msedgewebview2 e targets CDP ANTES do lote de 5 folhas seguidas
+    const targetsBefore = (
+      await fetchJsonLocal(`http://127.0.0.1:${DEBUG_PORT}/json/list`)
+    ).length;
+    const webviewProcsBefore = countProbeWebViewProcesses(webviewDir);
 
-    if (
-      probeResult.expPractice?.files?.[0]?.file_name !== expectedPracticeName
-    ) {
+    // Exporta 5 folhas seguidas (em linha, armada, chave, frações, potências) + nivelamento + gabarito
+    const exportOutcome = await page.evaluate(async (data) => {
+      const invoke = window.__TAURI_INTERNALS__.invoke;
+      const fiveSheets = await invoke("export_worksheet_pdfs", {
+        payload: {
+          worksheet_ids: [
+            data.wsHorizontal.worksheet_id,
+            data.wsStacked.worksheet_id,
+            data.wsDivision.worksheet_id,
+            data.wsFractions.worksheet_id,
+            data.wsPowers.worksheet_id,
+          ],
+          kind: "sheet",
+        },
+      });
+      const placementExp = await invoke("export_worksheet_pdfs", {
+        payload: {
+          worksheet_ids: [data.wsPlacement.worksheet_id],
+          kind: "sheet",
+        },
+      });
+      const keyExp = await invoke("export_worksheet_pdfs", {
+        payload: {
+          worksheet_ids: [data.wsStacked.worksheet_id],
+          kind: "answer_key",
+        },
+      });
+      return { fiveSheets, placementExp, keyExp };
+    }, setupData);
+
+    // Aguarda limpeza de janelas/processos após as 7 exportações
+    await sleep(2500);
+    const targetsListAfter = await fetchJsonLocal(
+      `http://127.0.0.1:${DEBUG_PORT}/json/list`,
+    );
+    const leakedExportTargets = targetsListAfter.filter((t) =>
+      String(t.url ?? "").includes("/worksheets/pdf-render"),
+    );
+    const webviewProcsAfter = countProbeWebViewProcesses(webviewDir);
+
+    if (leakedExportTargets.length > 0) {
       throw new Error(
-        `Nome inesperado para treino: ${JSON.stringify(probeResult.expPractice)}`,
+        `Vazamento de janelas/targets pdf-render após 5 folhas: ${JSON.stringify(leakedExportTargets)}`,
       );
     }
-    if (probeResult.expKey?.files?.[0]?.file_name !== expectedKeyName) {
+    if (webviewProcsBefore > 0 && webviewProcsAfter > webviewProcsBefore + 1) {
       throw new Error(
-        `Nome inesperado para gabarito: ${JSON.stringify(probeResult.expKey)}`,
+        `Possível vazamento de processos msedgewebview2: antes=${webviewProcsBefore}, depois=${webviewProcsAfter}`,
+      );
+    }
+
+    const expectedNames = {
+      horizontal: `Soma_Nivel01_${setupData.wsHorizontal.short_code}.pdf`,
+      stacked: `Soma_Nivel09_${setupData.wsStacked.short_code}.pdf`,
+      division: `Divisao_Nivel03_${setupData.wsDivision.short_code}.pdf`,
+      fractions: `Fracoes_Nivel05_${setupData.wsFractions.short_code}.pdf`,
+      powers: `Potencias-e-Raizes_Nivel12_${setupData.wsPowers.short_code}.pdf`,
+      placement: `Nivelamento_Soma_${setupData.wsPlacement.short_code}.pdf`,
+      answerKey: `Soma_Nivel09_${setupData.wsStacked.short_code}_Gabarito.pdf`,
+    };
+
+    const gotFiveNames = (exportOutcome.fiveSheets?.files ?? []).map(
+      (f) => f.file_name,
+    );
+    const expectedFiveNames = [
+      expectedNames.horizontal,
+      expectedNames.stacked,
+      expectedNames.division,
+      expectedNames.fractions,
+      expectedNames.powers,
+    ];
+    if (JSON.stringify(gotFiveNames) !== JSON.stringify(expectedFiveNames)) {
+      throw new Error(
+        `Nomes do lote de 5 folhas divergem: esperado=${JSON.stringify(expectedFiveNames)} obtido=${JSON.stringify(gotFiveNames)}`,
       );
     }
     if (
-      probeResult.expPlacement?.files?.[0]?.file_name !== expectedPlacementName
+      exportOutcome.placementExp?.files?.[0]?.file_name !==
+      expectedNames.placement
     ) {
       throw new Error(
-        `Nome inesperado para nivelamento: ${JSON.stringify(probeResult.expPlacement)}`,
+        `Nome inesperado para nivelamento: ${JSON.stringify(exportOutcome.placementExp)}`,
+      );
+    }
+    if (
+      exportOutcome.keyExp?.files?.[0]?.file_name !== expectedNames.answerKey
+    ) {
+      throw new Error(
+        `Nome inesperado para gabarito: ${JSON.stringify(exportOutcome.keyExp)}`,
+      );
+    }
+
+    // Identifica respostas distintivas da folha addition.09 (3-4 dígitos que não aparecem nos operandos nem no código)
+    const stackedPromptNumbers = new Set();
+    for (const q of setupData.stackedPrint.questions) {
+      for (const num of String(q.prompt).match(/\d+/g) ?? []) {
+        stackedPromptNumbers.add(num);
+      }
+    }
+    const distinctiveAnswers = setupData.stackedKey.items
+      .map((i) => String(i.expected_display))
+      .filter((ans) => /^\d{3,4}$/.test(ans) && !stackedPromptNumbers.has(ans));
+
+    if (distinctiveAnswers.length < 10) {
+      throw new Error(
+        `Esperava >= 10 respostas distintivas em addition.09, obteve ${distinctiveAnswers.length}`,
       );
     }
 
     const checks = [
-      validatePdfFile(path.join(exportDir, expectedPracticeName), 1),
-      validatePdfFile(path.join(exportDir, expectedKeyName), 1),
-      validatePdfFile(path.join(exportDir, expectedPlacementName), 2),
+      {
+        kind: "treino-em-linha",
+        ...validatePdfFile(path.join(exportDir, expectedNames.horizontal), 1, {
+          mustContain: ["Degrau", setupData.wsHorizontal.short_code],
+          mustNotContain: ["Gabarito"],
+        }),
+      },
+      {
+        kind: "treino-armada",
+        ...validatePdfFile(path.join(exportDir, expectedNames.stacked), 1, {
+          mustContain: ["Degrau", setupData.wsStacked.short_code],
+          mustNotContain: ["Gabarito", ...distinctiveAnswers],
+        }),
+      },
+      {
+        kind: "treino-chave-divisao",
+        ...validatePdfFile(path.join(exportDir, expectedNames.division), 1, {
+          mustContain: ["Degrau", setupData.wsDivision.short_code, "resto"],
+          mustNotContain: ["Gabarito"],
+        }),
+      },
+      {
+        kind: "treino-fracoes",
+        ...validatePdfFile(path.join(exportDir, expectedNames.fractions), 1, {
+          mustContain: ["Degrau", setupData.wsFractions.short_code],
+          mustNotContain: ["Gabarito"],
+        }),
+      },
+      {
+        kind: "treino-potencias-raizes",
+        ...validatePdfFile(path.join(exportDir, expectedNames.powers), 1, {
+          mustContain: ["Degrau", setupData.wsPowers.short_code, "√"],
+          mustNotContain: ["Gabarito"],
+          mustEmbedFontMatching: ["DegrauMath"],
+        }),
+      },
+      {
+        kind: "nivelamento",
+        ...validatePdfFile(path.join(exportDir, expectedNames.placement), 2, {
+          mustContain: ["Degrau", setupData.wsPlacement.short_code],
+          mustNotContain: ["Gabarito"],
+        }),
+      },
+      {
+        kind: "gabarito-separado",
+        ...validatePdfFile(path.join(exportDir, expectedNames.answerKey), 1, {
+          mustContain: [
+            "Gabarito",
+            setupData.wsStacked.short_code,
+            distinctiveAnswers[0],
+          ],
+        }),
+      },
     ];
+
+    if (externalRequests.length > 0) {
+      throw new Error(
+        `Requisições externas detectadas durante a sonda: ${JSON.stringify(externalRequests)}`,
+      );
+    }
 
     console.log(
       JSON.stringify(
@@ -366,6 +794,16 @@ async function main() {
           ok: true,
           browser: versionInfo.Browser,
           exePath: EXE_PATH,
+          externalRequestsCount: externalRequests.length,
+          distinctiveAnswersCheckedAbsentInStudentPdf:
+            distinctiveAnswers.length,
+          leakCheckFiveSheets: {
+            targetsBefore,
+            targetsAfter: targetsListAfter.length,
+            leakedExportTargets: leakedExportTargets.length,
+            webview2ProcessesBefore: webviewProcsBefore,
+            webview2ProcessesAfter: webviewProcsAfter,
+          },
           checks,
         },
         null,

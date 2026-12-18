@@ -69,21 +69,53 @@ Este PR (PR A da frente pré-release `0.16.0`) entrega três frentes sem migraç
 - **`pnpm test:e2e` (16/16 specs Playwright):** **PASSOU** (24.2 s, zero requisições externas e zero erros de página).
 - **`git diff Cargo.lock`:** apenas 2 arestas em `degrau-app` (`webview2-com`, `windows-core`); **0 novos `[[package]]`**.
 
+### Prova de Dependências (`git diff main..HEAD -- Cargo.lock`)
+
+- O [ADR-0018](../decisions/0018-exportacao-pdf-webview2.md) foi criado **antes** da codificação.
+- `src-tauri/Cargo.toml` adiciona `webview2-com = "=0.39.1"` e `windows-core = "=0.62.2"` em `[target.'cfg(windows)'.dependencies]`, fixando exatamente as versões já presentes como dependências transitivas do Tauri 2 no `Cargo.lock`.
+- Diff exato do `Cargo.lock` (**0 novos blocos `[[package]]`**):
+
+```diff
+  "tracing-appender",
+  "tracing-subscriber",
+  "uuid",
++ "webview2-com",
++ "windows-core",
+ ]
+```
+
 ### Sonda Real no WebView2 (`node scripts/pdf-export-probe.mjs`)
 
-Executada contra `D:\degrau-teste\degrau-app.exe` (canal teste, `DEGRAU_DATA_DIR` e `DEGRAU_PDF_EXPORT_DIR` temporários isolados, WebView2 `Edg/159.0.4402.55`):
+Executada contra `D:\degrau-teste\degrau-app.exe` (canal teste, `DEGRAU_DATA_DIR` e `DEGRAU_PDF_EXPORT_DIR` temporários isolados, WebView2 `Edg/159.0.4402.55`, **0 requisições de rede externas**):
 
-| Arquivo gerado | Tamanho | Páginas | MediaBox (A4 = 595,28 × 841,89 pt ± 1 pt) | Cabeçalho `%PDF-` / Sem URL/data do navegador |
-| :--- | ---: | ---: | :---: | :---: |
-| `Soma_Nivel01_F-0001.pdf` | 43.334 B | 1 | `594.96 × 841.92 pt` | OK |
-| `Soma_Nivel01_F-0001_Gabarito.pdf` | 24.798 B | 1 | `594.96 × 841.92 pt` | OK |
-| `Nivelamento_Soma_F-0002.pdf` | 46.996 B | 2 | `594.96 × 841.92 pt` | OK |
+| Tipo | Arquivo gerado | Tamanho | Págs. | MediaBox (A4 ± 1 pt) | Texto extraível (ToUnicode) | Fontes embutidas / `√` |
+| :--- | :--- | ---: | ---: | :---: | ---: | :--- |
+| Treino em linha (`addition.01`) | `Soma_Nivel01_F-0001.pdf` | 43.512 B | 1 | `594.96 × 841.92 pt` | 383 chars | SegoeUI (4 subsets) |
+| Treino armada (`addition.09`) | `Soma_Nivel09_F-0002.pdf` | 44.674 B | 1 | `594.96 × 841.92 pt` | 434 chars | SegoeUI (4 subsets); **19/19 respostas distintivas ausentes** |
+| Chave de divisão (`division.03`) | `Divisao_Nivel03_F-0003.pdf` | 45.557 B | 1 | `594.96 × 841.92 pt` | 465 chars | SegoeUI (4 subsets); contém `resto` |
+| Frações (`fractions.05`) | `Fracoes_Nivel05_F-0004.pdf` | 47.855 B | 1 | `594.96 × 841.92 pt` | 584 chars | SegoeUI (4 subsets) |
+| Potências e raízes (`powers.12`) | `Potencias-e-Raizes_Nivel12_F-0005.pdf` | 50.688 B | 1 | `594.96 × 841.92 pt` | 774 chars | SegoeUI + **`DAAAAA+DegrauMath-Regular`**; **`√` (U+221A) extraído** |
+| Nivelamento (`addition`) | `Nivelamento_Soma_F-0006.pdf` | 47.170 B | 2 | `594.96 × 841.92 pt` | 634 chars | SegoeUI (4 subsets) |
+| Gabarito separado (`addition.09`) | `Soma_Nivel09_F-0002_Gabarito.pdf` | 25.607 B | 1 | `594.96 × 841.92 pt` | 323 chars | SegoeUI (2 subsets); contém `Gabarito` + respostas |
+
+Todos os 7 arquivos passaram em: cabeçalho `%PDF-`, MediaBox A4 ± 1 pt, nº de páginas esperado, ausência de `tauri.localhost`, ausência de `http://localhost` e ausência de data/hora de cabeçalho do navegador.
+
+### Robustez Comprovada
+
+- **(a) Cancelamento da escolha de pasta:** em `src-tauri/src/commands/pdf.rs::export_worksheet_pdfs`, `pick_folder_dialog` retorna `Ok(None)` **antes** de `validate_export_target_dir` e do loop de `render_route_to_pdf`; nenhuma janela oculta é criada e nenhum processo órfão é iniciado.
+- **(b) 5 folhas seguidas sem vazamento (medido em `scripts/pdf-export-probe.mjs`):**
+  - Targets CDP: `antes = 1`, `depois = 1`, `leakedExportTargets (/worksheets/pdf-render) = 0`.
+  - Processos `msedgewebview2.exe` (da pasta isolada da sonda): `antes = 6`, `depois = 6` (**0 processos vazados**).
+- **(c) Pasta inexistente, arquivo comum ou sem permissão/espaço:** `validate_export_target_dir` testa a escrita real via arquivo temporário `.degrau-pdf-write-check-*.tmp` (e remove imediatamente) **antes** de abrir qualquer janela WebView2, devolvendo mensagem calma em pt-BR sem travar (`commands::pdf::tests::validate_export_target_dir_handles_missing_file_and_writable_dir_calmly`).
+- **(d) `DEGRAU_PDF_EXPORT_DIR` restrito ao canal teste:** `commands::pdf::tests::pdf_export_dir_override_is_strictly_ignored_in_prod_channel` prova que com `is_prod_channel(Some("prod"), false)` a variável é ignorada (`Ok(None)` e nenhuma pasta é criada); no canal teste, exige caminho absoluto.
+- **(e) Zero rede e offline:** `scripts/check-offline.js` e `scripts/check-channel.js` verdes; `0` requisições externas em Playwright (`16/16`) e na sonda WebView2 real.
+- **(f) Folha do aluno nunca contém resposta:** verificado na sonda real varrendo o texto ToUnicode extraído de `Soma_Nivel09_F-0002.pdf` contra **19 respostas distintivas** do gabarito real (`0` ocorrências e `"Gabarito"` ausente), enquanto `Soma_Nivel09_F-0002_Gabarito.pdf` contém `"Gabarito"` e as respostas.
 
 ### Binário de Teste (`D:\degrau-teste\degrau-app.exe`)
 
 - **Canal:** teste (`pnpm tauri build --no-bundle`, sem `DEGRAU_CHANNEL`)
-- **SHA-256 (origem = cópia):** `9E552C2C40FACEE1AF25E29FBA3438B8CAF7F6A40A82AA18F79921C4644D2A95`
-- **Prova estática de `"Degrau (teste)"`:** sequência UTF-8 `(teste)` localizada no binário no offset `328424`.
+- **SHA-256 (origem = cópia):** `78707622187C7EE8D93AB612C6FE31880519EE1CCF1B3AC561A65544A2D2EB8F`
+- **Prova estática de `"Degrau (teste)"`:** sequência UTF-8 `(teste)` localizada no binário no offset `344424`.
 - `D:\degrau-teste\Degrau-Teste.bat` mantido inalterado; `%APPDATA%\com.degrau.desktop` não tocado.
 
 ---
@@ -99,8 +131,9 @@ Executada contra `D:\degrau-teste\degrau-app.exe` (canal teste, `DEGRAU_DATA_DIR
 | Comandos IPC `export_worksheet_pdfs`, `get_pdf_export_folder`, `choose_pdf_export_folder` e erro `[pdf:pdf_export_unsupported]` fora do Windows | `src-tauri/src/contracts.rs` (55 contratos), `src/lib/data/contracts.spec.ts`, compilação CI Ubuntu + Windows |
 | Seção **PDFs** em Configurações (`Alterar pasta`, `Copiar caminho`, sem Explorer/opener) | `e2e/pdf-and-grade-ux.spec.ts`, `scripts/check-offline.js` |
 | Botões **Salvar PDF** (prévia + Ver folhas) e **PDF do gabarito** (Ver folhas), banner calmo com **Copiar caminho** | `e2e/pdf-and-grade-ux.spec.ts` |
-| `DEGRAU_PDF_EXPORT_DIR` aceito apenas no canal teste (`!is_prod_channel`) | `src-tauri/src/commands/pdf.rs::resolve_test_channel_pdf_dir_override`, `scripts/check-channel.js`, `scripts/pdf-export-probe.mjs` |
-| WebView2 `PrintToPdf` real: `%PDF-`, MediaBox A4 ± 1 pt, nº de páginas, sem `tauri.localhost` nem data/hora de navegador | `scripts/pdf-export-probe.mjs` (3/3 verde no `Edg/159.0.4402.55`) |
+| `DEGRAU_PDF_EXPORT_DIR` aceito apenas no canal teste (`!is_prod_channel`) | `src-tauri/src/commands/pdf.rs::tests::pdf_export_dir_override_is_strictly_ignored_in_prod_channel`, `scripts/check-channel.js`, `scripts/pdf-export-probe.mjs` |
+| Robustez: pasta inexistente/arquivo/sem permissão falha com mensagem calma sem abrir janela oculta; cancelamento não cria janela | `src-tauri/src/commands/pdf.rs::tests::validate_export_target_dir_handles_missing_file_and_writable_dir_calmly`, `src-tauri/src/commands/pdf.rs::export_worksheet_pdfs` |
+| WebView2 `PrintToPdf` real (7 tipos: linha, armada, chave, frações, potências/raízes, nivelamento, gabarito): `%PDF-`, MediaBox A4 ± 1 pt, nº de páginas, texto extraível ToUnicode, `DegrauMath` + `√`, sem `tauri.localhost`/data/hora, 0 respostas na folha do aluno e 0 vazamentos em 5 folhas seguidas | `scripts/pdf-export-probe.mjs` (7/7 verde + 5-folhas leak check 0/0 no `Edg/159.0.4402.55`) |
 | Tempo total no topo da correção: obrigatório no treino, opcional no nivelamento | `src/lib/ui/pdf-and-grade-ux.spec.ts`, `e2e/pdf-and-grade-ux.spec.ts` |
 | `total_seconds` opcional em `placement_grading:<id>`, exibido no resultado, retrocompatível com JSON antigo e preservado em backup/restauração | `crates/store-sqlite/tests/pdf_export_and_placement_time_tests.rs` (2 testes), `src/lib/ui/pdf-and-grade-ux.spec.ts`, `e2e/pdf-and-grade-ux.spec.ts` |
 | Campos separados `[quociente] r [resto]` em `quotient_remainder` (treino e nivelamento, modo Digitar), `aria-label` Quociente/Resto, submissão `"q r resto"` sem alterar core | `src/lib/ui/pdf-and-grade-ux.spec.ts`, `e2e/pdf-and-grade-ux.spec.ts` |
